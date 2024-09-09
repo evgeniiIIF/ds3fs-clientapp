@@ -1,9 +1,17 @@
 import { SimpleTreeView, TreeItem } from '@mui/x-tree-view';
-import { FC } from 'react';
+import { FC, useState } from 'react';
+import mc from '../../services/storage.service';
 
 export interface IBucketExplorerProps {}
 
 export const BucketExplorer: FC<IBucketExplorerProps> = () => {
+  const [buckets, setBuckets] = useState([]);
+
+  const getBuckets = async () => {
+    const res = await mc.listBuckets() as any;
+    setBuckets(res);
+  };
+
   return <>
     <div style={{margin: '4px', fontWeight: 'bold'}}>
       Проводник
