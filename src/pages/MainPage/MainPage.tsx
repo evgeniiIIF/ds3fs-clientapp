@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { BucketExplorer } from '../../modules/storage/BucketExplorer/BucketExplorer';
+import { BucketExplorer } from '../../modules/storage/components/BucketExplorer/BucketExplorer';
 
 export interface IMainPageProps {}
 
