@@ -44,42 +44,6 @@ export const BucketExplorer: FC<IBucketExplorerProps> = () => {
     })();
   });
 
-  useEffect(() => {
-    try {
-      // const client = new S3Client({    
-      //   region: "REGION",
-      //   endpoint: 'http://localhost:9000',
-      //   credentials: {
-      //     accessKeyId: 'k1RTINTdYtaC5rHZ',
-      //     secretAccessKey: '14yGhnrcfiefBaQbga55pkNBMvU5StSO',
-      //   }});
-    
-      // const input = {
-      //   MaxBuckets: Number("int"),
-      //   ContinuationToken: "STRING_VALUE",
-      // };
-    
-      // const command = new ListBucketsCommand(input);
-      
-      // const response = client.send(command);
-      // console.log(response);
-
-      // const objCommand = new ListObjectsCommand({ Bucket: "firstbucket", Delimiter: "|",
-      // EncodingType: "url",
-      // Marker: "M",
-      // Prefix: "P_",
-      // RequestPayer: "requester",
-      // ExpectedBucketOwner: "firstbucket"});
-
-      // const objResponse = client.send(objCommand);//.then(({ Contents }) => setObjects(Contents || []));
-
-      // console.log(objResponse);    
-    } catch (e) {
-      console.log(e);
-      alert(e);
-    }
-  }, []);
-
   return <>
     <div style={{margin: '4px', fontWeight: 'bold'}}>
       Проводник
