@@ -1,18 +1,45 @@
 import { SimpleTreeView, TreeItem } from '@mui/x-tree-view';
 import { FC, useState } from 'react';
-import mc from '../../services/storage.service';
+import { S3Client, ListBucketsCommand, ListObjectsCommand, ListObjectsCommandOutput } from '@aws-sdk/client-s3'; 
 
 export interface IBucketExplorerProps {}
 
 export const BucketExplorer: FC<IBucketExplorerProps> = () => {
-  const [buckets, setBuckets] = useState([]);
+  
+  const client = new S3Client({    
+    region: "REGION",
+    endpoint: 'http://localhost:9000',
+    credentials: {
+      accessKeyId: 'k1RTINTdYtaC5rHZ',
+      secretAccessKey: '14yGhnrcfiefBaQbga55pkNBMvU5StSO',
+    }});
 
-  const getBuckets = async () => {
-    const res = await mc.listBuckets() as any;
-    setBuckets(res);
+  const input = {
+    MaxBuckets: Number("int"),
+    ContinuationToken: "STRING_VALUE",
   };
 
-  return <>
+  const command = new ListBucketsCommand(input);
+  const response = client.send(command);
+
+  console.log(response);  
+
+  const [objects, setObjects] = useState<Required<ListObjectsCommandOutput>["Contents"]>([]);
+
+  const objCommand = new ListObjectsCommand({ Bucket: "firstbucket", Delimiter: "|",
+    EncodingType: "url",
+    Marker: "M",
+    Prefix: "P_",
+    RequestPayer: "requester",
+    ExpectedBucketOwner: "firstbucket"});
+
+  const objResponse = client.send(objCommand);//.then(({ Contents }) => setObjects(Contents || []));
+
+  console.log(objResponse);
+
+
+    return (
+      <>
     <div style={{margin: '4px', fontWeight: 'bold'}}>
       Проводник
     </div>
@@ -35,5 +62,6 @@ export const BucketExplorer: FC<IBucketExplorerProps> = () => {
         </TreeItem>        
       </SimpleTreeView>
     </div>
-  </>;
+    </>
+    );  
 };
