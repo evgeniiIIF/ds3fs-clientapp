@@ -8,9 +8,9 @@ export const MainPage: FC<IMainPageProps> = () => {
   const [buckets, setBuckets] = useState<string[]>([]);
   const [objects, setObjects] = useState<string[]>([]);  
 
-  const loadFirstBucket = async () => {
-    await listObjectsOfBucket();    
-  }
+  // const loadFirstBucket = async () => {
+  //   await listObjectsOfBucket();    
+  // }
 
   const loadBucket = async (name: string) => {
     await listObjectsOfBucket(name);    
