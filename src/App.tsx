@@ -1,11 +1,14 @@
-import { RouterProvider } from 'react-router-dom';
-import { router } from './router';
+// import { RouterProvider } from 'react-router-dom';
+// import { router } from './router';
 import './App.scss';
+import { MainPage } from './pages/MainPage/MainPage';
 
 function App() {
   return (
     <div className='app'>
-      <RouterProvider router={router} />
+      ХУЙ
+      <MainPage></MainPage>
+      {/* <RouterProvider router={router} /> */}
     </div>
   );
 }
