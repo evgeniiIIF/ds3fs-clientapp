@@ -1,16 +1,13 @@
 import { FC, useState, useEffect } from 'react';
 import mc from '../../share/mc';
+import BucketsNavigationControl from '../../modules/storage/components/BucketsNavigationControl/BucketsNavigationControl';
 // import { BucketExplorer } from '../../modules/storage/components/BucketExplorer/BucketExplorer';
 
 export interface IMainPageProps {}
 
 export const MainPage: FC<IMainPageProps> = () => {
   const [buckets, setBuckets] = useState<string[]>([]);
-  const [objects, setObjects] = useState<string[]>([]);  
-
-  // const loadFirstBucket = async () => {
-  //   await listObjectsOfBucket();    
-  // }
+  const [objects, setObjects] = useState<string[]>([]);
 
   const loadBucket = async (name: string) => {
     await listObjectsOfBucket(name);    
@@ -70,6 +67,11 @@ export const MainPage: FC<IMainPageProps> = () => {
         <div key={i} style={{fontWeight: 'bold', fontSize: '20px'}}>{t}</div>
       )
     })}
+    <div>
+      <hr></hr>
+      <div>Навигация по бакетам (переход на страницу с конкретным бакетом по идентификатору):</div>
+      <BucketsNavigationControl buckets={buckets}></BucketsNavigationControl>
+    </div>
     {/* {(buckets && buckets.length > 0) && <div><button onClick={() => loadFirstBucket()}>Загрузить</button></div>} */}
     {/* <BucketExplorer /> */}
   </>;
