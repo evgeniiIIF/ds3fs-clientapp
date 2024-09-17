@@ -1,5 +1,6 @@
 import { Dispatch, MutableRefObject, SetStateAction } from "react";
 import mc from "../../../share/mc";
+import { BucketObjectModel } from "../models/bucketObject.model";
 
 export class BucketObjectsLoaderService {
   public listObjects(
@@ -7,7 +8,7 @@ export class BucketObjectsLoaderService {
     param1: string,
     param2: boolean,
     param3: string,
-    setObjects: Dispatch<SetStateAction<string[]>>,
+    setObjects: Dispatch<SetStateAction<BucketObjectModel[]>>,
     loading: MutableRefObject<boolean>
   ) {
     if (loading.current) {
@@ -22,11 +23,12 @@ export class BucketObjectsLoaderService {
     const objectsStream = mc.extensions.listObjectsV2WithMetadata(bucketId, param1, param2, param3);
     objectsStream.on('data', async (chunk: any) => {
 
-      const {name: objectName} = chunk
-      // const presignedUrl = await mc.presignedGetObject(bucket, objectName, 24 * 60 * 60)
-      setObjects((prev: string[]) => {
-        return [...prev, objectName]
-      })
+      const model = BucketObjectModel.create(chunk);
+      if (model) {
+        setObjects((prev: BucketObjectModel[]) => {
+          return [...prev, model]
+        });
+      }
     });
     objectsStream.on('error', (err: any) => {
       loading.current = false;
