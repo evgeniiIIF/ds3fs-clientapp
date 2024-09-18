@@ -1,5 +1,5 @@
-import { FC, useState, useEffect, useRef } from 'react';
-import { useParams } from 'react-router';
+import { FC, useState, useEffect, useRef, useCallback } from 'react';
+import { useLocation, useParams } from 'react-router';
 import BucketObjectsControl from '../BucketObjectsControl/BucketObjectsControl';
 import { bucketObjectsLoaderService } from '../../services/bucketObjectsLoader.service';
 import { MDBBtn } from 'mdb-react-ui-kit';
@@ -10,6 +10,7 @@ export interface IBucketObjectsProps {}
 
 export const BucketObjects: FC<IBucketObjectsProps> = () => {  
   const { bucketId } = useParams();
+  const location = useLocation();
   
   const [objects, setObjects] = useState<BucketObjectModel[]>([]);
   const [prefix, setPrefix] = useState<string>("");
@@ -23,11 +24,21 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
     }
   };
 
+  const getBucketInnerPath = useCallback((bucketId: string): string[] => {
+    const pathname = location.pathname;
+    const searchBucketString = `/${bucketId}/`;
+    const index = pathname.indexOf(`${searchBucketString}`);
+    const path = index > -1 ? pathname.substring(index + searchBucketString.length, pathname.length) : '';
+    return path ? path.split('/') : [];
+  }, [location]);
+
   useEffect(() => {
-    if (bucketId) {
+    if (bucketId) {      
+      const innerPath = getBucketInnerPath(bucketId);
+      console.log(innerPath);
       loadBucketObjects(bucketId, prefix);
     }
-  }, [bucketId, prefix]);
+  }, [bucketId, prefix, getBucketInnerPath]);
 
   const refresh = () => {
     if (bucketId) {

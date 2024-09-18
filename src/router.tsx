@@ -19,9 +19,9 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    path: 'b/:bucketId',
+    path: 'b/:bucketId/*',
     element: <BucketFilesPage />,
-  },  
+  },
   {
     path: '*',
     element: <h1>404</h1>,
