@@ -2,6 +2,7 @@ import { FC } from 'react';
 import { storageService } from '../../modules/storage/services/storage.service';
 import { useObservable } from '../hooks/observable.hook';
 import FilesUploaderPanel from '../../modules/storage/components/FilesUploaderPanel/FilesUploaderPanel';
+import './StorageProvider.scss';
 
 export interface IStorageProviderProps {
   children: React.ReactNode;
@@ -13,7 +14,7 @@ export const StorageProvider: FC<IStorageProviderProps> = ({children}) => {
   return (
     <>
       {children}
-      {uploads && uploads.length > 0 && <div style={{position: 'absolute', top: 10, right: 10}}>
+      {uploads && uploads.length > 0 && <div className='upload-panel-wrapper scroll-panel '>
         <FilesUploaderPanel uploads={uploads}></FilesUploaderPanel>
       </div>}
     </>

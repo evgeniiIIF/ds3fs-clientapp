@@ -92,8 +92,22 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
     setPrefix(folder?.prefix ?? '');
   }
 
+  const uploadRef = useRef<HTMLInputElement | null>(null)
+
   const uploadFile = () => {
-    storageService.addUpload("asdasdasd");
+    if (uploadRef.current) {
+      uploadRef.current.click();
+    }
+  }
+
+  const uploadFiles = () => {
+    if (uploadRef.current) {
+      const files = uploadRef.current.files ?? [];
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        storageService.addUpload(file.name);
+      }
+    }
   }
   
   return <>
@@ -106,6 +120,7 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
           <MDBBtn className='margin-button-files-panel' onClick={() => refresh()}>Обновить</MDBBtn>
           <MDBBtn className='margin-button-files-panel'>Создать папку</MDBBtn>
           <MDBBtn className='margin-button-files-panel' onClick={() => uploadFile()}>Загрузить файл</MDBBtn>
+          <input hidden type="file" multiple ref={uploadRef} onChange={uploadFiles} />
         </div>    
         <FoldersBreadcrumbsControl bucketTree={bucketTree} selectedFolder={selectedFolder} onFolderClick={handleFolderClick} />
         <BucketObjectsControl folder={selectedFolder ? selectedFolder : bucketTree} onFolderClick={handleFolderClick}></BucketObjectsControl>

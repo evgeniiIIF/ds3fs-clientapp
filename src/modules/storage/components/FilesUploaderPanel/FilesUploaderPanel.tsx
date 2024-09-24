@@ -11,7 +11,7 @@ const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({uploads}) => {
       Есть загрузки: {uploads.length}
       {uploads.map((t, i) => {
         return (
-          <div key={i}>{t}</div>
+          <div key={i} style={{borderTop: '1px solid #CCC', margin: '8px 0'}}>{t}</div>
         )}
       )}      
     </div>
