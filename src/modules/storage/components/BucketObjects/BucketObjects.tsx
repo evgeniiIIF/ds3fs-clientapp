@@ -3,16 +3,32 @@ import { useLocation, useParams } from 'react-router';
 import BucketObjectsControl from '../BucketObjectsControl/BucketObjectsControl';
 import { bucketObjectsLoaderService } from '../../services/bucketObjectsLoader.service';
 import { MDBBtn } from 'mdb-react-ui-kit';
+import { BucketFileModel, BucketFolderModel, BucketObjectModel, BucketObjectType } from '../../models/bucketObject.model';
+import FoldersBreadcrumbsControl from '../FoldersBreadcrumbsControl/FoldersBreadcrumbsControl';
+import { BucketTree, BucketTreeFolder, createBucketTreeFile, createBucketTreeFolder, mergeFolders } from '../../models/bucketTree.model';
+import BucketObjectsTreeControl from '../BucketObjectsTreeControl/BucketObjectsTreeControl';
+import { storageService } from '../../services/storage.service';
 import './BucketObjects.scss';
-import { BucketObjectModel } from '../../models/bucketObject.model';
 
 export interface IBucketObjectsProps {}
 
 export const BucketObjects: FC<IBucketObjectsProps> = () => {  
   const { bucketId } = useParams();
   const location = useLocation();
+
+  const initTree = (): BucketTree => {
+    return {
+      prefix: '',
+      name: '',
+      files: [],
+      folders: []
+    }
+  }
   
-  const [objects, setObjects] = useState<BucketObjectModel[]>([]);
+  const [bucketTree, setBucketTree] = useState<BucketTree>(initTree());
+  const [selectedFolder, setSelectedFolder] = useState<BucketTreeFolder | null>(null);
+
+  const [objects, setObjects] = useState<BucketObjectModel[] | null>([]);
   const [prefix, setPrefix] = useState<string>("");
   const loading = useRef<boolean>(false);
 
@@ -24,6 +40,32 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
     }
   };
 
+  useEffect(() => {
+    if (!objects) {
+      return;
+    }
+
+    const folders = objects.filter(t => t.type === BucketObjectType.Folder).map(t => createBucketTreeFolder(t as BucketFolderModel));
+    const files = objects.filter(t => t.type === BucketObjectType.File).map(t => createBucketTreeFile(t as BucketFileModel));
+
+    if (!selectedFolder) {
+      setBucketTree((prev: BucketTree) => {
+        const lBucketTree: BucketTree = {
+          ...prev,
+          folders: [...mergeFolders(prev.folders, folders)],
+          files: files
+        }
+        return lBucketTree;
+      });
+    } else {
+      setBucketTree((prev: BucketTree) => {
+        selectedFolder.folders = [...mergeFolders(selectedFolder.folders, folders)];
+        selectedFolder.files = [...files];
+        return {...prev};
+      });
+    }
+  }, [objects]);
+
   const getBucketInnerPath = useCallback((bucketId: string): string[] => {
     const pathname = location.pathname;
     const searchBucketString = `/${bucketId}/`;
@@ -34,32 +76,40 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
 
   useEffect(() => {
     if (bucketId) {      
-      const innerPath = getBucketInnerPath(bucketId);
-      console.log(innerPath);
+      // const innerPath = getBucketInnerPath(bucketId);      
       loadBucketObjects(bucketId, prefix);
     }
   }, [bucketId, prefix, getBucketInnerPath]);
-
+  
   const refresh = () => {
     if (bucketId) {
       loadBucketObjects(bucketId, prefix);
     }
   }
 
-  const folderClickHandle = (prefix: string) => {
-    alert(prefix);
-    setPrefix(prefix);
-    if (bucketId) {
-      loadBucketObjects(bucketId, prefix);
-    }
+  const handleFolderClick = (folder: BucketTreeFolder | null) => {
+    setSelectedFolder(folder);
+    setPrefix(folder?.prefix ?? '');
+  }
+
+  const uploadFile = () => {
+    storageService.addUpload("asdasdasd");
   }
   
   return <>
-    <div>
-      <MDBBtn className='margin-button-files-panel' onClick={() => refresh()}>Обновить</MDBBtn>
-      <MDBBtn className='margin-button-files-panel'>Создать папку</MDBBtn>
-      <MDBBtn className='margin-button-files-panel'>Загрузить файл</MDBBtn>
+    <div style={{display: 'flex', flexDirection: 'row'}}>
+      <div>
+        <BucketObjectsTreeControl treeCaption={bucketId ?? ''} bucketTree={bucketTree} selectedFolder={selectedFolder} onFolderClick={handleFolderClick}></BucketObjectsTreeControl>
+      </div>
+      <div style={{display: 'flex', flexDirection: 'column'}}>
+        <div style={{padding: '4px', margin: '4px', border: '1px solid #ccc'}}>
+          <MDBBtn className='margin-button-files-panel' onClick={() => refresh()}>Обновить</MDBBtn>
+          <MDBBtn className='margin-button-files-panel'>Создать папку</MDBBtn>
+          <MDBBtn className='margin-button-files-panel' onClick={() => uploadFile()}>Загрузить файл</MDBBtn>
+        </div>    
+        <FoldersBreadcrumbsControl bucketTree={bucketTree} selectedFolder={selectedFolder} onFolderClick={handleFolderClick} />
+        <BucketObjectsControl folder={selectedFolder ? selectedFolder : bucketTree} onFolderClick={handleFolderClick}></BucketObjectsControl>
+      </div>
     </div>
-    <BucketObjectsControl objects={objects} onFolderClick={folderClickHandle}></BucketObjectsControl>
   </>;
 };

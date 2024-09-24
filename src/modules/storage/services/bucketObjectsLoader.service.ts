@@ -5,10 +5,10 @@ import { BucketObjectModel } from "../models/bucketObject.model";
 export class BucketObjectsLoaderService {
   public listObjects(
     bucketId: string,
-    param1: string,
+    prefix: string,
     param2: boolean,
     param3: string,
-    setObjects: Dispatch<SetStateAction<BucketObjectModel[]>>,
+    setObjects: Dispatch<SetStateAction<BucketObjectModel[] | null>>,
     loading: MutableRefObject<boolean>
   ) {
     if (loading.current) {
@@ -17,16 +17,16 @@ export class BucketObjectsLoaderService {
     loading.current = true;
 
     setObjects(() => {
-      return [];
+      return null;
     });
 
-    const objectsStream = mc.extensions.listObjectsV2WithMetadata(bucketId, param1, param2, param3);
+    const objectsStream = mc.extensions.listObjectsV2WithMetadata(bucketId, prefix, param2, param3);
     objectsStream.on('data', async (chunk: any) => {
 
       const model = BucketObjectModel.create(chunk);
       if (model) {
-        setObjects((prev: BucketObjectModel[]) => {
-          return [...prev, model]
+        setObjects((prev: BucketObjectModel[] | null) => {
+          return [...(prev ?? []), model]
         });
       }
     });

@@ -1,45 +1,50 @@
 import { FC } from 'react';
-import { BucketFileModel, BucketFolderModel, BucketObjectModel, BucketObjectType } from '../../models/bucketObject.model';
 import { MDBIcon } from 'mdb-react-ui-kit';
 import './BucketObjectsControl.scss';
+import { BucketTreeFile, BucketTreeFolder } from '../../models/bucketTree.model';
 
 export interface IBucketObjectsControlProps {
-  objects: BucketObjectModel[];
-  onFolderClick(folderPrefix: string): void;
+  folder: BucketTreeFolder | null;
+  onFolderClick(folder: BucketTreeFolder): void;
 }
 
-export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({objects, onFolderClick}) => {
+export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({folder, onFolderClick}) => {
 
-  const folderClick = (prefix: string) => {
-    onFolderClick(prefix);
+  const folderClick = (folder: BucketTreeFolder) => {
+    onFolderClick(folder);
   }
 
-  const createObjectControl = (model: BucketObjectModel) => {
-    if (model.type === BucketObjectType.File) {
-      const fileObject = model as BucketFileModel;
-      return <div>
-        <MDBIcon className='icon-explore-list' icon='file' />
-        {fileObject.name}
-      </div>
-    } else {
-      const fileObject = model as BucketFolderModel;
-      return <div onClick={() => folderClick(fileObject.prefix)} className='explore-item'>
-        <MDBIcon className='icon-explore-list' icon='folder' />        
-        {fileObject.name}
-      </div>
-    }
+  const createFolderControl = (item: BucketTreeFolder) => {
+    return <div onClick={() => folderClick(item)} className='explore-item'>
+      <MDBIcon className='icon-explore-list' icon='folder' />
+      {item.name}
+    </div>    
   }
 
-  return <>
-    <div>Содержимое бакета:</div>
+  const createFileControl = (item: BucketTreeFile) => {
+    return <div>
+      <MDBIcon className='icon-explore-list' icon='file' />
+      {item.name}
+    </div>    
+  }
+
+  const folders = folder?.folders ?? [];
+  const files = folder?.files ?? [];
+
+  return <div style={{padding: '4px', margin: '4px', border: '1px solid #ccc'}}>
     <div style={{margin: '4px', fontWeight: 'bold'}}>          
-    {objects.map((t, i) => {
-      return (
-        <div key={i}>{createObjectControl(t)}</div>
-      )
-    })}
+      {folders.map((t, i) => {
+        return (
+          <div key={i}>{createFolderControl(t)}</div>
+        )
+      })}
+      {files.map((t) => {
+        return (
+          <div key={t.etag}>{createFileControl(t)}</div>
+        )
+      })}      
     </div>
-  </>
+  </div>
 };
 
 export default BucketObjectsControl; 

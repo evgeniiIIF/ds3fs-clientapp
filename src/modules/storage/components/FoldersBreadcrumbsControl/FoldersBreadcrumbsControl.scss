@@ -1,0 +1,30 @@
+.breadcrumb-folders-root {
+  padding: 4px;
+  margin: 4px;
+  border: 1px solid #ccc;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.breadcrumb-folders-item {
+  font-weight: bold;
+  margin: 2px;
+  padding: 4px;
+  cursor: pointer;
+}
+
+  .breadcrumb-folders-item:hover {
+    text-decoration: underline;
+  }
+
+.breadcrumb-folders-separator {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2px;  
+}
+
+.breadcrumb-folders-home {
+  margin: 0px 8px 0px 8px;
+}

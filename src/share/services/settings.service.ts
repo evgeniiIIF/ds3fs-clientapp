@@ -1,3 +1,5 @@
+import { AuthData } from "../../auth/model/authData";
+
 const themeLocalStorageKey = 'theme';
 
 export enum Theme {
@@ -18,13 +20,30 @@ export class SettingsService {
     }
 
     return Theme.Dark;
-  }
+  }  
 
   public setTheme(value: Theme) {
     const stringValue = String(value);
     document.documentElement.dataset.theme = stringValue;
     localStorage.setItem(themeLocalStorageKey, stringValue);
-  }  
+  }
+
+  public get isLight(): boolean {
+    return this.getTheme() === Theme.Light;
+  }
+  
+  public get isDark(): boolean {
+    return this.getTheme() === Theme.Dark;
+  }
+
+  public setAuthData(authData: AuthData) {
+    this._authData = authData;
+  }
+
+  private _authData: AuthData | null = null;
+  public get authData(): AuthData | null {
+    return this._authData;
+  }
 }
 
 export const settingsService: SettingsService = new SettingsService();

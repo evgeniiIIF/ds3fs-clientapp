@@ -6,6 +6,8 @@ import 'mdb-react-ui-kit/dist/css/mdb.min.css';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import './index.scss';
 import ThemeProvider from './layout/components/ThemeProvider/ThemeProvider';
+import SettingsProvider from './share/providers/SettingsProvider';
+import StorageProvider from './share/providers/StorageProvider';
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement
@@ -13,7 +15,11 @@ const root = ReactDOM.createRoot(
 root.render(
   <React.StrictMode>
     <ThemeProvider>
-      <App />
+      <SettingsProvider>
+        <StorageProvider>
+          <App />
+        </StorageProvider>
+      </SettingsProvider>
     </ThemeProvider>
   </React.StrictMode>
 );

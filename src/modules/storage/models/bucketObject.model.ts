@@ -26,7 +26,7 @@ export class BucketFileModel extends BucketObjectModel {
   constructor(etag: string, name: string, size: number) {
     super();
     this.etag = etag;
-    this.name = name;
+    this.name = getFileNameByPrefix(name);
     this.size = size;
     this.type = BucketObjectType.File;
   }
@@ -36,13 +36,25 @@ export class BucketFileModel extends BucketObjectModel {
   public size!: number;
 }
 
-export  class BucketFolderModel extends BucketObjectModel {
+export class BucketFolderModel extends BucketObjectModel {
   constructor(prefix: string) {
     super();
-    this.prefix = prefix;
-    this.name = prefix.substring(0, this.prefix.length - 1);
+    this.prefix = prefix;    
+    this.name = getFolderNameByPrefix(prefix);
     this.type = BucketObjectType.Folder;
-  }    
+  }
   public prefix!: string;
   public name!: string;    
+}
+
+function getFolderNameByPrefix(prefix: string) {
+  const parts = prefix.substring(0, prefix.length - 1).split('/');
+  const name = parts.length ? parts[parts.length - 1] : '';
+  return name;
+}
+
+function getFileNameByPrefix(prefix: string) {
+  const parts = prefix.split('/');
+  const name = parts.length ? parts[parts.length - 1] : '';
+  return name;
 }

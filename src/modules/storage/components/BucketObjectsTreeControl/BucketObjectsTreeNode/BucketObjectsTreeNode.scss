@@ -1,0 +1,21 @@
+.tree-icon {
+  margin: 0.5rem;
+}
+
+.tree-item {
+  cursor: pointer;
+}
+
+.tree-item:hover {
+  text-decoration: underline;
+}
+
+.tree-item-selected {
+  background-color: aquamarine;
+}
+
+.tree-expand-icon {  
+  width: 24px;
+  height: 24px;
+  text-align: center;
+}
