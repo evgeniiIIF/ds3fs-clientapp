@@ -2,6 +2,7 @@ import { FC } from 'react';
 import { MDBIcon } from 'mdb-react-ui-kit';
 import './BucketObjectsControl.scss';
 import { BucketTreeFile, BucketTreeFolder } from '../../models/bucketTree.model';
+import FileListItem from './FileListItem/FileListItem';
 
 export interface IBucketObjectsControlProps {
   folder: BucketTreeFolder | null;
@@ -18,14 +19,13 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({folder, on
     return <div onClick={() => folderClick(item)} className='explore-item'>
       <MDBIcon className='icon-explore-list' icon='folder' />
       {item.name}
-    </div>    
+    </div>
   }
 
   const createFileControl = (item: BucketTreeFile) => {
-    return <div>
-      <MDBIcon className='icon-explore-list' icon='file' />
-      {item.name}
-    </div>    
+    return (
+      <FileListItem className='explore-item' file={item} onClick={(file: BucketTreeFile) => alert(file.name)} />
+     )
   }
 
   const folders = folder?.folders ?? [];
