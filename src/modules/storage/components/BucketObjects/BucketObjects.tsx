@@ -5,11 +5,12 @@ import { bucketObjectsLoaderService } from '../../services/bucketObjectsLoader.s
 import { MDBBtn } from 'mdb-react-ui-kit';
 import { BucketFileModel, BucketFolderModel, BucketObjectModel, BucketObjectType } from '../../models/bucketObject.model';
 import FoldersBreadcrumbsControl from '../FoldersBreadcrumbsControl/FoldersBreadcrumbsControl';
-import { BucketTree, BucketTreeFolder, createBucketTreeFile, createBucketTreeFolder, mergeFolders } from '../../models/bucketTree.model';
+import { BucketTree, BucketTreeFile, BucketTreeFolder, createBucketTreeFile, createBucketTreeFolder, mergeFolders } from '../../models/bucketTree.model';
 import BucketObjectsTreeControl from '../BucketObjectsTreeControl/BucketObjectsTreeControl';
 import { storageService } from '../../services/storage.service';
 import './BucketObjects.scss';
 import { FilesUploadButton } from '../FilesUploadButton/FilesUploadButton';
+import CreateFolderDialog from '../Dialogs/CreateFolderDialog/CreateFolderDialog';
 
 export interface IBucketObjectsProps {}
 
@@ -41,14 +42,7 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
     }
   };
 
-  useEffect(() => {
-    if (!objects) {
-      return;
-    }
-
-    const folders = objects.filter(t => t.type === BucketObjectType.Folder).map(t => createBucketTreeFolder(t as BucketFolderModel));
-    const files = objects.filter(t => t.type === BucketObjectType.File).map(t => createBucketTreeFile(t as BucketFileModel));
-
+  const updateTreeWithObjects = (folders: BucketTreeFolder[], files: BucketTreeFile[]) => {
     if (!selectedFolder) {
       setBucketTree((prev: BucketTree) => {
         const lBucketTree: BucketTree = {
@@ -65,6 +59,17 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
         return {...prev};
       });
     }
+  }
+
+  useEffect(() => {
+    if (!objects) {
+      return;
+    }
+
+    const folders = objects.filter(t => t.type === BucketObjectType.Folder).map(t => createBucketTreeFolder(t as BucketFolderModel));
+    const files = objects.filter(t => t.type === BucketObjectType.File).map(t => createBucketTreeFile(t as BucketFileModel));
+
+    updateTreeWithObjects(folders, files);
   }, [objects]);
 
   const getBucketInnerPath = useCallback((bucketId: string): string[] => {
@@ -120,6 +125,44 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
       }
     }
   }
+
+  const deleteFiles = () => {
+    alert(selectedFiles.length);
+  }
+
+  const handleCloseCreateFolderDialog = (name: string) => {
+    setIsOpenCreateFolderDialog(false);
+    if (name) {
+      const parentFolder = selectedFolder ? selectedFolder : bucketTree;
+      const item = {
+        name: name,
+        prefix: `${parentFolder.prefix}${name}/`,
+        folders: [],
+        files: []
+      };
+      updateTreeWithObjects([...parentFolder.folders, item], [...parentFolder.files]);
+    }
+  }
+
+  useEffect(() => {
+    setSelectedFiles([]);
+  }, [selectedFolder])
+
+  const [selectedFiles, setSelectedFiles] = useState<BucketTreeFile[]>([]);
+  const handleSelectedFile = (file: BucketTreeFile) => {
+    const exist = selectedFiles.find(t => t.etag === file.etag);
+    if (exist) {
+      setSelectedFiles([...selectedFiles.filter(t => t.etag !== file.etag)]);
+    } else {
+      setSelectedFiles([...selectedFiles, file]);
+    }
+  }
+
+  const getParentFolder = (): string => {
+    return selectedFolder ? selectedFolder.prefix : 'Корневая папка';
+  }
+
+  const [isOpenCreateFolderDialog, setIsOpenCreateFolderDialog] = useState(false)
   
   return <>
     <div style={{display: 'flex', flexDirection: 'row'}}>
@@ -128,15 +171,17 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
       </div>
       <div style={{display: 'flex', flexDirection: 'column'}}>
         <div style={{padding: '4px', margin: '4px', border: '1px solid #ccc', display: 'flex', flexDirection: 'row'}}>
+          <MDBBtn color='danger' className='margin-button-files-panel' onClick={() => deleteFiles()}>Удалить</MDBBtn>
           <MDBBtn className='margin-button-files-panel' onClick={() => refresh()}>Обновить</MDBBtn>
-          <MDBBtn className='margin-button-files-panel'>Создать папку</MDBBtn>
+          <MDBBtn className='margin-button-files-panel' onClick={() => setIsOpenCreateFolderDialog(true)}>Создать папку</MDBBtn>
           <MDBBtn className='margin-button-files-panel' onClick={() => uploadFile()}>Загрузить файл</MDBBtn>
           <input hidden type="file" multiple ref={uploadRef} onChange={uploadFiles} />
           <FilesUploadButton style={{marginLeft: '8px'}} />
         </div>    
         <FoldersBreadcrumbsControl bucketTree={bucketTree} selectedFolder={selectedFolder} onFolderClick={handleFolderClick} />
-        <BucketObjectsControl folder={selectedFolder ? selectedFolder : bucketTree} onFolderClick={handleFolderClick}></BucketObjectsControl>
+        <BucketObjectsControl onFileSelectionChanged={handleSelectedFile} folder={selectedFolder ? selectedFolder : bucketTree} onFolderClick={handleFolderClick}></BucketObjectsControl>
       </div>
     </div>
+    <CreateFolderDialog isOpen={isOpenCreateFolderDialog} parent={getParentFolder()} onClose={handleCloseCreateFolderDialog}></CreateFolderDialog>
   </>;
 };

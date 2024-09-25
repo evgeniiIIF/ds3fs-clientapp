@@ -1,11 +1,14 @@
-.icon-explore-list {
+.explore-list-icon {
   margin: 0.5rem;
 }
 
-.explore-item {
+.folder-item-root {
+  display: flex;
+  flex-direction: row;
+  align-items: center;  
   cursor: pointer;
 }
 
-.explore-item:hover {
+.folder-item-root:hover {
   text-decoration: underline;
 }

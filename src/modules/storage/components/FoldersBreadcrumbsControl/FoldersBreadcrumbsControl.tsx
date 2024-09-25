@@ -16,6 +16,12 @@ const FoldersBreadcrumbsControl: FC<IFoldersBreadcrumbsControlProps> = ({bucketT
     onFolderClick(folder);
   }
 
+  const handleBackClick = () => {
+    if (folders.length > 0) {
+      onFolderClick(folders.length > 1 ? folders[folders.length - 2] : null);
+    }
+  }
+
   useEffect(() => {
     const result: BucketTreeFolder[] = [];
     let currFolder = selectedFolder;
@@ -32,6 +38,7 @@ const FoldersBreadcrumbsControl: FC<IFoldersBreadcrumbsControlProps> = ({bucketT
   }, [selectedFolder, bucketTree]);
 
   return <div className='breadcrumb-folders-root'>
+    <MDBIcon onClick={() => handleBackClick()} icon='arrow-left' style={{opacity: folders.length === 0 ? '0.3' : '1'}}></MDBIcon>
     <MDBIcon onClick={() => onFolderClick(null)} icon='home' className='breadcrumb-folders-home'></MDBIcon>
     {folders.map((t, i) => {
       return (<div key={i} style={{display: 'flex', flexDirection: 'row'}}>
