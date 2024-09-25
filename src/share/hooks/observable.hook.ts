@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Observable } from "../services/observable";
+import { Observable } from "./observable";
 
 export function useObservable<T>(observable: Observable<T>): T {
   const [val, setVal] = useState(observable.get());

@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { storageService } from '../../modules/storage/services/storage.service';
+import { UploadFile, storageService } from '../../modules/storage/services/storage.service';
 import { useObservable } from '../hooks/observable.hook';
 import FilesUploaderPanel from '../../modules/storage/components/FilesUploaderPanel/FilesUploaderPanel';
 import './StorageProvider.scss';
@@ -9,12 +9,13 @@ export interface IStorageProviderProps {
 }
 
 export const StorageProvider: FC<IStorageProviderProps> = ({children}) => {
-  const uploads = useObservable<string[]>(storageService.uploads);  
+  const uploads = useObservable<UploadFile[]>(storageService.uploads);
+  const showUploadingPanel = useObservable<boolean>(storageService.showUploadingPanel);
 
   return (
     <>
       {children}
-      {uploads && uploads.length > 0 && <div className='upload-panel-wrapper scroll-panel '>
+      {showUploadingPanel && <div className='upload-panel-wrapper scroll-panel '>
         <FilesUploaderPanel uploads={uploads}></FilesUploaderPanel>
       </div>}
     </>

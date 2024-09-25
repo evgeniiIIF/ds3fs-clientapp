@@ -9,11 +9,12 @@ import { BucketTree, BucketTreeFolder, createBucketTreeFile, createBucketTreeFol
 import BucketObjectsTreeControl from '../BucketObjectsTreeControl/BucketObjectsTreeControl';
 import { storageService } from '../../services/storage.service';
 import './BucketObjects.scss';
+import { FilesUploadButton } from '../FilesUploadButton/FilesUploadButton';
 
 export interface IBucketObjectsProps {}
 
 export const BucketObjects: FC<IBucketObjectsProps> = () => {  
-  const { bucketId } = useParams();
+  const { bucketId = '' } = useParams();
   const location = useLocation();
 
   const initTree = (): BucketTree => {
@@ -81,10 +82,8 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
     }
   }, [bucketId, prefix, getBucketInnerPath]);
   
-  const refresh = () => {
-    if (bucketId) {
-      loadBucketObjects(bucketId, prefix);
-    }
+  const refresh = () => {    
+    loadBucketObjects(bucketId, prefix);    
   }
 
   const handleFolderClick = (folder: BucketTreeFolder | null) => {
@@ -98,14 +97,26 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
     if (uploadRef.current) {
       uploadRef.current.click();
     }
-  }
+  }  
 
   const uploadFiles = () => {
     if (uploadRef.current) {
       const files = uploadRef.current.files ?? [];
+
+      if (files.length === 0) {
+        return;
+      }
+
+      storageService.setUploadingPanelState(true);
+
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        storageService.addUpload(file.name);
+        storageService.uploadFile(bucketId,
+          selectedFolder?.prefix ?? '',
+          file,
+          () => { refresh(); },
+          () => { }
+        );
       }
     }
   }
@@ -116,11 +127,12 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
         <BucketObjectsTreeControl treeCaption={bucketId ?? ''} bucketTree={bucketTree} selectedFolder={selectedFolder} onFolderClick={handleFolderClick}></BucketObjectsTreeControl>
       </div>
       <div style={{display: 'flex', flexDirection: 'column'}}>
-        <div style={{padding: '4px', margin: '4px', border: '1px solid #ccc'}}>
+        <div style={{padding: '4px', margin: '4px', border: '1px solid #ccc', display: 'flex', flexDirection: 'row'}}>
           <MDBBtn className='margin-button-files-panel' onClick={() => refresh()}>Обновить</MDBBtn>
           <MDBBtn className='margin-button-files-panel'>Создать папку</MDBBtn>
           <MDBBtn className='margin-button-files-panel' onClick={() => uploadFile()}>Загрузить файл</MDBBtn>
           <input hidden type="file" multiple ref={uploadRef} onChange={uploadFiles} />
+          <FilesUploadButton style={{marginLeft: '8px'}} />
         </div>    
         <FoldersBreadcrumbsControl bucketTree={bucketTree} selectedFolder={selectedFolder} onFolderClick={handleFolderClick} />
         <BucketObjectsControl folder={selectedFolder ? selectedFolder : bucketTree} onFolderClick={handleFolderClick}></BucketObjectsControl>

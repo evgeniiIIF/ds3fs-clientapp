@@ -1,0 +1,25 @@
+.upload-panel-header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.upload-panel-caption {
+  font-size: 0.9rem;
+  line-height: 1.1rem;
+  font-weight: 500;
+  margin: 5px 0;
+}
+
+.upload-panel-clean {
+  cursor: pointer;
+  margin: 4px;
+  opacity: 0.7;
+  transition: 0.4s;
+}
+
+  .upload-panel-clean:hover {  
+    opacity: 1;
+    transition: 0.4s;
+  }
