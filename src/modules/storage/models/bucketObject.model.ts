@@ -9,7 +9,7 @@ export abstract class BucketObjectModel {
     try {
       if (obj) {
         if (obj.etag) {
-          return new BucketFileModel(obj.etag, obj.name, obj.size);
+          return new BucketFileModel(obj.etag, obj.name, obj.size, obj.metadata["content-type"]);
         } else if (obj.prefix && String(obj.prefix).lastIndexOf('/') === String(obj.prefix).length - 1) {
           return new BucketFolderModel(String(obj.prefix));
         }
@@ -23,17 +23,19 @@ export abstract class BucketObjectModel {
 }
 
 export class BucketFileModel extends BucketObjectModel {
-  constructor(etag: string, name: string, size: number) {
+  constructor(etag: string, name: string, size: number, format: string) {
     super();
     this.etag = etag;
     this.name = getFileNameByPrefix(name);
     this.size = size;
     this.type = BucketObjectType.File;
+    this.format = format;
   }
 
   public etag!: string;
   public name!: string;
   public size!: number;
+  public format!: string;
 }
 
 export class BucketFolderModel extends BucketObjectModel {

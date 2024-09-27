@@ -14,7 +14,8 @@ export interface BucketTree extends BucketTreeFolder {
 export interface BucketTreeFile {
   etag: string;
   name: string;
-  size: number;  
+  size: number;
+  format: string;
 }
 
 export function createBucketTreeFolder(item: BucketFolderModel): BucketTreeFolder {

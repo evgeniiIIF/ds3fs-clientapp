@@ -18,9 +18,23 @@ export const FileListItem: FC<IFileListItemProps> = ({file, onClick, selectionCh
     setIsChecked(!isChecked);
     selectionChanged(!isChecked);
   }
+  const fileFormatIcon = (format: string) => {
+    switch(format) {
+      case 'audio/mpeg':
+        return 'music'
+      case 'image/svg+xml':
+        return 'image'
+      case 'application/pdf':
+        return 'file-pdf'
+      case 'image/jpeg':
+        return 'image'
+      default:
+        return 'file';
+    }
+  }
 
   const preventClick = (e: React.MouseEvent<HTMLInputElement>) => {
-    e.stopPropagation();    
+    e.stopPropagation();
   }
 
   useEffect(() => {
@@ -33,7 +47,7 @@ export const FileListItem: FC<IFileListItemProps> = ({file, onClick, selectionCh
   
   return (<div onClick={() => onClick()} className={`file-item-root ${className}`}>
     <MDBCheckbox checked={isChecked} onChange={handleSelectionClick} onClick={(e) => preventClick(e)} />
-    <MDBIcon className='explore-list-icon' icon='file' />
+    <MDBIcon className='explore-list-icon' icon={fileFormatIcon(file.format)} />
     {file.name}
   </div>)
 };
