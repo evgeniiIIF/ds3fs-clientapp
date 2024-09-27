@@ -1,16 +1,22 @@
-import { FC } from 'react';
+import { FC, useEffect, useState } from 'react';
 import { MDBCheckbox, MDBIcon } from 'mdb-react-ui-kit';
 import { BucketTreeFile, BucketTreeFolder } from '../../models/bucketTree.model';
 import FileListItem from './FileListItem/FileListItem';
+import { storageService } from '../../services/storage.service';
 import './BucketObjectsControl.scss';
 
+export interface IFileStateData {
+  file: BucketTreeFile;
+  value: boolean;
+}
 export interface IBucketObjectsControlProps {
+  bucketName: string;
   folder: BucketTreeFolder | null;
   onFolderClick(folder: BucketTreeFolder): void;
-  onFileSelectionChanged(file: BucketTreeFile): void;
+  onFileSelectionChanged(data: IFileStateData[]): void;
 }
 
-export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({folder, onFolderClick, onFileSelectionChanged}) => {  
+export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({bucketName, folder, onFolderClick, onFileSelectionChanged}) => {  
 
   const folderClick = (folder: BucketTreeFolder) => {
     onFolderClick(folder);
@@ -24,13 +30,23 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({folder, on
     </div>
   }
 
-  const createFileControl = (file: BucketTreeFile) => {
+  const handleFileClick = async (file: BucketTreeFile) => {
+    const item = await storageService.getFileInfo(bucketName, `${folder?.prefix ?? ''}${file.name}`)
+    console.log(item);
+  }
+
+  const handleFileSelectionChanged = (data: IFileStateData[]) => {
+    onFileSelectionChanged(data);
+  }
+
+  const createFileControl = (file: BucketTreeFile, isSelected: boolean | undefined = undefined) => {
     return (
       <FileListItem 
         className='explore-item'
         file={file}
-        onClick={() => alert(file.name)}
-        selectionChanged={() => onFileSelectionChanged(file)}
+        onClick={() => handleFileClick(file)}
+        selectionChanged={(value: boolean) => handleFileSelectionChanged([{file, value}])}
+        isSelected={isSelected}
       />
      )
   }
@@ -38,7 +54,28 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({folder, on
   const folders = folder?.folders ?? [];
   const files = folder?.files ?? [];
 
+  const [allSelected, setAllSelected] = useState<boolean>(false);
+  const handleSelectionAll = () => {    
+    const value = !allSelected;    
+    handleFileSelectionChanged(files.map(t => {
+      return {file: t, value}
+    }));
+    setAllSelected(value);
+  }
+
+  useEffect(() => {
+
+  }, [allSelected]);
+
+  useEffect(() => {
+    setAllSelected(false);
+  }, [folder]);  
+
   return <div style={{padding: '4px', margin: '4px', border: '1px solid #ccc'}}>
+    <div style={{margin: '4px', paddingBottom: '4px', fontWeight: 'bold', display: 'flex', flexDirection: 'row', borderBottom: '1px solid #ccc'}}>
+      <div><MDBCheckbox checked={allSelected} onChange={handleSelectionAll} /></div>
+      <div style={{marginLeft: '1rem'}}>Название</div>
+    </div>
     <div style={{margin: '4px', fontWeight: 'bold'}}>          
       {folders.map((t, i) => {
         return (
@@ -47,7 +84,7 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({folder, on
       })}
       {files.map((t) => {
         return (
-          <div key={t.etag}>{createFileControl(t)}</div>
+          <div key={t.etag}>{createFileControl(t, allSelected)}</div>
         )
       })}
     </div>

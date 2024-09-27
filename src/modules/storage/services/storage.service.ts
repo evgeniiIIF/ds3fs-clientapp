@@ -1,6 +1,7 @@
 import { ProxyBase } from "../../../api/proxyBase";
 import mc from "../../../share/mc";
 import { Observable } from "../../../share/hooks/observable";
+import { BucketFileInfo } from "../models/bucketObject.model";
 
 export enum UploadFileState {
   Prepare = "Prepare",
@@ -108,7 +109,28 @@ export class StorageService extends ProxyBase {
       && t.state !== UploadFileState.Error
       && t.state !== UploadFileState.Cancel
     ));
-  }  
+  }
+
+  async removeObjects(bucket: string, objects: string[]) {
+    await mc.removeObjects(bucket, objects);
+  }
+
+  async getFileInfo(bucketName: string, fileFullName: string): Promise<BucketFileInfo> {
+    const info = await mc.statObject(bucketName, fileFullName);
+    const tags = await mc.getObjectTagging(bucketName, fileFullName);
+
+    const result: BucketFileInfo = {
+      etag: info.etag,
+      lastModified: info.lastModified,
+      versionId: info.versionId,
+      fullName: fileFullName,
+      size: info.size,
+      tags: tags && tags.length ? tags : [],
+      metadata: info.metaData ? info.metaData : {}
+    }
+
+    return result;
+  }
 }
 
 export const storageService: StorageService = new StorageService();

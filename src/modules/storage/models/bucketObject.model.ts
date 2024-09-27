@@ -47,6 +47,17 @@ export class BucketFolderModel extends BucketObjectModel {
   public name!: string;    
 }
 
+export class BucketFileInfo {
+  public etag!: string;
+  public lastModified!: string;
+  public fullName!: string;
+  public size!: number;  
+  public versionId!: string;
+  public tags!: string[];
+  //ToDo: убрать any; (заменить на хрень из метаданных - объект с чемУгодно)
+  public metadata!: any;
+}
+
 function getFolderNameByPrefix(prefix: string) {
   const parts = prefix.substring(0, prefix.length - 1).split('/');
   const name = parts.length ? parts[parts.length - 1] : '';

@@ -126,8 +126,9 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
     }
   }
 
-  const deleteFiles = () => {
-    alert(selectedFiles.length);
+  const deleteFiles = async () => {
+    await storageService.removeObjects(bucketId, selectedFiles.map(t => `${selectedFolder?.prefix ?? ''}${t.name}`));
+    refresh();
   }
 
   const handleCloseCreateFolderDialog = (name: string) => {
@@ -149,12 +150,20 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
   }, [selectedFolder])
 
   const [selectedFiles, setSelectedFiles] = useState<BucketTreeFile[]>([]);
-  const handleSelectedFile = (file: BucketTreeFile) => {
-    const exist = selectedFiles.find(t => t.etag === file.etag);
-    if (exist) {
-      setSelectedFiles([...selectedFiles.filter(t => t.etag !== file.etag)]);
-    } else {
-      setSelectedFiles([...selectedFiles, file]);
+  const handleSelectedFile = (data: {file: BucketTreeFile, value: boolean}[]) => {
+    for (let i = 0; i < data.length; i++) {
+      const file = data[i].file;
+      const value = data[i].value;
+
+      setSelectedFiles((prev) => {
+        const exist = prev.find(t => t.etag === file.etag);
+        if (exist && !value) {
+          return [...prev.filter(t => t.etag !== file.etag)];
+        } else if (!exist && value) {
+          return [...prev, file];
+        }
+        return [...prev];
+      });
     }
   }
 
@@ -179,7 +188,12 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
           <FilesUploadButton style={{marginLeft: '8px'}} />
         </div>    
         <FoldersBreadcrumbsControl bucketTree={bucketTree} selectedFolder={selectedFolder} onFolderClick={handleFolderClick} />
-        <BucketObjectsControl onFileSelectionChanged={handleSelectedFile} folder={selectedFolder ? selectedFolder : bucketTree} onFolderClick={handleFolderClick}></BucketObjectsControl>
+        <BucketObjectsControl
+          bucketName={bucketId}
+          onFileSelectionChanged={handleSelectedFile}
+          folder={selectedFolder ? selectedFolder : bucketTree}
+          onFolderClick={handleFolderClick}
+        />
       </div>
     </div>
     <CreateFolderDialog isOpen={isOpenCreateFolderDialog} parent={getParentFolder()} onClose={handleCloseCreateFolderDialog}></CreateFolderDialog>
