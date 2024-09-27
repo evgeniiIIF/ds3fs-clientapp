@@ -18,16 +18,18 @@ export const FileListItem: FC<IFileListItemProps> = ({file, onClick, selectionCh
     setIsChecked(!isChecked);
     selectionChanged(!isChecked);
   }
-  const fileFormatIcon = (format: string) => {
-    switch(format) {
+  const getFileIcon = (format: string) => {
+    let formatTemplate = format;
+    if (format.indexOf('image/') === 0) {
+      formatTemplate = 'image/*'
+    };
+    switch(formatTemplate) {
       case 'audio/mpeg':
         return 'music'
-      case 'image/svg+xml':
-        return 'image'
+      case 'image/*':
+        return 'image';
       case 'application/pdf':
         return 'file-pdf'
-      case 'image/jpeg':
-        return 'image'
       default:
         return 'file';
     }
@@ -47,7 +49,7 @@ export const FileListItem: FC<IFileListItemProps> = ({file, onClick, selectionCh
   
   return (<div onClick={() => onClick()} className={`file-item-root ${className}`}>
     <MDBCheckbox checked={isChecked} onChange={handleSelectionClick} onClick={(e) => preventClick(e)} />
-    <MDBIcon className='explore-list-icon' icon={fileFormatIcon(file.format)} />
+    <MDBIcon className='explore-list-icon' icon={getFileIcon(file.format)} />
     {file.name}
   </div>)
 };
