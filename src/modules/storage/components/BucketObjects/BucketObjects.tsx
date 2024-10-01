@@ -43,26 +43,7 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
 
   const [selectedFiles, setSelectedFiles] = useState<BucketTreeFile[]>([]);
 
-  const loadBucketObjects = async (bucketId: string, prefix: string) => {
-    try {
-      if (loading.current) {
-        return;
-      }
-      loading.current = true;
-      const objects = await bucketObjectsLoaderService.listObjects2(bucketId, prefix, false, '');
-
-      const folders = objects.folders.map(t => createBucketTreeFolder(t as BucketFolderModel));
-      const files = objects.files.map(t => createBucketTreeFile(t as BucketFileModel));
-  
-      updateTreeWithObjects(folders, files);      
-    } catch (err) {
-      console.log("Error in list objects", err)
-    } finally {
-      loading.current = false;
-    }
-  };
-
-  const updateTreeWithObjects = (folders: BucketTreeFolder[], files: BucketTreeFile[]) => {
+  const updateTreeWithObjects = useCallback((folders: BucketTreeFolder[], files: BucketTreeFile[]) => {
     if (!selectedFolder) {
       setBucketTree((prev: BucketTree) => {
         const lBucketTree: BucketTree = {
@@ -79,7 +60,26 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
         return {...prev};
       });
     }
-  }
+  }, [selectedFolder]);
+
+  const loadBucketObjects = useCallback(async (bucketId: string, prefix: string) => {
+    try {
+      if (loading.current) {
+        return;
+      }
+      loading.current = true;
+      const objects = await bucketObjectsLoaderService.listObjects2(bucketId, prefix, false, '');
+
+      const folders = objects.folders.map(t => createBucketTreeFolder(t as BucketFolderModel));
+      const files = objects.files.map(t => createBucketTreeFile(t as BucketFileModel));
+  
+      updateTreeWithObjects(folders, files);      
+    } catch (err) {
+      console.log("Error in list objects", err)
+    } finally {
+      loading.current = false;
+    }
+  }, [updateTreeWithObjects]);
 
   const getBucketInnerPath = useCallback((bucketId: string): string[] => {
     const pathname = location.pathname;
@@ -94,7 +94,7 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
       // const innerPath = getBucketInnerPath(bucketId);      
       loadBucketObjects(bucketId, prefix);
     }
-  }, [bucketId, prefix, getBucketInnerPath]);
+  }, [bucketId, prefix, getBucketInnerPath, loadBucketObjects]);
   
   const refresh = async () => {    
     await loadBucketObjects(bucketId, prefix);    
