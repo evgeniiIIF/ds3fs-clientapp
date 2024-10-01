@@ -1,24 +1,23 @@
 import { MDBSpinner } from "mdb-react-ui-kit";
 import { useObservable } from "../../../../share/hooks/observable.hook";
-import { BucketFileInfo } from "../../models/bucketObject.model";
-import { objectsExplorerService } from "../../services/objectsExplorer.service";
+import { ExplorerFileContent, objectsExplorerService } from "../../services/objectsExplorer.service";
 import FileInfoControl from './FileInfoControl/FileInfoControl';
-import './SelectedFilePanel.scss'
 import { settingsService } from "../../../../share/services/settings.service";
+import './SelectedFilePanel.scss'
 
 const SelectedFilePanel = () => {
-  const selectedFile = useObservable<BucketFileInfo | undefined>(objectsExplorerService.selectedFile);
+  const file = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
   const fileIsLoading = useObservable<boolean>(objectsExplorerService.fileIsLoading);
 
   const clearInfo = () => {
-    objectsExplorerService.clearFileSelection();
+    objectsExplorerService.clearSingleFileSelection();
   }
 
-  const panelIsOpen = fileIsLoading || !!selectedFile;
+  const panelIsOpen = !!file;
 
   return (
     <div className={`mi-side-bar ${panelIsOpen ? 'bar-open' : ''}`}>
-      {selectedFile && <FileInfoControl onClose={clearInfo} fileInfo={selectedFile}></FileInfoControl>}
+      {file?.fileInfo && <FileInfoControl onClose={clearInfo} fileInfo={file.fileInfo}></FileInfoControl>}
       {fileIsLoading && <MDBSpinner color={settingsService.isLight ? 'dark' : 'light'}></MDBSpinner>}
     </div>
   )

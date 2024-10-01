@@ -2,9 +2,7 @@ import { FC, useEffect, useState } from 'react';
 import { MDBCheckbox, MDBIcon } from 'mdb-react-ui-kit';
 import { BucketTreeFile, BucketTreeFolder } from '../../models/bucketTree.model';
 import FileListItem from './FileListItem/FileListItem';
-import { storageService } from '../../services/storage.service';
 import './BucketObjectsControl.scss';
-import { objectsExplorerService } from '../../services/objectsExplorer.service';
 
 export interface IFileStateData {
   file: BucketTreeFile;
@@ -15,10 +13,17 @@ export interface IBucketObjectsControlProps {
   folder: BucketTreeFolder | null;
   onFolderClick(folder: BucketTreeFolder): void;
   onFileSelectionChanged(data: IFileStateData[]): void;
+  onSelectSingleFile(fileFullName: string): void;
+  singleSelectedFile: string;
 }
 
-export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({bucketName, folder, onFolderClick, onFileSelectionChanged}) => {  
-
+export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({  
+  folder,
+  onFolderClick,
+  onFileSelectionChanged,
+  onSelectSingleFile,
+  singleSelectedFile
+}) => {
   const folderClick = (folder: BucketTreeFolder) => {
     onFolderClick(folder);
   }
@@ -32,21 +37,22 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({bucketName
   }
 
   const handleFileClick = async (file: BucketTreeFile) => {    
-    objectsExplorerService.selectFile(bucketName, `${folder?.prefix ?? ''}${file.name}`);
+    onSelectSingleFile(`${folder?.prefix ?? ''}${file.name}`);
   }
 
   const handleFileSelectionChanged = (data: IFileStateData[]) => {
     onFileSelectionChanged(data);
   }
 
-  const createFileControl = (file: BucketTreeFile, isSelected: boolean | undefined = undefined) => {
+  const createFileControl = (file: BucketTreeFile, isChecked: boolean | undefined = undefined) => {
+    const isSingleSelectedFile = singleSelectedFile === file.prefix;
     return (
       <FileListItem 
-        className='explore-item'
+        className={`explore-item ${isSingleSelectedFile ? 'explore-item-selected' : ''}`}
         file={file}
         onClick={() => handleFileClick(file)}
         selectionChanged={(value: boolean) => handleFileSelectionChanged([{file, value}])}
-        isSelected={isSelected}
+        isSelected={isChecked}
       />
      )
   }

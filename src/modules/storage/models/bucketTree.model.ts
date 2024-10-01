@@ -11,9 +11,10 @@ export interface BucketTreeFolder {
 export interface BucketTree extends BucketTreeFolder {
 }
 
-export interface BucketTreeFile {
-  etag: string;
+export interface BucketTreeFile {  
   name: string;
+  prefix: string;
+  etag: string;
   size: number;
   format: string;
 }

@@ -41,7 +41,7 @@ const FileInfoControl: FC<IFileInfoControlProps> = ({fileInfo, onClose}) => {
           <div className="mi-side-bar__group__row">
             <span className="mi-side-bar__group__row__name">Теги</span>
             {tagsKeys.map((t) =>
-              <span className="mi-side-bar__group__row__value value-tag">{t}: {tags[t]}</span>
+              <span key={t} className="mi-side-bar__group__row__value value-tag">{t}: {tags[t]}</span>
             )}
           </div>
         }

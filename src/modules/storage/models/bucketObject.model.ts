@@ -1,3 +1,5 @@
+import { getFileNameByPrefix } from "../../../share/helpers/fileNames.helper";
+
 export enum BucketObjectType {
   Folder = 0,
   File = 1
@@ -39,6 +41,7 @@ export class BucketFileModel extends BucketObjectModel {
 
   public etag!: string;
   public name!: string;
+  public prefix!: string;
   public size!: number;
   public format!: string;
 }
@@ -67,12 +70,6 @@ export class BucketFileInfo {
 
 function getFolderNameByPrefix(prefix: string) {
   const parts = prefix.substring(0, prefix.length - 1).split('/');
-  const name = parts.length ? parts[parts.length - 1] : '';
-  return name;
-}
-
-function getFileNameByPrefix(prefix: string) {
-  const parts = prefix.split('/');
   const name = parts.length ? parts[parts.length - 1] : '';
   return name;
 }

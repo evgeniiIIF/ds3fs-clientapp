@@ -12,3 +12,15 @@
 .folder-item-root:hover {
   text-decoration: underline;
 }
+
+.explore-item {
+  cursor: pointer;
+}
+
+.explore-item:hover {
+  background-color: #ccc;
+}
+
+.explore-item-selected {
+  background-color: bisque;
+}

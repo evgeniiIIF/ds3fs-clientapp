@@ -6,10 +6,11 @@ import { MDBIcon } from 'mdb-react-ui-kit';
 export interface IFoldersBreadcrumbsControlProps {
   bucketTree: BucketTree;
   selectedFolder: BucketTreeFolder | null;
+  selectedFileName: string;
   onFolderClick(folder: BucketTreeFolder | null): void;  
 }
 
-const FoldersBreadcrumbsControl: FC<IFoldersBreadcrumbsControlProps> = ({bucketTree, selectedFolder, onFolderClick}) => {
+const FoldersBreadcrumbsControl: FC<IFoldersBreadcrumbsControlProps> = ({bucketTree, selectedFolder, onFolderClick, selectedFileName}) => {
 
   const [folders, setFolders] = useState<BucketTreeFolder[]>([]);
   const folderClick = (folder: BucketTreeFolder) => {
@@ -47,6 +48,10 @@ const FoldersBreadcrumbsControl: FC<IFoldersBreadcrumbsControlProps> = ({bucketT
       </div>)
       })
     }
+    {selectedFileName && <>
+      <div className='breadcrumb-folders-separator'>/</div>
+      <div className='breadcrumb-folders-file-item' style={{color: '#CCC'}}>{selectedFileName}</div>
+    </>}
   </div>
 };
 
