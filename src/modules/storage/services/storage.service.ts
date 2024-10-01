@@ -7,7 +7,7 @@ export class StorageService extends ProxyBase {
     const response = await fetch(this.createUrl(`objects/listObjects/${bucketId}?prefix=${prefix}`), options);
     const data = await response.json();
     return data;
-  }  
+  }
 
   async removeObjects(bucketId: string, objects: string[]) {
     const options: RequestInit = this.createRequestOptions('POST');

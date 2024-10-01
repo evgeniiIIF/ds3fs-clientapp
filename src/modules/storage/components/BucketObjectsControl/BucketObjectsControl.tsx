@@ -4,6 +4,7 @@ import { BucketTreeFile, BucketTreeFolder } from '../../models/bucketTree.model'
 import FileListItem from './FileListItem/FileListItem';
 import { storageService } from '../../services/storage.service';
 import './BucketObjectsControl.scss';
+import { objectsExplorerService } from '../../services/objectsExplorer.service';
 
 export interface IFileStateData {
   file: BucketTreeFile;
@@ -30,9 +31,8 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({bucketName
     </div>
   }
 
-  const handleFileClick = async (file: BucketTreeFile) => {
-    const item = await storageService.getFileInfo(bucketName, `${folder?.prefix ?? ''}${file.name}`);
-    console.log(item);
+  const handleFileClick = async (file: BucketTreeFile) => {    
+    objectsExplorerService.selectFile(bucketName, `${folder?.prefix ?? ''}${file.name}`);
   }
 
   const handleFileSelectionChanged = (data: IFileStateData[]) => {

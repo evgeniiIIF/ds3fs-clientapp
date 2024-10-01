@@ -10,8 +10,10 @@ import BucketObjectsTreeControl from '../BucketObjectsTreeControl/BucketObjectsT
 import { storageService } from '../../services/storage.service';
 import { FilesUploadButton } from '../FilesUploadButton/FilesUploadButton';
 import CreateFolderDialog from '../Dialogs/CreateFolderDialog/CreateFolderDialog';
+import SelectedFilePanel from "../SelectedFilePanel/SelectedFilePanel";
 import { uploadFileService } from '../../services/uploadFile.service';
 import './BucketObjects.scss';
+import { objectsExplorerService } from '../../services/objectsExplorer.service';
 
 export interface IBucketObjectsProps {}
 
@@ -101,6 +103,7 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
 
   const handleFolderClick = (folder: BucketTreeFolder | null) => {
     setSelectedFolder(folder);
+    objectsExplorerService.clearFileSelection();
     setPrefix(folder?.prefix ?? '');
   }
 
@@ -182,7 +185,7 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
   const [isOpenCreateFolderDialog, setIsOpenCreateFolderDialog] = useState(false)
   
   return <>
-    <div style={{display: 'flex', flexDirection: 'row'}}>
+    <div className="mi-bucket__page" style={{display: 'flex', flexDirection: 'row'}}>
       <div>
         <BucketObjectsTreeControl treeCaption={bucketId ?? ''} bucketTree={bucketTree} selectedFolder={selectedFolder} onFolderClick={handleFolderClick}></BucketObjectsTreeControl>
       </div>
@@ -203,6 +206,7 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
           onFolderClick={handleFolderClick}
         />
       </div>
+      <SelectedFilePanel></SelectedFilePanel>
     </div>
     <CreateFolderDialog isOpen={isOpenCreateFolderDialog} parent={getParentFolder()} onClose={handleCloseCreateFolderDialog}></CreateFolderDialog>
   </>;

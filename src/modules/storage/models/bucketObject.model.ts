@@ -55,14 +55,14 @@ export class BucketFolderModel extends BucketObjectModel {
 }
 
 export class BucketFileInfo {
+  public name!: string;
   public etag!: string;
   public lastModified!: string;
   public fullName!: string;
   public size!: number;  
   public versionId!: string;
-  public tags!: string[];
-  //ToDo: убрать any; (заменить на хрень из метаданных - объект с чемУгодно)
-  public metadata!: any;
+  public tags!: Record<string, string>;
+  public metadata!: Record<string, string>;
 }
 
 function getFolderNameByPrefix(prefix: string) {
