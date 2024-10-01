@@ -65,7 +65,7 @@ export class UploadFileService {
     fileReader.onload = async function (event: ProgressEvent<FileReader>) {
       if (event.target && event.target.readyState === FileReader.DONE) {
         uploadFile.state = UploadFileState.Progress;
-        changeUploadFile(uploadFile);
+        changeUploadFile(uploadFile);        
 
         await uploadFileProxyService.uploadFile(
           bucketName,

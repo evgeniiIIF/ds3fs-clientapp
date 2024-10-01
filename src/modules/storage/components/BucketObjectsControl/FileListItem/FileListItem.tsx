@@ -48,7 +48,7 @@ export const FileListItem: FC<IFileListItemProps> = ({file, onClick, selectionCh
     setIsChecked(isSelected);
   }, [isSelected]);
   
-  return (<div onClick={() => onClick()} className={`file-item-root ${className}`}>
+  return (<div onClick={onClick} className={`file-item-root ${className}`}>
     <MDBCheckbox checked={isChecked} onChange={handleSelectionClick} onClick={(e) => preventClick(e)} />
     <MDBIcon className='explore-list-icon' icon={getFileIcon(file.format)} />
     {file.name}

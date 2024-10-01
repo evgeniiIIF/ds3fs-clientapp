@@ -1,0 +1,50 @@
+.mi-side-bar{
+  position: absolute;
+  right: 0;
+  top: 0;
+  max-width: 300px;
+  padding: 10px;
+  border: 1px solid gray;
+  overflow: hidden;
+  width: 0;
+  transition: linear width 0.3s;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  &.bar-open{
+    width: 300px;
+  }
+  &__clear-btn{
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 25px;
+    height: 25px;
+    background-color: antiquewhite;
+  }
+  &__group{
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    &__row{
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      flex-wrap: nowrap;
+      &__name{ 
+        font-size: 1rem;
+      }
+      &__value{ 
+        font-size: 0.9rem;
+        font-weight: bold;
+      }
+    }
+  }
+}
