@@ -31,7 +31,7 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({bucketName
   }
 
   const handleFileClick = async (file: BucketTreeFile) => {
-    const item = await storageService.getFileInfo(bucketName, `${folder?.prefix ?? ''}${file.name}`)
+    const item = await storageService.getFileInfo(bucketName, `${folder?.prefix ?? ''}${file.name}`);
     console.log(item);
   }
 
@@ -84,7 +84,7 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({bucketName
       })}
       {files.map((t) => {
         return (
-          <div key={t.etag}>{createFileControl(t, allSelected)}</div>
+          <div key={t.etag + t.name}>{createFileControl(t, allSelected)}</div>
         )
       })}
     </div>

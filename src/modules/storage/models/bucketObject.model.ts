@@ -22,6 +22,11 @@ export abstract class BucketObjectModel {
   }
 }
 
+export class BucketContainer {
+  public folders!: any[];
+  public files!: any[];
+}
+
 export class BucketFileModel extends BucketObjectModel {
   constructor(etag: string, name: string, size: number, format: string) {
     super();

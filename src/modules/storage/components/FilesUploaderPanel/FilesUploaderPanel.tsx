@@ -1,8 +1,9 @@
 import { FC } from 'react';
-import { UploadFile, storageService } from '../../services/storage.service';
 import { MDBIcon } from 'mdb-react-ui-kit';
 import './FilesUploaderPanel.css';
 import UploadFileInfo from './UploadFileInfo/UploadFileInfo';
+import { UploadFile } from '../../models/uploadFile';
+import { uploadFileService } from '../../services/uploadFile.service';
 
 export interface IFilesUploaderPanelProps {  
   uploads: UploadFile[];
@@ -10,14 +11,14 @@ export interface IFilesUploaderPanelProps {
 
 const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({uploads}) => {
   const handleCloseClick = () => {
-    storageService.setUploadingPanelState(false);
+    uploadFileService.setUploadingPanelState(false);
   }
 
   const handleClean = (uploadFile: UploadFile | null = null) => {
     if (uploadFile) {
-      storageService.removeUpload(uploadFile);
+      uploadFileService.removeUpload(uploadFile);
     } else {
-      storageService.removeFinished();
+      uploadFileService.removeFinished();
     }
   }
 

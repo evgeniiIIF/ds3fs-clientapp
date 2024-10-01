@@ -19,6 +19,7 @@ export const FileListItem: FC<IFileListItemProps> = ({file, onClick, selectionCh
     selectionChanged(!isChecked);
   }
   const getFileIcon = (format: string) => {
+    format = format ?? '';
     let formatTemplate = format;
     if (format.indexOf('image/') === 0) {
       formatTemplate = 'image/*'

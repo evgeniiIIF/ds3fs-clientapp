@@ -1,7 +1,8 @@
 import { FC, useEffect, useState } from 'react';
 import { MDBIcon, MDBSpinner } from 'mdb-react-ui-kit';
 import { useObservable } from '../../../../share/hooks/observable.hook';
-import { UploadFile, UploadFileState, storageService } from '../../services/storage.service';
+import { uploadFileService } from '../../services/uploadFile.service';
+import { UploadFile, UploadFileState } from '../../models/uploadFile';
 import './FilesUploadButton.css';
 
 export interface IFilesUploadButtonProps {
@@ -14,7 +15,7 @@ interface UploadStates {
 }
 
 export const FilesUploadButton: FC<IFilesUploadButtonProps> = ({style}) => {    
-  const uploads = useObservable<UploadFile[]>(storageService.uploads);  
+  const uploads = useObservable<UploadFile[]>(uploadFileService.uploads);  
   const [uploadStates, setUploadStates] = useState<UploadStates>({hasActive: false, hasErrors: false});
   
   useEffect(() => {
@@ -24,9 +25,9 @@ export const FilesUploadButton: FC<IFilesUploadButtonProps> = ({style}) => {
     });    
   }, [uploads]);  
     
-  const showUploadingPanel = useObservable<boolean>(storageService.showUploadingPanel);
+  const showUploadingPanel = useObservable<boolean>(uploadFileService.showUploadingPanel);
   const handleClick = () => {
-    storageService.setUploadingPanelState(!showUploadingPanel);
+    uploadFileService.setUploadingPanelState(!showUploadingPanel);
   }
 
   return (

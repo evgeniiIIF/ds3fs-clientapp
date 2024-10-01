@@ -3,14 +3,15 @@ import { useLocation, useParams } from 'react-router';
 import BucketObjectsControl from '../BucketObjectsControl/BucketObjectsControl';
 import { bucketObjectsLoaderService } from '../../services/bucketObjectsLoader.service';
 import { MDBBtn } from 'mdb-react-ui-kit';
-import { BucketFileModel, BucketFolderModel, BucketObjectModel, BucketObjectType } from '../../models/bucketObject.model';
+import { BucketContainer, BucketFileModel, BucketFolderModel } from '../../models/bucketObject.model';
 import FoldersBreadcrumbsControl from '../FoldersBreadcrumbsControl/FoldersBreadcrumbsControl';
 import { BucketTree, BucketTreeFile, BucketTreeFolder, createBucketTreeFile, createBucketTreeFolder, mergeFolders } from '../../models/bucketTree.model';
 import BucketObjectsTreeControl from '../BucketObjectsTreeControl/BucketObjectsTreeControl';
 import { storageService } from '../../services/storage.service';
-import './BucketObjects.scss';
 import { FilesUploadButton } from '../FilesUploadButton/FilesUploadButton';
 import CreateFolderDialog from '../Dialogs/CreateFolderDialog/CreateFolderDialog';
+import { uploadFileService } from '../../services/uploadFile.service';
+import './BucketObjects.scss';
 
 export interface IBucketObjectsProps {}
 
@@ -30,15 +31,22 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
   const [bucketTree, setBucketTree] = useState<BucketTree>(initTree());
   const [selectedFolder, setSelectedFolder] = useState<BucketTreeFolder | null>(null);
 
-  const [objects, setObjects] = useState<BucketObjectModel[] | null>([]);
+  const [objects, setObjects] = useState<BucketContainer | null>(null);
   const [prefix, setPrefix] = useState<string>("");
   const loading = useRef<boolean>(false);
 
   const loadBucketObjects = async (bucketId: string, prefix: string) => {
     try {
-      bucketObjectsLoaderService.listObjects(bucketId, prefix, false, '', setObjects, loading);
+      if (loading.current) {
+        return;
+      }
+      loading.current = true;
+      const objects = await bucketObjectsLoaderService.listObjects2(bucketId, prefix, false, '');
+      setObjects(objects);
     } catch (err) {
       console.log("Error in list objects", err)
+    } finally {
+      loading.current = false;
     }
   };
 
@@ -66,8 +74,8 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
       return;
     }
 
-    const folders = objects.filter(t => t.type === BucketObjectType.Folder).map(t => createBucketTreeFolder(t as BucketFolderModel));
-    const files = objects.filter(t => t.type === BucketObjectType.File).map(t => createBucketTreeFile(t as BucketFileModel));
+    const folders = objects.folders.map(t => createBucketTreeFolder(t as BucketFolderModel));
+    const files = objects.files.map(t => createBucketTreeFile(t as BucketFileModel));
 
     updateTreeWithObjects(folders, files);
   }, [objects]);
@@ -112,11 +120,11 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
         return;
       }
 
-      storageService.setUploadingPanelState(true);
+      uploadFileService.setUploadingPanelState(true);
 
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        storageService.uploadFile(bucketId,
+        uploadFileService.uploadFile(bucketId,
           selectedFolder?.prefix ?? '',
           file,
           () => { refresh(); },

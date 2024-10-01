@@ -1,6 +1,6 @@
 import { FC, useEffect, useState } from 'react';
-import { UploadFile, UploadFileState } from '../../../services/storage.service';
 import { MDBIcon, MDBProgress, MDBProgressBar } from 'mdb-react-ui-kit';
+import { UploadFile, UploadFileState } from '../../../models/uploadFile';
 import './UploadFileInfo.css';
 
 export interface IUploadFileInfoProps {  
@@ -43,12 +43,9 @@ const UploadFileInfo: FC<IUploadFileInfoProps> = ({uploadFile, onClean}) => {
       case UploadFileState.Success:
       case UploadFileState.Cancel:
         value = 100
-        break;
-      case UploadFileState.Progress:
-        value = 30
-        break;        
+        break;      
       default:
-        value = 0;
+        value = uploadFile.percents;
     }
     setProgress(value);
   }, [uploadFile]);  
@@ -64,6 +61,7 @@ const UploadFileInfo: FC<IUploadFileInfoProps> = ({uploadFile, onClean}) => {
       </div>
       <div>
         <div>Статус: {uploadFile.state}</div>
+        {uploadFile?.error && <div style={{fontSize: '12px', color: 'red'}}>{uploadFile.error}</div>}
         <MDBProgress>
           <MDBProgressBar bgColor={color} width={progress} />
         </MDBProgress>

@@ -40,7 +40,7 @@ const CreateFolderDialogCore: FC<ICreateFolderDialogProps> = ({parent, onClose})
 
   return (
     <>
-      <MDBModal show={true} onClose={() => close()} tabIndex='-1' setShow={setShow}>
+      <MDBModal open={true} onClose={() => close()} tabIndex='-1' setShow={setShow}>
         <MDBModalDialog centered={true}>
           <MDBModalContent>
             <MDBModalHeader>
