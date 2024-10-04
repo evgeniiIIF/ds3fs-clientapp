@@ -6,6 +6,7 @@ export abstract class ProxyBase {
       method: method,
       headers: {
         'Content-Type': 'application/json',
+        'X-DS3FS-AUTH': this.createSecretKeysAuthHeader()
       }
     };
     return options;
@@ -16,5 +17,9 @@ export abstract class ProxyBase {
       url = `/${url}`
     }
     return `${BASE_URL}${url}`;
+  }
+
+  private createSecretKeysAuthHeader(): string {
+    return `${process.env.REACT_APP_MINIO_ACCESS_KEY},${process.env.REACT_APP_MINIO_SECRET_KEY}`;
   }
 }
