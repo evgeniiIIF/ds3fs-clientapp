@@ -46,7 +46,8 @@
   },
   "devDependencies": {
     "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
-    "http-proxy-middleware": "^3.0.0"
+    "http-proxy-middleware": "^3.0.0",
+    "@types/wicg-file-system-access": "^2023.10.5"
   },
   "browser": {
     "timers": false

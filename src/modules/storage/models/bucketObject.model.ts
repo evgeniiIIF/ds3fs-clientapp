@@ -58,6 +58,7 @@ export class BucketFolderModel extends BucketObjectModel {
 }
 
 export class BucketFileInfo {
+  public bucket!: string;
   public name!: string;
   public etag!: string;
   public lastModified!: string;

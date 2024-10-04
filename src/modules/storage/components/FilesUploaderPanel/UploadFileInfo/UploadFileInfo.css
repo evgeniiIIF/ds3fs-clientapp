@@ -10,6 +10,9 @@
   line-height: 1.1rem;
   font-weight: 500;
   margin: 5px 0;
+  text-overflow: ellipsis;
+  /* white-space: nowrap; */
+  overflow: hidden;
 }
 
 .upload-panel-clean {

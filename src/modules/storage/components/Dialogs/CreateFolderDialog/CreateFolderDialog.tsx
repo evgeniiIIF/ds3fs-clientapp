@@ -1,4 +1,4 @@
-import { FC, useCallback, useEffect, useState } from 'react';
+import { FC, useCallback, useState } from 'react';
 import {
   MDBBtn,
   MDBInput,
@@ -19,18 +19,11 @@ export interface ICreateFolderDialogProps {
 }
 
 const CreateFolderDialogCore: FC<ICreateFolderDialogProps> = ({parent, onClose}) => {
-  const [show, setShow] = useState<boolean>(true);
   const [folderName, setFolderName] = useState<string>('');
 
   const close = useCallback(() => {
     onClose("");
   }, [onClose]);
-  
-  useEffect(() => {
-    if (!show) {
-      close();
-    }   
-  }, [show, close]);
 
   const create = () => {
     if (folderName) {
@@ -40,7 +33,7 @@ const CreateFolderDialogCore: FC<ICreateFolderDialogProps> = ({parent, onClose})
 
   return (
     <>
-      <MDBModal open={true} onClose={() => close()} tabIndex='-1' setShow={setShow}>
+      <MDBModal open={true} onClose={() => close()} tabIndex='-1'>
         <MDBModalDialog centered={true}>
           <MDBModalContent>
             <MDBModalHeader>

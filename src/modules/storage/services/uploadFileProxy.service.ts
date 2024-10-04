@@ -29,9 +29,13 @@ export class UploadFileProxyService extends ProxyBase {
               uploadingFunc(uploadFile, value);
             }
           });
-          xhr.addEventListener("loadend", () => {
-            const result: PutObjectResponseModel = JSON.parse(xhr.responseText);
-            resolve(result);
+          xhr.addEventListener("loadend", (event) => {
+            if (xhr.responseText && xhr.status === 200) {
+              const result: PutObjectResponseModel = JSON.parse(xhr.responseText);
+              resolve(result);
+            } else {
+              resolve({ isSuccess: false });
+            }
           });
           xhr.open("PUT", this.createUrl(`objects/putObject/${bucketId}?name=${objectKey}`), true);
           xhr.send(fdata);

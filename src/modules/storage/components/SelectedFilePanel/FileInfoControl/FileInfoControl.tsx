@@ -1,5 +1,6 @@
 import { FC } from "react";
 import { BucketFileInfo } from "../../../models/bucketObject.model";
+import FileActionsControl from "../FileActionsPanel/FileActionsControl";
 
 export interface IFileInfoControlProps {
   fileInfo: BucketFileInfo;
@@ -19,6 +20,9 @@ const FileInfoControl: FC<IFileInfoControlProps> = ({fileInfo, onClose}) => {
     <>
       <h3>{fileInfo.name}</h3>
       <button onClick={hanldeClose} className="mi-side-bar__clear-btn">X</button>
+
+      <FileActionsControl fileInfo={fileInfo}></FileActionsControl>
+
       <div className="mi-side-bar__group">
         <h4>Данные о файле</h4>
         <div className="mi-side-bar__group__row">

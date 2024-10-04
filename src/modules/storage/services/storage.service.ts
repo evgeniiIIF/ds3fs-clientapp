@@ -15,10 +15,17 @@ export class StorageService extends ProxyBase {
     await fetch(this.createUrl(`objects/removeObjects/${bucketId}`), options);
   }
 
-  async getFileInfo(bucketId: string, fileFullName: string): Promise<BucketFileInfo> {
+  async getFileInfo(bucket: string, fileFullName: string): Promise<BucketFileInfo> {
     const options: RequestInit = this.createRequestOptions();
-    const response = await fetch(this.createUrl(`objects/fileInfo/${bucketId}?name=${fileFullName}`), options);
-    return await response.json();
+    const response = await fetch(this.createUrl(`objects/fileInfo/${bucket}?name=${fileFullName}`), options);
+    const file: BucketFileInfo = await response.json();
+    file.bucket = bucket;
+    return file;
+  }
+
+  async downloadFile(bucketId: string, fileFullName: string) {
+    const options: RequestInit = this.createRequestOptions();
+    return await fetch(this.createUrl(`objects/download/${bucketId}?name=${fileFullName}`), options);    
   }
 }
 
