@@ -4,17 +4,22 @@ import { Outlet } from 'react-router-dom';
 import './Layout.scss';
 import { MDBBtn } from 'mdb-react-ui-kit';
 import ThemeSwitcher from './components/ThemeSwitcher/ThemeSwitcher';
+import { keyCloakService } from '../auth/keyCloak.service';
 
 interface LayoutProps {}
 
 export const Layout: FC<LayoutProps> = () => {
+  const logout = async () => {
+    await keyCloakService.logout();    
+  }
+
   return (
     <>
       <header className='header'>
         <Link to='/'>Главная страница</Link>
         <div className='spacer'></div>
         <ThemeSwitcher></ThemeSwitcher>
-        <MDBBtn>Выход</MDBBtn>
+        <MDBBtn onClick={() => logout()}>Выход</MDBBtn>
       </header>
       <main className='main'>
         <Outlet />

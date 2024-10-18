@@ -46,7 +46,7 @@ export class UploadFileService {
       changeUploadFile(uploadFile);
       if (successFunc) {
         successFunc();
-      }      
+      }
     };
 
     const errorFunction = (uploadFile: UploadFile) => {

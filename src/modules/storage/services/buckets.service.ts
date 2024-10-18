@@ -3,8 +3,19 @@ import { ProxyBase } from "../../../api/proxyBase";
 export class BucketsService extends ProxyBase {
   async getBuckets(): Promise<string[]> {
     const options: RequestInit = this.createRequestOptions();
-    const response = await fetch(this.createUrl('buckets'), options);
-    const data: {name: string}[] = await response.json();
+    const response = await fetch(this.createUrl('buckets'), options)
+    .then((response) => {
+      return this.getResponseData<{name: string}[]>(response);
+    })
+    .catch(() => {
+      return this.getErrorResult<{name: string}[]>('error');
+    });
+
+    if (!response.success) {
+      alert(response.message);
+    }
+
+    const data = response.success && response.data ? response.data : [];
     return data.map(t => t.name);
   }
 }

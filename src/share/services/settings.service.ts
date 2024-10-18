@@ -1,4 +1,5 @@
 import { AuthData } from "../../auth/model/authData";
+import { KeyCloakData } from "../../auth/model/keyCloakData";
 
 const themeLocalStorageKey = 'theme';
 
@@ -38,11 +39,18 @@ export class SettingsService {
 
   public setAuthData(authData: AuthData) {
     this._authData = authData;
+    this._keyCloakData = authData.keycloak;
   }
 
   private _authData: AuthData | null = null;
   public get authData(): AuthData | null {
     return this._authData;
+  }
+
+  public _keyCloakData?: KeyCloakData | undefined;
+
+  public get keyCloakData(): KeyCloakData | undefined {
+    return this._keyCloakData;
   }
 }
 

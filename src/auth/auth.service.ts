@@ -7,9 +7,19 @@ export class AuthService extends ProxyBase {
       setTimeout(() => {
         resolve({        
           accessKey: "C3HVHGBXznYRsB8F",
-          secretKey: "M4yA6HehyajQGWtYk4tD7t76DIfNhGTq"        
+          secretKey: "M4yA6HehyajQGWtYk4tD7t76DIfNhGTq",
+          // keycloak: {
+          //   url: 'http://localhost:8087/',
+          //   realm: 'master',
+          //   clientId: 'djem'            
+          // }
+          keycloak: {
+            url: 'http://djemsolutions.com:11752/',
+            realm: 'Djems',
+            clientId: 'minio-client'            
+          }          
         });
-      }, 1000);
+      }, 500);
     })
     return promise;
   }
