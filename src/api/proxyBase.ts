@@ -1,11 +1,10 @@
 import { keyCloakService } from "../auth/keyCloak.service";
+import { Buffer } from 'buffer';
 
 const BASE_URL = '/api/';
 export abstract class ProxyBase {
   protected createRequestOptions(method: string = 'GET') {    
     let headers = {};
-
-    console.log(process.env);
 
     if (process.env.REACT_APP_AUTH === 'keys') {
       headers = {
@@ -54,8 +53,24 @@ export abstract class ProxyBase {
   }
 
   private createSecretKeysAuthHeader(): string {
-    return `${process.env.REACT_APP_MINIO_ACCESS_KEY},${process.env.REACT_APP_MINIO_SECRET_KEY}`;
-  }  
+    return Buffer.from(JSON.stringify({
+      accessKey: process.env.REACT_APP_MINIO_ACCESS_KEY,
+      secretKey: process.env.REACT_APP_MINIO_SECRET_KEY
+    })).toString('base64');
+    //return `${process.env.REACT_APP_MINIO_ACCESS_KEY},${process.env.REACT_APP_MINIO_SECRET_KEY}`;
+  }
+
+  public getHeader(): { header: string, value: string } {
+    if (process.env.REACT_APP_AUTH === 'keys') {
+      return {        
+        header: 'X-DS3FS-AUTH', value: this.createSecretKeysAuthHeader()
+      }
+    } else {
+      return {        
+        header: 'Authorization', value: `Bearer ${keyCloakService.token}`,
+      }
+    }    
+  }
 }
 
 export interface ResponseResult<T> {

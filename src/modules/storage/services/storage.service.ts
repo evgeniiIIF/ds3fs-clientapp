@@ -1,4 +1,5 @@
 import { ProxyBase } from "../../../api/proxyBase";
+import { keyCloakService } from "../../../auth/keyCloak.service";
 import { BucketContainer, BucketFileInfo } from "../models/bucketObject.model";
 
 export class StorageService extends ProxyBase {
@@ -9,6 +10,14 @@ export class StorageService extends ProxyBase {
     return data;
   }
 
+  private async _removeObjects(bucketId: string, objects: string[]) {
+    keyCloakService.checkAuth();
+    
+    const options: RequestInit = this.createRequestOptions('POST');
+    options.body = JSON.stringify({objects});
+    await fetch(this.createUrl(`objects/removeObjects/${bucketId}`), options);
+  }
+
   async removeObjects(bucketId: string, objects: string[]) {
     const options: RequestInit = this.createRequestOptions('POST');
     options.body = JSON.stringify({objects});
@@ -16,6 +25,8 @@ export class StorageService extends ProxyBase {
   }
 
   async getFileInfo(bucket: string, fileFullName: string): Promise<BucketFileInfo> {
+    await keyCloakService.checkAuth();
+
     const options: RequestInit = this.createRequestOptions();
     const response = await fetch(this.createUrl(`objects/fileInfo/${bucket}?name=${fileFullName}`), options);
     const file: BucketFileInfo = await response.json();

@@ -81,7 +81,33 @@ class KeyCloakService {
       // });
     }
 
+    if (this.authenticated()) {
+      this.checkTokenUpdate();
+    }
+
     return this.authenticated();
+  }
+
+  private updateTokenInterval?: NodeJS.Timeout;
+  
+  private checkTokenUpdate() {
+    if (this.updateTokenInterval) {
+      clearInterval(this.updateTokenInterval);
+    }
+
+    this.updateTokenInterval = setInterval(() => {
+      try {
+        this.keycloak.updateToken();
+      } catch (e) {
+        //alert(e);
+      }
+    }, 1000 * 60 * 1);
+  }
+
+  public async checkAuth() {
+    if (this.keycloak.isTokenExpired()) {      
+      await this.keycloak.login();
+    }
   }
 }
 

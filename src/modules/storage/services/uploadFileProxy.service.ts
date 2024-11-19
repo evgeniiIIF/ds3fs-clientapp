@@ -38,6 +38,9 @@ export class UploadFileProxyService extends ProxyBase {
             }
           });
           xhr.open("PUT", this.createUrl(`objects/putObject/${bucketId}?name=${objectKey}`), true);
+
+          const authHeader =  this.getHeader();
+          xhr.setRequestHeader(authHeader.header, authHeader.value );
           xhr.send(fdata);
         });
 
