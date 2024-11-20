@@ -11,7 +11,6 @@ export class UploadFileProxyService extends ProxyBase {
   async uploadFile(
     bucketId: string,
     objectKey: string,
-    file: File,    
     uploadFile: UploadFile,    
     successFunc: (uploadFile: UploadFile) => void,
     errorFunc: (uploadFile: UploadFile) => void,
@@ -19,7 +18,7 @@ export class UploadFileProxyService extends ProxyBase {
     ) {
       try {
         var fdata = new FormData();
-        fdata.append("file", file);
+        fdata.append("file", uploadFile.file);
 
         const xhr = new XMLHttpRequest();
         const result = await new Promise<PutObjectResponseModel>((resolve) => {

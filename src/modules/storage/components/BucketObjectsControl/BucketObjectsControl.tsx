@@ -91,9 +91,9 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
           <div key={t.prefix + i}>{createFolderControl(t)}</div>          
         )
       })}
-      {files.map((t) => {
+      {files.map((t, i) => {
         return (
-          <div style={{display: 'flex', flexDirection: 'row'}}>
+          <div style={{display: 'flex', flexDirection: 'row'}} key={t.prefix + i}>
             <div key={t.etag + t.name} style={{flex: 1, marginRight: '1rem'}}>{createFileControl(t, allSelected)}</div>            
             <div style={{width: '150px'}}>{getDateDisplayFormat(t.lastModifiedDateTime)}</div>
             <div style={{width: '150px'}}>{getFileSizeDisplayFormat(t.size)}</div>

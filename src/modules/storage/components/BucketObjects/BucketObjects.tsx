@@ -119,23 +119,30 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
 
   const uploadFiles = () => {
     if (uploadRef.current) {
-      const files = uploadRef.current.files ?? [];
+      const selectedFiles = uploadRef.current.files ?? [];
 
-      if (files.length === 0) {
+      const files: File[] = [];
+      for (let i = 0; i < selectedFiles.length; i++) {
+        files.push(selectedFiles[i]);
+      }
+
+      if (!files.length) {
         return;
       }
 
       uploadFileService.setUploadingPanelState(true);
 
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        uploadFileService.uploadFile(bucketId,
-          selectedFolder?.prefix ?? '',
-          file,
-          () => { refresh(); },
-          () => { }
-        );
-      }
+      uploadFileService.uploadFiles(bucketId,
+        selectedFolder?.prefix ?? '',
+        files,
+        (prefix: string, fileName: string) => {
+          // ToDo: сделать не после каждого файла.
+          refresh();
+        },
+        () => {
+          refresh();
+        }
+      );
     }
   }
 

@@ -6,6 +6,9 @@ export class UploadFileService {
   public readonly uploads = new Observable<UploadFile[]>([]);
   public showUploadingPanel = new Observable<boolean>(false);
 
+  private checkUploadFilesQueueInterval?: NodeJS.Timeout | undefined;
+  private readonly maxUploads: number = 3;
+
   setUploadingPanelState(value: boolean) {
     this.showUploadingPanel.set(value);
   }
@@ -23,24 +26,95 @@ export class UploadFileService {
     }
   }
 
-  uploadFile(bucketName: string, prefix: string, fileToUpload: File, successFunc: () => void, errorFunc: () => void) {
-    const fileName = fileToUpload.name;
-    const objectKey = prefix ? `${prefix}${fileName}` : fileName;
+  private uploadQueueFiles(
+    bucketId: string,
+    prefix: string,
+    fileUploadedFunc: (prefix: string, fileName: string) => void
+  ): boolean {
+    const uploads = this.uploads.get();
 
-    const uploadFile: UploadFile = {
-      id: objectKey + (new Date()).getTime(),
-      name: fileName,
-      objectKey: objectKey,
-      state: UploadFileState.Prepare,
-      percents: 0
+    const waitUploads = uploads.filter(t => t.state === UploadFileState.Prepare || t.state === UploadFileState.Progress);
+    if (waitUploads.length === 0) {
+      return false;
     }
 
-    this.addUpload(uploadFile);    
+    const actualUploads = uploads.filter(t => t.state === UploadFileState.Progress);    
+
+    const availableSlots = this.maxUploads - actualUploads.length;
+    if (availableSlots > 0) {
+      const queueUploads = uploads.filter(t => t.state === UploadFileState.Prepare);
+
+      for (let i = 0; i < Math.min(queueUploads.length, availableSlots); i++) {
+        const file = queueUploads[i];
+        this.uploadFile(bucketId,
+          prefix ?? '',
+          file,
+          () => { 
+            // success 
+            fileUploadedFunc(file.id, file.name)
+          },
+          () => {
+            // error
+          }
+        );
+      }
+    }
+
+    return true;
+  }
+
+  uploadFiles(
+    bucketId: string,
+    prefix: string,
+    files: File[],
+    fileUploadedFunc: (prefix: string, fileName: string) => void,
+    finishFunc: () => void
+  ) {
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+
+      const fileName = file.name;
+      const objectKey = prefix ? `${prefix}${fileName}` : fileName;
+
+      const uploadFile: UploadFile = {
+        id: objectKey + (new Date()).getTime(),
+        name: fileName,
+        objectKey: objectKey,
+        state: UploadFileState.Prepare,
+        percents: 0,
+        file: file
+      }
+
+      this.addUpload(uploadFile);
+    }
+
+    if (!this.checkUploadFilesQueueInterval) {
+      this.checkUploadFilesQueueInterval = setInterval(() => {
+        try {
+          const result = this.uploadQueueFiles(bucketId, prefix, fileUploadedFunc);
+          if (!result) {
+            clearInterval(this.checkUploadFilesQueueInterval);
+            this.checkUploadFilesQueueInterval = undefined;
+            finishFunc();
+          }
+        } catch (e) {
+          console.log(e);
+        }
+      }, 1000);      
+    }    
+  }
+
+  uploadFile(bucketName: string, prefix: string, uploadFile: UploadFile, successFunc: () => void, errorFunc: () => void) {
+    const fileName = uploadFile.name;
+    const objectKey = prefix ? `${prefix}${fileName}` : fileName;
 
     const self = this;
     const changeUploadFile = (uploadFile: UploadFile) => {
       self.changeUploadFile(uploadFile);
     };
+
+    uploadFile.state = UploadFileState.Progress;
+    changeUploadFile(uploadFile);
 
     const successFunction = (uploadFile: UploadFile) => {
       changeUploadFile(uploadFile);
@@ -63,14 +137,11 @@ export class UploadFileService {
 
     const fileReader = new FileReader()
     fileReader.onload = async function (event: ProgressEvent<FileReader>) {
-      if (event.target && event.target.readyState === FileReader.DONE) {
-        uploadFile.state = UploadFileState.Progress;
-        changeUploadFile(uploadFile);        
+      if (event.target && event.target.readyState === FileReader.DONE) {        
 
         await uploadFileProxyService.uploadFile(
           bucketName,
-          objectKey,          
-          fileToUpload,
+          objectKey,
           uploadFile,
           successFunction,
           errorFunction,
@@ -85,7 +156,7 @@ export class UploadFileService {
         changeUploadFile(uploadFile);
     };
 
-    fileReader.readAsArrayBuffer(fileToUpload);
+    fileReader.readAsArrayBuffer(uploadFile.file);
   }
 
   removeUpload(uploadFile: UploadFile) {

@@ -13,4 +13,5 @@ export interface UploadFile {
   state: UploadFileState;
   percents: number;
   error?: string;
+  file: File;
 }
