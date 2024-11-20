@@ -17,6 +17,7 @@ export interface BucketTreeFile {
   etag: string;
   size: number;
   format: string;
+  lastModifiedDateTime: string;
 }
 
 export function createBucketTreeFolder(item: BucketFolderModel): BucketTreeFolder {

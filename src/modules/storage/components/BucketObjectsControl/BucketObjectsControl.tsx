@@ -3,6 +3,7 @@ import { MDBCheckbox, MDBIcon } from 'mdb-react-ui-kit';
 import { BucketTreeFile, BucketTreeFolder } from '../../models/bucketTree.model';
 import FileListItem from './FileListItem/FileListItem';
 import './BucketObjectsControl.scss';
+import { getDateDisplayFormat, getFileSizeDisplayFormat } from '../../helper/ui.helper';
 
 export interface IFileStateData {
   file: BucketTreeFile;
@@ -80,7 +81,9 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
   return <div style={{padding: '4px', margin: '4px', border: '1px solid #ccc'}}>
     <div style={{margin: '4px', paddingBottom: '4px', fontWeight: 'bold', display: 'flex', flexDirection: 'row', borderBottom: '1px solid #ccc'}}>
       <div><MDBCheckbox checked={allSelected} onChange={handleSelectionAll} /></div>
-      <div style={{marginLeft: '1rem'}}>Название</div>
+      <div style={{marginLeft: '1rem', flex: 1}}>Название</div>
+      <div style={{width: '150px'}}>Изменен</div>
+      <div style={{width: '150px'}}>Размер файла</div>
     </div>
     <div style={{margin: '4px', fontWeight: 'bold'}}>          
       {folders.map((t, i) => {
@@ -90,7 +93,11 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
       })}
       {files.map((t) => {
         return (
-          <div key={t.etag + t.name}>{createFileControl(t, allSelected)}</div>
+          <div style={{display: 'flex', flexDirection: 'row'}}>
+            <div key={t.etag + t.name} style={{flex: 1, marginRight: '1rem'}}>{createFileControl(t, allSelected)}</div>            
+            <div style={{width: '150px'}}>{getDateDisplayFormat(t.lastModifiedDateTime)}</div>
+            <div style={{width: '150px'}}>{getFileSizeDisplayFormat(t.size)}</div>
+          </div>
         )
       })}
     </div>

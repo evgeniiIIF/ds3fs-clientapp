@@ -11,7 +11,7 @@ export abstract class BucketObjectModel {
     try {
       if (obj) {
         if (obj.etag) {
-          return new BucketFileModel(obj.etag, obj.name, obj.size, obj.metadata["content-type"]);
+          return new BucketFileModel(obj.etag, obj.name, obj.size, obj.metadata["content-type"], obj.lastModifiedDateTime);
         } else if (obj.prefix && String(obj.prefix).lastIndexOf('/') === String(obj.prefix).length - 1) {
           return new BucketFolderModel(String(obj.prefix));
         }
@@ -30,13 +30,14 @@ export class BucketContainer {
 }
 
 export class BucketFileModel extends BucketObjectModel {
-  constructor(etag: string, name: string, size: number, format: string) {
+  constructor(etag: string, name: string, size: number, format: string, lastModifiedDateTime: string) {
     super();
     this.etag = etag;
     this.name = getFileNameByPrefix(name);
     this.size = size;
     this.type = BucketObjectType.File;
     this.format = format;
+    this.lastModifiedDateTime = lastModifiedDateTime;
   }
 
   public etag!: string;
@@ -44,6 +45,7 @@ export class BucketFileModel extends BucketObjectModel {
   public prefix!: string;
   public size!: number;
   public format!: string;
+  public lastModifiedDateTime!: string;
 }
 
 export class BucketFolderModel extends BucketObjectModel {
