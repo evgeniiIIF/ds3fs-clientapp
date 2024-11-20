@@ -1,6 +1,7 @@
-import { FC } from "react";
+import { FC, useState } from "react";
 import { BucketFileInfo } from "../../../models/bucketObject.model";
 import FileActionsControl from "../FileActionsPanel/FileActionsControl";
+import { storageService } from "../../../services/storage.service";
 
 export interface IFileInfoControlProps {
   fileInfo: BucketFileInfo;
@@ -8,6 +9,7 @@ export interface IFileInfoControlProps {
 }
 
 const FileInfoControl: FC<IFileInfoControlProps> = ({fileInfo, onClose}) => {
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const hanldeClose = () => {
     onClose();      
   }
@@ -15,6 +17,15 @@ const FileInfoControl: FC<IFileInfoControlProps> = ({fileInfo, onClose}) => {
   const contentType = fileInfo.metadata["Content-Type"];
   const tags = fileInfo.tags;
   const tagsKeys = Object.keys(tags);
+
+  const handlePreviewClick = async () => {    
+    const response = await storageService.downloadFile(fileInfo.bucket, fileInfo.fullName);
+    const blob = await response.blob();
+    if (!blob) return;
+
+    const url = URL.createObjectURL(blob);
+    setPreviewUrl(url)
+  }  
 
   return (
     <>
@@ -49,6 +60,12 @@ const FileInfoControl: FC<IFileInfoControlProps> = ({fileInfo, onClose}) => {
             )}
           </div>
         }
+
+        <div onClick={handlePreviewClick}>ПОКАЗАТЬ</div>
+
+        {previewUrl && <div>
+          <img src={previewUrl} alt="" style={{width: '500px', height: '350px'}} />
+        </div>}
       </div>
     </>
   )
