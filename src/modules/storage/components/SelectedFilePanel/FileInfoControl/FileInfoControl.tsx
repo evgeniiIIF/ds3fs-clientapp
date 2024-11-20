@@ -2,6 +2,7 @@ import { FC, useState } from "react";
 import { BucketFileInfo } from "../../../models/bucketObject.model";
 import FileActionsControl from "../FileActionsPanel/FileActionsControl";
 import { storageService } from "../../../services/storage.service";
+import { getDateDisplayFormat, getFileSizeDisplayFormat } from "../../../helper/ui.helper";
 
 export interface IFileInfoControlProps {
   fileInfo: BucketFileInfo;
@@ -25,7 +26,7 @@ const FileInfoControl: FC<IFileInfoControlProps> = ({fileInfo, onClose}) => {
 
     const url = URL.createObjectURL(blob);
     setPreviewUrl(url)
-  }  
+  }
 
   return (
     <>
@@ -42,7 +43,7 @@ const FileInfoControl: FC<IFileInfoControlProps> = ({fileInfo, onClose}) => {
         </div>            
         <div className="mi-side-bar__group__row">
           <span className="mi-side-bar__group__row__name">Дата изменения</span>
-          <span className="mi-side-bar__group__row__value">{fileInfo.lastModified}</span>
+          <span className="mi-side-bar__group__row__value">{getDateDisplayFormat(fileInfo.lastModified)}</span>
         </div>
         <div className="mi-side-bar__group__row">
           <span className="mi-side-bar__group__row__name">Формат</span>
@@ -50,7 +51,7 @@ const FileInfoControl: FC<IFileInfoControlProps> = ({fileInfo, onClose}) => {
         </div>
         <div className="mi-side-bar__group__row">
           <span className="mi-side-bar__group__row__name">Размер</span>
-          <span className="mi-side-bar__group__row__value">{fileInfo.size}</span>
+          <span className="mi-side-bar__group__row__value">{getFileSizeDisplayFormat(fileInfo.size)}</span>
         </div>
         {!!tags && tagsKeys.length > 0 &&
           <div className="mi-side-bar__group__row">
