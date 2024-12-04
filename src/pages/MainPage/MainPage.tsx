@@ -2,7 +2,7 @@ import { FC, useState, useEffect } from 'react';
 import BucketsNavigationControl from '../../modules/storage/components/BucketsNavigationControl/BucketsNavigationControl';
 import { bucketsService } from '../../modules/storage/services/buckets.service';
 
-export interface IMainPageProps {}
+export type IMainPageProps = object;
 
 export const MainPage: FC<IMainPageProps> = () => {
   const [buckets, setBuckets] = useState<string[]>([]);
@@ -20,7 +20,7 @@ export const MainPage: FC<IMainPageProps> = () => {
     Бакеты:
     {buckets.map((t, i) => {
       return (
-        <div key={i} style={{fontWeight: 'bold', fontSize: '20px', cursor: 'pointer'}}>{t}</div>
+        <div key={i} style={{ fontWeight: 'bold', fontSize: '20px', cursor: 'pointer' }}>{t}</div>
       )
     })}
     <div>

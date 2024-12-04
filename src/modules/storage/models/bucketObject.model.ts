@@ -18,7 +18,8 @@ export abstract class BucketObjectModel {
       }
       return null;
     } catch(e) {
-      console.log(e);
+      // eslint-disable-next-line no-console
+      console.error(e);
       return null;
     }
   }

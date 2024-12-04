@@ -14,13 +14,13 @@ export class StorageService extends ProxyBase {
     keyCloakService.checkAuth();
     
     const options: RequestInit = this.createRequestOptions('POST');
-    options.body = JSON.stringify({objects});
+    options.body = JSON.stringify({ objects });
     await fetch(this.createUrl(`objects/removeObjects/${bucketId}`), options);
   }
 
   async removeObjects(bucketId: string, objects: string[]) {
     const options: RequestInit = this.createRequestOptions('POST');
-    options.body = JSON.stringify({objects});
+    options.body = JSON.stringify({ objects });
     await fetch(this.createUrl(`objects/removeObjects/${bucketId}`), options);
   }
 

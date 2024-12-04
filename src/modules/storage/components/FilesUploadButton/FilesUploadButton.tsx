@@ -14,9 +14,9 @@ interface UploadStates {
   hasErrors: boolean;
 }
 
-export const FilesUploadButton: FC<IFilesUploadButtonProps> = ({style}) => {    
+export const FilesUploadButton: FC<IFilesUploadButtonProps> = ({ style }) => {    
   const uploads = useObservable<UploadFile[]>(uploadFileService.uploads);  
-  const [uploadStates, setUploadStates] = useState<UploadStates>({hasActive: false, hasErrors: false});
+  const [uploadStates, setUploadStates] = useState<UploadStates>({ hasActive: false, hasErrors: false });
   
   useEffect(() => {
     setUploadStates({

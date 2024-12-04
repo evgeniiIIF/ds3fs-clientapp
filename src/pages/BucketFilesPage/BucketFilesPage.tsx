@@ -1,7 +1,7 @@
 import { FC } from 'react';
 import { BucketObjects } from '../../modules/storage/components/BucketObjects/BucketObjects';
 
-export interface IBucketFilesPageProps {}
+export type IBucketFilesPageProps = object
 
 export const BucketFilesPage: FC<IBucketFilesPageProps> = () => {  
    

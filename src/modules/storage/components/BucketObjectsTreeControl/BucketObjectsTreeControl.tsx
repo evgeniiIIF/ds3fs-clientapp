@@ -11,7 +11,7 @@ export interface IBucketObjectsTreeControlProps {
   onFolderClick(folder: BucketTreeFolder | null): void;
 }
 
-const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({treeCaption, bucketTree, selectedFolder, onFolderClick}) => {
+const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({ treeCaption, bucketTree, selectedFolder, onFolderClick }) => {
 
   const folderClick = (folder: BucketTreeFolder) => {
     onFolderClick(folder);
@@ -19,8 +19,8 @@ const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({treeCapti
 
   const folders = (bucketTree.folders ?? []);
 
-  return <div style={{padding: '4px', margin: '4px', border: '1px solid #ccc'}}>
-    <div style={{borderBottom: '1px solid #ccc', backgroundColor: 'ghostwhite'}} onClick={() => onFolderClick(null)}>
+  return <div style={{ padding: '4px', margin: '4px', border: '1px solid #ccc' }}>
+    <div style={{ borderBottom: '1px solid #ccc', backgroundColor: 'ghostwhite' }} onClick={() => onFolderClick(null)}>
       <MDBIcon icon='home' className='tree-icon' />
       {treeCaption}
     </div>

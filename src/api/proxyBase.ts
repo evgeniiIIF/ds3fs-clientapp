@@ -18,6 +18,7 @@ export abstract class ProxyBase {
       }
     }
 
+    // eslint-disable-next-line no-undef
     const options: RequestInit = {
       mode: 'cors',
       method: method,

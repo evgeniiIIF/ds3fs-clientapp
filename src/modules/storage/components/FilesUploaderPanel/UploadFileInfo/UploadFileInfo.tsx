@@ -10,7 +10,7 @@ export interface IUploadFileInfoProps {
 
 type colorTypes = 'light' | 'danger' | 'success' | 'primary';
 
-const UploadFileInfo: FC<IUploadFileInfoProps> = ({uploadFile, onClean}) => {
+const UploadFileInfo: FC<IUploadFileInfoProps> = ({ uploadFile, onClean }) => {
   const [color, setColor] = useState<colorTypes>('light');
   const [progress, setProgress] = useState<number>(0);
 
@@ -61,7 +61,7 @@ const UploadFileInfo: FC<IUploadFileInfoProps> = ({uploadFile, onClean}) => {
       </div>
       <div>
         <div>Статус: {uploadFile.state}</div>
-        {uploadFile?.error && <div style={{fontSize: '12px', color: 'red'}}>{uploadFile.error}</div>}
+        {uploadFile?.error && <div style={{ fontSize: '12px', color: 'red' }}>{uploadFile.error}</div>}
         <MDBProgress>
           <MDBProgressBar bgColor={color} width={progress} />
         </MDBProgress>

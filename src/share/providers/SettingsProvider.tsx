@@ -9,7 +9,7 @@ export interface ISettingsProviderProps {
   children: React.ReactNode;
 }
 
-export const SettingsProvider: FC<ISettingsProviderProps> = ({children}) => {  
+export const SettingsProvider: FC<ISettingsProviderProps> = ({ children }) => {  
   const [loaded, setLoaded] = useState<boolean>(false);
   const [error, setError] = useState<boolean>(false);
 
@@ -28,7 +28,8 @@ export const SettingsProvider: FC<ISettingsProviderProps> = ({children}) => {
           }
         }        
       } catch (e) {
-        console.log(e);
+        // eslint-disable-next-line no-console
+        console.error(e);
       } 
     })();
   }, []);

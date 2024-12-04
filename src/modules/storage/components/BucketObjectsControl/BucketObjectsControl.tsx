@@ -31,7 +31,7 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
 
   const createFolderControl = (item: BucketTreeFolder) => {
     return <div onClick={() => folderClick(item)} className='folder-item-root'>
-      <div style={{opacity: '0.1'}}><MDBCheckbox /></div>
+      <div style={{ opacity: '0.1' }}><MDBCheckbox /></div>
       <MDBIcon className='explore-list-icon' icon='folder' />
       {item.name}
     </div>
@@ -52,7 +52,7 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
         className={`explore-item ${isSingleSelectedFile ? 'explore-item-selected' : ''}`}
         file={file}
         onClick={() => handleFileClick(file)}
-        selectionChanged={(value: boolean) => handleFileSelectionChanged([{file, value}])}
+        selectionChanged={(value: boolean) => handleFileSelectionChanged([{ file, value }])}
         isSelected={isChecked}
       />
      )
@@ -65,7 +65,7 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
   const handleSelectionAll = () => {    
     const value = !allSelected;    
     handleFileSelectionChanged(files.map(t => {
-      return {file: t, value}
+      return { file: t, value }
     }));
     setAllSelected(value);
   }
@@ -78,14 +78,14 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
     setAllSelected(false);
   }, [folder]);  
 
-  return <div style={{padding: '4px', margin: '4px', border: '1px solid #ccc'}}>
-    <div style={{margin: '4px', paddingBottom: '4px', fontWeight: 'bold', display: 'flex', flexDirection: 'row', borderBottom: '1px solid #ccc'}}>
+  return <div style={{ padding: '4px', margin: '4px', border: '1px solid #ccc' }}>
+    <div style={{ margin: '4px', paddingBottom: '4px', fontWeight: 'bold', display: 'flex', flexDirection: 'row', borderBottom: '1px solid #ccc' }}>
       <div><MDBCheckbox checked={allSelected} onChange={handleSelectionAll} /></div>
-      <div style={{marginLeft: '1rem', flex: 1}}>Название</div>
-      <div style={{width: '150px'}}>Изменен</div>
-      <div style={{width: '150px'}}>Размер файла</div>
+      <div style={{ marginLeft: '1rem', flex: 1 }}>Название</div>
+      <div style={{ width: '150px' }}>Изменен</div>
+      <div style={{ width: '150px' }}>Размер файла</div>
     </div>
-    <div style={{margin: '4px', fontWeight: 'bold'}}>          
+    <div style={{ margin: '4px', fontWeight: 'bold' }}>          
       {folders.map((t, i) => {
         return (
           <div key={t.prefix + i}>{createFolderControl(t)}</div>          
@@ -93,10 +93,10 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
       })}
       {files.map((t, i) => {
         return (
-          <div style={{display: 'flex', flexDirection: 'row'}} key={t.prefix + i}>
-            <div key={t.etag + t.name} style={{flex: 1, marginRight: '1rem'}}>{createFileControl(t, allSelected)}</div>            
-            <div style={{width: '150px'}}>{getDateDisplayFormat(t.lastModifiedDateTime)}</div>
-            <div style={{width: '150px'}}>{getFileSizeDisplayFormat(t.size)}</div>
+          <div style={{ display: 'flex', flexDirection: 'row' }} key={t.prefix + i}>
+            <div key={t.etag + t.name} style={{ flex: 1, marginRight: '1rem' }}>{createFileControl(t, allSelected)}</div>            
+            <div style={{ width: '150px' }}>{getDateDisplayFormat(t.lastModifiedDateTime)}</div>
+            <div style={{ width: '150px' }}>{getFileSizeDisplayFormat(t.size)}</div>
           </div>
         )
       })}

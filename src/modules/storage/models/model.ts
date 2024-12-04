@@ -1,2 +1,1 @@
-export interface StorageData {
-}
+export type StorageData = object

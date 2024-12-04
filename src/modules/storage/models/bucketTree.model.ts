@@ -8,8 +8,7 @@ export interface BucketTreeFolder {
   files: BucketTreeFile[];    
 }
 
-export interface BucketTree extends BucketTreeFolder {
-}
+export type BucketTree = BucketTreeFolder
 
 export interface BucketTreeFile {  
   name: string;

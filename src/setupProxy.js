@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 const { createProxyMiddleware } = require('http-proxy-middleware');
 
 const apiUrl = process.env.REACT_APP_API_BASE_URL;
