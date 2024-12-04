@@ -9,7 +9,7 @@ export interface IStorageProviderProps {
   children: React.ReactNode;
 }
 
-export const StorageProvider: FC<IStorageProviderProps> = ({children}) => {
+export const StorageProvider: FC<IStorageProviderProps> = ({ children }) => {
   const uploads = useObservable<UploadFile[]>(uploadFileService.uploads);
   const showUploadingPanel = useObservable<boolean>(uploadFileService.showUploadingPanel);
 

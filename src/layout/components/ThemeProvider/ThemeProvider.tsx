@@ -5,7 +5,7 @@ export interface IThemeProviderProps {
   children: React.ReactNode;
 }
 
-export const ThemeProvider: FC<IThemeProviderProps> = ({children}) => {
+export const ThemeProvider: FC<IThemeProviderProps> = ({ children }) => {
   useEffect(() => {
     settingsService.initTheme();        
   }, []);

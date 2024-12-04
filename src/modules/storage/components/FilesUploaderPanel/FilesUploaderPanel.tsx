@@ -9,7 +9,7 @@ export interface IFilesUploaderPanelProps {
   uploads: UploadFile[];
 }
 
-const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({uploads}) => {
+const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({ uploads }) => {
   const handleCloseClick = () => {
     uploadFileService.setUploadingPanelState(false);
   }
@@ -27,13 +27,13 @@ const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({uploads}) => {
       <div className='uploader-panel-header'>        
         <div>Загрузка файлов</div>
         <div>
-          <MDBIcon className='upload-panel-clean' icon='trash' onClick={() => handleClean()} style={{marginRight: '16px'}} />
+          <MDBIcon className='upload-panel-clean' icon='trash' onClick={() => handleClean()} style={{ marginRight: '16px' }} />
           <MDBIcon icon="close" onClick={() => handleCloseClick()}></MDBIcon>
         </div>
       </div>
       {uploads.map((t) => {
         return (
-          <div key={t.id} style={{borderTop: '1px solid #CCC', margin: '8px 0'}}>
+          <div key={t.id} style={{ borderTop: '1px solid #CCC', margin: '8px 0' }}>
             <UploadFileInfo uploadFile={t} onClean={() => handleClean(t)} />
           </div>
         )}

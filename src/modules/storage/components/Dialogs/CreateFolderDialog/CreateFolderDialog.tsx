@@ -18,7 +18,7 @@ export interface ICreateFolderDialogProps {
   onClose(folderName: string): void;
 }
 
-const CreateFolderDialogCore: FC<ICreateFolderDialogProps> = ({parent, onClose}) => {
+const CreateFolderDialogCore: FC<ICreateFolderDialogProps> = ({ parent, onClose }) => {
   const [folderName, setFolderName] = useState<string>('');
 
   const close = useCallback(() => {
@@ -42,7 +42,7 @@ const CreateFolderDialogCore: FC<ICreateFolderDialogProps> = ({parent, onClose})
             </MDBModalHeader>
             <MDBModalBody>
               <div>Родительская папка: {parent}</div> 
-              <div style={{marginTop: '1rem'}}>
+              <div style={{ marginTop: '1rem' }}>
                 <MDBInput size="lg" label="Название" id="folderName" type="text" value={folderName} onChange={(e) => setFolderName(e.target.value)} />
               </div>
             </MDBModalBody>

@@ -10,7 +10,7 @@ export interface IFoldersBreadcrumbsControlProps {
   onFolderClick(folder: BucketTreeFolder | null): void;  
 }
 
-const FoldersBreadcrumbsControl: FC<IFoldersBreadcrumbsControlProps> = ({bucketTree, selectedFolder, onFolderClick, selectedFileName}) => {
+const FoldersBreadcrumbsControl: FC<IFoldersBreadcrumbsControlProps> = ({ bucketTree, selectedFolder, onFolderClick, selectedFileName }) => {
 
   const [folders, setFolders] = useState<BucketTreeFolder[]>([]);
   const folderClick = (folder: BucketTreeFolder) => {
@@ -39,10 +39,10 @@ const FoldersBreadcrumbsControl: FC<IFoldersBreadcrumbsControlProps> = ({bucketT
   }, [selectedFolder, bucketTree]);
 
   return <div className='breadcrumb-folders-root'>
-    <MDBIcon onClick={() => handleBackClick()} icon='arrow-left' style={{opacity: folders.length === 0 ? '0.3' : '1'}}></MDBIcon>
+    <MDBIcon onClick={() => handleBackClick()} icon='arrow-left' style={{ opacity: folders.length === 0 ? '0.3' : '1' }}></MDBIcon>
     <MDBIcon onClick={() => onFolderClick(null)} icon='home' className='breadcrumb-folders-home'></MDBIcon>
     {folders.map((t, i) => {
-      return (<div key={i} style={{display: 'flex', flexDirection: 'row'}}>
+      return (<div key={i} style={{ display: 'flex', flexDirection: 'row' }}>
         <div className='breadcrumb-folders-separator'>/</div>
         <div className='breadcrumb-folders-item' onClick={() => folderClick(t)}>{t.name}</div>
       </div>)
@@ -50,7 +50,7 @@ const FoldersBreadcrumbsControl: FC<IFoldersBreadcrumbsControlProps> = ({bucketT
     }
     {selectedFileName && <>
       <div className='breadcrumb-folders-separator'>/</div>
-      <div className='breadcrumb-folders-file-item' style={{color: '#CCC'}}>{selectedFileName}</div>
+      <div className='breadcrumb-folders-file-item' style={{ color: '#CCC' }}>{selectedFileName}</div>
     </>}
   </div>
 };

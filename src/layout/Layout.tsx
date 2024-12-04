@@ -6,7 +6,7 @@ import { MDBBtn } from 'mdb-react-ui-kit';
 import ThemeSwitcher from './components/ThemeSwitcher/ThemeSwitcher';
 import { keyCloakService } from '../auth/keyCloak.service';
 
-interface LayoutProps {}
+type LayoutProps = object;
 
 export const Layout: FC<LayoutProps> = () => {
   const logout = async () => {

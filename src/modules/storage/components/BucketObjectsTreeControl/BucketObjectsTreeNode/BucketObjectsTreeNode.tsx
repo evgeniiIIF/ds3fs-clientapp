@@ -9,7 +9,7 @@ export interface IBucketObjectsTreeNodeProps {
   onFolderClick(folder: BucketTreeFolder): void;
 }
 
-const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({folder, selectedFolder, onFolderClick}) => {
+const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({ folder, selectedFolder, onFolderClick }) => {
 
   const [isExpand, setExpand] = useState<boolean>(false);
 
@@ -31,16 +31,16 @@ const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({folder, selecte
   const isSelected = selectedFolder?.prefix === folder.prefix;
 
   return <>
-    <div style={{display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
+    <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
       <MDBIcon className='tree-expand-icon' fas icon={isExpand ? `angle-down` : `angle-right`} onClick={() => handleExpandClick()} />
       <div onClick={() => folderClick(folder)} className={`tree-item ${isSelected ? 'tree-item-selected' : ''}`}>
         <MDBIcon icon='folder' className='tree-icon' />
         {folder.name}
       </div>
     </div>
-    <div style={{display: isExpand ? 'inherit' : 'none'}}>
+    <div style={{ display: isExpand ? 'inherit' : 'none' }}>
       {folders.map((t, i) => {
-        return (<div key={i} style={{marginLeft: '25px'}}>
+        return (<div key={i} style={{ marginLeft: '25px' }}>
           <BucketObjectsTreeNode selectedFolder={selectedFolder} onFolderClick={folderClick} folder={t}></BucketObjectsTreeNode>
         </div>)
       })}

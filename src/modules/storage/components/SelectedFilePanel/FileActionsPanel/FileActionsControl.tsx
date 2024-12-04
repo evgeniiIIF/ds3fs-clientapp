@@ -6,15 +6,19 @@ export interface IFileActionsControlProps {
   fileInfo: BucketFileInfo;
 }
 
-const FileActionsControl: FC<IFileActionsControlProps> = ({fileInfo}) => {  
+const FileActionsControl: FC<IFileActionsControlProps> = ({ fileInfo }) => {  
   const useFileHandle = false;
 
   const getSaveFilePicker = async (): Promise<FileSystemFileHandle | undefined> => {
-    const fileName = fileInfo.name;    
-    const opts = {
-      suggestedName: fileName      
-    };
-    return await window.showSaveFilePicker(opts);
+    if (window.showSaveFilePicker) {
+      const fileName = fileInfo.name;
+      const opts = {
+        suggestedName: fileName
+      };
+      return await window.showSaveFilePicker(opts);
+    } else {
+      return undefined;
+    }
   }
 
   const getFileHandle = async () => {
@@ -24,7 +28,7 @@ const FileActionsControl: FC<IFileActionsControlProps> = ({fileInfo}) => {
     let fileHandle: FileSystemFileHandle | undefined = undefined;
     try {
       fileHandle = await getSaveFilePicker();            
-    } catch { }
+    } catch { /* empty */ }
     return fileHandle;
   }
 
@@ -32,8 +36,8 @@ const FileActionsControl: FC<IFileActionsControlProps> = ({fileInfo}) => {
     const fileHandle = await getFileHandle();
     const response = await storageService.downloadFile(fileInfo.bucket, fileInfo.fullName);
     const blob = await response.blob();
-    if (fileHandle) {
-      const writable = await fileHandle.createWritable();      
+    if (fileHandle && fileHandle.createWritable) {
+      const writable = await fileHandle.createWritable();
       await writable.write(blob);
       await writable.close();
     } else {

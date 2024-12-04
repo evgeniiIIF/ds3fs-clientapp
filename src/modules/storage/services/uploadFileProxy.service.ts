@@ -28,7 +28,7 @@ export class UploadFileProxyService extends ProxyBase {
               uploadingFunc(uploadFile, value);
             }
           });
-          xhr.addEventListener("loadend", (event) => {
+          xhr.addEventListener("loadend", () => {
             if (xhr.responseText && xhr.status === 200) {
               const result: PutObjectResponseModel = JSON.parse(xhr.responseText);
               resolve(result);

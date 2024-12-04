@@ -9,7 +9,7 @@ export interface IFileInfoControlProps {
   onClose(): void;
 }
 
-const FileInfoControl: FC<IFileInfoControlProps> = ({fileInfo, onClose}) => {
+const FileInfoControl: FC<IFileInfoControlProps> = ({ fileInfo, onClose }) => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const hanldeClose = () => {
     onClose();      
@@ -65,7 +65,7 @@ const FileInfoControl: FC<IFileInfoControlProps> = ({fileInfo, onClose}) => {
         <div onClick={handlePreviewClick}>ПОКАЗАТЬ</div>
 
         {previewUrl && <div>
-          <img src={previewUrl} alt="" style={{width: '500px', height: '350px'}} />
+          <img src={previewUrl} alt="" style={{ width: '500px', height: '350px' }} />
         </div>}
       </div>
     </>

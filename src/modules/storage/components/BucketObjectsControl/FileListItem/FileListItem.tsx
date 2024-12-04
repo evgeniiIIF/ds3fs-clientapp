@@ -11,10 +11,10 @@ export interface IFileListItemProps {
   selectionChanged(value: boolean): void;
 }
 
-export const FileListItem: FC<IFileListItemProps> = ({file, onClick, selectionChanged, isSelected, className}) => {
+export const FileListItem: FC<IFileListItemProps> = ({ file, onClick, selectionChanged, isSelected, className }) => {
   const [isChecked, setIsChecked] = useState<boolean>(false);
 
-  const handleSelectionClick = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSelectionClick = () => {
     setIsChecked(!isChecked);
     selectionChanged(!isChecked);
   }

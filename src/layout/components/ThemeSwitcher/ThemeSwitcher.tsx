@@ -3,7 +3,7 @@ import { FC, useEffect, useState } from 'react';
 import './ThemeSwitcher.scss';
 import { Theme, settingsService } from '../../../share/services/settings.service';
 
-export interface IThemeSwitcherProps {}
+export type IThemeSwitcherProps  = object
 
 export const ThemeSwitcher: FC<IThemeSwitcherProps> = () => {
   const [theme, setTheme] = useState<Theme | undefined>(undefined);

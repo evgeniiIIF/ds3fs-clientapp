@@ -17,7 +17,7 @@ import { useObservable } from '../../../../share/hooks/observable.hook';
 import { getFileNameByPrefix } from '../../../../share/helpers/fileNames.helper';
 import './BucketObjects.scss';
 
-export interface IBucketObjectsProps {}
+export type IBucketObjectsProps = object;
 
 export const BucketObjects: FC<IBucketObjectsProps> = () => {  
   const { bucketId = '' } = useParams();
@@ -57,7 +57,7 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
       setBucketTree((prev: BucketTree) => {
         selectedFolder.folders = [...mergeFolders(selectedFolder.folders, folders)];
         selectedFolder.files = [...files];
-        return {...prev};
+        return { ...prev };
       });
     }
   }, [selectedFolder]);
@@ -75,7 +75,8 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
   
       updateTreeWithObjects(folders, files);      
     } catch (err) {
-      console.log("Error in list objects", err)
+      // eslint-disable-next-line no-console
+      console.error("Error in list objects", err)
     } finally {
       loading.current = false;
     }
@@ -200,12 +201,12 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
   }  
   
   return <>
-    <div className="mi-bucket__page" style={{display: 'flex', flexDirection: 'row'}}>
+    <div className="mi-bucket__page" style={{ display: 'flex', flexDirection: 'row' }}>
       <div>
         <BucketObjectsTreeControl treeCaption={bucketId ?? ''} bucketTree={bucketTree} selectedFolder={selectedFolder} onFolderClick={handleFolderClick}></BucketObjectsTreeControl>
       </div>
-      <div style={{display: 'flex', flexDirection: 'column'}}>
-        <div style={{padding: '4px', margin: '4px', border: '1px solid #ccc', display: 'flex', flexDirection: 'row'}}>
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <div style={{ padding: '4px', margin: '4px', border: '1px solid #ccc', display: 'flex', flexDirection: 'row' }}>
           <MDBBtn color='danger' className='margin-button-files-panel' onClick={() => deleteFiles()}>
             Удалить{selectedFiles?.length ? ` (${selectedFiles?.length})` : ''}
           </MDBBtn>
@@ -213,7 +214,7 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
           <MDBBtn className='margin-button-files-panel' onClick={() => setIsOpenCreateFolderDialog(true)}>Создать папку</MDBBtn>
           <MDBBtn className='margin-button-files-panel' onClick={() => uploadFile()}>Загрузить файл</MDBBtn>
           <input hidden type="file" multiple ref={uploadRef} onChange={uploadFiles} />
-          <FilesUploadButton style={{marginLeft: '8px'}} />
+          <FilesUploadButton style={{ marginLeft: '8px' }} />
         </div>    
         <FoldersBreadcrumbsControl
           bucketTree={bucketTree}

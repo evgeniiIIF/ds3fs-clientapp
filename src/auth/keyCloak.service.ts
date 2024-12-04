@@ -15,7 +15,7 @@ class KeyCloakService {
       throw new Error('Empty Keycloak data');
     }
 
-    const keycloakSettings = {...settingsService.keyCloakData};
+    const keycloakSettings = { ...settingsService.keyCloakData };
 
     let authHost = keycloakSettings.url;
     if (authHost.substring(authHost.length - 1, authHost.length) !== '/') {
@@ -42,7 +42,8 @@ class KeyCloakService {
     }).then(() => {
       return true;
     }).catch((e) => {      
-      console.log(`keycloak logout exception: ${e}`);
+      // eslint-disable-next-line no-console
+      console.error(`keycloak logout exception: ${e}`);
       window.location.reload();
       return false;
     });
@@ -56,7 +57,8 @@ class KeyCloakService {
       checkLoginIframe: false
     })
     .catch((e) => {
-      console.log(e);
+      // eslint-disable-next-line no-console
+      console.error(e);
       // return false;
     });
   }
@@ -67,7 +69,8 @@ class KeyCloakService {
     if (!this.authenticated()) {
       await this.keycloak.login()
       .catch((e) => {
-        console.log(`keycloak init exception: ${e}`);
+        // eslint-disable-next-line no-console
+        console.error(`keycloak init exception: ${e}`);
         return false;
       });
       return true;
@@ -99,7 +102,8 @@ class KeyCloakService {
       try {
         this.keycloak.updateToken();
       } catch (e) {
-        //alert(e);
+        // eslint-disable-next-line no-console
+        console.error(e)
       }
     }, 1000 * 60 * 1);
   }

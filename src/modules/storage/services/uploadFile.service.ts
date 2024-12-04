@@ -22,7 +22,7 @@ export class UploadFileService {
     const item = uploads.find(t => t.id === uploadFile.id);
     if (item) {
       const index = uploads.indexOf(item);
-      this.uploads.set([...uploads.slice(0, index), {...uploadFile}, ...uploads.slice(index + 1)]);
+      this.uploads.set([...uploads.slice(0, index), { ...uploadFile }, ...uploads.slice(index + 1)]);
     }
   }
 
@@ -98,7 +98,8 @@ export class UploadFileService {
             finishFunc();
           }
         } catch (e) {
-          console.log(e);
+          // eslint-disable-next-line no-console
+          console.error(e);
         }
       }, 1000);      
     }    
@@ -108,9 +109,8 @@ export class UploadFileService {
     const fileName = uploadFile.name;
     const objectKey = prefix ? `${prefix}${fileName}` : fileName;
 
-    const self = this;
     const changeUploadFile = (uploadFile: UploadFile) => {
-      self.changeUploadFile(uploadFile);
+      this.changeUploadFile(uploadFile);
     };
 
     uploadFile.state = UploadFileState.Progress;
