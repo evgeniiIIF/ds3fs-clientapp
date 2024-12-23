@@ -1,0 +1,77 @@
+@import "../../../../../../styles/var";
+
+.progress-bar {
+  /* .progress-bar__text */
+  &__text {
+    margin-bottom: 4px;
+  }
+
+  /* .progress-bar__line */
+  &__line {
+    width: 100%;
+    height: 4px;
+    border-radius: 10px;
+    transition: all 0.3s ease 0s;
+  }
+}
+
+.prepare-line {
+  background-color: transparent;
+}
+
+.error-line {
+  background-color: #ff605a;
+}
+
+.success-line {
+  background-color: #08dd7a;
+}
+
+.loading-line {
+  background-color: #24d6ff;
+  background-image: linear-gradient(
+      to bottom,
+      rgb(202 7 7 / 0%) 0%,
+      rgb(255 255 255 / 0%) 12%,
+      rgb(255 255 255 / 15%) 15%,
+      rgb(255 255 255 / 15%) 30%,
+      rgb(255 255 255 / 0%) 40%,
+      rgb(255 255 255 / 0%) 50%,
+      rgb(255 255 255 / 15%) 70%,
+      rgb(255 255 255 / 15%) 88%,
+      rgb(255 255 255 / 0%) 88%
+    ),
+    linear-gradient(
+      135deg,
+      transparent 0%,
+      transparent 25%,
+      hsl(191deg 100% 45%) 25%,
+      hsl(191deg 100% 45%) 50%,
+      transparent 50%,
+      transparent 75%,
+      hsl(191deg 100% 45%) 75%,
+      hsl(191deg 100% 45%) 100%
+    );
+  background-size:
+    cover,
+    20px 20px;
+  background-position:
+    top,
+    0 0;
+  text-indent: -999em;
+  animation: loading 1s infinite linear;
+}
+
+@keyframes loading {
+  0% {
+    background-position:
+      top,
+      0 0;
+  }
+
+  100% {
+    background-position:
+      top,
+      20px 0;
+  }
+}

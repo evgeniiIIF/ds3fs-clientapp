@@ -1,1 +1,1 @@
-export type StorageData = object
+export type StorageData = object;

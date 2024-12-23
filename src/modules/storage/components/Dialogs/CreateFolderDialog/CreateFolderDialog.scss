@@ -1,0 +1,25 @@
+@import "../../../../../styles/var";
+
+.create-folder-card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 32px;
+  gap: 10px;
+  min-width: 400px;
+
+  /* .create-folder-card__text */
+  &__text {
+    display: flex;
+    gap: 4px;
+  }
+
+  /* .create-folder-card__buttons */
+  &__buttons {
+    display: flex;
+    justify-content: space-between;
+
+    .ui-button {
+      width: 163px;
+    }
+  }
+}

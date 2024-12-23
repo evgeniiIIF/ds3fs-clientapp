@@ -3,7 +3,7 @@ export enum UploadFileState {
   Progress = "Progress",
   Success = "Success",
   Cancel = "Cancel",
-  Error = "Error"
+  Error = "Error",
 }
 
 export interface UploadFile {
@@ -14,4 +14,5 @@ export interface UploadFile {
   percents: number;
   error?: string;
   file: File;
+  xhr?: XMLHttpRequest;
 }

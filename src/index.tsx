@@ -1,26 +1,27 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import App from './App';
-import reportWebVitals from './reportWebVitals';
-import 'mdb-react-ui-kit/dist/css/mdb.min.css';
-import '@fortawesome/fontawesome-free/css/all.min.css';
-import './index.scss';
-import ThemeProvider from './layout/components/ThemeProvider/ThemeProvider';
-import SettingsProvider from './share/providers/SettingsProvider';
-import StorageProvider from './share/providers/StorageProvider';
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App";
+import ThemeProvider from "./layout/components/ThemeProvider/ThemeProvider";
+import { SettingsContextProvider } from "./modules/storage/context/SettingsContext";
+import reportWebVitals from "./reportWebVitals";
+import SettingsProvider from "./share/providers/SettingsProvider";
+import StorageProvider from "./share/providers/StorageProvider";
+import "./index.scss";
 
 const root = ReactDOM.createRoot(
-  document.getElementById('root') as HTMLElement
+  document.getElementById("root") as HTMLElement
 );
 root.render(
   // <React.StrictMode>
+  <SettingsContextProvider>
     <ThemeProvider>
-      <SettingsProvider>        
+      <SettingsProvider>
         <StorageProvider>
           <App />
         </StorageProvider>
       </SettingsProvider>
     </ThemeProvider>
+  </SettingsContextProvider>
   // </React.StrictMode>
 );
 

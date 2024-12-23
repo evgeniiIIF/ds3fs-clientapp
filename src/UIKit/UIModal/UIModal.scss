@@ -1,0 +1,20 @@
+.ui-modal {
+  /* ui-modal__close */
+  &__close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: transparent;
+    outline: none;
+    border: none;
+    padding: 16px;
+    cursor: pointer;
+  }
+
+  &.Modal-Window {
+    min-height: auto;
+  }
+}

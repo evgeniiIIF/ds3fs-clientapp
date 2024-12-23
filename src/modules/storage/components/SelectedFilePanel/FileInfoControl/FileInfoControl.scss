@@ -1,0 +1,94 @@
+@import "src/styles/var";
+
+.file-info-control {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  height: 100%;
+
+  /* .file-info-control__title */
+  &__title {
+    padding: 24px 50px 14px 24px;
+    margin: 0;
+  }
+
+  /* .file-info-control__actions */
+  &__actions {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--ui-color-bg-border-1);
+  }
+
+  /* .file-info-control__info */
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 14px 24px 100px;
+  }
+
+  /* .file-info-control__view */
+  &__view {
+    min-height: 400px;
+    flex: 1 1 auto;
+    padding: 0 8px;
+  }
+
+  /* .file-info-control__item */
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  /* .file-info-control__item-value */
+  &__item-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-word;
+
+    /* .file-info-control__item-value.value-capitalize */
+    &.value-capitalize{
+      text-transform: capitalize;
+    }
+  }
+
+  /* .file-info-control__close */
+  &__close {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+}
+
+.file-info-control.file-info-control--view-mode {
+  .file-info-control__title {
+    padding: 24px 24px 8px;
+  }
+
+  .file-info-control__actions {
+    padding: 0 24px 30px;
+  }
+
+  .file-info-control__image {
+    flex: 1 1 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .file-actions-control {
+    flex-direction: row;
+  }
+
+  .file-info-control__info {
+    padding: 14px 24px 16px;
+  }
+}

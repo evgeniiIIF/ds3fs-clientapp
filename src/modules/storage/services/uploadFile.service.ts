@@ -1,6 +1,6 @@
-import { Observable } from "../../../share/hooks/observable";
-import { uploadFileProxyService } from "./uploadFileProxy.service";
-import { UploadFile, UploadFileState } from "../models/uploadFile";
+import { UploadFile, UploadFileState } from "@modules/models";
+import { uploadFileProxyService } from "@modules/services";
+import { Observable } from "@share/hooks";
 
 export class UploadFileService {
   public readonly uploads = new Observable<UploadFile[]>([]);
@@ -12,17 +12,30 @@ export class UploadFileService {
   setUploadingPanelState(value: boolean) {
     this.showUploadingPanel.set(value);
   }
-  
+
+  abortDownload(id: string) {
+    const uploadFile =  this.uploads.get().find((item) => item.id === id)
+    if (uploadFile) {
+      uploadFile.state = UploadFileState.Cancel;
+      this.changeUploadFile(uploadFile);
+      uploadFile.xhr?.abort();
+    }
+  }
+
   private addUpload(uploadFile: UploadFile) {
     this.uploads.set([...this.uploads.get(), uploadFile]);
   }
 
   private changeUploadFile(uploadFile: UploadFile) {
     const uploads = this.uploads.get();
-    const item = uploads.find(t => t.id === uploadFile.id);
+    const item = uploads.find((t) => t.id === uploadFile.id);
     if (item) {
       const index = uploads.indexOf(item);
-      this.uploads.set([...uploads.slice(0, index), { ...uploadFile }, ...uploads.slice(index + 1)]);
+      this.uploads.set([
+        ...uploads.slice(0, index),
+        { ...uploadFile },
+        ...uploads.slice(index + 1),
+      ]);
     }
   }
 
@@ -33,25 +46,34 @@ export class UploadFileService {
   ): boolean {
     const uploads = this.uploads.get();
 
-    const waitUploads = uploads.filter(t => t.state === UploadFileState.Prepare || t.state === UploadFileState.Progress);
+    const waitUploads = uploads.filter(
+      (t) =>
+        t.state === UploadFileState.Prepare ||
+        t.state === UploadFileState.Progress
+    );
     if (waitUploads.length === 0) {
       return false;
     }
 
-    const actualUploads = uploads.filter(t => t.state === UploadFileState.Progress);    
+    const actualUploads = uploads.filter(
+      (t) => t.state === UploadFileState.Progress
+    );
 
     const availableSlots = this.maxUploads - actualUploads.length;
     if (availableSlots > 0) {
-      const queueUploads = uploads.filter(t => t.state === UploadFileState.Prepare);
+      const queueUploads = uploads.filter(
+        (t) => t.state === UploadFileState.Prepare
+      );
 
       for (let i = 0; i < Math.min(queueUploads.length, availableSlots); i++) {
         const file = queueUploads[i];
-        this.uploadFile(bucketId,
-          prefix ?? '',
+        this.uploadFile(
+          bucketId,
+          prefix ?? "",
           file,
-          () => { 
-            // success 
-            fileUploadedFunc(file.id, file.name)
+          () => {
+            // success
+            fileUploadedFunc(file.id, file.name);
           },
           () => {
             // error
@@ -77,13 +99,13 @@ export class UploadFileService {
       const objectKey = prefix ? `${prefix}${fileName}` : fileName;
 
       const uploadFile: UploadFile = {
-        id: objectKey + (new Date()).getTime(),
+        id: objectKey + new Date().getTime(),
         name: fileName,
         objectKey: objectKey,
         state: UploadFileState.Prepare,
         percents: 0,
-        file: file
-      }
+        file: file,
+      };
 
       this.addUpload(uploadFile);
     }
@@ -91,7 +113,11 @@ export class UploadFileService {
     if (!this.checkUploadFilesQueueInterval) {
       this.checkUploadFilesQueueInterval = setInterval(() => {
         try {
-          const result = this.uploadQueueFiles(bucketId, prefix, fileUploadedFunc);
+          const result = this.uploadQueueFiles(
+            bucketId,
+            prefix,
+            fileUploadedFunc
+          );
           if (!result) {
             clearInterval(this.checkUploadFilesQueueInterval);
             this.checkUploadFilesQueueInterval = undefined;
@@ -101,11 +127,17 @@ export class UploadFileService {
           // eslint-disable-next-line no-console
           console.error(e);
         }
-      }, 1000);      
-    }    
+      }, 1000);
+    }
   }
 
-  uploadFile(bucketName: string, prefix: string, uploadFile: UploadFile, successFunc: () => void, errorFunc: () => void) {
+  uploadFile(
+    bucketName: string,
+    prefix: string,
+    uploadFile: UploadFile,
+    successFunc: () => void,
+    errorFunc: () => void
+  ) {
     const fileName = uploadFile.name;
     const objectKey = prefix ? `${prefix}${fileName}` : fileName;
 
@@ -132,13 +164,12 @@ export class UploadFileService {
 
     const uploadingFunction = (uploadFile: UploadFile, percents: number) => {
       uploadFile.percents = percents;
-      changeUploadFile(uploadFile);      
-    };    
+      changeUploadFile(uploadFile);
+    };
 
-    const fileReader = new FileReader()
+    const fileReader = new FileReader();
     fileReader.onload = async function (event: ProgressEvent<FileReader>) {
-      if (event.target && event.target.readyState === FileReader.DONE) {        
-
+      if (event.target && event.target.readyState === FileReader.DONE) {
         await uploadFileProxyService.uploadFile(
           bucketName,
           objectKey,
@@ -151,23 +182,29 @@ export class UploadFileService {
     };
 
     fileReader.onerror = function () {
-        fileReader.abort();
-        uploadFile.state = UploadFileState.Error;
-        changeUploadFile(uploadFile);
+      fileReader.abort();
+      uploadFile.state = UploadFileState.Error;
+      changeUploadFile(uploadFile);
     };
 
     fileReader.readAsArrayBuffer(uploadFile.file);
   }
 
   removeUpload(uploadFile: UploadFile) {
-    this.uploads.set(this.uploads.get().filter(t => t.id !== uploadFile.id));
+    this.uploads.set(this.uploads.get().filter((t) => t.id !== uploadFile.id));
   }
 
   removeFinished() {
-    this.uploads.set(this.uploads.get().filter(t => t.state !== UploadFileState.Success 
-      && t.state !== UploadFileState.Error
-      && t.state !== UploadFileState.Cancel
-    ));
+    this.uploads.set(
+      this.uploads
+        .get()
+        .filter(
+          (t) =>
+            t.state !== UploadFileState.Success &&
+            t.state !== UploadFileState.Error &&
+            t.state !== UploadFileState.Cancel
+        )
+    );
   }
 }
 

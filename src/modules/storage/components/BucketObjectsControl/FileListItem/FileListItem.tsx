@@ -1,44 +1,61 @@
-import { FC, useEffect, useState } from 'react';
-import { MDBCheckbox, MDBIcon } from 'mdb-react-ui-kit';
-import { BucketTreeFile } from '../../../models/bucketTree.model';
-import './FileListItem.css';
+import { IconColoredPDFModelling } from "@consta/icons/IconColoredPDFModelling";
+import { IconDocFilled } from "@consta/icons/IconDocFilled";
+import { IconPhoto } from "@consta/icons/IconPhoto";
+import { IconVolumeUp } from "@consta/icons/IconVolumeUp";
+import {
+  getDateDisplayFormat,
+  getFileSizeDisplayFormat,
+} from "@modules/helper";
+import { BucketTreeFile } from "@modules/models";
+import { primaryTextProps } from "@share/textProps";
+import { UICheckbox, UIText } from "@UIKit";
+import { FC, MouseEvent, useEffect, useState } from "react";
+
+import "./FileListItem.scss";
 
 export interface IFileListItemProps {
-  isSelected: boolean | undefined,
-  className: string;
+  isSelected: boolean | undefined;
+  isSingleSelectedFile: boolean;
   file: BucketTreeFile;
   onClick(): void;
   selectionChanged(value: boolean): void;
 }
 
-export const FileListItem: FC<IFileListItemProps> = ({ file, onClick, selectionChanged, isSelected, className }) => {
+export const FileListItem: FC<IFileListItemProps> = ({
+  file,
+  onClick,
+  selectionChanged,
+  isSelected,
+  isSingleSelectedFile,
+}) => {
   const [isChecked, setIsChecked] = useState<boolean>(false);
 
   const handleSelectionClick = () => {
     setIsChecked(!isChecked);
     selectionChanged(!isChecked);
-  }
-  const getFileIcon = (format: string) => {
-    format = format ?? '';
-    let formatTemplate = format;
-    if (format.indexOf('image/') === 0) {
-      formatTemplate = 'image/*'
-    };
-    switch(formatTemplate) {
-      case 'audio/mpeg':
-        return 'music'
-      case 'image/*':
-        return 'image';
-      case 'application/pdf':
-        return 'file-pdf'
-      default:
-        return 'file';
-    }
-  }
+  };
 
-  const preventClick = (e: React.MouseEvent<HTMLInputElement>) => {
+  const getFileIcon = (format: string) => {
+    format = format ?? "";
+    let formatTemplate = format;
+    if (format.indexOf("image/") === 0) {
+      formatTemplate = "image/*";
+    }
+    switch (formatTemplate) {
+      case "audio/mpeg":
+        return <IconVolumeUp size="s" view="brand" />;
+      case "image/*":
+        return <IconPhoto size="s" view="brand" />;
+      case "application/pdf":
+        return <IconColoredPDFModelling size="s" view="brand" />;
+      default:
+        return <IconDocFilled size="s" view="brand" />;
+    }
+  };
+
+  const preventClick = (e: MouseEvent<HTMLLabelElement>) => {
     e.stopPropagation();
-  }
+  };
 
   useEffect(() => {
     if (isSelected !== true && isSelected !== false) {
@@ -47,12 +64,35 @@ export const FileListItem: FC<IFileListItemProps> = ({ file, onClick, selectionC
 
     setIsChecked(isSelected);
   }, [isSelected]);
-  
-  return (<div onClick={onClick} className={`file-item-root ${className}`}>
-    <MDBCheckbox checked={isChecked} onChange={handleSelectionClick} onClick={(e) => preventClick(e)} />
-    <MDBIcon className='explore-list-icon' icon={getFileIcon(file.format)} />
-    {file.name}
-  </div>)
-};
 
-export default FileListItem; 
+  return (
+    <div
+      onClick={onClick}
+      className={`item-file bucket-objects-control-row ${isSingleSelectedFile ? "item-file--selected" : ""}`}
+    >
+      <div className="item-file__first">
+        <div className="item-file__checkbox">
+          <UICheckbox
+            checked={isChecked}
+            onChange={handleSelectionClick}
+            onClick={(e) => preventClick(e)}
+          />
+        </div>
+        <div className="item-file__icon">{getFileIcon(file.format)}</div>
+        <div className="item-file__name" title={file.name}>
+          <UIText {...primaryTextProps}>{file.name}</UIText>
+        </div>
+      </div>
+      <div className="item-file__date">
+        <UIText {...primaryTextProps}>
+          {getDateDisplayFormat(file.lastModifiedDate)}
+        </UIText>
+      </div>
+      <div className="item-file__size">
+        <UIText {...primaryTextProps}>
+          {getFileSizeDisplayFormat(file.size)}
+        </UIText>
+      </div>
+    </div>
+  );
+};

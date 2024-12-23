@@ -1,27 +1,44 @@
-import { ProxyBase } from "../api/proxyBase";
-import { AuthData } from "./model/authData";
+import { BASE_URL, ProxyBase } from "@core/api";
+import { AuthData } from "@core/auth";
+
+interface AppSettingsDto {
+  keycloakUrl: string;
+  keycloakRealm: string;
+  keycloakClientId: string;
+}
 
 export class AuthService extends ProxyBase {
-  public authUser(): Promise<AuthData> {
-    const promise = new Promise<AuthData>((resolve) => {
-      setTimeout(() => {
-        resolve({        
-          accessKey: "C3HVHGBXznYRsB8F",
-          secretKey: "M4yA6HehyajQGWtYk4tD7t76DIfNhGTq",
-          // keycloak: {
-          //   url: 'http://localhost:8087/',
-          //   realm: 'master',
-          //   clientId: 'djem'            
-          // }
-          keycloak: {
-            url: 'http://djemsolutions.com:11752/',
-            realm: 'Djems',
-            clientId: 'minio-client'            
-          }          
-        });
-      }, 500);
+  public async authUser(): Promise<AuthData | null> {
+    return await fetch(this.createUrl("app"), {
+      method: "GET",
     })
-    return promise;
+      .then((response) => {
+        return this.getResponseData<AppSettingsDto>(response);
+      })
+      .then((dto) => {
+        if (!dto.data) {
+          return null;
+        }
+        const data: AuthData = {
+          keycloak: {
+            url: dto.data.keycloakUrl,
+            realm: dto.data.keycloakRealm,
+            clientId: `${dto.data.keycloakClientId}-pub`,
+          },
+        };
+        return data;
+      })
+      .catch(() => {
+        return null;
+      });
+  }
+
+  override createUrl(url: string) {
+    if (!url || url[0] !== "/") {
+      url = `/${url}`;
+    }
+
+    return `${BASE_URL}${url}`;
   }
 }
 

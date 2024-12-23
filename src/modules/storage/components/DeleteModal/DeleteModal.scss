@@ -1,0 +1,23 @@
+.confirm-delete-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 400px;
+  padding: 24px 32px;
+
+  /* .confirm-delete-card__text */
+  &__text {
+    word-break: break-word;
+  }
+
+  /* .confirm-delete-card__buttons */
+  &__buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  &__button {
+    width: 163px;
+  }
+}

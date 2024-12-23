@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "baseUrl": "./src",
+    "paths": {
+      "@modules/*": ["./modules/storage/*"],
+      "@share/*": ["./share/*"],
+      "@UIKit": ["./UIKit/index.ts"],
+      "@assets/*":["./assets/*"],
+      "@core/layout": ["./layout/components"],
+      "@core/auth": ["./auth"],
+      "@core/api": ["./api/proxyBase"]
+    }
+  }
+}
