@@ -1,13 +1,17 @@
 import reactPlugin from "eslint-plugin-react";
+import unusedImports from "eslint-plugin-unused-imports";
 import jsPlugin from "@eslint/js";
 import tsPlugin from "@typescript-eslint/eslint-plugin";
 import tsParser from "@typescript-eslint/parser";
+import eslintPluginImport from "eslint-plugin-import";
+import prettierPlugin from "eslint-plugin-prettier";
+import prettierConfig from "eslint-config-prettier";
 import globals from "globals";
 
 export default [
   {
     files: ["**/*.js", "**/*.jsx", "**/*.ts", "**/*.tsx"],
-    ignores: ["build/**"], 
+    ignores: ["build/**", "public/**", "./src/setupProxy.js"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
@@ -18,17 +22,21 @@ export default [
         },
       },
       globals: {
+        HeadersInit: "readonly",
         RequestInit: "readonly",
         React: "readonly",
         NodeJS: "readonly",
         ...globals.browser,
         ...globals.node,
-        ...globals.jest
+        ...globals.jest,
       },
     },
     plugins: {
       react: reactPlugin,
       "@typescript-eslint": tsPlugin,
+      "unused-imports": unusedImports,
+      import: eslintPluginImport,
+      prettier: prettierPlugin,
     },
     settings: {
       react: {
@@ -39,11 +47,36 @@ export default [
       ...jsPlugin.configs.recommended.rules,
       ...tsPlugin.configs.recommended.rules,
       ...reactPlugin.configs.recommended.rules,
+      ...prettierConfig.rules,
       "react/react-in-jsx-scope": "off",
-      "@typescript-eslint/no-unused-vars": ["warn"],
-      "no-console": ["warn"],
+      "@typescript-eslint/no-unused-vars": "warn",
+      "@typescript-eslint/no-explicit-any": "warn",
+      "no-console": "warn",
       "object-curly-spacing": ["error", "always"],
-      "@typescript-eslint/no-explicit-any": "error"
+      quotes: ["error", "double"],
+      "import/no-duplicates": "error",
+      "import/order": [
+        "warn",
+        {
+          groups: [
+            ["builtin", "external"],
+            ["internal"],
+            ["parent", "sibling", "index"],
+          ],
+        },
+      ],
+      "no-unused-vars": "off",
+      "unused-imports/no-unused-imports": "error",
+      "unused-imports/no-unused-vars": [
+        "warn",
+        {
+          vars: "all",
+          varsIgnorePattern: "^_",
+          args: "after-used",
+          argsIgnorePattern: "^_",
+        },
+      ],
+      "prettier/prettier": "error",
     },
   },
 ];

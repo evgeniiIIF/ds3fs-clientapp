@@ -1,26 +1,89 @@
-.explore-list-icon {
-  margin: 0.5rem;
-}
+@import "../../../../styles/var";
 
-.folder-item-root {
+.bucket-objects-control {
   display: flex;
-  flex-direction: row;
-  align-items: center;  
+  flex-direction: column;
+  height: 100%;
+
+  /* .bucket-objects-control__top */
+  &__top {
+    font-size: 12px;
+    padding: 0 8px;
+    background: var(--color-bg-system);
+  }
+
+  /* .bucket-objects-control__checkbox */
+  &__checkbox {
+    display: flex;
+    align-items: center;
+    justify-content: start;
+  }
+
+  /* .bucket-objects-control__loader */
+  &__loader {
+    flex: 1 1 auto;
+    height: 1px;
+    padding: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* .bucket-objects-control__items */
+  &__items {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    height: 1px;
+    padding: 8px;
+  }
+}
+
+.bucket-objects-control-row {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  gap: 24px;
+
+  & > {
+    :nth-child(1) {
+      flex: 1 1 410px;
+    }
+
+    :nth-child(2) {
+      flex: 1 1 280px;
+      display: flex;
+      justify-content: end;
+    }
+
+    :nth-child(3) {
+      flex: 1 1 280px;
+    }
+  }
+}
+
+.item-folder {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  white-space: nowrap;
   cursor: pointer;
-}
 
-.folder-item-root:hover {
-  text-decoration: underline;
-}
+  &:hover {
+    box-shadow: 0 1px 6px 0 var(--ui-color-shadow-1);
+    border-radius: 8px;
+    background: var(--ui-color-bg-2-hover);
+    cursor: pointer;
 
-.explore-item {
-  cursor: pointer;
-}
+    .ui-text {
+      color: var(--ui-color-typo-1-hover);
+    }
+  }
 
-.explore-item:hover {
-  background-color: #ccc;
-}
+  /* .item-folder__icon */
+  &__icon {
+    display: flex;
+    align-items: center;
+  }
 
-.explore-item-selected {
-  background-color: bisque;
 }

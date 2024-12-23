@@ -1,17 +1,19 @@
-import { FC, useEffect, useState } from 'react';
-import PageLoader from '../../layout/components/PageLoader/PageLoader';
-import { authService } from '../../auth/auth.service';
-import { settingsService } from '../services/settings.service';
-import { keyCloakService } from '../../auth/keyCloak.service';
-import { MDBBtn } from 'mdb-react-ui-kit';
+import { keyCloakService, authService } from "@core/auth";
+import { PageError, PageLoader } from "@core/layout";
+import { settingsService } from "@share/services";
+import { FC, useEffect, useState } from "react";
 
 export interface ISettingsProviderProps {
   children: React.ReactNode;
 }
 
-export const SettingsProvider: FC<ISettingsProviderProps> = ({ children }) => {  
+export const SettingsProvider: FC<ISettingsProviderProps> = ({ children }) => {
   const [loaded, setLoaded] = useState<boolean>(false);
   const [error, setError] = useState<boolean>(false);
+
+  const setErrorState = () => {
+    setError(true);
+  };
 
   useEffect(() => {
     (async () => {
@@ -23,28 +25,22 @@ export const SettingsProvider: FC<ISettingsProviderProps> = ({ children }) => {
 
           const res = await keyCloakService.login();
           if (res) {
-            setError(true);
-            setLoaded(true);          
+            setLoaded(true);
           }
-        }        
+        } else {
+          setErrorState();
+        }
       } catch (e) {
+        setErrorState();
         // eslint-disable-next-line no-console
         console.error(e);
-      } 
+      }
     })();
   }, []);
 
-  const logout = async () => {
-    await keyCloakService.logout();    
-  }
+  const body = error ? <PageError></PageError> : <PageLoader />;
 
-  const body = error ? <div><MDBBtn onClick={() => logout()}>Выход</MDBBtn></div> : <PageLoader />;
-
-  return (
-    <>
-      {loaded ? children : body}
-    </>
-  )
+  return <>{loaded ? children : body}</>;
 };
 
-export default SettingsProvider; 
+export default SettingsProvider;

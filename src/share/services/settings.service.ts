@@ -1,40 +1,37 @@
-import { AuthData } from "../../auth/model/authData";
-import { KeyCloakData } from "../../auth/model/keyCloakData";
+import { AuthData, KeyCloakData } from "@core/auth";
 
-const themeLocalStorageKey = 'theme';
+const themeLocalStorageKey = "theme";
 
-export enum Theme {
-  Light = 'light',
-  Dark = 'dark'
+export enum UITheme {
+  Light = "light",
+  Dark = "dark",
 }
 
 export class SettingsService {
   public initTheme() {
-    const theme = this.getTheme();
-    document.documentElement.dataset.theme = String(theme);
+    this.getTheme();
   }
 
-  public getTheme(): Theme {
+  public getTheme(): UITheme {
     const stringValue = localStorage.getItem(themeLocalStorageKey);
-    if (!stringValue || stringValue !== String(Theme.Dark)) {
-      return Theme.Light;
+    if (!stringValue || stringValue !== String(UITheme.Dark)) {
+      return UITheme.Light;
     }
 
-    return Theme.Dark;
-  }  
+    return UITheme.Dark;
+  }
 
-  public setTheme(value: Theme) {
+  public setTheme(value: UITheme) {
     const stringValue = String(value);
-    document.documentElement.dataset.theme = stringValue;
     localStorage.setItem(themeLocalStorageKey, stringValue);
   }
 
   public get isLight(): boolean {
-    return this.getTheme() === Theme.Light;
+    return this.getTheme() === UITheme.Light;
   }
-  
+
   public get isDark(): boolean {
-    return this.getTheme() === Theme.Dark;
+    return this.getTheme() === UITheme.Dark;
   }
 
   public setAuthData(authData: AuthData) {

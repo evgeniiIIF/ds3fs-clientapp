@@ -1,0 +1,9 @@
+.ui-checkbox {
+  input:focus {
+    box-shadow: none !important;
+  }
+
+  .Checkbox-Label {
+    color: var(--ui-color-typo-1);
+  }
+}

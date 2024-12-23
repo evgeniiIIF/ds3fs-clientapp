@@ -1,0 +1,184 @@
+.Theme_color_UIDark {
+  /* <Project colors> */
+
+  /* backgrounds */
+  --ui-color-bg-1: #171a1d;
+  --ui-color-bg-1-hover: #22272b;
+  --ui-color-bg-1-selected: #a0edff4d;
+  --ui-color-bg-2: #22272b;
+  --ui-color-bg-2-hover: #171a1d;
+  --ui-color-bg-3: #f0f0f099;
+
+  /* texts */
+  --ui-color-typo-1: #fff9;
+  --ui-color-typo-1-hover: #fff;
+  --ui-color-typo-2: #f1e8e8;
+
+  /* borders */
+  --ui-color-bg-border-1: #f0f0f0;
+  --ui-color-bg-border-2: #363636b2;
+  --control-default-bg-border: #00426947;
+
+  /* controls primary */
+  --ui-color-control-bg-1: #08dd7a;
+  --ui-color-control-bg-1-hover: #0f8;
+  --ui-color-control-typo-1: #fff;
+
+  /* controls ghost */
+  --ui-color-control-bg-2: #fafafa52;
+  --ui-color-control-bg-2-hover: #fafafa3b;
+  --ui-color-control-typo-2: #ffffffbf;
+  --ui-color-control-typo-2-hover: #ffffffe6;
+
+  /* icons */
+  --ui-color-icon-1: #08dd7a;
+  --ui-color-icon-2: #24d6ff;
+  --ui-color-icon-upload: #32607C;
+  --control-default-typo-placeholder: #00203359;
+
+  /* shadow */
+  --ui-color-shadow-1: #00000026;
+
+  /* ScrollBar */
+  --color-scroll-bg: transparent;
+  --color-scroll-thumb: #b0c2cd;
+
+  /* </Project colors> */
+
+  /* ////////////////
+	// Цвета фонов / */
+  --color-bg-default: var(--ui-color-bg-1); /* Цвет дефолта */
+  --color-bg-secondary: var(--ui-color-bg-2); /* Цвет дефолта */
+  --color-bg-brand: #000; /* Цвет фона брендированый */
+  --color-bg-link: #0078d2; /* Цвет фона ссылки */
+  --color-bg-border: var(--ui-color-bg-border-2); /* Цвет границ */
+  --color-bg-stripe: rgb(200 231 243 / 5%); /* Цвет зебры */
+  --color-bg-ghost: rgb(200 231 243 / 8%); /* Цвет затенения */
+  --color-bg-tone: rgb(000 000 000 / 60%); /* Цвет паранджи */
+  --color-bg-soft: rgb(255 255 255 / 90%); /* Цвет молока */
+  --color-bg-system: var(--ui-color-bg-1); /* Цвет фона системнный */
+  --color-bg-normal: #0aa5ff; /* Цвет фона нейтральный */
+  --color-bg-success: #22c38e; /* Цвет фона успеха */
+  --color-bg-caution: #f2c94c; /* Цвет фона осторожности */
+  --color-bg-warning: #f38b00; /* Цвет фона предупреждения */
+  --color-bg-alert: #fe4444; /* Цвет фона ошибки */
+  --color-bg-critical: #33000f; /* Цвет фона системнный */
+
+  /* /////////////////
+	// Цвета текста / */
+  --color-typo-primary: var(--ui-color-typo-1); /* Цвет основного текста */
+  --color-typo-primary-hover: var(
+    --ui-color-typo-1-hover
+  ); /* Цвет основного текста */
+  --color-typo-secondary: var(
+    --ui-color-typo-2
+  ); /* Цвет второстепенного текста */
+  --color-typo-ghost: var(--ui-color-icon-2); /* Цвет дополнительного текста */
+  --color-typo-brand: var(--ui-color-icon-1); /* Цвет брендового текста */
+  --color-typo-system: #636e83; /* Цвет текста системнный */
+  --color-typo-normal: #fff; /* Цвет текста нейтральный */
+  --color-typo-success: #0fad79; /* Цвет текста успеха */
+  --color-typo-caution: #f8c837; /* Цвет текста осторожности */
+  --color-typo-warning: #e48200; /* Цвет текста предупреждения */
+  --color-typo-alert: #f73c3c; /* Цвет текста ошибки */
+  --color-typo-critical: #61001d; /* Цвет текста системнный */
+  --color-typo-link: #10a1ff; /* Цвет основной ссылки */
+  --color-typo-link-minor: #6fa5c9; /* Цвет второстепенной ссылки */
+  --color-typo-link-hover: #58bdff; /* Цвет ховера ссылки */
+
+  /* ////////////////////
+	// Цвета контролов / */
+
+  /* Default */
+  --color-control-bg-default: #22272b; /* Цвет фона контрола */
+  --color-control-typo-default: var(
+    --ui-color-typo-1
+  ); /* Цвет основного текста контрола */
+  --color-control-typo-placeholder: rgb(
+    255 255 255 / 35%
+  ); /* Цвет плейсхолдера контрола */
+  --color-control-bg-border-default: rgb(
+    246 251 253 / 28%
+  ); /* Цвет фона бордеров котрола */
+  --color-control-bg-border-default-hover: rgb(
+    246 251 253 / 52%
+  ); /* Цвет фона бордеров котрола по ховеру */
+  --color-control-bg-border-focus: #0694ff; /* Цвет аутлайна контролов при фокусе */
+  --color-control-bg-focus: rgb(
+    0 120 210 / 40%
+  ); /* Цвет тени в состонии фокуса */
+  --color-control-bg-active: rgb(
+    0 120 210 / 70%
+  ); /* Цвет тени в состонии нажатия */
+
+  /* Primary */
+  --color-control-bg-primary: var(
+    --ui-color-control-bg-1
+  ); /* Цвет фона активного контрола */
+  --color-control-bg-primary-hover: var(
+    --ui-color-control-bg-1-hover
+  ); /* Цвет фона активного контрола по ховеру */
+  --color-control-typo-primary: var(
+    --ui-color-control-typo-1
+  ); /* Цвет акцентного текста */
+  --color-control-typo-primary-hover: var(
+    --ui-color-control-typo-1
+  ); /* Цвет акцентного текста */
+
+  /* Secondary */
+  --color-control-bg-secondary: rgb(
+    34 39 43 / 0%
+  ); /* Цвет фона бордеров контрола */
+  --color-control-bg-border-secondary: #0078d2; /* Цвет фона бордеров котрола */
+  --color-control-bg-border-secondary-hover: #0192ff; /* Цвет фона бордеров контрола по ховеру */
+  --color-control-typo-secondary: #10a1ff; /* Цвет второстепеного текста контрола */
+  --color-control-typo-secondary-hover: #58bdff; /* Цвет акцентного текста */
+
+  /* Ghost */
+  --color-control-bg-ghost: var(
+    --ui-color-control-bg-2
+  ); /* Цвет фона дополнительного контрола */
+  --color-control-bg-ghost-hover: var(
+    --ui-color-control-bg-2-hover
+  ); /* Цвет фона дополнительного контрола по ховеру */
+  --color-control-typo-ghost: var(
+    --ui-color-control-typo-2
+  ); /* Цвет дополнительного текста контрола */
+  --color-control-typo-ghost-hover: var(
+    --ui-color-control-typo-2-hover
+  ); /* Цвет дополнительного текста контрола по ховеру */
+
+  /* Clear */
+  --color-control-bg-clear: rgb(
+    250 250 250 / 0%
+  ); /* Цвет фона чистого контрола */
+  --color-control-bg-clear-hover: rgb(
+    250 250 250 / 23%
+  ); /* Цвет фона чистого контрола по ховеру */
+  --color-control-typo-clear: rgb(
+    255 255 255 / 75%
+  ); /* Цвет акцентного текста */
+  --color-control-typo-clear-hover: rgb(
+    255 255 255 / 90%
+  ); /* Цвет акцентного текста */
+
+  /* Disable */
+  --color-control-bg-disable: rgb(
+    250 250 250 / 16%
+  ); /* Цвет фона неактивного контрола */
+  --color-control-bg-border-disable: rgb(
+    250 250 250 / 0%
+  ); /* Цвет фона бордеров неактивного контрола */
+  --color-control-typo-disable: rgb(
+    255 255 255 / 24%
+  ); /* Цвет основного текста неактивного контрола */
+
+  /* ///////////////
+	// Цвета тени / */
+  --color-shadow-group-1: rgb(0 0 0 / 8%);
+  --color-shadow-group-2: rgb(0 0 0 / 32%);
+  --color-shadow-layer-1: rgb(0 0 0 / 8%);
+  --color-shadow-layer-2: rgb(0 0 0 / 32%);
+  --color-shadow-modal-1: rgb(0 0 0 / 8%);
+  --color-shadow-modal-2: rgb(0 0 0 / 32%);
+}

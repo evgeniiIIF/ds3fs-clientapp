@@ -1,11 +1,11 @@
-import { createBrowserRouter } from 'react-router-dom';
-import { Layout } from './layout/Layout';
-import { MainPage } from './pages/MainPage/MainPage';
-import { BucketFilesPage } from './pages/BucketFilesPage/BucketFilesPage';
+import { createBrowserRouter } from "react-router-dom";
+import { Layout } from "./layout/Layout";
+import { BucketFilesPage } from "./pages/BucketFilesPage/BucketFilesPage";
+import { MainPage } from "./pages/MainPage/MainPage";
 
 export const router = createBrowserRouter([
   {
-    path: '/',
+    path: "/",
     element: <Layout />,
     children: [
       {
@@ -13,17 +13,17 @@ export const router = createBrowserRouter([
         element: <MainPage />,
       },
       {
-        path: 'buckets/:bucketId',
+        path: "buckets/:bucketId",
         element: <BucketFilesPage />,
       },
     ],
   },
   {
-    path: 'b/:bucketId/*',
+    path: "b/:bucketId/*",
     element: <BucketFilesPage />,
   },
   {
-    path: '*',
+    path: "*",
     element: <h1>404</h1>,
   },
 ]);

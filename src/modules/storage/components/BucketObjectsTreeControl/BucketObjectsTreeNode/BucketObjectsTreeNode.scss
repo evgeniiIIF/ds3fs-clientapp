@@ -1,21 +1,68 @@
-.tree-icon {
-  margin: 0.5rem;
-}
+@import "../../../../../styles/var";
 
-.tree-item {
-  cursor: pointer;
-}
+.item-objects-tree {
+  /* .item-objects-tree__item */
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    cursor: pointer;
+    transition: $transition-all;
 
-.tree-item:hover {
-  text-decoration: underline;
-}
+    &:hover {
+      background: var(--ui-color-bg-1-hover);
 
-.tree-item-selected {
-  background-color: aquamarine;
-}
+      .item-objects-tree__name--with-tooltip {
+        display: flex;
+      }
+    }
 
-.tree-expand-icon {  
-  width: 24px;
-  height: 24px;
-  text-align: center;
+    &--with-tooltip {
+      &:hover {
+        background: none;
+
+        .item-objects-tree__name--with-tooltip {
+          opacity: 1;
+          pointer-events: auto;
+          transition: all 0.3s ease 0.3s;
+        }
+      }
+    }
+  }
+
+  /* .item-objects-tree__arrow */
+  &__arrow {
+    display: flex;
+    transition: $transition-all;
+    opacity: 0.5;
+  }
+
+  /* .item-objects-tree__name */
+  &__name {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+
+    /* .item-objects-tree__name--with-tooltip */
+    &--with-tooltip {
+      position: absolute;
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+      background: var(--ui-color-bg-1);
+      border: 1px solid var(--ui-color-bg-border-2);
+      border-radius: 4px;
+      padding: 4px 8px;
+      transform: translate(13px, 0);
+      transition: $transition-all;
+    }
+  }
+
+  /* .item-objects-tree__subtree */
+  &__subtree {
+    margin-left: 23px;
+  }
 }

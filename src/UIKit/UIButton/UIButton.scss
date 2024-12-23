@@ -1,0 +1,8 @@
+.ui-button {
+  display: flex;
+  justify-content: center;
+
+  .Button-Label {
+    flex-grow: 0;
+  }
+}

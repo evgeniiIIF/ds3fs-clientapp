@@ -1,16 +1,11 @@
-import { FC, useCallback, useState } from 'react';
 import {
-  MDBBtn,
-  MDBInput,
-  MDBModal,
-  MDBModalBody,
-  MDBModalContent,
-  MDBModalDialog,
-  MDBModalFooter,
-  MDBModalHeader,
-  MDBModalTitle
-} from 'mdb-react-ui-kit';
-import './CreateFolderDialog.css';
+  secondaryH3TextProps,
+  secondaryTextProps,
+  primaryTextProps,
+} from "@share/textProps";
+import { UIText, UIButton, UIInput, UIModal } from "@UIKit";
+import { FC, useCallback, useState } from "react";
+import "./CreateFolderDialog.scss";
 
 export interface ICreateFolderDialogProps {
   parent: string;
@@ -18,8 +13,11 @@ export interface ICreateFolderDialogProps {
   onClose(folderName: string): void;
 }
 
-const CreateFolderDialogCore: FC<ICreateFolderDialogProps> = ({ parent, onClose }) => {
-  const [folderName, setFolderName] = useState<string>('');
+const CreateFolderDialogCore: FC<ICreateFolderDialogProps> = ({
+  parent,
+  onClose,
+}) => {
+  const [folderName, setFolderName] = useState<string>("");
 
   const close = useCallback(() => {
     onClose("");
@@ -29,44 +27,43 @@ const CreateFolderDialogCore: FC<ICreateFolderDialogProps> = ({ parent, onClose 
     if (folderName) {
       onClose(folderName);
     }
-  }
+  };
 
   return (
-    <>
-      <MDBModal open={true} onClose={() => close()} tabIndex='-1'>
-        <MDBModalDialog centered={true}>
-          <MDBModalContent>
-            <MDBModalHeader>
-              <MDBModalTitle>Создание новой папки</MDBModalTitle>
-              <MDBBtn className='btn-close' color='none' onClick={close}></MDBBtn>
-            </MDBModalHeader>
-            <MDBModalBody>
-              <div>Родительская папка: {parent}</div> 
-              <div style={{ marginTop: '1rem' }}>
-                <MDBInput size="lg" label="Название" id="folderName" type="text" value={folderName} onChange={(e) => setFolderName(e.target.value)} />
-              </div>
-            </MDBModalBody>
-            <MDBModalFooter>
-              <MDBBtn color='secondary' onClick={() => setFolderName('')}>
-                Очистить
-              </MDBBtn>
-              <MDBBtn onClick={create} disabled={!folderName}>
-                Создать
-              </MDBBtn>
-            </MDBModalFooter>
-          </MDBModalContent>
-        </MDBModalDialog>
-      </MDBModal>
-    </>
-  )
-}
-
-const CreateFolderDialog: FC<ICreateFolderDialogProps> = (props) => {
-  return (
-    <>
-      {props.isOpen && <CreateFolderDialogCore {...props} />}
-    </>
+    <UIModal isOpen={true} onClose={() => close()}>
+      <div className="create-folder-card">
+        <div className="create-folder-card__title">
+          <UIText {...secondaryH3TextProps}>Создание новой папки</UIText>
+        </div>
+        <div className="create-folder-card__text">
+          <UIText {...primaryTextProps}>Родительская папка:</UIText>
+          <UIText {...secondaryTextProps}>{parent}</UIText>
+        </div>
+        <div className="create-folder-card__input">
+          <UIInput
+            value={folderName}
+            onChange={(e) => setFolderName(e ?? "")}
+            placeholder="Введите текст"
+          />
+        </div>
+        <div className="create-folder-card__buttons">
+          <UIButton
+            onClick={create}
+            disabled={!folderName}
+            customVariant="green"
+            label="Создать"
+          />
+          <UIButton
+            onClick={() => setFolderName("")}
+            customVariant="gray"
+            label="Очистить"
+          />
+        </div>
+      </div>
+    </UIModal>
   );
-}
+};
 
-export default CreateFolderDialog; 
+export const CreateFolderDialog: FC<ICreateFolderDialogProps> = (props) => {
+  return <>{props.isOpen && <CreateFolderDialogCore {...props} />}</>;
+};

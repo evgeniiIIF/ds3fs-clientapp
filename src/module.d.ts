@@ -1,1 +1,1 @@
-declare module 'minio';
+declare module "minio";

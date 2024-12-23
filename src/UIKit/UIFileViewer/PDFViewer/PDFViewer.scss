@@ -1,0 +1,26 @@
+.pdf-viewer {
+  height: 100%;
+
+  /* .ui-file-viewer__body */
+  &__body {
+    height: 100%;
+  }
+
+  /* .ui-file-viewer__loader */
+  &__loader {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* .ui-file-viewer__loader-percents */
+  &__loader-percents {
+    font-weight: bold;
+    font-size: 18px;
+    color: #08dd7a;
+  }
+}

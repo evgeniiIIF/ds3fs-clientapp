@@ -1,18 +1,28 @@
-import { FC } from 'react';
-import { MDBIcon } from 'mdb-react-ui-kit';
-import './FilesUploaderPanel.css';
-import UploadFileInfo from './UploadFileInfo/UploadFileInfo';
-import { UploadFile } from '../../models/uploadFile';
-import { uploadFileService } from '../../services/uploadFile.service';
+import "./FilesUploaderPanel.scss";
+import { UploadFileInfo } from "@modules/components";
+import { UploadFile } from "@modules/models";
+import { uploadFileService } from "@modules/services";
+import { useObservable } from "@share/hooks";
+import { primaryTextProps, secondaryH3TextProps } from "@share/textProps";
+import { UIIconButton, UISidebar, UIText } from "@UIKit";
+import { FC } from "react";
+import { IconTrash } from "@consta/icons/IconTrash";
+import { IconClose } from "@consta/icons/IconClose";
 
-export interface IFilesUploaderPanelProps {  
+export interface IFilesUploaderPanelProps {
   uploads: UploadFile[];
 }
 
-const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({ uploads }) => {
+export const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({
+  uploads,
+}) => {
+  const showUploadingPanel = useObservable<boolean>(
+    uploadFileService.showUploadingPanel
+  );
+
   const handleCloseClick = () => {
     uploadFileService.setUploadingPanelState(false);
-  }
+  };
 
   const handleClean = (uploadFile: UploadFile | null = null) => {
     if (uploadFile) {
@@ -20,28 +30,50 @@ const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({ uploads }) => {
     } else {
       uploadFileService.removeFinished();
     }
+  };
+  const handlerAbort = (id: string) => {
+    uploadFileService.abortDownload(id);
   }
 
   return (
-    <div className='uploader-panel-container'>
-      <div className='uploader-panel-header'>        
-        <div>Загрузка файлов</div>
-        <div>
-          <MDBIcon className='upload-panel-clean' icon='trash' onClick={() => handleClean()} style={{ marginRight: '16px' }} />
-          <MDBIcon icon="close" onClick={() => handleCloseClick()}></MDBIcon>
-        </div>
-      </div>
-      {uploads.map((t) => {
-        return (
-          <div key={t.id} style={{ borderTop: '1px solid #CCC', margin: '8px 0' }}>
-            <UploadFileInfo uploadFile={t} onClean={() => handleClean(t)} />
+    <UISidebar
+      isOpen={showUploadingPanel}
+      size="m"
+      hasOverlay={false}
+      onClose={handleCloseClick}
+    >
+      <div className="file-uploader-panel">
+        <div className="file-uploader-panel__top">
+          <div className="file-uploader-panel__title">
+            <UIText {...secondaryH3TextProps}>Загрузка файлов</UIText>
           </div>
+          <div className="file-uploader-panel__clean-all">
+            <UIIconButton
+              onClick={() => handleClean()}
+              title="Oчистить все завершенные"
+              iconLeft={IconTrash}
+            />
+          </div>
+        </div>
+        <ul className="file-uploader-panel__list">
+          {uploads.map((t) => {
+            return (
+              <li className="file-uploader-panel__item" key={t.id}>
+                <UploadFileInfo uploadFile={t} onClean={() => handleClean(t)} onAbort={() => handlerAbort(t.id)} />
+              </li>
+            );
+          })}
+        </ul>
+        {uploads.length === 0 && (
+          <UIText {...primaryTextProps}>Нет информации о загрузках</UIText>
         )}
-      )}
-      {uploads.length === 0 && <div>
-        Нет информации о загрузках
-      </div>}
-    </div>
-)};
-
-export default FilesUploaderPanel; 
+        <button
+          className="file-uploader-panel__close"
+          onClick={handleCloseClick}
+        >
+          <IconClose view="primary" size="s" />
+        </button>
+      </div>
+    </UISidebar>
+  );
+};

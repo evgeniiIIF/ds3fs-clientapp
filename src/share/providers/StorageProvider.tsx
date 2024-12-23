@@ -1,9 +1,9 @@
-import { FC } from 'react';
-import { useObservable } from '../hooks/observable.hook';
-import FilesUploaderPanel from '../../modules/storage/components/FilesUploaderPanel/FilesUploaderPanel';
-import { uploadFileService } from '../../modules/storage/services/uploadFile.service';
-import { UploadFile } from '../../modules/storage/models/uploadFile';
-import './StorageProvider.scss';
+import { FilesUploaderPanel } from "@modules/components";
+import { UploadFile } from "@modules/models";
+import { uploadFileService } from "@modules/services";
+import { useObservable } from "@share/hooks";
+import { FC } from "react";
+import "./StorageProvider.scss";
 
 export interface IStorageProviderProps {
   children: React.ReactNode;
@@ -11,16 +11,21 @@ export interface IStorageProviderProps {
 
 export const StorageProvider: FC<IStorageProviderProps> = ({ children }) => {
   const uploads = useObservable<UploadFile[]>(uploadFileService.uploads);
-  const showUploadingPanel = useObservable<boolean>(uploadFileService.showUploadingPanel);
+  const showUploadingPanel = useObservable<boolean>(
+    uploadFileService.showUploadingPanel
+  );
 
   return (
     <>
       {children}
-      {showUploadingPanel && <div className='upload-panel-wrapper scroll-panel '>
+      {/* {showUploadingPanel && <div className='upload-panel-wrapper scroll-panel '>
         <FilesUploaderPanel uploads={uploads}></FilesUploaderPanel>
-      </div>}
+      </div>} */}
+      {showUploadingPanel && (
+        <FilesUploaderPanel uploads={uploads}></FilesUploaderPanel>
+      )}
     </>
-  )
+  );
 };
 
-export default StorageProvider; 
+export default StorageProvider;

@@ -1,9 +1,68 @@
-[data-theme='light'] {
+[data-theme="light"] {
   --background-color: #fff;
   --text-primary: #000;
 }
 
-[data-theme='dark'] {
+[data-theme="dark"] {
   --background-color: #05010a;
   --text-primary: #f2f2f2;
 }
+
+:root {
+  --pantone-2190C: #24d6ff;
+  --pantone-359C: #37ee50;
+  --pantone-219C: #a0edff;
+  --pantone-368C: #00d900;
+  --pantone-331C: #99ffd3;
+  --pantone-3385C: #00ff91;
+  --pantone-7479C: #08dd7a;
+  --pantone-7499C: #fff8c0;
+  --pantone-102C: #fff262;
+  --pantone-115C: #ffdd29;
+  --pantone-918C: #ffddb5;
+  --pantone-1365C: #ffddb5;
+  --pantone-1585C: #ff7516;
+  --pantone-155C: #ffe6aa;
+  --pantone-7591C: #aa7d55;
+  --pantone-7602C: #9b5828;
+  --pantone-230C: #ffc8e6;
+  --pantone-231C: #ff6ebe;
+  --pantone-232C: #dc1e87;
+  --pantone-531C: #e1cdff;
+  --pantone-2645C: #b482ff;
+  --pantone-2725C: #8246ff;
+  --pantone-2122C: #99addf;
+  --pantone-293C: #0032af;
+  --pantone-2757C: #00165b;
+  --pantone-7711C: #0ae6d2;
+  --pantone-7715C: #0aaa9b;
+  --pantone-2337C: #ffbfbd;
+  --pantone-178C: #ff605a;
+  --pntn-warm-redC: #ff3c37;
+}
+
+@mixin text-h {
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 150%;
+}
+
+@mixin text-h3 {
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 150%;
+}
+
+@mixin text-p {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 150%;
+}
+
+@mixin text-p-small {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 150%;
+}
+
+$transition-all: all 0.3s;

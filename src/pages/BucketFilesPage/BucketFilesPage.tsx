@@ -1,11 +1,12 @@
-import { FC } from 'react';
-import { BucketObjects } from '../../modules/storage/components/BucketObjects/BucketObjects';
+import { BucketObjects } from "@modules/components";
+import { FC } from "react";
 
-export type IBucketFilesPageProps = object
+export type IBucketFilesPageProps = object;
 
-export const BucketFilesPage: FC<IBucketFilesPageProps> = () => {  
-   
-  return <>
-    <BucketObjects></BucketObjects>
-  </>;
+export const BucketFilesPage: FC<IBucketFilesPageProps> = () => {
+  return (
+    <>
+      <BucketObjects></BucketObjects>
+    </>
+  );
 };

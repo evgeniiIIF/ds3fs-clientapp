@@ -1,3 +1,69 @@
-.tree-icon {
-  margin: 0.5rem;
+@import "../../../../styles/var";
+
+.bucket-objects-tree {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-right: 1px solid var(--ui-color-bg-border-1);
+
+  /* .bucket-objects-tree__top-logo */
+  &__top-logo {
+    width: 125px;
+    height: 48px;
+  }
+
+  /* .bucket-objects-tree__top-logo-img */
+  &__top-logo-img {
+    display: none;
+    width: 100%;
+
+    /* .bucket-objects-tree__top-logo-img--default */
+    &--default {
+      .Theme_color_UIDefault & {
+        display: block;
+      }
+    }
+
+    /* .bucket-objects-tree__top-logo-img--white */
+    &--white {
+      .Theme_color_UIDark & {
+        display: block;
+      }
+    }
+  }
+
+  /* .bucket-objects-tree__top-controls */
+  &__top-controls {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 16px 11px;
+    border-top: 1px solid var(--ui-color-bg-border-1);
+    border-bottom: 1px solid var(--ui-color-bg-border-1);
+  }
+
+  /* .bucket-objects-tree__top-control */
+  &__top-control {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  /* .bucket-objects-tree__items */
+  &__items {
+    flex: 1 1 auto;
+    height: 1px;
+    overflow: hidden auto;
+    padding: 8px;
+    padding-right: 0;
+  }
+
+  /* .bucket-objects-tree__items-loader */
+  &__items-loader {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    width: 100%;
+  }
 }

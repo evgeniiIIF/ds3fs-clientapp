@@ -1,49 +1,50 @@
-import { keyCloakService } from "../auth/keyCloak.service";
-import { Buffer } from 'buffer';
+import { keyCloakService } from "@core/auth";
+import { Buffer } from "buffer";
 
-const BASE_URL = '/api/';
+export const BASE_URL = "/api/";
 export abstract class ProxyBase {
-  protected createRequestOptions(method: string = 'GET') {    
-    let headers = {};
+  protected createRequestOptions(method = "GET") {
+    let headers: HeadersInit | undefined;
 
-    if (process.env.REACT_APP_AUTH === 'keys') {
+    if (process.env.REACT_APP_AUTH === "keys") {
       headers = {
-        'Content-Type': 'application/json',
-        'X-DS3FS-AUTH': this.createSecretKeysAuthHeader()
-      }
+        "Content-Type": "application/json",
+        "X-DS3FS-AUTH": this.createSecretKeysAuthHeader(),
+      };
     } else {
       headers = {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${keyCloakService.token}`,
-      }
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${keyCloakService.token}`,
+      };
     }
 
     // eslint-disable-next-line no-undef
     const options: RequestInit = {
-      mode: 'cors',
+      mode: "cors",
       method: method,
-      headers: headers
+      headers: headers,
     };
     return options;
   }
 
   protected createUrl(url: string) {
-    if (!url || url[0] !== '/') {
-      url = `/${url}`
+    if (!url || url[0] !== "/") {
+      url = `/${url}`;
     }
 
-    let version = 'v1';
-    if (process.env.REACT_APP_AUTH === 'keys') {
-      version = 'v2';
+    let version = "v1";
+    if (process.env.REACT_APP_AUTH === "keys") {
+      version = "v2";
     }
 
-    const result = `${BASE_URL}${version}${url}`;
-    return result;
+    return `${BASE_URL}${version}${url}`;
   }
 
-  protected async getResponseData<T>(response: Response): Promise<ResponseResult<T>> {
+  protected async getResponseData<T>(
+    response: Response
+  ): Promise<ResponseResult<T>> {
     if (response.ok) {
-      return { data: await response.json() as T, success: true } ;
+      return { data: (await response.json()) as T, success: true };
     } else {
       return { success: false, message: response.statusText, data: undefined };
     }
@@ -54,23 +55,27 @@ export abstract class ProxyBase {
   }
 
   private createSecretKeysAuthHeader(): string {
-    return Buffer.from(JSON.stringify({
-      accessKey: process.env.REACT_APP_MINIO_ACCESS_KEY,
-      secretKey: process.env.REACT_APP_MINIO_SECRET_KEY
-    })).toString('base64');
+    return Buffer.from(
+      JSON.stringify({
+        accessKey: process.env.REACT_APP_MINIO_ACCESS_KEY,
+        secretKey: process.env.REACT_APP_MINIO_SECRET_KEY,
+      })
+    ).toString("base64");
     //return `${process.env.REACT_APP_MINIO_ACCESS_KEY},${process.env.REACT_APP_MINIO_SECRET_KEY}`;
   }
 
-  public getHeader(): { header: string, value: string } {
-    if (process.env.REACT_APP_AUTH === 'keys') {
-      return {        
-        header: 'X-DS3FS-AUTH', value: this.createSecretKeysAuthHeader()
-      }
+  public getHeader(): { header: string; value: string } {
+    if (process.env.REACT_APP_AUTH === "keys") {
+      return {
+        header: "X-DS3FS-AUTH",
+        value: this.createSecretKeysAuthHeader(),
+      };
     } else {
-      return {        
-        header: 'Authorization', value: `Bearer ${keyCloakService.token}`,
-      }
-    }    
+      return {
+        header: "Authorization",
+        value: `Bearer ${keyCloakService.token}`,
+      };
+    }
   }
 }
 

@@ -1,25 +1,43 @@
-import { FC } from "react";
-import { BucketFileInfo } from "../../../models/bucketObject.model";
-import { storageService } from "../../../services/storage.service";
+import { BucketFileInfo } from "@modules/models";
+import { storageService } from "@modules/services";
+import { UIButton } from "@UIKit";
+import { Dispatch, FC, SetStateAction, useState } from "react";
+import { IconDownload } from "@consta/icons/IconDownload";
+import { IconTrash } from "@consta/icons/IconTrash";
+import { IconEye } from "@consta/icons/IconEye";
+import { IconTree } from "@consta/icons/IconTree";
+import "./FileActionsControl.scss";
 
 export interface IFileActionsControlProps {
   fileInfo: BucketFileInfo;
+  viewMode: boolean;
+  enableViewMode?: () => void;
+  setIsOpenDeleteModal: Dispatch<SetStateAction<boolean>>;
 }
 
-const FileActionsControl: FC<IFileActionsControlProps> = ({ fileInfo }) => {  
+export const FileActionsControl: FC<IFileActionsControlProps> = ({
+  fileInfo,
+  enableViewMode,
+  viewMode,
+  setIsOpenDeleteModal,
+}) => {
   const useFileHandle = false;
+  const [isLoadingDownloadFile, setIsLoadingDownloadFile] =
+    useState<boolean>(false);
 
-  const getSaveFilePicker = async (): Promise<FileSystemFileHandle | undefined> => {
+  const getSaveFilePicker = async (): Promise<
+    FileSystemFileHandle | undefined
+  > => {
     if (window.showSaveFilePicker) {
       const fileName = fileInfo.name;
       const opts = {
-        suggestedName: fileName
+        suggestedName: fileName,
       };
       return await window.showSaveFilePicker(opts);
     } else {
       return undefined;
     }
-  }
+  };
 
   const getFileHandle = async () => {
     if (!useFileHandle) {
@@ -27,14 +45,20 @@ const FileActionsControl: FC<IFileActionsControlProps> = ({ fileInfo }) => {
     }
     let fileHandle: FileSystemFileHandle | undefined = undefined;
     try {
-      fileHandle = await getSaveFilePicker();            
-    } catch { /* empty */ }
+      fileHandle = await getSaveFilePicker();
+    } catch {
+      /* empty */
+    }
     return fileHandle;
-  }
+  };
 
   const handleDownloadClick = async () => {
+    setIsLoadingDownloadFile(true);
     const fileHandle = await getFileHandle();
-    const response = await storageService.downloadFile(fileInfo.bucket, fileInfo.fullName);
+    const response = await storageService.downloadFile(
+      fileInfo.bucket,
+      fileInfo.fullName
+    );
     const blob = await response.blob();
     if (fileHandle && fileHandle.createWritable) {
       const writable = await fileHandle.createWritable();
@@ -44,25 +68,65 @@ const FileActionsControl: FC<IFileActionsControlProps> = ({ fileInfo }) => {
       if (!blob) return;
       createDownloadElement(blob, fileInfo.fullName);
     }
-  }
+    setIsLoadingDownloadFile(false);
+  };
 
   const createDownloadElement = (blob: Blob | undefined, fileName: string) => {
     if (!blob) return;
     const downloadedFile = blob;
-    const a = document.createElement('a');
-    a.setAttribute('style', 'display: none;');
+    const a = document.createElement("a");
+    a.setAttribute("style", "display: none;");
     document.body.appendChild(a);
     a.download = fileName;
     a.href = URL.createObjectURL(downloadedFile);
-    a.target = '_blank';
+    a.target = "_blank";
     a.click();
     document.body.removeChild(a);
-  }
+  };
 
   return (
-    <>
-      <div onClick={() => handleDownloadClick()}>Скачать</div>
-    </>
-  )
-}
-export default FileActionsControl
+    <ul
+      className={`file-actions-control ${viewMode ? "file-actions-control--view-mode" : ""}`}
+    >
+      <li className="file-actions-control__item">
+        <UIButton
+          label="Скачать"
+          onClick={() => handleDownloadClick()}
+          loading={isLoadingDownloadFile}
+          iconLeft={IconDownload}
+          customVariant="green"
+          width="full"
+        />
+      </li>
+      <li className="file-actions-control__item">
+        {viewMode && (
+          <UIButton
+            label="Удалить"
+            onClick={() => setIsOpenDeleteModal(true)}
+            iconLeft={IconTrash}
+            customVariant="gray"
+            width="full"
+          />
+        )}
+        {!viewMode && enableViewMode && (
+          <UIButton
+            label="Просмотр"
+            onClick={() => enableViewMode()}
+            iconLeft={IconEye}
+            customVariant="gray"
+            width="full"
+          />
+        )}
+      </li>
+      <li className="file-actions-control__item">
+        <UIButton
+          label=" Показать версии"
+          onClick={() => handleDownloadClick()}
+          iconLeft={IconTree}
+          customVariant="gray"
+          width="full"
+        />
+      </li>
+    </ul>
+  );
+};
