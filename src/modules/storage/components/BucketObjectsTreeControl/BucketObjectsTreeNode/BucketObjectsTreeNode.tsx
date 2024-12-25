@@ -5,6 +5,7 @@ import { UIText } from "@UIKit";
 import { FC, useRef, useState } from "react";
 import { IconArrowDown } from "@consta/icons/IconArrowDown";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
+import { useTooltipVisibility } from "@share/hooks/useTooltipVisibility";
 
 export interface IBucketObjectsTreeNodeProps {
   folder: BucketTreeFolder;
@@ -18,9 +19,7 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
   onFolderClick,
 }) => {
   const [isExpand, setExpand] = useState<boolean>(false);
-  const [isHasTooltip, setIsHasTooltip] = useState(false);
   const itemRef = useRef<HTMLDivElement>(null);
-  const itemNameRef = useRef<HTMLDivElement>(null);
 
   const folderClick = (folder: BucketTreeFolder) => {
     setExpand(true);
@@ -38,23 +37,15 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
   const folders = folder.folders ?? [];
   const isSelected = selectedFolder?.prefix === folder.prefix;
 
-  const handleMouseEnter = () => {
-    const itemRight = itemRef.current?.getBoundingClientRect().right;
-    const nameRight = itemNameRef.current?.getBoundingClientRect().right;
-    const IsExceed = itemRight && nameRight && itemRight < nameRight;
-    if (IsExceed) {
-      setIsHasTooltip(true);
-    } else {
-      setIsHasTooltip(false);
-    }
-  };
+  const sourceRef = useRef<HTMLDivElement>(null);
+  const targetRef = useRef<HTMLDivElement>(null);
+  useTooltipVisibility(sourceRef, targetRef);
 
   return (
     <div className="item-objects-tree">
       <div
         ref={itemRef}
-        onMouseEnter={handleMouseEnter}
-        className={`item-objects-tree__item ${isHasTooltip ? "item-objects-tree__item--with-tooltip" : ""}`}
+        className="item-objects-tree__item"
         style={
           isSelected ? { backgroundColor: "var(--ui-color-bg-1-selected)" } : {}
         }
@@ -72,27 +63,20 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
         >
           <IconArrowDown view="primary" size="s" />
         </div>
+        <div className="item-objects-tree__icon">
+          <IconFolderClosed size="s" view="ghost" />
+        </div>
         <div
-          ref={itemNameRef}
           className="item-objects-tree__name"
           onClick={() => folderClick(folder)}
         >
-          <IconFolderClosed size="s" view="ghost" />
-          <UIText {...primaryTextProps}>{folder.name}</UIText>
-          {/* {
-            <TextWithTooltip tooltipProps={{ content: folder.name, direction: 'leftStartUp', style: { background: 'red' } }}>
-            </TextWithTooltip>
-          } */}
-        </div>
-        {isHasTooltip && (
-          <div
-            className="item-objects-tree__name item-objects-tree__name--with-tooltip"
-            onClick={() => folderClick(folder)}
-          >
-            <IconFolderClosed size="s" view="ghost" />
+          <div className="item-objects-tree__name--source" ref={sourceRef}>
             <UIText {...primaryTextProps}>{folder.name}</UIText>
           </div>
-        )}
+          <div className="item-objects-tree__name--target" ref={targetRef}>
+            <UIText {...primaryTextProps}>{folder.name}</UIText>
+          </div>
+        </div>
       </div>
       {folders.map((t, i) => {
         return (

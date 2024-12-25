@@ -60,7 +60,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
           </div>
         </div>
       </div>
-      <div className="bucket-objects-tree__items">
+      <div className="bucket-objects-tree__items js-scroll-container">
         {isLoadingBucketObjectsTree ? (
           <div className="bucket-objects-tree__items-loader">
             <UILoader />
