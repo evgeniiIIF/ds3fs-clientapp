@@ -34,7 +34,7 @@ export class AuthService extends ProxyBase {
   }
 
   override createUrl(url: string) {
-    if (!url || url[0] !== "/") {
+    if (!url.startsWith("/")) {
       url = `/${url}`;
     }
 
