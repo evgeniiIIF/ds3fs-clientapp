@@ -63,7 +63,10 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
           <div className="file-info-control__item-name">
             <UIText {...smallTextProps}>{t("headers.format")}</UIText>
           </div>
-          <div className="file-info-control__item-value value-capitalize" title={contentType}>
+          <div
+            className="file-info-control__item-value value-capitalize"
+            title={contentType}
+          >
             <UIText {...secondaryTextProps}>{contentType}</UIText>
           </div>
         </li>

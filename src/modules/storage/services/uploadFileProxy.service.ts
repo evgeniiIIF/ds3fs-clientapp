@@ -41,7 +41,7 @@ export class UploadFileProxyService extends ProxyBase {
         xhr.addEventListener("abort", () => {
           uploadFile.state = UploadFileState.Cancel;
           errorFunc(uploadFile);
-        })
+        });
 
         xhr.open(
           "PUT",

@@ -59,7 +59,7 @@ export const UploadFileInfo: FC<IUploadFileInfoProps> = ({
     },
     [UploadFileState.Cancel]: {
       lineClassName: "error-line",
-      text: "Отменено",
+      text: t("headers.canceled"),
       icon: IconClose,
       handler: onClean,
     },

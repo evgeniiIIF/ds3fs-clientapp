@@ -20,6 +20,9 @@
     "settings": "Settings",
     "search": "Search"
   },
+  "search": {
+    "breadcrumbs": "Search results: «{{searchQuery}}»"
+  },
   "headers": {
     "title": "Title",
     "modified": "Modified",
@@ -39,7 +42,8 @@
     "createNewFolder": "Creating a new folder",
     "createFolder": "Create Folder",
     "uploadDate": "Upload Date",
-    "tags": "Tags"
+    "tags": "Tags",
+    "empty": "Empty"
   },
   "texts": {
     "parentFolder": "Parent Folder",

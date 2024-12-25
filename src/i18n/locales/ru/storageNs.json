@@ -20,6 +20,9 @@
     "settings": "Настройки",
     "search": "Поиск"
   },
+  "search": {
+    "breadcrumbs": "Результаты поиска: «{{searchQuery}}»"
+  },
   "headers": {
     "title": "Название",
     "modified": "Изменен",
@@ -31,14 +34,16 @@
     "size": "Размер",
     "uploadedBy": "Кем загружено",
     "loading": "Загружается",
-    "pending": "Oжидает",
+    "pending": "Ожидает",
     "loaded": "Загружено",
+    "canceled": "Отменено",
     "error": "Ошибка",
     "dateModified": "Дата изменения",
     "delete": "Удалить",
     "createNewFolder": "Создание новой папки",
     "uploadDate": "Дата загрузки",
-    "tags": "Теги"
+    "tags": "Теги",
+    "empty": "Пусто"
   },
   "texts": {
     "parentFolder": "Родительская папка",
