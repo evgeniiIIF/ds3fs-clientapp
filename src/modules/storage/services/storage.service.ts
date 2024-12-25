@@ -54,6 +54,20 @@ export class StorageService extends ProxyBase {
       options
     );
   }
+
+  async searchObjects(
+    bucketId: string,
+    searchString: string
+  ): Promise<BucketContainer> {
+    const options: RequestInit = this.createRequestOptions();
+    const response = await fetch(
+      this.createUrl(
+        `objects/SearchObjects/${bucketId}?searchString=${encodeURIComponent(searchString)}`
+      ),
+      options
+    );
+    return await response.json();
+  }
 }
 
 export const storageService: StorageService = new StorageService();

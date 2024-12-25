@@ -2,19 +2,26 @@ import { IconClear } from "@consta/icons/IconClear";
 import { IconClose } from "@consta/icons/IconClose";
 import { IconSearchStroked } from "@consta/icons/IconSearchStroked";
 import { Button } from "@consta/uikit/Button";
-import React, { useState } from "react";
-import "./SearchPanel.scss";
+import React from "react";
 import { useTranslation } from "react-i18next";
+
+import "./SearchPanel.scss";
 
 type Props = {
   searchToggle: () => void;
   showSearch: boolean;
+  onSearch: (searchString: string) => void;
+  searchText: string;
+  setSearchText: (text: string) => void;
 };
-export const SearchPanel: React.FC<Props> = (Props) => {
-  const searchToggle = Props.searchToggle;
-  const showSearch = Props.showSearch;
-  const [text, onChangeText] = useState("");
 
+export const SearchPanel: React.FC<Props> = ({
+  searchToggle,
+  showSearch,
+  onSearch,
+  searchText,
+  setSearchText,
+}) => {
   const { t } = useTranslation();
 
   return (
@@ -24,10 +31,15 @@ export const SearchPanel: React.FC<Props> = (Props) => {
           <input
             placeholder={t("iconButtons.search")}
             type="text"
-            value={text}
-            onChange={(e) => onChangeText(e.target.value)}
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && searchText.trim()) {
+                onSearch(searchText);
+              }
+            }}
           />
-          {text && (
+          {searchText && (
             <Button
               onlyIcon
               label={t("texts.clearField")}
@@ -35,19 +47,19 @@ export const SearchPanel: React.FC<Props> = (Props) => {
               iconRight={IconClear}
               size="xs"
               form="round"
-              onClick={() => onChangeText("")}
+              onClick={() => setSearchText("")}
             />
           )}
         </div>
       )}
       <Button
         onlyIcon
-        label={t("iconButtons.search")}
+        label={t("iconButtons.settings")}
         view="ghost"
         iconRight={showSearch ? IconClose : IconSearchStroked}
         size="s"
         form="round"
-        onClick={() => searchToggle()}
+        onClick={searchToggle}
       />
     </div>
   );

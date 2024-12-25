@@ -34,7 +34,7 @@ export const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({
   };
   const handlerAbort = (id: string) => {
     uploadFileService.abortDownload(id);
-  }
+  };
 
   const { t } = useTranslation();
 
@@ -64,7 +64,11 @@ export const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({
           {uploads.map((t) => {
             return (
               <li className="file-uploader-panel__item" key={t.id}>
-                <UploadFileInfo uploadFile={t} onClean={() => handleClean(t)} onAbort={() => handlerAbort(t.id)} />
+                <UploadFileInfo
+                  uploadFile={t}
+                  onClean={() => handleClean(t)}
+                  onAbort={() => handlerAbort(t.id)}
+                />
               </li>
             );
           })}

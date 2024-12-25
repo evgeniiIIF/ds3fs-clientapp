@@ -9,11 +9,13 @@ import { UIText } from "@UIKit";
 import { FC, useEffect, useState } from "react";
 import { IconArrowRight } from "@consta/icons/IconArrowRight";
 import { IconHome } from "@consta/icons/IconHome";
+import { useTranslation } from "react-i18next";
 
 export interface IFoldersBreadcrumbsControlProps {
   bucketTree: BucketTree;
   selectedFolder: BucketTreeFolder | null;
   selectedFileName: string;
+  searchQuery: string;
   onFolderClick(folder: BucketTreeFolder | null): void;
 }
 
@@ -22,7 +24,10 @@ export const FoldersBreadcrumbsControl: FC<IFoldersBreadcrumbsControlProps> = ({
   selectedFolder,
   onFolderClick,
   selectedFileName,
+  searchQuery,
 }) => {
+  const { t } = useTranslation();
+
   const [folders, setFolders] = useState<BucketTreeFolder[]>([]);
   const folderClick = (folder: BucketTreeFolder) => {
     onFolderClick(folder);
@@ -51,22 +56,36 @@ export const FoldersBreadcrumbsControl: FC<IFoldersBreadcrumbsControlProps> = ({
       >
         <IconHome view="primary" size="xs" />
       </div>
-      {folders.map((t, i) => {
-        return (
+      {searchQuery ? (
+        <div
+          className="breadcrumb-folders__search-result"
+          style={{ display: "flex", flexDirection: "row" }}
+        >
+          <div className="breadcrumb-folders__separator">
+            <IconArrowRight view="primary" size="xs" />
+          </div>
+          <div className="breadcrumb-folders__item">
+            <UIText {...primaryTextProps}>
+              {t("search.breadcrumbs", { searchQuery })}
+            </UIText>
+          </div>
+        </div>
+      ) : (
+        folders.map((t, i) => (
           <div key={i} style={{ display: "flex", flexDirection: "row" }}>
             <div className="breadcrumb-folders__separator">
               <IconArrowRight view="primary" size="xs" />
             </div>
             <div
               className="breadcrumb-folders__item"
-              onClick={() => folderClick(t)}
+              onClick={() => onFolderClick(t)}
             >
               <UIText {...primaryTextProps}>{t.name}</UIText>
             </div>
           </div>
-        );
-      })}
-      {selectedFileName && (
+        ))
+      )}
+      {!searchQuery && selectedFileName && (
         <>
           <div className="breadcrumb-folders__separator">
             <IconArrowRight view="primary" size="xs" />
