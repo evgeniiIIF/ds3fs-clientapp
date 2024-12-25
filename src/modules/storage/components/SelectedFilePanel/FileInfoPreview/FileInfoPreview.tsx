@@ -10,6 +10,7 @@ import { FileViewer, UILoader, UIText } from "@UIKit";
 import { Dispatch, FC, SetStateAction, useEffect, useState } from "react";
 import "./FileInfoPreview.scss";
 import { PreviewProviderFactory } from "@modules/providers";
+import { useTranslation } from "react-i18next";
 
 export interface FileInfoPreviewProps {
   fileInfo: BucketFileInfo;
@@ -52,6 +53,8 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
     handleGetPreviewUrl();
   }, [fileInfo]);
 
+  const { t } = useTranslation();
+
   return (
     <div className="file-info-preview">
       <h3 className="file-info-preview__title">
@@ -67,7 +70,7 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
       <ul className="file-info-preview__info">
         <li className="file-info-preview__item">
           <div className="file-info-preview__item-name">
-            <UIText {...smallTextProps}>Формат</UIText>
+            <UIText {...smallTextProps}>{t("headers.format")}</UIText>
           </div>
           <div className="file-info-preview__item-value" title={mimeType}>
             <UIText {...secondaryTextProps}>{mimeType}</UIText>

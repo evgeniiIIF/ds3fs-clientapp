@@ -4,6 +4,7 @@ import { IconSearchStroked } from "@consta/icons/IconSearchStroked";
 import { Button } from "@consta/uikit/Button";
 import React, { useState } from "react";
 import "./SearchPanel.scss";
+import { useTranslation } from "react-i18next";
 
 type Props = {
   searchToggle: () => void;
@@ -14,12 +15,14 @@ export const SearchPanel: React.FC<Props> = (Props) => {
   const showSearch = Props.showSearch;
   const [text, onChangeText] = useState("");
 
+  const { t } = useTranslation();
+
   return (
     <div className="search-panel">
       {showSearch && (
         <div className="search-panel__input">
           <input
-            placeholder="Поиск"
+            placeholder={t("iconButtons.search")}
             type="text"
             value={text}
             onChange={(e) => onChangeText(e.target.value)}
@@ -27,7 +30,7 @@ export const SearchPanel: React.FC<Props> = (Props) => {
           {text && (
             <Button
               onlyIcon
-              label="Очистить поле"
+              label={t("texts.clearField")}
               view="clear"
               iconRight={IconClear}
               size="xs"
@@ -39,7 +42,7 @@ export const SearchPanel: React.FC<Props> = (Props) => {
       )}
       <Button
         onlyIcon
-        label="Настройки"
+        label={t("iconButtons.search")}
         view="ghost"
         iconRight={showSearch ? IconClose : IconSearchStroked}
         size="s"

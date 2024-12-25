@@ -1,0 +1,67 @@
+{
+  "language": "English",
+  "buttons": {
+    "delete": "Delete",
+    "update": "Update",
+    "createFolder": "Create Folder",
+    "uploadFile": "Upload File",
+    "download": "Download",
+    "showVersions": "Show Versions",
+    "view": "View",
+    "clear": "Clear",
+    "create": "Create",
+    "makePrimary": "Make Primary",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "iconButtons": {
+    "clearAll": "Clear all completed",
+    "close": "Close",
+    "settings": "Settings",
+    "search": "Search"
+  },
+  "headers": {
+    "title": "Title",
+    "modified": "Modified",
+    "fileSize": "File Size",
+    "loadingFiles": "Loading files",
+    "uploading": "Uploading",
+    "uploaded": "Uploaded",
+    "format": "Format",
+    "size": "Size",
+    "uploadedBy": "Uploaded By",
+    "loading": "Loading",
+    "pending": "Pending",
+    "loaded": "Loaded",
+    "error": "Error",
+    "dateModified": "Date Modified",
+    "delete": "Delete",
+    "createNewFolder": "Creating a new folder",
+    "createFolder": "Create Folder",
+    "uploadDate": "Upload Date",
+    "tags": "Tags"
+  },
+  "texts": {
+    "parentFolder": "Parent Folder",
+    "rootFolder": "Root folder",
+    "enterText": "Enter text",
+    "initError": "Application initialization error",
+    "noDownloadInfo": "No download information",
+    "clearField": "Clear field",
+    "darkTheme": "Dark theme",
+    "logout": "Logout"
+  },
+  "plurals": {
+    "singleFolder": "folder",
+    "singleFile": "file",
+    "folders_one": "{{count}} folder",
+    "folders_other": "{{count}} folders",
+    "files_one": "{{count}} file",
+    "files_other": "{{count}} files",
+    "confirmDeleteSingleFolder": "<1>Do you really want to delete folder <2>{{name}}</2> from storage ?</1>",
+    "confirmDeleteSingleFile": "<1>Do you really want to delete file <2>{{name}}</2> from storage ?</1>",
+    "confirmDeleteFolders": "<1>Do you really want to delete <2>{{folders}}</2> from storage ?</1>",
+    "confirmDeleteFiles": "<1>Do you really want to delete <2>{{files}}</2> from storage ?</1>",
+    "confirmDeleteBoth": "<1>Do you really want to delete <2>{{folders}}</2> и <2>{{files}}</2> from storage ?</1>"
+  }
+}

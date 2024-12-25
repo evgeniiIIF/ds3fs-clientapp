@@ -9,8 +9,12 @@ import { keyCloakService } from "@core/auth";
 import { useSettings } from "@modules/context";
 import { settingsService, UITheme } from "@share/services";
 import React, { useRef, useState, useEffect } from "react";
+import "./SettingsMenu.scss";
+import { useTranslation } from "react-i18next";
 
 export const SettingsMenu: React.FC = () => {
+  const { t } = useTranslation();
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDarkTheme, setIsDarkTheme] = useState(false);
   const { setTheme } = useSettings();
@@ -35,7 +39,7 @@ export const SettingsMenu: React.FC = () => {
 
   const menuItems = [
     {
-      label: "Темная тема",
+      label: t("texts.darkTheme"),
       groupId: 1, //
       rightSide: (
         <Switch size="m" checked={isDarkTheme} onChange={toggleTheme} />
@@ -43,7 +47,7 @@ export const SettingsMenu: React.FC = () => {
       leftSide: isDarkTheme ? <IconMoon size="s" /> : <IconSun size="s" />,
     },
     {
-      label: "Выйти",
+      label: t("texts.logout"),
       groupId: 2,
       leftSide: <IconExit size="s" />,
       onClick: logout,
@@ -51,12 +55,12 @@ export const SettingsMenu: React.FC = () => {
   ];
 
   return (
-    <div style={{ position: "relative" }}>
+    <div className="settings-menu">
       {/* Иконка шестеренки */}
       <Button
         onlyIcon
         ref={ref}
-        label="Настройки"
+        label={t("iconButtons.settings")}
         view="ghost"
         iconRight={IconSettings}
         size="s"
