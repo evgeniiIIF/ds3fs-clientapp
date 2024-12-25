@@ -1,4 +1,6 @@
 .item-file {
+  position: relative;
+  
   &:hover {
     box-shadow: 0 1px 6px 0 var(--ui-color-shadow-1);
     border-radius: 8px;
@@ -44,9 +46,25 @@
 
   /* .item-file__name */
   &__name {
-    text-wrap: nowrap;
-    width: 100%;
-    text-overflow: ellipsis;
+    display: flex;
     overflow: hidden;
+    /* .item-file__name--source */
+    &--source {
+      overflow: hidden;
+    };
+    /* .item-file__name--target */
+    &--target {
+        position: fixed;
+        padding: 4px 8px;
+        opacity: 0;
+        pointer-events: none;
+        border: 1px solid var(--ui-color-bg-border-2);
+        border-radius: 4px;
+        background: var(--ui-color-bg-2);
+        transform: translate(-9px, -5px);
+        transition: opacity 0.3s;
+    };
   }
 }
+
+

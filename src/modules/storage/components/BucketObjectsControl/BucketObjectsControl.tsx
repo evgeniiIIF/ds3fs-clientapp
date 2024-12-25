@@ -143,8 +143,8 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
         <div className="bucket-objects-control__loader">
           <UILoader />
         </div>
-      ) : files.length ? (
-        <ul className="bucket-objects-control__items">
+      ) : (
+        <ul className="bucket-objects-control__items js-scroll-container">
           {folders.map((t, i) => {
             return (
               <li className="bucket-objects-control__item" key={t.prefix + i}>
