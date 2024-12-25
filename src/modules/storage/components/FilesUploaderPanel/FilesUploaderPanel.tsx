@@ -8,6 +8,7 @@ import { UIIconButton, UISidebar, UIText } from "@UIKit";
 import { FC } from "react";
 import { IconTrash } from "@consta/icons/IconTrash";
 import { IconClose } from "@consta/icons/IconClose";
+import { useTranslation } from "react-i18next";
 
 export interface IFilesUploaderPanelProps {
   uploads: UploadFile[];
@@ -35,6 +36,8 @@ export const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({
     uploadFileService.abortDownload(id);
   }
 
+  const { t } = useTranslation();
+
   return (
     <UISidebar
       isOpen={showUploadingPanel}
@@ -45,12 +48,14 @@ export const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({
       <div className="file-uploader-panel">
         <div className="file-uploader-panel__top">
           <div className="file-uploader-panel__title">
-            <UIText {...secondaryH3TextProps}>Загрузка файлов</UIText>
+            <UIText {...secondaryH3TextProps}>
+              {t("headers.loadingFiles")}
+            </UIText>
           </div>
           <div className="file-uploader-panel__clean-all">
             <UIIconButton
               onClick={() => handleClean()}
-              title="Oчистить все завершенные"
+              title={t("iconButtons.clearAll")}
               iconLeft={IconTrash}
             />
           </div>
@@ -65,7 +70,7 @@ export const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({
           })}
         </ul>
         {uploads.length === 0 && (
-          <UIText {...primaryTextProps}>Нет информации о загрузках</UIText>
+          <UIText {...primaryTextProps}>{t("texts.noDownloadInfo")}</UIText>
         )}
         <button
           className="file-uploader-panel__close"

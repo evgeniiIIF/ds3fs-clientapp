@@ -6,6 +6,7 @@ import { UICheckbox, UILoader, UIText } from "@UIKit";
 import { FC, useEffect } from "react";
 
 import "./BucketObjectsControl.scss";
+import { useTranslation } from "react-i18next";
 
 export interface IFileStateData {
   file: BucketTreeFile;
@@ -115,6 +116,8 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
     setAllSelected(false);
   }, [folder]);
 
+  const { t } = useTranslation();
+
   return (
     <div className="bucket-objects-control">
       <div className="bucket-objects-control__top">
@@ -123,14 +126,14 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
             <UICheckbox
               checked={allSelected}
               onChange={(e) => handleSelectionAll(e.target.checked)}
-              label="Название"
+              label={t("headers.title")}
             />
           </div>
           <div className="bucket-objects-control__date">
-            <UIText {...smallTextProps}>Изменен</UIText>
+            <UIText {...smallTextProps}>{t("headers.modified")}</UIText>
           </div>
           <div className="bucket-objects-control__size">
-            <UIText {...smallTextProps}>Размер файла</UIText>
+            <UIText {...smallTextProps}>{t("headers.fileSize")}</UIText>
           </div>
         </div>
       </div>

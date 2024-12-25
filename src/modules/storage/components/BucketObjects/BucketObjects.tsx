@@ -2,6 +2,7 @@ import { IconTrash } from "@consta/icons/IconTrash";
 import { FC, useState, useRef, useCallback, useEffect, useMemo } from "react";
 import "./BucketObjects.scss";
 import { useLocation, useParams } from "react-router";
+
 import {
   BucketFileModel,
   BucketFolderModel,
@@ -38,13 +39,13 @@ import { IconUpload } from "@consta/icons/IconUpload";
 import { IconAdd } from "@consta/icons/IconAdd";
 import { IconRevert } from "@consta/icons/IconRevert";
 import { debounce } from "@modules/helper";
+import { useTranslation } from "react-i18next";
 
 export type IBucketObjectsProps = object;
 
 export const BucketObjects: FC<IBucketObjectsProps> = () => {
   const { bucketId = "" } = useParams();
   const location = useLocation();
-
   const initTree = (): BucketTree => {
     return {
       prefix: "",
@@ -305,7 +306,7 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
   };
 
   const getParentFolder = (): string => {
-    return selectedFolder ? selectedFolder.prefix : "Корневая папка";
+    return selectedFolder ? selectedFolder.prefix : t("texts.rootFolder");
   };
 
   const handleFolderSelectionClick = (
@@ -332,6 +333,7 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
       selectedFolder ? [...selectedFolder.folders] : [...bucketTree.folders]
     );
   };
+  const { t, i18n } = useTranslation();
 
   return (
     <div className="bucket-page">
@@ -345,19 +347,19 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
             isLoadingBucketObjectsTree={loading.current && !prefix}
           />
         </div>
-        <div className='bucket-page__controls bucket-control'>
-          <div className='bucket-control__buttons'>
+        <div className="bucket-page__controls bucket-control">
+          <div className="bucket-control__buttons">
             {!isSearchOpen && (
-              <div className='bucket-control__items'>
+              <div className="bucket-control__items">
                 <UIButton
-                  label={`Удалить ${selectedBucketObjectsCount ? ` (${selectedBucketObjectsCount})` : ""}`}
+                  label={`${t("buttons.delete")} ${selectedBucketObjectsCount ? ` (${selectedBucketObjectsCount})` : ""}`}
                   iconLeft={IconTrash}
                   onClick={() => setIsOpenDeleteModal(true)}
                   disabled={!selectedBucketObjectsCount}
                   customVariant="gray"
                 />
                 <UIButton
-                  label="Обновить"
+                  label={t("buttons.update")}
                   iconLeft={IconRevert}
                   onClick={() => refresh()}
                   view="ghost"
@@ -365,14 +367,14 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
                   loading={isLoadingRefresh}
                 />
                 <UIButton
-                  label="Создать папку"
+                  label={t("buttons.createFolder")}
                   iconLeft={IconAdd}
                   onClick={() => setIsOpenCreateFolderDialog(true)}
                   view="ghost"
                   customVariant="gray"
                 />
                 <UIButton
-                  label="Загрузить файл"
+                  label={t("buttons.uploadFile")}
                   iconLeft={IconUpload}
                   onClick={() => uploadFile()}
                   customVariant="green"
@@ -388,8 +390,11 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
                 <FilesUploadButton />
               </div>
             )}
-            <div className='bucket-control__items mod-flex-grow'>
-              <SearchPanel showSearch={isSearchOpen} searchToggle={toggleSearchOpen} />
+            <div className="bucket-control__items mod-flex-grow">
+              <SearchPanel
+                showSearch={isSearchOpen}
+                searchToggle={toggleSearchOpen}
+              />
               <SettingsMenu />
             </div>
           </div>
@@ -431,7 +436,6 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
           </div>
         </div>
       </SplitPane>
-
       <CreateFolderDialog
         isOpen={isOpenCreateFolderDialog}
         parent={getParentFolder()}
