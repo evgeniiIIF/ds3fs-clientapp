@@ -1,5 +1,5 @@
 import { BucketFileInfo } from "@modules/models";
-import { storageService } from "@modules/services";
+import { fileVersionService, storageService } from "@modules/services";
 import { UIButton } from "@UIKit";
 import { Dispatch, FC, SetStateAction, useState } from "react";
 import { IconDownload } from "@consta/icons/IconDownload";
@@ -70,6 +70,9 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
     }
     setIsLoadingDownloadFile(false);
   };
+  const handleFileVersion = () => {
+    fileVersionService.handelSetSelectedFileVersion({bucketName: fileInfo.bucket, fileName: fileInfo.fullName})
+  }
 
   const createDownloadElement = (blob: Blob | undefined, fileName: string) => {
     if (!blob) return;
@@ -121,7 +124,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
       <li className="file-actions-control__item">
         <UIButton
           label=" Показать версии"
-          onClick={() => handleDownloadClick()}
+          onClick={() => handleFileVersion()}
           iconLeft={IconTree}
           customVariant="gray"
           width="full"

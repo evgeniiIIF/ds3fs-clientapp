@@ -93,7 +93,7 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
             style={{ textTransform: "none" }}
           >
             <UIText {...secondaryTextProps}>
-              {getDateDisplayFormat(fileInfo.lastModified)}
+              {getDateDisplayFormat(fileInfo.lastModifiedDate)}
             </UIText>
           </div>
         </li>

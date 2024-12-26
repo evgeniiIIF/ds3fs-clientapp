@@ -19,13 +19,14 @@ import {
   objectsExplorerService,
   storageService,
   uploadFileService,
+  fileVersionService
 } from "@modules/services";
 import {
   BucketObjectsControl,
   BucketObjectsTreeControl,
   CreateFolderDialog,
   DeleteModal,
-  FilesUploadButton,
+  FilesUploadButton, FileVersion,
   FoldersBreadcrumbsControl,
   SearchPanel,
   SelectedFilePanel,
@@ -65,6 +66,9 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
   const [selectedFiles, setSelectedFiles] = useState<BucketTreeFile[]>([]);
   const selectedSingleFile = useObservable<ExplorerFileContent | undefined>(
     objectsExplorerService.selectedSingleFile
+  );
+  const showFileVersion = useObservable<boolean>(
+    fileVersionService.showFileVersion
   );
 
   const loading = useRef<boolean>(false);
@@ -406,22 +410,26 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
             />
           </div>
           <div className="bucket-control__objects">
-            <BucketObjectsControl
-              bucketName={bucketId}
-              selectedFolders={selectedFolders}
-              singleSelectedFile={
-                selectedSingleFile ? selectedSingleFile.fullName : ""
-              }
-              onFileSelectionChanged={handleFileSelectionChanged}
-              folder={selectedFolder ? selectedFolder : bucketTree}
-              isLoadingBucketObjects={loading.current}
-              onFolderClick={handleFolderClick}
-              onSelectSingleFile={handleSingleFileClick}
-              handleFolderSelectionClick={handleFolderSelectionClick}
-              selectAllFolders={selectAllFolders}
-              allSelected={allSelected}
-              setAllSelected={setAllSelected}
-            />
+            {!showFileVersion ?
+              <BucketObjectsControl
+                bucketName={bucketId}
+                selectedFolders={selectedFolders}
+                singleSelectedFile={
+                  selectedSingleFile ? selectedSingleFile.fullName : ""
+                }
+                onFileSelectionChanged={handleFileSelectionChanged}
+                folder={selectedFolder ? selectedFolder : bucketTree}
+                isLoadingBucketObjects={loading.current}
+                onFolderClick={handleFolderClick}
+                onSelectSingleFile={handleSingleFileClick}
+                handleFolderSelectionClick={handleFolderSelectionClick}
+                selectAllFolders={selectAllFolders}
+                allSelected={allSelected}
+                setAllSelected={setAllSelected}
+              />
+              :
+              <FileVersion/>
+            }
           </div>
           <div className="bucket-control__selected-file">
             <SelectedFilePanel
