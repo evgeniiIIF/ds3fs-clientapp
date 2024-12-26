@@ -19,6 +19,8 @@ class FileVersionService {
       if (file) {
        this.selectedFileVersion.set(file);
       }
+    } catch(error) {
+      console.log('error', error);
     } finally {
       this.isLoadingVersion.set(false);
     }
