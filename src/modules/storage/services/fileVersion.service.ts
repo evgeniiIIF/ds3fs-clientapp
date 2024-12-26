@@ -27,7 +27,6 @@ class FileVersionService {
   }
   public async handelSetSelectedFileVersion(file: FileVersionProps) {
     this.handelShowFileVersion(true);
-    console.log('test-1', file.bucketName, file.fileName);
     this.getFileVersion(file.bucketName, file.fileName);
   }
   public handelShowFileVersion(state: boolean) {

@@ -35,7 +35,6 @@ export class StorageService extends ProxyBase {
     bucket: string,
     fileFullName: string
   ): Promise<BucketFileInfo> {
-    console.log('testFile', bucket, fileFullName )
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions();
@@ -60,7 +59,6 @@ export class StorageService extends ProxyBase {
     bucket: string,
     fileFullName: string
   ): Promise<any> {
-    console.log('testVer', bucket, fileFullName )
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions();
