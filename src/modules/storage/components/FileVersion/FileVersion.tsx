@@ -2,7 +2,7 @@ import React from "react";
 import "./FileVersion.scss";
 import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { useObservable } from "@share/hooks";
-import { fileVersionService } from "@modules/services";
+import { fileVersionService, storageService } from "@modules/services";
 import { BucketFileInfo } from "@modules/models";
 import { getDateDisplayFormat, getFileSizeDisplayFormat } from "@modules/helper";
 import { UIButton, UILoader } from "@UIKit";
@@ -23,6 +23,21 @@ export const FileVersion: React.FC = () => {
   const handleShowVersions = (state: boolean) => {
     fileVersionService.handelShowFileVersion(state)
   }
+  const handleDownloadClick = async (bucket: string, fileName: string, fileVersion: string) => {
+    const response = await storageService.downloadFile(
+      bucket,
+      fileName,
+      fileVersion
+    );
+    const blob = await response.blob();
+    if (blob) {
+      const fileURL = window.URL.createObjectURL(blob);
+      let alink = document.createElement('a');
+      alink.href = fileURL;
+      alink.download = fileName
+      alink.click();
+    }
+  };
 
   return (
     <>
@@ -82,7 +97,7 @@ export const FileVersion: React.FC = () => {
                       <UIButton
                         label="Скачать"
                         iconLeft={IconDownload}
-                        onClick={() => console.log('')}
+                        onClick={() => handleDownloadClick(selectedFileVersion.bucket, selectedFileVersion.fullName, item.versionId)}
                         view="ghost"
                         customVariant="gray"
                       />

@@ -47,7 +47,7 @@ export class StorageService extends ProxyBase {
     return file;
   }
 
-  async downloadFile(bucketId: string, fileFullName: string) {
+  async downloadFile(bucketId: string, fileFullName: string, versionId?: string) {
     const options: RequestInit = this.createRequestOptions();
     return await fetch(
       this.createUrl(`objects/download/${bucketId}?name=${fileFullName}`),
