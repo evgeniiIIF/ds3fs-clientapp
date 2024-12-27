@@ -58,16 +58,15 @@ export class StorageService extends ProxyBase {
   async getFileVersion(
     bucket: string,
     fileFullName: string
-  ): Promise<any> {
+  ): Promise<BucketFileInfo[]> {
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions();
     const response = await fetch(
-      this.createUrl(`objects/fileVersion/${bucket}?name=${fileFullName}`),
+      this.createUrl(`objects/fileVersions/${bucket}?name=${fileFullName}`),
       options
     );
-    const file: any = await response.json();
-    file.bucket = bucket;
+    const file: BucketFileInfo[] = await response.json();
     return file;
   }
 }
