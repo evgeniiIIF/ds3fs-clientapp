@@ -20,13 +20,10 @@ class FileVersionService {
       const file = await storageService.getFileInfo(bucketName, fileName);
       const version = await storageService.getFileVersion(bucketName, fileName);
       if (file) {
-        console.log('info', file);
        this.selectedFileVersion.set(file);
       }
       if (version) {
-        console.log('versions', version);
         this.currentFileVersion.set(version);
-        console.log('version', this.currentFileVersion.get());
       }
     } catch(error) {
       console.log('error', error);

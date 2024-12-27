@@ -10,94 +10,97 @@ import { IconEye } from "@consta/icons/IconEye";
 import { IconDownload } from "@consta/icons/IconDownload";
 import { IconRevert } from "@consta/icons/IconRevert";
 
-type Props = {
-};
-export const FileVersion: React.FC<Props> = (Props) => {
+export const FileVersion: React.FC = () => {
   const selectedFileVersion = useObservable<BucketFileInfo | undefined>(
     fileVersionService.selectedFileVersion
   );
   const currentFileVersion = useObservable<BucketFileInfo[] | undefined>(
     fileVersionService.currentFileVersion
   );
-  const showFileVersion = useObservable<boolean>(
-    fileVersionService.showFileVersion
-  );
   const isLoadingVersion = useObservable<boolean>(
     fileVersionService.isLoadingVersion
   );
+  const handleShowVersions = (state: boolean) => {
+    fileVersionService.handelShowFileVersion(state)
+  }
 
   return (
     <>
-      {selectedFileVersion ?
-        <div className="file-version">
-          <div className="file-version__header">
-            <div className="file-version__header__file">
-              <div className="file-version__header__file__icon">
-                <IconDocFilled size="l"></IconDocFilled>
-              </div>
-              <div className="file-version__header__file__text">
-                <span className="file-version__header__file__text__title">{selectedFileVersion.name}</span>
-                <div className="file-version__header__file__text__info">
-                  <span className="file-version__header__file__text__info__versions">{selectedFileVersion.versions.length} версии</span>
-                  <span className="file-version__header__file__text__info__size">{getFileSizeDisplayFormat(selectedFileVersion.size)}</span>
+      {isLoadingVersion ?
+        <div>Loading...</div> :
+        <>
+          {selectedFileVersion && currentFileVersion ?
+            <div className="file-version">
+              <div className="file-version__header">
+                <div className="file-version__header__file" style={{cursor: 'pointer'}} onClick={() => handleShowVersions(false)}>
+                  <div className="file-version__header__file__icon">
+                    <IconDocFilled size="l"></IconDocFilled>
+                  </div>
+                  <div className="file-version__header__file__text">
+                    <span className="file-version__header__file__text__title">{selectedFileVersion.name}</span>
+                    <div className="file-version__header__file__text__info">
+                      <span className="file-version__header__file__text__info__versions">{selectedFileVersion.versions.length} версии</span>
+                      <span className="file-version__header__file__text__info__size">{getFileSizeDisplayFormat(selectedFileVersion.size)}</span>
+                    </div>
+                  </div>
                 </div>
+                <div className="file-version__header__filter"></div>
               </div>
-            </div>
-            <div className="file-version__header__filter"></div>
-          </div>
-          <div className="file-version__list">
-            {currentFileVersion && currentFileVersion.map((item, i) => (
-              <div key={i} className="file-version__list__item">
-                <div className="file-version__list__item__icon">
-                  <div className="file-version__list__item__icon__line"></div>
-                  <IconDocFilled size="l"></IconDocFilled>
-                </div>
-                <div className="file-version__list__item__column">
+              <div className="file-version__list">
+                {currentFileVersion && currentFileVersion.map((item, i) => (
+                  <div key={i} className="file-version__list__item">
+                    <div className="file-version__list__item__icon">
+                      <div className="file-version__list__item__icon__line"></div>
+                      <IconDocFilled size="l"></IconDocFilled>
+                    </div>
+                    <div className="file-version__list__item__column">
                   <span className="file-version__list__item__column__title">
                     Версия {currentFileVersion.length - i}
                     {selectedFileVersion.versionId === item.versionId ? <span className="file-version__list__item__column__title__mark">текущая версия</span> : ''}
                   </span>
-                  {/*ToDo заменить [selectedFileVersion.userName] на [item.userName] сейчас в item поле userName пустое*/}
-                  <span className="file-version__list__item__column__user">{selectedFileVersion.userName}</span>
-                </div>
-                <div className="file-version__list__item__column">
-                  <span className="file-version__list__item__column__name">Размер</span>
-                  <span className="file-version__list__item__column__value">{getFileSizeDisplayFormat(item.size)}</span>
-                </div>
-                <div className="file-version__list__item__column">
-                  <span className="file-version__list__item__column__name">Дата изменения</span>
-                  <span className="file-version__list__item__column__value">{getDateDisplayFormat(item.lastModifiedDate)}</span>
-                </div>
-                <div className="file-version__list__item__toolbar">
-                  <UIButton
-                    label="Просмотреть"
-                    iconLeft={IconEye}
-                    onClick={() => console.log('')}
-                    customVariant="green"
-                    view="primary"
-                  />
-                  <UIButton
-                    label="Скачать"
-                    iconLeft={IconDownload}
-                    onClick={() => console.log('')}
-                    view="ghost"
-                    customVariant="gray"
-                  />
-                  <UIButton
-                    label="Сделать основной"
-                    iconLeft={IconRevert}
-                    onClick={() => console.log('')}
-                    view="ghost"
-                    customVariant="gray"
-                  />
-                </div>
+                      {/*ToDo сейчас в item.userName пусто*/}
+                      <span className="file-version__list__item__column__user">{item.userName ? item.userName : '-'}</span>
+                    </div>
+                    <div className="file-version__list__item__column">
+                      <span className="file-version__list__item__column__name">Размер</span>
+                      <span className="file-version__list__item__column__value">{getFileSizeDisplayFormat(item.size)}</span>
+                    </div>
+                    <div className="file-version__list__item__column">
+                      <span className="file-version__list__item__column__name">Дата изменения</span>
+                      <span className="file-version__list__item__column__value">{getDateDisplayFormat(item.lastModifiedDate)}</span>
+                    </div>
+                    <div className="file-version__list__item__toolbar">
+                      <UIButton
+                        label="Просмотреть"
+                        iconLeft={IconEye}
+                        onClick={() => console.log('')}
+                        customVariant="green"
+                        view="primary"
+                      />
+                      <UIButton
+                        label="Скачать"
+                        iconLeft={IconDownload}
+                        onClick={() => console.log('')}
+                        view="ghost"
+                        customVariant="gray"
+                      />
+                      <UIButton
+                        label="Сделать основной"
+                        iconLeft={IconRevert}
+                        onClick={() => console.log('')}
+                        view="ghost"
+                        customVariant="gray"
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </div>
-        :
-        <></>
-      }
+            </div>
+            :
+            <></>
+          }
+        </>}
+
     </>
   );
 };
