@@ -14,15 +14,15 @@
   /* .upload-file-info__caption */
   &__caption {
     margin-right: 10px;
-    .ui-text{
+    .ui-text {
       word-break: break-word;
     }
   }
 
   /* .upload-file-info__button */
-  &__button{
+  &__button {
     margin-left: auto;
-    .icons--Icon{
+    .icons--Icon {
       color: var(--ui-color-icon-upload);
     }
   }

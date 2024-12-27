@@ -14,7 +14,6 @@ export const Layout: FC<LayoutProps> = () => {
     <>
       <header className="header">
         <Link to="/">Главная страница</Link>
-        <div className="spacer"></div>
         <button onClick={() => logout()}>Выход</button>
       </header>
       <main className="main">

@@ -9,9 +9,9 @@ import {
 import { BucketTreeFile } from "@modules/models";
 import { primaryTextProps } from "@share/textProps";
 import { UICheckbox, UIText } from "@UIKit";
-import { FC, MouseEvent, useEffect, useState } from "react";
-
+import { FC, MouseEvent, useEffect, useRef, useState } from "react";
 import "./FileListItem.scss";
+import { useTooltipVisibility } from "@share/hooks/useTooltipVisibility";
 
 export interface IFileListItemProps {
   isSelected: boolean | undefined;
@@ -65,10 +65,14 @@ export const FileListItem: FC<IFileListItemProps> = ({
     setIsChecked(isSelected);
   }, [isSelected]);
 
+  const sourceRef = useRef<HTMLDivElement>(null);
+  const targetRef = useRef<HTMLDivElement>(null);
+  useTooltipVisibility(sourceRef, targetRef);
+
   return (
     <div
-      onClick={onClick}
       className={`item-file bucket-objects-control-row ${isSingleSelectedFile ? "item-file--selected" : ""}`}
+      onClick={onClick}
     >
       <div className="item-file__first">
         <div className="item-file__checkbox">
@@ -79,8 +83,17 @@ export const FileListItem: FC<IFileListItemProps> = ({
           />
         </div>
         <div className="item-file__icon">{getFileIcon(file.format)}</div>
-        <div className="item-file__name" title={file.name}>
-          <UIText {...primaryTextProps}>{file.name}</UIText>
+        <div className="item-file__name">
+          <div className="item-file__name--source" ref={sourceRef}>
+            <UIText {...primaryTextProps} truncate={true}>
+              {file.name}
+            </UIText>
+          </div>
+          <div className="item-file__name--target" ref={targetRef}>
+            <UIText {...primaryTextProps} truncate={true}>
+              {file.name}
+            </UIText>
+          </div>
         </div>
       </div>
       <div className="item-file__date">

@@ -2,7 +2,7 @@ import { Text, TextProps } from "@consta/uikit/Text";
 import { FC, ReactNode } from "react";
 
 interface UITextProps extends TextProps {
-  children: ReactNode;
+  children?: ReactNode;
 }
 export const UIText: FC<UITextProps> = ({ children, ...props }) => {
   return (

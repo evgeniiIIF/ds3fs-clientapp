@@ -1,4 +1,5 @@
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
+import { Text } from "@consta/uikit/Text";
 import { FileListItem } from "@modules/components";
 import { BucketTreeFile, BucketTreeFolder } from "@modules/models";
 import { primaryTextProps, smallTextProps } from "@share/textProps";
@@ -6,6 +7,7 @@ import { UICheckbox, UILoader, UIText } from "@UIKit";
 import { FC, useEffect } from "react";
 
 import "./BucketObjectsControl.scss";
+import { useTranslation } from "react-i18next";
 
 export interface IFileStateData {
   file: BucketTreeFile;
@@ -72,7 +74,7 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
   };
 
   const handleFileClick = async (file: BucketTreeFile) => {
-    onSelectSingleFile(`${folder?.prefix ?? ""}${file.name}`);
+    onSelectSingleFile(file?.prefix);
   };
 
   const handleFileSelectionChanged = (data: IFileStateData[]) => {
@@ -115,6 +117,8 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
     setAllSelected(false);
   }, [folder]);
 
+  const { t } = useTranslation();
+
   return (
     <div className="bucket-objects-control">
       <div className="bucket-objects-control__top">
@@ -123,14 +127,14 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
             <UICheckbox
               checked={allSelected}
               onChange={(e) => handleSelectionAll(e.target.checked)}
-              label="Название"
+              label={t("headers.title")}
             />
           </div>
           <div className="bucket-objects-control__date">
-            <UIText {...smallTextProps}>Изменен</UIText>
+            <UIText {...smallTextProps}>{t("headers.modified")}</UIText>
           </div>
           <div className="bucket-objects-control__size">
-            <UIText {...smallTextProps}>Размер файла</UIText>
+            <UIText {...smallTextProps}>{t("headers.fileSize")}</UIText>
           </div>
         </div>
       </div>
@@ -139,8 +143,8 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
         <div className="bucket-objects-control__loader">
           <UILoader />
         </div>
-      ) : (
-        <ul className="bucket-objects-control__items">
+      ) : files.length ? (
+        <ul className="bucket-objects-control__items js-scroll-container">
           {folders.map((t, i) => {
             return (
               <li className="bucket-objects-control__item" key={t.prefix + i}>
@@ -150,15 +154,16 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
           })}
           {files.map((t) => {
             return (
-              <li
-                className="bucket-objects-control__item"
-                key={t.etag + t.name}
-              >
+              <li className="bucket-objects-control__item" key={t.prefix}>
                 {createFileControl(t, allSelected)}
               </li>
             );
           })}
         </ul>
+      ) : (
+        <div className="objects-not-found">
+          <Text view="primary">{t("headers.empty")}</Text>
+        </div>
       )}
     </div>
   );

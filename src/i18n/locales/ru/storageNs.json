@@ -1,0 +1,73 @@
+{
+  "language": "Русский",
+  "buttons": {
+    "delete": "Удалить",
+    "update": "Обновить",
+    "createFolder": "Создать папку",
+    "uploadFile": "Загрузить файл",
+    "download": "Скачать",
+    "showVersions": "Показать версии",
+    "view": "Просмотр",
+    "clear": "Очистить",
+    "create": "Создать",
+    "makePrimary": "Сделать основной",
+    "yes": "Да",
+    "no": "Нет"
+  },
+  "iconButtons": {
+    "clearAll": "Очистить все завершенные",
+    "close": "Закрыть",
+    "settings": "Настройки",
+    "search": "Поиск"
+  },
+  "search": {
+    "breadcrumbs": "Результаты поиска: «{{searchQuery}}»"
+  },
+  "headers": {
+    "title": "Название",
+    "modified": "Изменен",
+    "fileSize": "Размер файла",
+    "loadingFiles": "Загрузка файлов",
+    "uploading": "Загружается",
+    "uploaded": "Загружено",
+    "format": "Формат",
+    "size": "Размер",
+    "uploadedBy": "Кем загружено",
+    "loading": "Загружается",
+    "pending": "Ожидает",
+    "loaded": "Загружено",
+    "canceled": "Отменено",
+    "error": "Ошибка",
+    "dateModified": "Дата изменения",
+    "delete": "Удалить",
+    "createNewFolder": "Создание новой папки",
+    "uploadDate": "Дата загрузки",
+    "tags": "Теги",
+    "empty": "Пусто"
+  },
+  "texts": {
+    "parentFolder": "Родительская папка",
+    "enterText": "Введите текст",
+    "rootFolder": "Корневая папка",
+    "initError": "Ошибка инициализации приложения",
+    "noDownloadInfo": "Нет информации о загрузках",
+    "clearField": "Очистить поле",
+    "darkTheme": "Темная тема",
+    "logout": "Выйти"
+  },
+  "plurals": {
+    "folders_one": "{{count}} папку",
+    "folders_few": "{{count}} папки",
+    "folders_many": "{{count}} папок",
+    "folders_other": "{{count}} папок",
+    "files_one": "{{count}} файл",
+    "files_few": "{{count}} файла",
+    "files_many": "{{count}} файлов",
+    "files_other": "{{count}} файлов",
+    "confirmDeleteSingleFolder": "<1>Вы действительно хотите удалить папку <2>{{name}}</2> из хранилища ?</1>",
+    "confirmDeleteSingleFile": "<1>Вы действительно хотите удалить файл <2>{{name}}</2> из хранилища ?</1>",
+    "confirmDeleteFolders": "<1>Вы действительно хотите удалить <2>{{folders}}</2> из хранилища ?</1>",
+    "confirmDeleteFiles": "<1>Вы действительно хотите удалить <2>{{files}}</2> из хранилища ?</1>",
+    "confirmDeleteBoth": "<1>Вы действительно хотите удалить <2>{{folders}}</2> и <2>{{files}}</2> из хранилища ?</1>"
+  }
+}

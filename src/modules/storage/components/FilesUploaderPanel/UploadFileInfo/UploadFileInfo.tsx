@@ -7,6 +7,7 @@ import { FC, useEffect, useState } from "react";
 import { IconClose } from "@consta/icons/IconClose";
 import { IconRevert } from "@consta/icons/IconRevert";
 import "./UploadFileInfo.scss";
+import { t } from "i18next";
 
 export interface IUploadFileInfoProps {
   uploadFile: UploadFile;
@@ -31,39 +32,38 @@ export const UploadFileInfo: FC<IUploadFileInfoProps> = ({
     null
   );
 
-  const uploadInfoItems: { [key in UploadFileState]: UploadInfoItem } =
-    {
-      [UploadFileState.Progress]: {
-        lineClassName: "loading-line",
-        text: "Загружается",
-        icon: IconClose,
-        handler: onAbort,
-      },
-      [UploadFileState.Prepare]: {
-        lineClassName: "prepare-line",
-        text: "Oжидает",
-        icon: IconClose,
-        handler: onAbort,
-      },
-      [UploadFileState.Success]: {
-        lineClassName: "success-line",
-        text: "Загружено",
-        icon: IconClose,
-        handler: onClean,
-      },
-      [UploadFileState.Error]: {
-        lineClassName: "error-line",
-        text: "Ошибка",
-        icon: IconRevert,
-        handler: onClean,
-      },
-      [UploadFileState.Cancel]: {
-        lineClassName: "error-line",
-        text: "Отменено",
-        icon: IconClose,
-        handler: onClean,
-      },
-    };
+  const uploadInfoItems: { [key in UploadFileState]: UploadInfoItem } = {
+    [UploadFileState.Progress]: {
+      lineClassName: "loading-line",
+      text: t("headers.loading"),
+      icon: IconClose,
+      handler: onAbort,
+    },
+    [UploadFileState.Prepare]: {
+      lineClassName: "prepare-line",
+      text: t("headers.pending"),
+      icon: IconClose,
+      handler: onAbort,
+    },
+    [UploadFileState.Success]: {
+      lineClassName: "success-line",
+      text: t("headers.loaded"),
+      icon: IconClose,
+      handler: onClean,
+    },
+    [UploadFileState.Error]: {
+      lineClassName: "error-line",
+      text: t("headers.error"),
+      icon: IconRevert,
+      handler: onClean,
+    },
+    [UploadFileState.Cancel]: {
+      lineClassName: "error-line",
+      text: t("headers.canceled"),
+      icon: IconClose,
+      handler: onClean,
+    },
+  };
 
   useEffect(() => {
     switch (uploadFile.state) {

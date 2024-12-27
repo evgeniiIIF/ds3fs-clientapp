@@ -6,6 +6,7 @@ import {
 import { UIText, UIButton, UIInput, UIModal } from "@UIKit";
 import { FC, useCallback, useState } from "react";
 import "./CreateFolderDialog.scss";
+import { useTranslation } from "react-i18next";
 
 export interface ICreateFolderDialogProps {
   parent: string;
@@ -29,21 +30,25 @@ const CreateFolderDialogCore: FC<ICreateFolderDialogProps> = ({
     }
   };
 
+  const { t } = useTranslation();
+
   return (
     <UIModal isOpen={true} onClose={() => close()}>
       <div className="create-folder-card">
         <div className="create-folder-card__title">
-          <UIText {...secondaryH3TextProps}>Создание новой папки</UIText>
+          <UIText {...secondaryH3TextProps}>
+            {t("headers.createNewFolder")}
+          </UIText>
         </div>
         <div className="create-folder-card__text">
-          <UIText {...primaryTextProps}>Родительская папка:</UIText>
+          <UIText {...primaryTextProps}>{t("texts.parentFolder")}:</UIText>
           <UIText {...secondaryTextProps}>{parent}</UIText>
         </div>
         <div className="create-folder-card__input">
           <UIInput
             value={folderName}
             onChange={(e) => setFolderName(e ?? "")}
-            placeholder="Введите текст"
+            placeholder={t("texts.enterText")}
           />
         </div>
         <div className="create-folder-card__buttons">
@@ -51,12 +56,12 @@ const CreateFolderDialogCore: FC<ICreateFolderDialogProps> = ({
             onClick={create}
             disabled={!folderName}
             customVariant="green"
-            label="Создать"
+            label={t("buttons.create")}
           />
           <UIButton
             onClick={() => setFolderName("")}
             customVariant="gray"
-            label="Очистить"
+            label={t("buttons.clear")}
           />
         </div>
       </div>

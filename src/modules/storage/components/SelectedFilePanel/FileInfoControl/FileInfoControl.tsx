@@ -14,6 +14,7 @@ import {
 import { UIText } from "@UIKit";
 import { Dispatch, FC, SetStateAction } from "react";
 import "./FileInfoControl.scss";
+import { useTranslation } from "react-i18next";
 
 export interface IFileInfoControlProps {
   fileInfo: BucketFileInfo;
@@ -42,6 +43,8 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
   const tags = fileInfo.tags;
   const tagsKeys = Object.keys(tags);
 
+  const { t } = useTranslation();
+
   return (
     <div className="file-info-control">
       <div className="file-info-control__title">
@@ -58,15 +61,18 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
       <ul className="file-info-control__info">
         <li className="file-info-control__item">
           <div className="file-info-control__item-name">
-            <UIText {...smallTextProps}>Формат</UIText>
+            <UIText {...smallTextProps}>{t("headers.format")}</UIText>
           </div>
-          <div className="file-info-control__item-value value-capitalize" title={contentType}>
+          <div
+            className="file-info-control__item-value value-capitalize"
+            title={contentType}
+          >
             <UIText {...secondaryTextProps}>{contentType}</UIText>
           </div>
         </li>
         <li className="file-info-control__item">
           <div className="file-info-control__item-name">
-            <UIText {...smallTextProps}>Размер</UIText>
+            <UIText {...smallTextProps}>{t("headers.size")}</UIText>
           </div>
           <div className="file-info-control__item-value">
             <UIText {...secondaryTextProps}>
@@ -76,7 +82,7 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
         </li>
         <li className="file-info-control__item">
           <div className="file-info-control__item-name">
-            <UIText {...smallTextProps}>Кем загружено</UIText>
+            <UIText {...smallTextProps}>{t("headers.uploadedBy")}</UIText>
           </div>
           <div className="file-info-control__item-value">
             <UIText {...secondaryTextProps}>
@@ -86,7 +92,7 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
         </li>
         <li className="file-info-control__item">
           <div className="file-info-control__item-name">
-            <UIText {...smallTextProps}>Дата изменения</UIText>
+            <UIText {...smallTextProps}>{t("headers.dateModified")}</UIText>
           </div>
           <div
             className="file-info-control__item-value"
@@ -99,7 +105,7 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
         </li>
         <li className="file-info-control__item">
           <div className="file-info-control__item-name">
-            <UIText {...smallTextProps}>Дата загрузки</UIText>
+            <UIText {...smallTextProps}>{t("headers.uploadDate")}</UIText>
           </div>
           <div
             className="file-info-control__item-value"

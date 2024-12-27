@@ -6,6 +6,7 @@ import { SettingsContextProvider } from "./modules/storage/context/SettingsConte
 import reportWebVitals from "./reportWebVitals";
 import SettingsProvider from "./share/providers/SettingsProvider";
 import StorageProvider from "./share/providers/StorageProvider";
+import "./i18n/i18n";
 import "./index.scss";
 
 const root = ReactDOM.createRoot(

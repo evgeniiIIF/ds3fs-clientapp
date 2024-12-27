@@ -14,7 +14,7 @@ export class UploadFileService {
   }
 
   abortDownload(id: string) {
-    const uploadFile =  this.uploads.get().find((item) => item.id === id)
+    const uploadFile = this.uploads.get().find((item) => item.id === id);
     if (uploadFile) {
       uploadFile.state = UploadFileState.Cancel;
       this.changeUploadFile(uploadFile);
