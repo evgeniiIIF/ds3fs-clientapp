@@ -5,7 +5,7 @@ import { useObservable } from "@share/hooks";
 import { fileVersionService } from "@modules/services";
 import { BucketFileInfo } from "@modules/models";
 import { getDateDisplayFormat, getFileSizeDisplayFormat } from "@modules/helper";
-import { UIButton } from "@UIKit";
+import { UIButton, UILoader } from "@UIKit";
 import { IconEye } from "@consta/icons/IconEye";
 import { IconDownload } from "@consta/icons/IconDownload";
 import { IconRevert } from "@consta/icons/IconRevert";
@@ -27,7 +27,9 @@ export const FileVersion: React.FC = () => {
   return (
     <>
       {isLoadingVersion ?
-        <div>Loading...</div> :
+        <div className="file-version__loading">
+          <UILoader />
+        </div> :
         <>
           {selectedFileVersion && currentFileVersion ?
             <div className="file-version">

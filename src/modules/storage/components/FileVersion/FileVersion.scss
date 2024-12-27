@@ -6,6 +6,15 @@
   align-items: flex-start;
   flex-wrap: nowrap;
   justify-content: flex-start;
+  &__loading{
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+  }
   &__header{
     background-color: var(--ui-color-bg-file-version);
     padding: 16px 24px 16px 20px;
