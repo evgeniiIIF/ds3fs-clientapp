@@ -32,7 +32,7 @@ export const FileVersion: React.FC = () => {
     const blob = await response.blob();
     if (blob) {
       const fileURL = window.URL.createObjectURL(blob);
-      let alink = document.createElement('a');
+      const alink = document.createElement('a');
       alink.href = fileURL;
       alink.download = fileName
       alink.click();
