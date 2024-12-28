@@ -1,7 +1,7 @@
 import { keyCloakService } from "@core/auth";
 import { Buffer } from "buffer";
 
-export const BASE_URL = "/api/";
+export const BASE_URL = "/api";
 export abstract class ProxyBase {
   protected createRequestOptions(method = "GET") {
     let headers: HeadersInit | undefined;
@@ -28,7 +28,7 @@ export abstract class ProxyBase {
   }
 
   protected createUrl(url: string) {
-    if (!url || url[0] !== "/") {
+    if (!url.startsWith("/")) {
       url = `/${url}`;
     }
 
@@ -37,7 +37,7 @@ export abstract class ProxyBase {
       version = "v2";
     }
 
-    return `${BASE_URL}${version}${url}`;
+    return `${BASE_URL}/${version}${url}`;
   }
 
   protected async getResponseData<T>(
