@@ -124,15 +124,17 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
           />
         )}
       </li>
-      <li className="file-actions-control__item">
-        <UIButton
-          label={t("buttons.showVersions")}
-          onClick={() => handleFileVersion()}
-          iconLeft={IconTree}
-          customVariant="gray"
-          width="full"
-        />
-      </li>
+      {fileInfo.versionId && (
+        <li className="file-actions-control__item">
+          <UIButton
+            label={t("buttons.showVersions")}
+            onClick={() => handleFileVersion()}
+            iconLeft={IconTree}
+            customVariant="gray"
+            width="full"
+          />
+        </li>
+      )}
     </ul>
   );
 };
