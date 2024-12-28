@@ -69,5 +69,10 @@
     "confirmDeleteFolders": "<1>Вы действительно хотите удалить <2>{{folders}}</2> из хранилища ?</1>",
     "confirmDeleteFiles": "<1>Вы действительно хотите удалить <2>{{files}}</2> из хранилища ?</1>",
     "confirmDeleteBoth": "<1>Вы действительно хотите удалить <2>{{folders}}</2> и <2>{{files}}</2> из хранилища ?</1>"
+  },
+  "fileVersion": {
+    "single_version": "версия",
+    "two-five_versions": "версии",
+    "many_versions": "версий"
   }
 }

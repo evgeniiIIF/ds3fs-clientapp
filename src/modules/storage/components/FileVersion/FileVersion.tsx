@@ -9,6 +9,7 @@ import { UIButton, UILoader } from "@UIKit";
 import { IconEye } from "@consta/icons/IconEye";
 import { IconDownload } from "@consta/icons/IconDownload";
 import { IconRevert } from "@consta/icons/IconRevert";
+import { useTranslation } from "react-i18next";
 
 export const FileVersion: React.FC = () => {
   const selectedFileVersion = useObservable<BucketFileInfo | undefined>(
@@ -38,6 +39,21 @@ export const FileVersion: React.FC = () => {
       alink.click();
     }
   };
+  const { t } = useTranslation();
+  const countVersionText = (num: number) => {
+    let text = t('fileVersion.single_version');
+    const lastNum = (num) % 10;
+    if (lastNum) {
+      if (lastNum === 1) {
+        text = t('fileVersion.single_version');
+      } else if (lastNum > 1 && lastNum < 5) {
+        text = t('fileVersion.two-five_versions');
+      } else {
+        text = t('fileVersion.many_versions');
+      }
+    }
+    return num + ' ' + text;
+  }
 
   return (
     <>
@@ -56,7 +72,7 @@ export const FileVersion: React.FC = () => {
                   <div className="file-version__header__file__text">
                     <span className="file-version__header__file__text__title">{selectedFileVersion.name}</span>
                     <div className="file-version__header__file__text__info">
-                      <span className="file-version__header__file__text__info__versions">{selectedFileVersion.versions.length} версии</span>
+                      <span className="file-version__header__file__text__info__versions">{countVersionText(selectedFileVersion.versions.length)}</span>
                       <span className="file-version__header__file__text__info__size">{getFileSizeDisplayFormat(selectedFileVersion.size)}</span>
                     </div>
                   </div>

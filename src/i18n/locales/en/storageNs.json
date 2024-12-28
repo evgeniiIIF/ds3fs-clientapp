@@ -67,5 +67,10 @@
     "confirmDeleteFolders": "<1>Do you really want to delete <2>{{folders}}</2> from storage ?</1>",
     "confirmDeleteFiles": "<1>Do you really want to delete <2>{{files}}</2> from storage ?</1>",
     "confirmDeleteBoth": "<1>Do you really want to delete <2>{{folders}}</2> и <2>{{files}}</2> from storage ?</1>"
+  },
+  "fileVersion": {
+    "single_version": "version",
+    "two-five_versions": "version",
+    "many_versions": "versions"
   }
 }
