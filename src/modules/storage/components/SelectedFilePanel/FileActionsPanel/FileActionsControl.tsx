@@ -1,5 +1,5 @@
 import { BucketFileInfo } from "@modules/models";
-import { fileVersionService, storageService } from "@modules/services";
+import { fileVersionService, objectsExplorerService, storageService } from "@modules/services";
 import { UIButton } from "@UIKit";
 import { Dispatch, FC, SetStateAction, useState } from "react";
 import { IconDownload } from "@consta/icons/IconDownload";
@@ -73,6 +73,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
   };
   const handleFileVersion = () => {
     fileVersionService.handelSetSelectedFileVersion({bucketName: fileInfo.bucket, fileName: fileInfo.fullName})
+    objectsExplorerService.clearSingleFileSelection();
   }
 
   const createDownloadElement = (blob: Blob | undefined, fileName: string) => {

@@ -12,7 +12,8 @@
     "create": "Create",
     "makePrimary": "Make Primary",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "back": "Back"
   },
   "iconButtons": {
     "clearAll": "Clear all completed",

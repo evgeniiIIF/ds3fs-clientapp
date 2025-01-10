@@ -40,6 +40,7 @@ import { IconAdd } from "@consta/icons/IconAdd";
 import { IconRevert } from "@consta/icons/IconRevert";
 import { debounce } from "@modules/helper";
 import { useTranslation } from "react-i18next";
+import { IconBackward } from "@consta/icons/IconBackward";
 
 export type IBucketObjectsProps = object;
 
@@ -387,6 +388,9 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
       selectedFolder ? [...selectedFolder.folders] : [...bucketTree.folders]
     );
   };
+  const handleShowVersions = (state: boolean) => {
+    fileVersionService.handelShowFileVersion(state)
+  }
 
   return (
     <div className="bucket-page">
@@ -404,6 +408,14 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
           <div className="bucket-control__buttons">
             {!isSearchOpen && (
               <div className="bucket-control__items">
+                {showFileVersion &&
+                  <UIButton
+                    label={t("buttons.back")}
+                    iconLeft={IconBackward}
+                    onClick={() => handleShowVersions(false)}
+                    customVariant="gray"
+                  />
+                }
                 <UIButton
                   label={`${t("buttons.delete")} ${selectedBucketObjectsCount ? ` (${selectedBucketObjectsCount})` : ""}`}
                   iconLeft={IconTrash}
@@ -420,22 +432,26 @@ export const BucketObjects: FC<IBucketObjectsProps> = () => {
                   customVariant="gray"
                   loading={isLoadingRefresh}
                 />
-                <UIButton
-                  label={t("buttons.createFolder")}
-                  iconLeft={IconAdd}
-                  onClick={() => setIsOpenCreateFolderDialog(true)}
-                  disabled={isSearchOpen}
-                  view="ghost"
-                  customVariant="gray"
-                />
-                <UIButton
-                  label={t("buttons.uploadFile")}
-                  iconLeft={IconUpload}
-                  onClick={() => uploadFile()}
-                  disabled={isSearchOpen}
-                  customVariant="green"
-                  view="primary"
-                />
+                {!showFileVersion &&
+                  <>
+                    <UIButton
+                      label={t("buttons.createFolder")}
+                      iconLeft={IconAdd}
+                      onClick={() => setIsOpenCreateFolderDialog(true)}
+                      disabled={isSearchOpen}
+                      view="ghost"
+                      customVariant="gray"
+                    />
+                    <UIButton
+                      label={t("buttons.uploadFile")}
+                      iconLeft={IconUpload}
+                      onClick={() => uploadFile()}
+                      disabled={isSearchOpen}
+                      customVariant="green"
+                      view="primary"
+                    />
+                  </>
+                }
                 <input
                   hidden
                   type="file"
