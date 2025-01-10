@@ -99,7 +99,7 @@
         &__line{
           min-height: 26px;
           width: 1px;
-          background-color: #AFB9BE;
+          background-color: var(--ui-color-grey-line);
           flex-grow: 1;
           margin-bottom: 4px;
           flex-shrink: 0;

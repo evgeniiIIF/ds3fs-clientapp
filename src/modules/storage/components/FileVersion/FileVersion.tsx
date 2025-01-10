@@ -89,36 +89,36 @@ export const FileVersion: React.FC = () => {
                     <div className="file-version__list__item__column">
                   <span className="file-version__list__item__column__title">
                     Версия {currentFileVersion.length - i}
-                    {selectedFileVersion.versionId === item.versionId ? <span className="file-version__list__item__column__title__mark">текущая версия</span> : ''}
+                    {selectedFileVersion.versionId === item.versionId ? <span className="file-version__list__item__column__title__mark">{t('fileVersion.current_version')}</span> : ''}
                   </span>
                       {/*ToDo сейчас в item.userName пусто*/}
                       <span className="file-version__list__item__column__user">{item.userName ? item.userName : '-'}</span>
                     </div>
                     <div className="file-version__list__item__column">
-                      <span className="file-version__list__item__column__name">Размер</span>
+                      <span className="file-version__list__item__column__name">{t('fileVersion.size')}</span>
                       <span className="file-version__list__item__column__value">{getFileSizeDisplayFormat(item.size)}</span>
                     </div>
                     <div className="file-version__list__item__column">
-                      <span className="file-version__list__item__column__name">Дата изменения</span>
+                      <span className="file-version__list__item__column__name">{t('fileVersion.date_modified')}</span>
                       <span className="file-version__list__item__column__value">{getDateDisplayFormat(item.lastModifiedDate)}</span>
                     </div>
                     <div className="file-version__list__item__toolbar">
                       <UIButton
-                        label="Просмотреть"
+                        label={t('fileVersion.view')}
                         iconLeft={IconEye}
                         onClick={() => console.log('')}
                         customVariant="green"
                         view="primary"
                       />
                       <UIButton
-                        label="Скачать"
+                        label={t('fileVersion.download')}
                         iconLeft={IconDownload}
                         onClick={() => handleDownloadClick(selectedFileVersion.bucket, selectedFileVersion.fullName, item.versionId)}
                         view="ghost"
                         customVariant="gray"
                       />
                       <UIButton
-                        label="Сделать основной"
+                        label={t('fileVersion.make_main')}
                         iconLeft={IconRevert}
                         onClick={() => console.log('')}
                         view="ghost"

@@ -71,6 +71,12 @@
   "fileVersion": {
     "single_version": "version",
     "two-five_versions": "version",
-    "many_versions": "versions"
+    "many_versions": "versions",
+    "current_version": "current version",
+    "size": "Size",
+    "date_modified": "Date modified",
+    "view": "View",
+    "download": "Download",
+    "make_main": "Make main"
   }
 }
