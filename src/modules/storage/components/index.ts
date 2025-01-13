@@ -11,3 +11,4 @@ export * from "./SelectedFilePanel";
 export * from "./SplitPane";
 export * from "./SettingsMenu";
 export * from "./SearchPanel/SearchPanel";
+export * from "./FileVersion/FileVersion";

@@ -47,14 +47,29 @@ export class StorageService extends ProxyBase {
     return file;
   }
 
-  async downloadFile(bucketId: string, fileFullName: string) {
+  async downloadFile(bucketId: string, fileFullName: string, versionId?: string) {
     const options: RequestInit = this.createRequestOptions();
     return await fetch(
-      this.createUrl(`objects/download/${bucketId}?name=${fileFullName}`),
+      this.createUrl(`objects/download/${bucketId}?name=${fileFullName}${versionId ? '&versionId=' + versionId : ''}`),
       options
     );
   }
 
+  async getFileVersion(
+    bucket: string,
+    fileFullName: string
+  ): Promise<BucketFileInfo[]> {
+    await keyCloakService.checkAuth();
+
+    const options: RequestInit = this.createRequestOptions();
+    const response = await fetch(
+      this.createUrl(`objects/fileVersions/${bucket}?name=${fileFullName}`),
+      options
+    );
+    const file: BucketFileInfo[] = await response.json();
+    return file;
+  }
+  
   async searchObjects(
     bucketId: string,
     searchString: string

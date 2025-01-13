@@ -1,13 +1,14 @@
 import { BucketFileInfo } from "@modules/models";
-import { storageService } from "@modules/services";
+import { downloadService, fileVersionService, objectsExplorerService } from "@modules/services";
 import { UIButton } from "@UIKit";
-import { Dispatch, FC, SetStateAction, useState } from "react";
+import { Dispatch, FC, SetStateAction } from "react";
 import { IconDownload } from "@consta/icons/IconDownload";
 import { IconTrash } from "@consta/icons/IconTrash";
 import { IconEye } from "@consta/icons/IconEye";
 import { IconTree } from "@consta/icons/IconTree";
 import "./FileActionsControl.scss";
 import { useTranslation } from "react-i18next";
+import { useObservable } from "@share/hooks";
 
 export interface IFileActionsControlProps {
   fileInfo: BucketFileInfo;
@@ -22,68 +23,15 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
   viewMode,
   setIsOpenDeleteModal,
 }) => {
-  const useFileHandle = false;
-  const [isLoadingDownloadFile, setIsLoadingDownloadFile] =
-    useState<boolean>(false);
 
-  const getSaveFilePicker = async (): Promise<
-    FileSystemFileHandle | undefined
-  > => {
-    if (window.showSaveFilePicker) {
-      const fileName = fileInfo.name;
-      const opts = {
-        suggestedName: fileName,
-      };
-      return await window.showSaveFilePicker(opts);
-    } else {
-      return undefined;
-    }
-  };
-
-  const getFileHandle = async () => {
-    if (!useFileHandle) {
-      return undefined;
-    }
-    let fileHandle: FileSystemFileHandle | undefined = undefined;
-    try {
-      fileHandle = await getSaveFilePicker();
-    } catch {
-      /* empty */
-    }
-    return fileHandle;
-  };
-
+  const isLoadingDownloadFile = useObservable<boolean>(downloadService.isLoadingDownloadFile);
   const handleDownloadClick = async () => {
-    setIsLoadingDownloadFile(true);
-    const fileHandle = await getFileHandle();
-    const response = await storageService.downloadFile(
-      fileInfo.bucket,
-      fileInfo.fullName
-    );
-    const blob = await response.blob();
-    if (fileHandle && fileHandle.createWritable) {
-      const writable = await fileHandle.createWritable();
-      await writable.write(blob);
-      await writable.close();
-    } else {
-      if (!blob) return;
-      createDownloadElement(blob, fileInfo.fullName);
-    }
-    setIsLoadingDownloadFile(false);
+    await downloadService.downloadFile(fileInfo.bucket, fileInfo.fullName);
   };
-
-  const createDownloadElement = (blob: Blob | undefined, fileName: string) => {
-    if (!blob) return;
-    const downloadedFile = blob;
-    const a = document.createElement("a");
-    a.setAttribute("style", "display: none;");
-    document.body.appendChild(a);
-    a.download = fileName;
-    a.href = URL.createObjectURL(downloadedFile);
-    a.target = "_blank";
-    a.click();
-    document.body.removeChild(a);
-  };
+  const handleFileVersion = () => {
+    fileVersionService.handelSetSelectedFileVersion({bucketName: fileInfo.bucket, fileName: fileInfo.fullName})
+    objectsExplorerService.clearSingleFileSelection();
+  }
 
   const { t } = useTranslation();
 
@@ -121,15 +69,17 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
           />
         )}
       </li>
-      <li className="file-actions-control__item">
-        <UIButton
-          label={t("buttons.showVersions")}
-          onClick={() => handleDownloadClick()}
-          iconLeft={IconTree}
-          customVariant="gray"
-          width="full"
-        />
-      </li>
+      {fileInfo.versionId && (
+        <li className="file-actions-control__item">
+          <UIButton
+            label={t("buttons.showVersions")}
+            onClick={() => handleFileVersion()}
+            iconLeft={IconTree}
+            customVariant="gray"
+            width="full"
+          />
+        </li>
+      )}
     </ul>
   );
 };

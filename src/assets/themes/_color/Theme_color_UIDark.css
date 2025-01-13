@@ -8,11 +8,13 @@
   --ui-color-bg-2: #22272b;
   --ui-color-bg-2-hover: #171a1d;
   --ui-color-bg-3: #f0f0f099;
+  --ui-color-bg-file-version: #171a1d;
 
   /* texts */
   --ui-color-typo-1: #fff9;
   --ui-color-typo-1-hover: #fff;
   --ui-color-typo-2: #f1e8e8;
+  --ui-color-on-bg: #FFFFFF;
 
   /* borders */
   --ui-color-bg-border-1: #f0f0f0;
@@ -35,6 +37,7 @@
   --ui-color-icon-2: #24d6ff;
   --ui-color-icon-upload: #32607c;
   --control-default-typo-placeholder: #00203359;
+  --ui-color-grey-line: #AFB9BE;
 
   /* shadow */
   --ui-color-shadow-1: #00000026;

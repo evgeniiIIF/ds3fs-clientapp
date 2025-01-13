@@ -88,7 +88,7 @@ export class BucketFileInfo {
   public bucket!: string;
   public name!: string;
   public etag!: string;
-  public lastModified!: Date;
+  public lastModifiedDate!: Date;
   public fullName!: string;
   public size!: number;
   public versionId!: string;
@@ -96,6 +96,7 @@ export class BucketFileInfo {
   public metadata!: Record<string, string>;
   public userName!: string;
   public createDate!: Date;
+  public versions!: string[];
 }
 
 function getFolderNameByPrefix(prefix: string) {
