@@ -76,7 +76,6 @@ export default [
           argsIgnorePattern: "^_",
         },
       ],
-      "prettier/prettier": "error",
     },
   },
 ];
