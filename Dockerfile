@@ -1,12 +1,9 @@
-FROM node:16 AS builder
-
-WORKDIR /app
-
-COPY package.json ./
-RUN npm install
+FROM registry.gitlab.com/djem-solutions/misc/ds3fs-tools-2/ds3fs-clientapp/develop/clientapp-common:latest AS builder
 
 COPY . .
 
+RUN node --version
+RUN npm --version
 RUN npm run build
 
 FROM nginx:stable-alpine

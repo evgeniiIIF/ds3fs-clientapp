@@ -1,0 +1,8 @@
+FROM node:16 AS builder
+
+WORKDIR /app
+
+COPY package.json ./
+RUN node --version
+RUN npm --version
+RUN npm install
