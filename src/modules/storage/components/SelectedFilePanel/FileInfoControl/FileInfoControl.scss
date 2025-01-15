@@ -45,11 +45,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     word-break: break-word;
-
-    /* .file-info-control__item-value.value-capitalize */
-    &.value-capitalize {
-      text-transform: capitalize;
-    }
   }
 
   /* .file-info-control__close */
