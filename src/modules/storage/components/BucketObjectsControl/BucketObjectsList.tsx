@@ -1,6 +1,7 @@
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { Text } from "@consta/uikit/Text";
 import { BucketTreeFile, BucketTreeFolder, IBucketObjectsSource } from "@storage/models";
+import { getPathNameByFilePrefix } from "@share/helpers/fileNames.helper";
 import { UICheckbox, UILoader } from "@UIKit";
 import { FC, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,7 +15,7 @@ export interface IBucketObjectsListProps {
   singleSelectedFile: string;
   isLoading: boolean;
   onFolderClick(folder: BucketTreeFolder): void;
-  onFileLocationClick(fileFullName: string): void;
+  onFileLocationClick(folderPrefix: string): void;
   onFileSelectionChanged(data: IFileStateData[]): void;
   onSelectSingleFile(fileFullName: string): void;
   handleFolderSelectionClick(
@@ -90,8 +91,8 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   };
 
   const handleFileLocationClick = (file: BucketTreeFile) => {
-    onFileLocationClick(file.prefix);
-  }  
+    onFileLocationClick(getPathNameByFilePrefix(file.prefix));
+  }
 
   const handleFileSelectionChanged = (data: IFileStateData[]) => {
     onFileSelectionChanged(data);

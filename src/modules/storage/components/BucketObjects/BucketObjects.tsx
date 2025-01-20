@@ -26,9 +26,10 @@ import {
   SelectedFilePanel
 } from "@storage/components";
 import { SplitPanel } from "@core/layout";
-import { getFileNameByPrefix, getFilePathNameByPrefix } from "@share/helpers/fileNames.helper";
+import { getFileNameByPrefix } from "@share/helpers/fileNames.helper";
 import { debounce } from "@storage/helper";
 import { exploreStateService, NavigationState, runControlAction } from "@storage/states/exploreState.service";
+import { createFolderByPrefix } from "@storage/models/bucketFolderViewModel";
 import { ControlAction, StateType } from "@storage/states/model";
 import { useBucketName } from "@storage/hooks/useBucket";
 import { useTranslation } from "react-i18next";
@@ -201,14 +202,16 @@ export const BucketObjects: FC = () => {
   };
 
   //ToDo: пока сомнительно такая реализация. Объект не "из дерева". Хотя при поиске он тоже не "из дерева"
-  const handleFileLocationClick = (fileFullName: string) => {
-    const folder: BucketTreeFolder = {
+  // Возможно такая папка есть в дерево и уже с файлами. Можно на нее перевести ВЫбор
+  const handleFileLocationClick = (folderPrefix: string) => {        
+    const folder = createFolderByPrefix(folderPrefix);
+    const treeFolder: BucketTreeFolder | null = folderPrefix ? {
       files: [],
       folders: [],
-      name: "11",
-      prefix: getFilePathNameByPrefix(fileFullName)
-    }
-    handleTreeFolderClick(folder);
+      name: folder.name,
+      prefix: folder.prefix
+    }: null;
+    handleTreeFolderClick(treeFolder);
   }
 
   useEffect(() => {
@@ -363,7 +366,6 @@ export const BucketObjects: FC = () => {
           </div>
           <div className="bucket-control__breadcrumbs">
             <BreadcrumbsPanel
-              bucketTree={bucketTree}
               selectedFolder={selectedFolder}
               selectedFileName={selectedSingleFile ? getFileNameByPrefix(selectedSingleFile.fullName) : ""}
               searchQuery={searchQuery}

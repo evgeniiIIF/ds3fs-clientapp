@@ -1,8 +1,3 @@
-import {
-  BucketTree,
-  BucketTreeFolder,
-  findParentFolder,
-} from "@storage/models";
 import { primaryTextProps, secondaryTextProps } from "@share/textProps";
 import { UIText } from "@UIKit";
 import { FC, useEffect, useState } from "react";
@@ -10,41 +5,30 @@ import { IconArrowRight } from "@consta/icons/IconArrowRight";
 import { IconHome } from "@consta/icons/IconHome";
 import { Text } from "@consta/uikit/Text";
 import "./FoldersBreadcrumbs.scss";
+import { createFoldersArrayByPrefix, IBucketFolderViewModel } from "@storage/models/bucketFolderViewModel";
 
 export interface IFoldersBreadcrumbsProps {
-  bucketTree: BucketTree;
-  selectedFolder: BucketTreeFolder | null;
+  selectedFolder: IBucketFolderViewModel | null;
   selectedFileName: string;
   searchQuery: string;
   filePropertyPart: string,
-  onFolderClick(folder: BucketTreeFolder | null): void;
+  onFolderClick(folder: IBucketFolderViewModel | null): void;
   onFileClick(): void;
 }
 
 export const FoldersBreadcrumbs: FC<IFoldersBreadcrumbsProps> = ({
-  bucketTree,
   selectedFolder,
   onFolderClick,
   selectedFileName,
   filePropertyPart,
   onFileClick
 }) => {
-  const [folders, setFolders] = useState<BucketTreeFolder[]>([]);
+  const [folders, setFolders] = useState<IBucketFolderViewModel[]>([]);
 
   useEffect(() => {
-    const result: BucketTreeFolder[] = [];
-    let currFolder = selectedFolder;
-    if (currFolder) {
-      result.push(currFolder);
-      while (currFolder) {
-        currFolder = findParentFolder(bucketTree, currFolder.prefix);
-        if (currFolder && currFolder.prefix) {
-          result.unshift(currFolder);
-        }
-      }
-    }
+    const result: IBucketFolderViewModel[] = createFoldersArrayByPrefix(selectedFolder?.prefix ?? "");
     setFolders(result);
-  }, [selectedFolder, bucketTree]);
+  }, [selectedFolder]);
 
   const fileClickHandle = () => {
     if (filePropertyPart) {

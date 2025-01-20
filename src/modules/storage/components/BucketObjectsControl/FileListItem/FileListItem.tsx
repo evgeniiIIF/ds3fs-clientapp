@@ -12,9 +12,9 @@ import { BucketTreeFile } from "@storage/models";
 import { primaryTextProps } from "@share/textProps";
 import { UICheckbox, UIText } from "@UIKit";
 import { FC, MouseEvent, useEffect, useRef, useState } from "react";
-import "./FileListItem.scss";
 import { useTooltipVisibility } from "@share/hooks/useTooltipVisibility";
-import { getFilePathNameByPrefix } from "@share/helpers/fileNames.helper";
+import { getPathNameByFilePrefix } from "@share/helpers/fileNames.helper";
+import "./FileListItem.scss";
 
 export interface IFileListItemProps {
   isSelected: boolean | undefined;
@@ -82,6 +82,8 @@ export const FileListItem: FC<IFileListItemProps> = ({
       onFileLocationClick();
     }
   }
+  
+  const locationPrefix = getPathNameByFilePrefix(file.prefix);
 
   return (
     <div
@@ -120,12 +122,12 @@ export const FileListItem: FC<IFileListItemProps> = ({
           {getFileSizeDisplayFormat(file.size)}
         </UIText>
       </div>
-      {showFileLocation && <Text className="item-file__cell-item" view="primary" size="s" weight="regular" lineHeight="m" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-        <div style={{ display: "flex", flexDirection: "row", alignItems: "center" }} onClick={handleLocationClick}>
-          <IconFolderOpen size="s" view="link" style={{ marginRight: "8px" }}></IconFolderOpen>
-          {getFilePathNameByPrefix(file.prefix).replace(/\//g, " > ")}
-        </div>
-      </Text>}
+      {showFileLocation && <div onClick={handleLocationClick} style={{ overflow: "hidden", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "flex-start" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><IconFolderOpen size="s" view="link" style={{ marginRight: "8px" }}></IconFolderOpen></div>
+        <Text className="item-file__cell-item" view="primary" size="s" weight="regular" lineHeight="m" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          {locationPrefix ? locationPrefix.replace(/\//g,  " > ") : " > "}
+        </Text>
+      </div>}
     </div>
   );
 };
