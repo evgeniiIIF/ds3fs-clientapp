@@ -9,9 +9,12 @@ import "./SelectedFilePanel.scss";
 
 interface SelectedFilePanelProps {
   onFileDelete(): void;
+  //ToDo: сделать hook
+  bucketName: string;
 }
 export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({
-  onFileDelete
+  onFileDelete,
+  bucketName
 }) => {
   const file = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
   const fileIsLoading = useObservable<boolean>(objectsExplorerService.fileIsLoading);
@@ -28,6 +31,11 @@ export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({
   const clearInfo = () => {
     objectsExplorerService.clearSingleFileSelection();
   };
+
+  const refreshFileData = async () => {
+    await objectsExplorerService.refreshSelectedFile(bucketName);
+    //objectsExplorerService.updateSelectedFileInfo({ tags: { "asasas": "232323232323" } });
+  }
 
   return (
     <Sidebar
@@ -54,6 +62,7 @@ export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({
                 fileInfo={file.fileInfo}
                 viewMode={viewMode}
                 setViewMode={setViewMode}
+                onRefresh={refreshFileData}
               ></FileInfoControl>
             ))}
         </div>

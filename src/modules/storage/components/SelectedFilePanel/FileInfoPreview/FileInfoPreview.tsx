@@ -24,7 +24,7 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
   fileInfo,
   viewMode,
   setViewMode,
-  onFileDelete,
+  onFileDelete
 }) => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);

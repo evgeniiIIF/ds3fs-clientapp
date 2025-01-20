@@ -22,6 +22,7 @@ export interface IFileInfoControlProps {
   viewMode: boolean;
   setViewMode: Dispatch<SetStateAction<boolean>>;
   onFileDelete(): void;
+  onRefresh(): void;
 }
 
 export const FileInfoControl: FC<IFileInfoControlProps> = ({
@@ -30,6 +31,7 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
   viewMode,
   setViewMode,
   onFileDelete,
+  onRefresh
 }) => {
   const enableViewMode = async () => {
     setViewMode(true);
@@ -47,7 +49,7 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
 
   return (
     <div className="file-info-control">
-      <div className="file-info-control__title">
+      <div className="file-info-control__title" onClick={onRefresh}>
         <UIText {...secondaryH3TextProps}>{fileInfo.name}</UIText>
       </div>
       <div className="file-info-control__actions">

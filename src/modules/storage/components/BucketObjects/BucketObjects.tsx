@@ -382,7 +382,7 @@ export const BucketObjects: FC = () => {
             />
           </div>
           <div className="bucket-control__selected-file">
-            <SelectedFilePanel onFileDelete={() => setIsOpenSimpleDeleteModal(true)} />
+            <SelectedFilePanel onFileDelete={() => setIsOpenSimpleDeleteModal(true)} bucketName={bucketId} />
           </div>
         </div>
       </SplitPanel>

@@ -21,14 +21,50 @@ class ObjectsExplorerService {
       const file = await storageService.getFileInfo(bucket, fullFileName);
       const actualFile = this.selectedSingleFile.get();
       if (actualFile && actualFile?.fullName === fullFileName) {
-        this.selectedSingleFile.set({
-          ...actualFile,
-          fileInfo: file,
-        });
+        this.updateSelectedSingleFile(actualFile.fullName, file);
       }
     } finally {
       this.fileIsLoading.set(false);
     }
+  }  
+
+  public async refreshSelectedFile(bucket: string, showIndicator: boolean = false) {    
+    const actualFile = this.selectedSingleFile.get();
+    if (!actualFile) {
+      return;
+    }
+
+    if (showIndicator) {
+      this.fileIsLoading.set(true);
+    }
+    
+    const file = await storageService.getFileInfo(bucket, actualFile.fullName);    
+    if (actualFile && actualFile?.fullName === file?.fullName) {
+      this.updateSelectedSingleFile(actualFile.fullName, file);
+    }
+    
+    if (showIndicator) {
+      this.fileIsLoading.set(false);
+    }
+  }
+
+  public updateSelectedFileInfo(params: {tags: Record<string, string>}) {
+    const actualFile = this.selectedSingleFile.get();
+    if (!actualFile) {
+      return;
+    }
+
+    const fileInfo: BucketFileInfo = actualFile.fileInfo? actualFile.fileInfo : {} as BucketFileInfo;
+    fileInfo.tags = params.tags;
+    
+    this.updateSelectedSingleFile(actualFile.fullName, fileInfo);
+  }
+
+  private updateSelectedSingleFile(fullName: string, fileInfo: BucketFileInfo) {
+    this.selectedSingleFile.set({
+      fullName,
+      fileInfo,
+    });    
   }
 
   public clearSingleFileSelection() {
