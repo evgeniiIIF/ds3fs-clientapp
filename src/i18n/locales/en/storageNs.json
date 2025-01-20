@@ -22,7 +22,8 @@
     "search": "Search"
   },
   "search": {
-    "breadcrumbs": "Search results: «{{searchQuery}}»"
+    "breadcrumbs": "Search results: «{{searchQuery}}»",
+    "emptySearchResult": "Empty"
   },
   "headers": {
     "title": "Title",

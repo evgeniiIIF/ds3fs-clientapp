@@ -1,10 +1,12 @@
 import { BucketFileModel, BucketFolderModel } from "./bucketObject.model";
 
-export interface BucketTreeFolder {
-  name: string;
-  prefix: string;
+export interface IBucketObjectsSource {
   folders: BucketTreeFolder[];
   files: BucketTreeFile[];
+}
+export interface BucketTreeFolder extends IBucketObjectsSource {
+  name: string;
+  prefix: string;
 }
 
 export type BucketTree = BucketTreeFolder;
@@ -18,9 +20,7 @@ export interface BucketTreeFile {
   lastModifiedDate: Date;
 }
 
-export function createBucketTreeFolder(
-  item: BucketFolderModel
-): BucketTreeFolder {
+export function createBucketTreeFolder(item: BucketFolderModel): BucketTreeFolder {
   return {
     name: item.name,
     prefix: item.prefix,
@@ -35,10 +35,7 @@ export function createBucketTreeFile(item: BucketFileModel): BucketTreeFile {
   };
 }
 
-export function mergeFolders(
-  currentFolders: BucketTreeFolder[],
-  newFolders: BucketTreeFolder[]
-) {
+export function mergeFolders(currentFolders: BucketTreeFolder[], newFolders: BucketTreeFolder[]) {
   const result = (newFolders ?? []).map((t) => {
     const exist = (currentFolders ?? []).find((f) => f.prefix === t.prefix);
     return exist ? exist : t;
@@ -46,10 +43,7 @@ export function mergeFolders(
   return result;
 }
 
-export function findParentFolder(
-  tree: BucketTreeFolder,
-  folderPrefix: string
-): BucketTreeFolder | null {
+export function findParentFolder(tree: BucketTreeFolder, folderPrefix: string): BucketTreeFolder | null {
   if (!folderPrefix) {
     return null;
   }

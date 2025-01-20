@@ -1,6 +1,6 @@
 import { ProxyBase } from "@core/api";
 import { keyCloakService } from "@core/auth";
-import { BucketContainer, BucketFileInfo } from "@modules/models";
+import { BucketContainer, BucketFileInfo } from "@storage/models";
 
 export class StorageService extends ProxyBase {
   async listObjects(
@@ -50,7 +50,7 @@ export class StorageService extends ProxyBase {
   async downloadFile(bucketId: string, fileFullName: string, versionId?: string) {
     const options: RequestInit = this.createRequestOptions();
     return await fetch(
-      this.createUrl(`objects/download/${bucketId}?name=${fileFullName}${versionId ? '&versionId=' + versionId : ''}`),
+      this.createUrl(`objects/download/${bucketId}?name=${fileFullName}${versionId ? "&versionId=" + versionId : ""}`),
       options
     );
   }

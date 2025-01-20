@@ -22,7 +22,8 @@
     "search": "Поиск"
   },
   "search": {
-    "breadcrumbs": "Результаты поиска: «{{searchQuery}}»"
+    "breadcrumbs": "Результаты поиска: «{{searchQuery}}»",
+    "emptySearchResult": "Поиск не дал результатов"
   },
   "headers": {
     "title": "Название",
@@ -44,7 +45,7 @@
     "createNewFolder": "Создание новой папки",
     "uploadDate": "Дата загрузки",
     "tags": "Теги",
-    "empty": "Пусто"
+    "empty": "Эта папка пуста"
   },
   "texts": {
     "parentFolder": "Родительская папка",

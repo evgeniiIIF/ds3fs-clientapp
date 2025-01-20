@@ -1,8 +1,8 @@
-import { FilesUploaderPanel } from "@modules/components";
-import { UploadFile } from "@modules/models";
-import { uploadFileService } from "@modules/services";
-import { useObservable } from "@share/hooks";
 import { FC } from "react";
+import { FilesUploaderPanel } from "@storage/components";
+import { UploadFile } from "@storage/models";
+import { uploadFileService } from "@storage/services";
+import { useObservable } from "@share/hooks";
 import "./StorageProvider.scss";
 
 export interface IStorageProviderProps {

@@ -1,6 +1,7 @@
 import { IconClose } from "@consta/icons/IconClose";
-import { FileActionsControl } from "@modules/components";
-import { BucketFileInfo } from "@modules/models";
+import { FileActionsControl } from "@storage/components";
+import { BucketFileInfo } from "@storage/models";
+import { PreviewProviderFactory } from "@storage/providers/PreviewProviderFactory";
 import {
   secondaryH3TextProps,
   secondaryTextProps,
@@ -8,23 +9,22 @@ import {
 } from "@share/textProps";
 import { FileViewer, UILoader, UIText } from "@UIKit";
 import { Dispatch, FC, SetStateAction, useEffect, useState } from "react";
-import "./FileInfoPreview.scss";
-import { PreviewProviderFactory } from "@modules/providers";
 import { useTranslation } from "react-i18next";
+import "./FileInfoPreview.scss";
 
 export interface FileInfoPreviewProps {
   fileInfo: BucketFileInfo;
   onClose(): void;
   viewMode: boolean;
   setViewMode: Dispatch<SetStateAction<boolean>>;
-  setIsOpenDeleteModal: Dispatch<SetStateAction<boolean>>;
+  onFileDelete(): void;
 }
 
 export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
   fileInfo,
   viewMode,
   setViewMode,
-  setIsOpenDeleteModal,
+  onFileDelete,
 }) => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
@@ -38,9 +38,8 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
   };
 
   const handleGetPreviewUrl = async () => {
-    const provider = PreviewProviderFactory.getProvider(
-      fileInfo.metadata["Content-Type"]
-    );
+    const provider = PreviewProviderFactory.getProvider(fileInfo.metadata["Content-Type"]);
+
     if (provider) {
       setLoading(true);
       const url = await provider.getPreviewUrl(fileInfo);
@@ -63,7 +62,7 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
       <div className="file-info-preview__actions">
         <FileActionsControl
           fileInfo={fileInfo}
-          setIsOpenDeleteModal={setIsOpenDeleteModal}
+          onFileDelete={onFileDelete}
           viewMode={viewMode}
         ></FileActionsControl>
       </div>

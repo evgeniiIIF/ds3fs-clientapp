@@ -1,2 +1,2 @@
 export * from "./SettingsProvider";
-export * from "./StorageProvider";
+export * from "../../modules/storage/providers/StorageProvider";

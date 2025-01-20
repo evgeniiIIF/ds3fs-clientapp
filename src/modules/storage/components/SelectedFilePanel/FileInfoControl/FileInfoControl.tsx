@@ -1,11 +1,11 @@
 import { IconClose } from "@consta/icons/IconClose";
-import { FileActionsControl } from "@modules/components";
+import { FileActionsControl } from "@storage/components";
 import {
   getDateDisplayFormat,
   getFileSizeDisplayFormat,
   getValueOrDashDisplayFormat,
-} from "@modules/helper";
-import { BucketFileInfo } from "@modules/models";
+} from "@storage/helper";
+import { BucketFileInfo } from "@storage/models";
 import {
   secondaryH3TextProps,
   secondaryTextProps,
@@ -13,15 +13,15 @@ import {
 } from "@share/textProps";
 import { UIText } from "@UIKit";
 import { Dispatch, FC, SetStateAction } from "react";
-import "./FileInfoControl.scss";
 import { useTranslation } from "react-i18next";
+import "./FileInfoControl.scss";
 
 export interface IFileInfoControlProps {
   fileInfo: BucketFileInfo;
   onClose(): void;
   viewMode: boolean;
   setViewMode: Dispatch<SetStateAction<boolean>>;
-  setIsOpenDeleteModal: Dispatch<SetStateAction<boolean>>;
+  onFileDelete(): void;
 }
 
 export const FileInfoControl: FC<IFileInfoControlProps> = ({
@@ -29,7 +29,7 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
   onClose,
   viewMode,
   setViewMode,
-  setIsOpenDeleteModal,
+  onFileDelete,
 }) => {
   const enableViewMode = async () => {
     setViewMode(true);
@@ -53,7 +53,7 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
       <div className="file-info-control__actions">
         <FileActionsControl
           fileInfo={fileInfo}
-          setIsOpenDeleteModal={setIsOpenDeleteModal}
+          onFileDelete={onFileDelete}
           enableViewMode={enableViewMode}
           viewMode={viewMode}
         ></FileActionsControl>

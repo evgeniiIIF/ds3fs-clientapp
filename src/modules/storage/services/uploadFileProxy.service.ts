@@ -1,5 +1,5 @@
 import { ProxyBase } from "@core/api";
-import { UploadFile, UploadFileState } from "@modules/models";
+import { UploadFile, UploadFileState } from "@storage/models";
 
 interface PutObjectResponseModel {
   isSuccess: boolean;

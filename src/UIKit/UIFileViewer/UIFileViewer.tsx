@@ -1,4 +1,4 @@
-import { BucketFileInfo } from "@modules/models";
+import { BucketFileInfo } from "@storage/models";
 import { UnknownFileTypeViewer, PDFViewer, ImageViewer } from "@UIKit";
 import * as React from "react";
 

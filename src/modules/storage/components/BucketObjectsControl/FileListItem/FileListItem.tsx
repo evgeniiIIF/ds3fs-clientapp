@@ -5,8 +5,8 @@ import { IconVolumeUp } from "@consta/icons/IconVolumeUp";
 import {
   getDateDisplayFormat,
   getFileSizeDisplayFormat,
-} from "@modules/helper";
-import { BucketTreeFile } from "@modules/models";
+} from "@storage/helper";
+import { BucketTreeFile } from "@storage/models";
 import { primaryTextProps } from "@share/textProps";
 import { UICheckbox, UIText } from "@UIKit";
 import { FC, MouseEvent, useEffect, useRef, useState } from "react";

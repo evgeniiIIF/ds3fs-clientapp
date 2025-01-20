@@ -1,1 +1,2 @@
-export * from "./CreateFolderDialog";
+export * from "./CreateFolderDialog/CreateFolderDialog";
+export * from "./ConfirmDeleteObjectsDialog/ConfirmDeleteObjectsDialog";

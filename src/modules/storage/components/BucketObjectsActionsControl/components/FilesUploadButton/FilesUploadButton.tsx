@@ -1,6 +1,6 @@
 import { IconRing } from "@consta/icons/IconRing";
-import { UploadFile, UploadFileState } from "@modules/models";
-import { uploadFileService } from "@modules/services";
+import { UploadFile, UploadFileState } from "@storage/models";
+import { uploadFileService } from "@storage/services";
 import { useObservable } from "@share/hooks";
 import { UIIconButton } from "@UIKit";
 import { FC, useEffect, useState } from "react";

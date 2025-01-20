@@ -1,6 +1,6 @@
 import { IconComponent } from "@consta/icons/Icon";
-import { UploadFileInfoButton, ProgressBar } from "@modules/components";
-import { UploadFile, UploadFileState } from "@modules/models";
+import { UploadFileInfoButton, ProgressBar } from "@storage/components";
+import { UploadFile, UploadFileState } from "@storage/models";
 import { secondaryTextProps } from "@share/textProps";
 import { UIText } from "@UIKit";
 import { FC, useEffect, useState } from "react";

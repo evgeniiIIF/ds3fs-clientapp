@@ -1,11 +1,10 @@
-import { BucketObjectsTreeNode } from "@modules/components";
-import { BucketTree, BucketTreeFolder } from "@modules/models";
-import { primaryTextProps } from "@share/textProps";
-import { UILoader, UIText } from "@UIKit";
+import { BucketObjectsTreeNode } from "@storage/components";
+import { BucketTree, BucketTreeFolder } from "@storage/models";
 import { IconDataNull } from "@consta/icons/IconDataNull";
 import { IconBento } from "@consta/icons/IconBento";
-import { FC } from "react";
-// TODO Необходимо избавится от PNG
+import { FC, useEffect, useState } from "react";
+import { Text } from "@consta/uikit/Text";
+import { Loader } from "@consta/uikit/Loader";
 import logoWhiteSrc from "../../../../assets/images/logo-white-text.png";
 import logoSrc from "../../../../assets/images/logo.png";
 import "./BucketObjectsTreeControl.scss";
@@ -14,13 +13,13 @@ export interface IBucketObjectsTreeControlProps {
   treeCaption: string;
   bucketTree: BucketTree;
   selectedFolder: BucketTreeFolder | null;
-  isLoadingBucketObjectsTree: boolean;
+  isLoading: boolean;
   onFolderClick(folder: BucketTreeFolder | null): void;
 }
 
 export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   treeCaption,
-  isLoadingBucketObjectsTree,
+  isLoading,
   bucketTree,
   selectedFolder,
   onFolderClick,
@@ -30,6 +29,17 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   };
 
   const folders = bucketTree.folders ?? [];
+
+  const [isReload, setIsReload] = useState<boolean>(false);
+
+  const rootClick = () => {
+    setIsReload(true);
+    onFolderClick(null);
+  }
+
+  useEffect(() => {    
+    setIsReload(false);
+  }, [bucketTree]);
 
   return (
     <div className="bucket-objects-tree">
@@ -46,24 +56,21 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
             alt="logo"
           />
         </div>
-        <div
-          className="bucket-objects-tree__top-controls"
-          onClick={() => onFolderClick(null)}
-        >
+        <div className="bucket-objects-tree__top-controls" onClick={() => rootClick()}>
           <div className="bucket-objects-tree__top-control">
             <IconDataNull size="s" view="ghost" />
-            <UIText {...primaryTextProps}>{treeCaption}</UIText>
+            <Text view="primary" size="s" weight="regular">{treeCaption}</Text>
           </div>
           <div className="bucket-objects-tree__top-control">
-            <UIText {...primaryTextProps}>Все</UIText>
+            <Text view="primary" size="s" weight="regular">Все</Text>
             <IconBento size="m" view="ghost" />
           </div>
         </div>
       </div>
       <div className="bucket-objects-tree__items js-scroll-container">
-        {isLoadingBucketObjectsTree ? (
+        {!bucketTree.folders.length || isReload ? (
           <div className="bucket-objects-tree__items-loader">
-            <UILoader />
+            <Loader />
           </div>
         ) : (
           folders.map((t, i) => {
@@ -78,7 +85,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
             );
           })
         )}
-        {!isLoadingBucketObjectsTree && folders.length === 0 && (
+        {!isLoading && folders.length === 0 && (
           <div className="bucket-objects-tree__items-loader">Папок нет</div>
         )}
       </div>

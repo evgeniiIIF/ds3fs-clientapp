@@ -1,15 +1,11 @@
 @import "src/styles/var";
 
-.breadcrumb-folders {
-  display: flex;
-  align-items: center;
-  height: 24px;
+.search-breadcrumbs {
 
   @include text-p;
   color: #00203399;
 
-  /* .breadcrumb-folders__home */
-  &__home {
+  &__return {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -17,16 +13,19 @@
     cursor: pointer;
   }
 
-  /* .breadcrumb-folders__separator */
+  &__search-result {
+    display: flex;
+    flex-direction: row;
+  }
+  
   &__separator {
     display: flex;
     align-items: center;
     padding: 0 12px;
     opacity: 0.3;
   }
-
-  /* .breadcrumb-folders__item */
-  &__item {
+  
+  &__search-text {
     cursor: pointer;
   }
 }

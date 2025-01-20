@@ -1,4 +1,4 @@
-import { storageService } from "@modules/services/storage.service";
+import { storageService } from "@storage/services/storage.service";
 import { Observable } from "@share/hooks";
 
 class DownloadService {

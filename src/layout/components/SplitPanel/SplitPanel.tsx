@@ -1,11 +1,11 @@
 import { useState, useRef, ReactNode, FC } from "react";
-import "./SplitPane.scss";
+import "./SplitPanel.scss";
 
 interface SplitPaneProps {
   children: ReactNode[];
 }
 
-export const SplitPane: FC<SplitPaneProps> = ({ children }) => {
+export const SplitPanel: FC<SplitPaneProps> = ({ children }) => {
   const [leftWidth, setLeftWidth] = useState<number>(230); // Начальная ширина левой области
   const [isResizing, setIsResizing] = useState<boolean>(false);
   const resizeRef = useRef<number | null>(null);

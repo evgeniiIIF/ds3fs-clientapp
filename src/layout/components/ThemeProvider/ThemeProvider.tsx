@@ -1,12 +1,10 @@
+import React, { FC, useEffect, useState } from "react";
 import { presetUIDark } from "@assets/themes/presets/presetUIDark";
 import { presetUIDefault } from "@assets/themes/presets/presetUIDefault";
 import { Theme, ThemePreset } from "@consta/uikit/Theme";
-import { useSettings } from "@modules/context";
 import { settingsService, UITheme } from "@share/services";
-
-import React, { FC, useEffect, useState } from "react";
+import { useSettings } from "@storage/context/SettingsContext";
 import "./ThemeProvider.scss";
-
 export interface IThemeProviderProps {
   children: React.ReactNode;
 }

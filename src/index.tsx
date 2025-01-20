@@ -5,7 +5,7 @@ import ThemeProvider from "./layout/components/ThemeProvider/ThemeProvider";
 import { SettingsContextProvider } from "./modules/storage/context/SettingsContext";
 import reportWebVitals from "./reportWebVitals";
 import SettingsProvider from "./share/providers/SettingsProvider";
-import StorageProvider from "./share/providers/StorageProvider";
+import StorageProvider from "./modules/storage/providers/StorageProvider";
 import "./i18n/i18n";
 import "./index.scss";
 

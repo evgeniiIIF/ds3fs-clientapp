@@ -1,5 +1,5 @@
-import { BucketsNavigationControl } from "@modules/components";
-import { bucketsService } from "@modules/services";
+import { BucketsNavigationControl } from "@storage/components";
+import { bucketsService } from "@storage/services";
 import { FC, useState, useEffect } from "react";
 import "./MainPage.scss";
 

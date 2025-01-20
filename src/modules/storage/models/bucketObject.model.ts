@@ -1,5 +1,5 @@
-import { getFileNameByPrefix } from "@share/helpers";
-import { FileDataInfo } from "@modules/models/fileDataInfo.model";
+import { getFileNameByPrefix } from "@share/helpers/fileNames.helper";
+import { FileDataInfo } from "@storage/models/fileDataInfo.model";
 
 export enum BucketObjectType {
   Folder = 0,
