@@ -1,9 +1,8 @@
 import { Observable } from "@share/hooks";
+import { ControlAction, StateParams, StateType } from "./model";
 
 class ExploreStateService {
-  public currentState = new Observable<NavigationState>(
-    new NavigationState(StateType.Explore, undefined, [], undefined)
-  );
+  public currentState = new Observable<NavigationState>(new NavigationState(StateType.Explore, undefined, [], undefined));
 
   public changeStateWith(type: StateType, params: StateParams[] = [], isChild: boolean = false) {
     const state = this.currentState.get();
@@ -43,7 +42,7 @@ export class NavigationState implements INavigationState {
   public parent: NavigationState | undefined = undefined;
 
   public hasStateType(type: StateType) {
-    return this.parent?.stateType === type || this.stateType == type;
+    return this.parent?.stateType === type || this.stateType === type;
   }
 
   public hasStateParam(param: StateParams) {
@@ -55,24 +54,6 @@ export interface INavigationState {
   stateType: StateType;
   prevState: INavigationState | undefined;
 }
-
-export enum StateType {
-  Explore = "Explore",
-  FileView = "FileView",
-  Search = "Search"
-}
-
-export enum ControlAction {
-  FolderClick = "FolderClick",
-  RunSearch = "RunSearch",
-  CloseSearch = "CloseSearch",
-  SelectFile = "SelectFile",
-  CloseFileProperties = "CloseFileProperties",
-  ShowFileVersions = "ShowFileVersions",
-  FileDeleted = "FileDeleted"
-}
-
-export declare type StateParams = "Properties" | "FileVerisons";
 
 export function runControlAction(action: ControlAction) {
   const service = exploreStateService;

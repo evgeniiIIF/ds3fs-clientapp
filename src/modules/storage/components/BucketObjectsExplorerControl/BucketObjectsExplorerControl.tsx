@@ -1,7 +1,8 @@
 import { FC, useEffect, useState } from "react";
 import { useObservable } from "@share/hooks";
 import { BucketTreeFolder, IBucketObjectsSource } from "@storage/models";
-import { exploreStateService, NavigationState, StateType } from "@storage/states/exploreState.service";
+import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
+import { StateType } from "@storage/states/model";
 import { BucketObjectsList } from "../BucketObjectsControl/BucketObjectsList";
 import { IFileStateData } from "../BucketObjectsControl/model";
 import { FileVersion } from "../FileVersion/FileVersion";

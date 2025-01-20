@@ -3,19 +3,20 @@ import { ExplorerFileContent, objectsExplorerService } from "@storage/services";
 import { useObservable } from "@share/hooks";
 import { UILoader } from "@UIKit";
 import { FC, useEffect, useState } from "react";
-import { exploreStateService, NavigationState, StateType } from "@storage/states/exploreState.service";
+import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
 import { Sidebar } from "@consta/uikit/Sidebar";
+import { StateType } from "@storage/states/model";
+import { useBucketName } from "@storage/hooks/useBucket";
 import "./SelectedFilePanel.scss";
 
 interface SelectedFilePanelProps {
   onFileDelete(): void;
-  //ToDo: сделать hook
-  bucketName: string;
 }
 export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({
-  onFileDelete,
-  bucketName
+  onFileDelete
 }) => {
+  const bucketName = useBucketName();
+  
   const file = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
   const fileIsLoading = useObservable<boolean>(objectsExplorerService.fileIsLoading);
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);

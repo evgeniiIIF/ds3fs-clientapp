@@ -8,8 +8,9 @@ import { IconEye } from "@consta/icons/IconEye";
 import { IconTree } from "@consta/icons/IconTree";
 import { useTranslation } from "react-i18next";
 import { useObservable } from "@share/hooks";
+import { runControlAction } from "@storage/states/exploreState.service";
+import { ControlAction } from "@storage/states/model";
 import "./FileActionsControl.scss";
-import { ControlAction, runControlAction } from "@storage/states/exploreState.service";
 
 export interface IFileActionsControlProps {
   fileInfo: BucketFileInfo;

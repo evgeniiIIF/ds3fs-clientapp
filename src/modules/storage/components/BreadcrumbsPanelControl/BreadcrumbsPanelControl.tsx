@@ -1,7 +1,8 @@
 import { FC, useEffect, useState } from "react";
 import { useObservable } from "@share/hooks";
 import { BucketTree, BucketTreeFolder } from "@storage/models";
-import { ControlAction, exploreStateService, NavigationState, runControlAction, StateType } from "@storage/states/exploreState.service";
+import { exploreStateService, NavigationState, runControlAction } from "@storage/states/exploreState.service";
+import { ControlAction, StateType } from "@storage/states/model";
 import { FoldersBreadcrumbs } from "./components/FoldersBreadcrumbs/FoldersBreadcrumbs";
 import { SearchBreadcrumbs } from "./components/SearchBreadcrumbs/SearchBreadcrumbs";
 import "./BreadcrumbsPanelControl.scss";
