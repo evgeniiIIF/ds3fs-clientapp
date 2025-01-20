@@ -55,7 +55,7 @@
   "compilerOptions": {
     "baseUrl": "./src",
     "paths": {
-      "@modules/*": ["./modules/storage/*"],
+      "@storage/*": ["./modules/storage/*"],
       "@share/*": ["./share/*"],
       "@UIKit/*": ["./UIKit/index.ts"],
       "@assets/*": ["./assets/*"],

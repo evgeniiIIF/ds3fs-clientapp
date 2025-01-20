@@ -1,5 +1,5 @@
-import { UploadFile, UploadFileState } from "@modules/models";
-import { uploadFileProxyService } from "@modules/services";
+import { UploadFile, UploadFileState } from "@storage/models";
+import { uploadFileProxyService } from "@storage/services";
 import { Observable } from "@share/hooks";
 
 export class UploadFileService {

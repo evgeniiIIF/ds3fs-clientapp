@@ -1,4 +1,4 @@
-import { UploadInfoItem } from "@modules/components";
+import { UploadInfoItem } from "@storage/components";
 import { FC } from "react";
 import "./UploadFileInfoButton.scss";
 

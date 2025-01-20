@@ -1,6 +1,6 @@
-import { BucketFileInfo } from "@modules/models";
+import { BucketFileInfo } from "@storage/models";
 import { Observable } from "@share/hooks";
-import { storageService } from "@modules/services/storage.service";
+import { storageService } from "@storage/services/storage.service";
 
 export interface FileVersionProps {
   bucketName: string;
@@ -20,25 +20,27 @@ class FileVersionService {
       const file = await storageService.getFileInfo(bucketName, fileName);
       const version = await storageService.getFileVersion(bucketName, fileName);
       if (file) {
-       this.selectedFileVersion.set(file);
+        this.selectedFileVersion.set(file);
       }
       if (version) {
         this.currentFileVersion.set(version);
       }
-    } catch(error) {
-      console.log('error', error);
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.log("error", error);
       this.handelShowFileVersion(false);
     } finally {
       this.isLoadingVersion.set(false);
     }
   }
+
   public async handelSetSelectedFileVersion(file: FileVersionProps) {
     this.getFileVersion(file.bucketName, file.fileName);
   }
+
   public handelShowFileVersion(state: boolean) {
     this.showFileVersion.set(state);
   }
 }
 
-export const fileVersionService: FileVersionService =
-  new FileVersionService();
+export const fileVersionService: FileVersionService = new FileVersionService();

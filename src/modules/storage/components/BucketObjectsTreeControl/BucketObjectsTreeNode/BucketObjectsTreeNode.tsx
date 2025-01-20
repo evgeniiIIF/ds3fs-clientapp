@@ -1,7 +1,6 @@
 import "./BucketObjectsTreeNode.scss";
-import { BucketTreeFolder } from "@modules/models";
-import { primaryTextProps } from "@share/textProps";
-import { UIText } from "@UIKit";
+import { BucketTreeFolder } from "@storage/models";
+import { Text } from "@consta/uikit/Text";
 import { FC, useRef, useState } from "react";
 import { IconArrowDown } from "@consta/icons/IconArrowDown";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
@@ -26,7 +25,10 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
     onFolderClick(folder);
   };
 
-  const handleExpandClick = () => {
+  const handleExpandClick = (e: React.MouseEvent<HTMLElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+
     if (!isExpand) {
       folderClick(folder);
     } else {
@@ -46,13 +48,12 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
       <div
         ref={itemRef}
         className="item-objects-tree__item"
-        style={
-          isSelected ? { backgroundColor: "var(--ui-color-bg-1-selected)" } : {}
-        }
+        style={isSelected ? { backgroundColor: "var(--ui-color-bg-1-selected)" } : {}}
+        onClick={() => folderClick(folder)}
       >
         <div
           className="item-objects-tree__arrow"
-          onClick={() => handleExpandClick()}
+          onClick={(e) => handleExpandClick(e)}
           style={{
             transform: isExpand ? "rotate(0deg)" : "rotate(-90deg)",
             // TODO у конечных папок не должно быть стрелок, там нечему раскрываться (нет подпапок).
@@ -66,15 +67,12 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
         <div className="item-objects-tree__icon">
           <IconFolderClosed size="s" view="ghost" />
         </div>
-        <div
-          className="item-objects-tree__name"
-          onClick={() => folderClick(folder)}
-        >
+        <div className="item-objects-tree__name" onClick={() => folderClick(folder)}>
           <div className="item-objects-tree__name--source" ref={sourceRef}>
-            <UIText {...primaryTextProps}>{folder.name}</UIText>
+            <Text view="primary" size="s" weight="regular" lineHeight="m">{folder.name}</Text>
           </div>
           <div className="item-objects-tree__name--target" ref={targetRef}>
-            <UIText {...primaryTextProps}>{folder.name}</UIText>
+            <Text view="primary" size="s" weight="regular" lineHeight="m">{folder.name}</Text>
           </div>
         </div>
       </div>

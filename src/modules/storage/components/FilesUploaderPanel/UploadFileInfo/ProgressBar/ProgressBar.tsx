@@ -1,4 +1,4 @@
-import { UploadInfoItem } from "@modules/components";
+import { UploadInfoItem } from "@storage/components";
 import { smallTextProps } from "@share/textProps";
 import { UIText } from "@UIKit";
 import { FC } from "react";

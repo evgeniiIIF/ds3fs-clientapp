@@ -1,4 +1,3 @@
-export * from "./UINav/UINav";
 export * from "./UIText/UIText";
 export * from "./UIInput/UIInput";
 export * from "./UIModal/UIModal";
@@ -7,5 +6,4 @@ export * from "./UILoader/UILoader";
 export * from "./UISidebar/UISidebar";
 export * from "./UICheckbox/UICheckbox";
 export * from "./UIIconButton/UIIconButton";
-export * from "./UIThemeTogger/UIThemeTogger";
 export * from "./UIFileViewer";

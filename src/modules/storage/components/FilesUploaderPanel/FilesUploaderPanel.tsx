@@ -1,7 +1,7 @@
 import "./FilesUploaderPanel.scss";
-import { UploadFileInfo } from "@modules/components";
-import { UploadFile } from "@modules/models";
-import { uploadFileService } from "@modules/services";
+import { UploadFileInfo } from "@storage/components";
+import { UploadFile } from "@storage/models";
+import { uploadFileService } from "@storage/services";
 import { useObservable } from "@share/hooks";
 import { primaryTextProps, secondaryH3TextProps } from "@share/textProps";
 import { UIIconButton, UISidebar, UIText } from "@UIKit";

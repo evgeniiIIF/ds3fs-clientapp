@@ -1,5 +1,5 @@
-import { storageService } from "@modules/services";
-import { BucketFileInfo } from "@modules/models";
+import { storageService } from "@storage/services";
+import { BucketFileInfo } from "@storage/models";
 import { PreviewProvider } from "./PreviewProvider";
 
 export class SamplePreviewProvider implements PreviewProvider {

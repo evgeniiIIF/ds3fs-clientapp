@@ -4,7 +4,7 @@ const path = require("path");
 module.exports = {
   webpack: {
     alias: {
-      "@modules": path.resolve(__dirname, "src/modules/storage"),
+      "@storage": path.resolve(__dirname, "src/modules/storage"),
       "@share": path.resolve(__dirname, "src/share"),
       "@UIKit": path.resolve(__dirname, "src/UIKit/index.ts"),
       "@assets": path.resolve(__dirname, "src/assets"),

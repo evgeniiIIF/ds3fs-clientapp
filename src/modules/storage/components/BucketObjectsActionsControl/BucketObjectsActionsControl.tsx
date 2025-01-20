@@ -1,0 +1,122 @@
+import { FC, useEffect, useRef, useState } from "react";
+import { UIButton } from "@UIKit";
+import { IconRevert } from "@consta/icons/IconRevert";
+import { IconTrash } from "@consta/icons/IconTrash";
+import { IconUpload } from "@consta/icons/IconUpload";
+import { IconAdd } from "@consta/icons/IconAdd";
+import { useObservable } from "@share/hooks";
+import { exploreStateService, NavigationState, StateType } from "@storage/states/exploreState.service";
+import { useTranslation } from "react-i18next";
+import { SearchPanel } from "./components/SearchPanel/SearchPanel";
+import { FilesUploadButton } from "./components/FilesUploadButton";
+import { SettingsMenu } from "../SettingsMenu";
+import "./BucketObjectsActionsControl.scss";
+
+export interface IBucketObjectsActionsControlProps {
+  selectedBucketObjectsCount: number;
+  toggleSearch: () => void;
+  onSearch: (searchString: string) => void;
+  searchQuery: string;
+  onRefresh: () => void;
+  onDelete: () => void;
+  onCreateFolder: () => void;
+  uploadFiles: (files: FileList) => void;
+}
+
+export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> = ({
+  selectedBucketObjectsCount,
+  toggleSearch,
+  onSearch,
+  searchQuery,
+  onRefresh,
+  onDelete,
+  onCreateFolder,
+  uploadFiles
+}) => {
+  const currentState = useObservable<NavigationState>(exploreStateService.currentState);
+  useEffect(() => {
+    setIsSearchPanelOpen(currentState.hasStateType(StateType.Search));
+    const isExploreInvisible = currentState.hasStateType(StateType.FileView) && currentState.hasStateParam("FileVerisons");
+    setRefreshDisabled(isExploreInvisible);
+    setCreateDisabled(isExploreInvisible);
+    setUploadDisabled(isExploreInvisible);
+  }, [currentState]);  
+
+  const [refreshDisabled, setRefreshDisabled] = useState<boolean>(false);
+  const [createDisabled, setCreateDisabled] = useState<boolean>(false);
+  const [uploadDisabled, setUploadDisabled] = useState<boolean>(false);
+  const [isSearchPanelOpen, setIsSearchPanelOpen] = useState<boolean>(false);
+
+  const { t } = useTranslation();
+
+  const uploadRef = useRef<HTMLInputElement | null>(null);
+
+  const uploadFile = () => {
+    if (uploadRef.current) {
+      uploadRef.current.click();
+    }
+  };
+
+  const uploadFileshandle = () => {
+    const files = uploadRef?.current?.files;
+    if (files) {
+      uploadFiles(files);
+    }
+  }
+
+  const toggleSearchHandle = () => {
+    setIsSearchPanelOpen(!isSearchPanelOpen);
+    toggleSearch();
+  }
+
+  return (
+    <>
+      {!isSearchPanelOpen && (
+        <div className="bucket-control__items">
+          <UIButton
+            label={`${t("buttons.delete")} ${selectedBucketObjectsCount ? ` (${selectedBucketObjectsCount})` : ""}`}
+            iconLeft={IconTrash}
+            onClick={() => onDelete()}
+            disabled={!selectedBucketObjectsCount}
+            customVariant="gray"
+          />
+          <UIButton
+            label={t("buttons.update")}
+            iconLeft={IconRevert}
+            onClick={() => onRefresh()}
+            view="ghost"
+            customVariant="gray"
+            disabled={refreshDisabled}
+          />
+          <UIButton
+            label={t("buttons.createFolder")}
+            iconLeft={IconAdd}
+            onClick={() => onCreateFolder()}            
+            view="ghost"
+            customVariant="gray"
+            disabled={createDisabled}
+          />
+          <UIButton
+            label={t("buttons.uploadFile")}
+            iconLeft={IconUpload}
+            onClick={() => uploadFile()}
+            customVariant="green"
+            view="primary"
+            disabled={uploadDisabled}
+          />
+          <input hidden type="file" multiple ref={uploadRef} onChange={() => uploadFileshandle()} />
+          <FilesUploadButton />
+        </div>
+      )}
+      <div className="bucket-control__items mod-flex-grow">
+        <SearchPanel
+          showSearch={isSearchPanelOpen}
+          toggleSearch={toggleSearchHandle}
+          onSearch={onSearch}
+          searchText={searchQuery}
+        />
+        <SettingsMenu />
+      </div>
+    </>
+  );
+};

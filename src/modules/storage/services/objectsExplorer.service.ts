@@ -1,4 +1,4 @@
-import { BucketFileInfo } from "@modules/models";
+import { BucketFileInfo } from "@storage/models";
 import { Observable } from "@share/hooks";
 import { storageService } from "./storage.service";
 
@@ -8,9 +8,7 @@ export interface ExplorerFileContent {
 }
 
 class ObjectsExplorerService {
-  public selectedSingleFile = new Observable<ExplorerFileContent | undefined>(
-    undefined
-  );
+  public selectedSingleFile = new Observable<ExplorerFileContent | undefined>(undefined);
   public fileIsLoading = new Observable<boolean>(false);
 
   public async selectSingleFile(bucket: string, fullFileName: string) {
@@ -39,5 +37,4 @@ class ObjectsExplorerService {
   }
 }
 
-export const objectsExplorerService: ObjectsExplorerService =
-  new ObjectsExplorerService();
+export const objectsExplorerService: ObjectsExplorerService = new ObjectsExplorerService();

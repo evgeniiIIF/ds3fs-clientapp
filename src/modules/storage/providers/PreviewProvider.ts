@@ -1,4 +1,4 @@
-import { BucketFileInfo } from "@modules/models";
+import { BucketFileInfo } from "@storage/models";
 
 export interface PreviewProvider {
   isValid(mimeType: string): boolean;

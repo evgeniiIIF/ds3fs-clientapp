@@ -1,24 +1,19 @@
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { Text } from "@consta/uikit/Text";
-import { FileListItem } from "@modules/components";
-import { BucketTreeFile, BucketTreeFolder } from "@modules/models";
-import { primaryTextProps, smallTextProps } from "@share/textProps";
+import { BucketTreeFile, BucketTreeFolder, IBucketObjectsSource } from "@storage/models";
+import { smallTextProps } from "@share/textProps";
 import { UICheckbox, UILoader, UIText } from "@UIKit";
 import { FC, useEffect } from "react";
-
-import "./BucketObjectsControl.scss";
 import { useTranslation } from "react-i18next";
+import { FileListItem } from "./FileListItem/FileListItem";
+import { IFileStateData } from "./model";
+import "./BucketObjectsList.scss";
 
-export interface IFileStateData {
-  file: BucketTreeFile;
-  value: boolean;
-}
-export interface IBucketObjectsControlProps {
-  bucketName: string;
+export interface IBucketObjectsListProps {
   selectedFolders: BucketTreeFolder[];
-  folder: BucketTreeFolder | null;
+  dataSource: IBucketObjectsSource;
   singleSelectedFile: string;
-  isLoadingBucketObjects: boolean;
+  isLoading: boolean;
   onFolderClick(folder: BucketTreeFolder): void;
   onFileSelectionChanged(data: IFileStateData[]): void;
   onSelectSingleFile(fileFullName: string): void;
@@ -29,13 +24,14 @@ export interface IBucketObjectsControlProps {
   selectAllFolders: (isChecked: boolean) => void;
   setAllSelected: React.Dispatch<React.SetStateAction<boolean>>;
   allSelected: boolean;
+  emptyFolderCaption: string;
 }
 
-export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
-  folder,
+export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
+  dataSource,
   selectedFolders,
   singleSelectedFile,
-  isLoadingBucketObjects,
+  isLoading,
   allSelected,
   onFolderClick,
   onFileSelectionChanged,
@@ -43,15 +39,14 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
   handleFolderSelectionClick,
   selectAllFolders,
   setAllSelected,
+  emptyFolderCaption
 }) => {
   const folderClick = (folder: BucketTreeFolder) => {
     onFolderClick(folder);
   };
 
   const createFolderControl = (item: BucketTreeFolder) => {
-    const isChecked = selectedFolders.some(
-      (selectedFolder) => item.prefix === selectedFolder.prefix
-    );
+    const isChecked = selectedFolders.some(t => item.prefix === t.prefix);
 
     return (
       <div onClick={() => folderClick(item)} className="item-folder">
@@ -63,13 +58,25 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
           />
         </div>
         <div className="item-folder__icon">
-          {" "}
           <IconFolderClosed size="s" view="ghost" />
         </div>
         <div className="item-folder__name">
-          <UIText {...primaryTextProps}>{item.name}</UIText>
+          <Text view="primary" size="s" lineHeight="m">{item.name}</Text>
         </div>
       </div>
+    );
+  };
+
+  const createFileControl = (file: BucketTreeFile, isChecked: boolean | undefined = undefined) => {
+    const isSingleSelectedFile = singleSelectedFile === file.prefix;
+    return (
+      <FileListItem
+        file={file}
+        onClick={() => handleFileClick(file)}
+        selectionChanged={(value: boolean) => handleFileSelectionChanged([{ file, value }])}
+        isSelected={isChecked}
+        isSingleSelectedFile={isSingleSelectedFile}
+      />
     );
   };
 
@@ -81,26 +88,10 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
     onFileSelectionChanged(data);
   };
 
-  const createFileControl = (
-    file: BucketTreeFile,
-    isChecked: boolean | undefined = undefined
-  ) => {
-    const isSingleSelectedFile = singleSelectedFile === file.prefix;
-    return (
-      <FileListItem
-        file={file}
-        onClick={() => handleFileClick(file)}
-        selectionChanged={(value: boolean) =>
-          handleFileSelectionChanged([{ file, value }])
-        }
-        isSelected={isChecked}
-        isSingleSelectedFile={isSingleSelectedFile}
-      />
-    );
-  };
+  const folders = dataSource?.folders ?? [];
+  const files = dataSource?.files ?? [];
 
-  const folders = folder?.folders ?? [];
-  const files = folder?.files ?? [];
+  const hasElements = folders.length || files.length;
 
   const handleSelectionAll = (isChecked: boolean) => {
     const value = !allSelected;
@@ -115,7 +106,7 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
 
   useEffect(() => {
     setAllSelected(false);
-  }, [folder]);
+  }, [dataSource]);
 
   const { t } = useTranslation();
 
@@ -138,12 +129,7 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
           </div>
         </div>
       </div>
-
-      {isLoadingBucketObjects ? (
-        <div className="bucket-objects-control__loader">
-          <UILoader />
-        </div>
-      ) : files.length ? (
+      {hasElements ? (
         <ul className="bucket-objects-control__items js-scroll-container">
           {folders.map((t, i) => {
             return (
@@ -160,11 +146,14 @@ export const BucketObjectsControl: FC<IBucketObjectsControlProps> = ({
             );
           })}
         </ul>
-      ) : (
+      ) : (!isLoading && (
         <div className="objects-not-found">
-          <Text view="primary">{t("headers.empty")}</Text>
+          <Text view="primary">{emptyFolderCaption}</Text>
         </div>
-      )}
+      ))}
+      {isLoading && <div className="bucket-objects-control__loader">
+        <UILoader />
+      </div>}
     </div>
   );
 };

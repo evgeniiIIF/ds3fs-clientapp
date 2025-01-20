@@ -1,4 +1,4 @@
-import { BucketFileInfo } from "@modules/models";
+import { BucketFileInfo } from "@storage/models";
 import { secondaryTextProps } from "@share/textProps";
 import { UIText } from "@UIKit";
 import React, { FC } from "react";

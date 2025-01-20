@@ -6,11 +6,11 @@ import { Button } from "@consta/uikit/Button";
 import { ContextMenu } from "@consta/uikit/ContextMenu";
 import { Switch } from "@consta/uikit/Switch";
 import { keyCloakService } from "@core/auth";
-import { useSettings } from "@modules/context";
 import { settingsService, UITheme } from "@share/services";
 import React, { useRef, useState, useEffect } from "react";
 import "./SettingsMenu.scss";
 import { useTranslation } from "react-i18next";
+import { useSettings } from "@storage/context/SettingsContext";
 
 export const SettingsMenu: React.FC = () => {
   const { t } = useTranslation();

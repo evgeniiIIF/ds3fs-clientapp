@@ -5,10 +5,10 @@ import {
 } from "@share/textProps";
 import { UIButton, UIModal, UIText } from "@UIKit";
 import { FC, useMemo } from "react";
-import "./DeleteModal.scss";
 import { Trans, useTranslation } from "react-i18next";
+import "./ConfirmDeleteObjectsDialog.scss";
 
-interface DeleteModalProps {
+interface IConfirmDeleteObjectsDialogProps {
   isOpen: boolean;
   isLoading: boolean;
   folders?: string[];
@@ -17,7 +17,7 @@ interface DeleteModalProps {
   onDelete: () => Promise<void>;
 }
 
-export const DeleteModal: FC<DeleteModalProps> = ({
+export const ConfirmDeleteObjectsDialog: FC<IConfirmDeleteObjectsDialogProps> = ({
   isOpen,
   isLoading,
   folders,

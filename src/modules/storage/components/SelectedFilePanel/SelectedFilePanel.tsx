@@ -1,38 +1,40 @@
-import { FileInfoControl, FileInfoPreview } from "@modules/components";
-import { BucketTreeFolder } from "@modules/models";
-import { ExplorerFileContent, objectsExplorerService } from "@modules/services";
+import { FileInfoControl, FileInfoPreview } from "@storage/components";
+import { ExplorerFileContent, objectsExplorerService } from "@storage/services";
 import { useObservable } from "@share/hooks";
-import { UILoader, UISidebar } from "@UIKit";
-import { Dispatch, FC, SetStateAction, useState } from "react";
+import { UILoader } from "@UIKit";
+import { FC, useEffect, useState } from "react";
+import { exploreStateService, NavigationState, StateType } from "@storage/states/exploreState.service";
+import { Sidebar } from "@consta/uikit/Sidebar";
 import "./SelectedFilePanel.scss";
 
 interface SelectedFilePanelProps {
-  folder: BucketTreeFolder | null;
-  setIsOpenDeleteModal: Dispatch<SetStateAction<boolean>>;
+  onFileDelete(): void;
 }
 export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({
-  setIsOpenDeleteModal,
+  onFileDelete
 }) => {
-  const file = useObservable<ExplorerFileContent | undefined>(
-    objectsExplorerService.selectedSingleFile
-  );
-  const fileIsLoading = useObservable<boolean>(
-    objectsExplorerService.fileIsLoading
-  );
+  const file = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
+  const fileIsLoading = useObservable<boolean>(objectsExplorerService.fileIsLoading);
+  const currentState = useObservable<NavigationState>(exploreStateService.currentState);
+
+  const [isOpen, setIsOpen] = useState<boolean>(false);
+  useEffect(() => {
+    setIsOpen(currentState.hasStateType(StateType.FileView) && currentState.hasStateParam("Properties")
+    );
+  }, [currentState]);
+
   const [viewMode, setViewMode] = useState<boolean>(false);
 
   const clearInfo = () => {
     objectsExplorerService.clearSingleFileSelection();
   };
 
-  const panelIsOpen = !!file;
-
   return (
-    <UISidebar
-      isOpen={panelIsOpen}
-      onClose={clearInfo}
+    <Sidebar
+      isOpen={isOpen}
       size={viewMode ? "full" : "m"}
       hasOverlay={false}
+      style={{ maxWidth: "600px" }}
     >
       <div className="selected-file-panel">
         <div className="selected-file-panel__body">
@@ -40,7 +42,7 @@ export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({
             (viewMode ? (
               <FileInfoPreview
                 onClose={clearInfo}
-                setIsOpenDeleteModal={setIsOpenDeleteModal}
+                onFileDelete={onFileDelete}
                 fileInfo={file.fileInfo}
                 viewMode={viewMode}
                 setViewMode={setViewMode}
@@ -48,7 +50,7 @@ export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({
             ) : (
               <FileInfoControl
                 onClose={clearInfo}
-                setIsOpenDeleteModal={setIsOpenDeleteModal}
+                onFileDelete={onFileDelete}
                 fileInfo={file.fileInfo}
                 viewMode={viewMode}
                 setViewMode={setViewMode}
@@ -61,6 +63,6 @@ export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({
           </div>
         )}
       </div>
-    </UISidebar>
+    </Sidebar>
   );
 };
