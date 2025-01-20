@@ -40,6 +40,10 @@
     opacity: 0.5;
   }
 
+  &__icon {
+    display: flex;
+  }
+
   /* .item-objects-tree__name */
   &__name {
     flex: 1 1 auto;

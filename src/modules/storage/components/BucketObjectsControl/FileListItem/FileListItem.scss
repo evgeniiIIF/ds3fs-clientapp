@@ -10,6 +10,9 @@
     .ui-text {
       color: var(--color-typo-primary-hover);
     }
+    .item-file__cell-item {
+      color: var(--color-typo-primary-hover);      
+    }
   }
 
   &--selected {

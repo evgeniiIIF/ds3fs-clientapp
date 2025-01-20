@@ -26,7 +26,7 @@ import {
   SelectedFilePanel
 } from "@storage/components";
 import { SplitPanel } from "@core/layout";
-import { getFileNameByPrefix } from "@share/helpers/fileNames.helper";
+import { getFileNameByPrefix, getFilePathNameByPrefix } from "@share/helpers/fileNames.helper";
 import { debounce } from "@storage/helper";
 import { exploreStateService, NavigationState, runControlAction } from "@storage/states/exploreState.service";
 import { ControlAction, StateType } from "@storage/states/model";
@@ -200,6 +200,17 @@ export const BucketObjects: FC = () => {
     objectsExplorerService.selectSingleFile(bucketName, fileFullName);
   };
 
+  //ToDo: пока сомнительно такая реализация. Объект не "из дерева". Хотя при поиске он тоже не "из дерева"
+  const handleFileLocationClick = (fileFullName: string) => {
+    const folder: BucketTreeFolder = {
+      files: [],
+      folders: [],
+      name: "11",
+      prefix: getFilePathNameByPrefix(fileFullName)
+    }
+    handleTreeFolderClick(folder);
+  }
+
   useEffect(() => {
     if (!currentState.hasStateType(StateType.FileView)
       || currentState.stateType === StateType.Search) {
@@ -368,6 +379,7 @@ export const BucketObjects: FC = () => {
               isLoading={isRequestRunning || isChangingDataSource}
               onFolderClick={handleFolderClick}
               onSelectSingleFile={handleSingleFileClick}
+              onFileLocationClick={handleFileLocationClick}
               handleFolderSelectionClick={handleFolderSelectionClick}
               selectAllFolders={selectAllFolders}
               allSelected={allSelected}

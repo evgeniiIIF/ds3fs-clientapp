@@ -1,8 +1,7 @@
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { Text } from "@consta/uikit/Text";
 import { BucketTreeFile, BucketTreeFolder, IBucketObjectsSource } from "@storage/models";
-import { smallTextProps } from "@share/textProps";
-import { UICheckbox, UILoader, UIText } from "@UIKit";
+import { UICheckbox, UILoader } from "@UIKit";
 import { FC, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { FileListItem } from "./FileListItem/FileListItem";
@@ -15,6 +14,7 @@ export interface IBucketObjectsListProps {
   singleSelectedFile: string;
   isLoading: boolean;
   onFolderClick(folder: BucketTreeFolder): void;
+  onFileLocationClick(fileFullName: string): void;
   onFileSelectionChanged(data: IFileStateData[]): void;
   onSelectSingleFile(fileFullName: string): void;
   handleFolderSelectionClick(
@@ -25,6 +25,7 @@ export interface IBucketObjectsListProps {
   setAllSelected: React.Dispatch<React.SetStateAction<boolean>>;
   allSelected: boolean;
   emptyFolderCaption: string;
+  showFileLocation: boolean;
 }
 
 export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
@@ -39,7 +40,9 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   handleFolderSelectionClick,
   selectAllFolders,
   setAllSelected,
-  emptyFolderCaption
+  emptyFolderCaption,
+  showFileLocation,
+  onFileLocationClick
 }) => {
   const folderClick = (folder: BucketTreeFolder) => {
     onFolderClick(folder);
@@ -72,7 +75,9 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     return (
       <FileListItem
         file={file}
+        showFileLocation={showFileLocation}
         onClick={() => handleFileClick(file)}
+        onFileLocationClick={() => handleFileLocationClick(file)}
         selectionChanged={(value: boolean) => handleFileSelectionChanged([{ file, value }])}
         isSelected={isChecked}
         isSingleSelectedFile={isSingleSelectedFile}
@@ -83,6 +88,10 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   const handleFileClick = async (file: BucketTreeFile) => {
     onSelectSingleFile(file?.prefix);
   };
+
+  const handleFileLocationClick = (file: BucketTreeFile) => {
+    onFileLocationClick(file.prefix);
+  }  
 
   const handleFileSelectionChanged = (data: IFileStateData[]) => {
     onFileSelectionChanged(data);
@@ -110,23 +119,27 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
 
   const { t } = useTranslation();
 
+  const headerText = (value: string, className: string = "") => {
+    return <Text view="primary" size="xs" lineHeight="m" className={className}>{value}</Text>
+  }
+
   return (
     <div className="bucket-objects-control">
-      <div className="bucket-objects-control__top">
+      <div className="bucket-objects-control__headers">
         <div className="bucket-objects-control-row">
-          <div className="bucket-objects-control__checkbox">
-            <UICheckbox
-              checked={allSelected}
-              onChange={(e) => handleSelectionAll(e.target.checked)}
-              label={t("headers.title")}
-            />
+          <div className="bucket-objects-control__checkbox-header">
+            <UICheckbox checked={allSelected} onChange={(e) => handleSelectionAll(e.target.checked)} />
+            {headerText(t("headers.title"), "check-box-header-text")}
           </div>
-          <div className="bucket-objects-control__date">
-            <UIText {...smallTextProps}>{t("headers.modified")}</UIText>
+          <div>
+            {headerText(t("headers.modified"))}
           </div>
-          <div className="bucket-objects-control__size">
-            <UIText {...smallTextProps}>{t("headers.fileSize")}</UIText>
+          <div>
+            {headerText(t("headers.fileSize"))}
           </div>
+          {showFileLocation && <div>
+            {headerText("Расположение")}
+          </div>}
         </div>
       </div>
       {hasElements ? (

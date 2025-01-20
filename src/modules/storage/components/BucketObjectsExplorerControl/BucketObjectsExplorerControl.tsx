@@ -15,6 +15,7 @@ export interface IBucketObjectsExplorerControlProps {
   onFolderClick(folder: BucketTreeFolder): void;
   onFileSelectionChanged(data: IFileStateData[]): void;
   onSelectSingleFile(fileFullName: string): void;
+  onFileLocationClick(fileFullName: string): void;
   handleFolderSelectionClick(
     folder: BucketTreeFolder,
     isChecked: boolean
@@ -42,11 +43,13 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
   handleFolderSelectionClick,
   selectAllFolders,
   setAllSelected,
-  emptyFolderCaption
+  emptyFolderCaption,
+  onFileLocationClick
 }) => {
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
 
   const [type, setType] = useState<ExplorePanels>(ExplorePanels.Folders);
+  const [showFileLocation, setShowFileLocation] = useState<boolean>(false);
 
   useEffect(() => {
     switch (currentState.stateType) {
@@ -61,6 +64,7 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
         setType(ExplorePanels.Folders);
         break;
     }
+    setShowFileLocation(currentState.hasStateType(StateType.Search));
   }, [currentState]);
 
   return (
@@ -78,6 +82,8 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
         allSelected={allSelected}
         setAllSelected={setAllSelected}
         emptyFolderCaption={emptyFolderCaption}
+        showFileLocation={showFileLocation}
+        onFileLocationClick={onFileLocationClick}
       />}
       {type === ExplorePanels.FileVersions && <FileVersion />}
     </>
