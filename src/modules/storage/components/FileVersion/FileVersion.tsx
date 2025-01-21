@@ -1,7 +1,7 @@
 import React from "react";
 import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { useObservable } from "@share/hooks";
-import { downloadService, fileVersionService } from "@storage/services";
+import { downloadService, ExplorerFileContent, fileVersionService, objectsExplorerService } from "@storage/services";
 import { BucketFileInfo } from "@storage/models";
 import { getDateDisplayFormat, getFileSizeDisplayFormat } from "@storage/helper";
 import { UIButton, UILoader } from "@UIKit";
@@ -12,9 +12,8 @@ import { useTranslation } from "react-i18next";
 import "./FileVersion.scss";
 
 export const FileVersion: React.FC = () => {
-  const selectedFileVersion = useObservable<BucketFileInfo | undefined>(
-    fileVersionService.selectedFileVersion
-  );
+  const file = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
+  const selectedFileVersion = file?.fileInfo;
   const currentFileVersion = useObservable<BucketFileInfo[] | undefined>(
     fileVersionService.currentFileVersion
   );
@@ -77,7 +76,7 @@ export const FileVersion: React.FC = () => {
                     <div className="file-version__list__item__column">
                   <span className="file-version__list__item__column__title">
                     Версия {currentFileVersion.length - i}
-                    {selectedFileVersion.versionId === item.versionId 
+                    {selectedFileVersion.versionId === item.versionId
                       ? <span className="file-version__list__item__column__title__mark">{t("fileVersion.current_version")}</span> 
                       : ""}
                   </span>

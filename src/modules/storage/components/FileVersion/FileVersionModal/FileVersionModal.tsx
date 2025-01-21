@@ -3,7 +3,7 @@ import { IconClose } from "@consta/icons/IconClose";
 import { FileVersion } from "@storage/components";
 import { Modal } from "@consta/uikit/Modal";
 import { useObservable } from "@share/hooks";
-import { fileVersionService } from "@storage/services";
+import { ExplorerFileContent, fileVersionService, objectsExplorerService } from "@storage/services";
 import './FileVersionModal.scss'
 import { UIButton } from "@UIKit";
 import { useTranslation } from "react-i18next";
@@ -25,9 +25,8 @@ export const FileVersionsModal: React.FC<FileVersionsModalProps> = ({
 	const isShowModalVersion = useObservable<boolean>(
 		fileVersionService.isModalView
 	);
-	const selectedFileVersion = useObservable<BucketFileInfo | undefined>(
-		fileVersionService.selectedFileVersion
-	);
+	const file = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
+	const selectedFileVersion = file?.fileInfo;
 	const { t } = useTranslation();
 
 	return (
