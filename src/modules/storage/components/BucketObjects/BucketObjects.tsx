@@ -80,7 +80,6 @@ export const BucketObjects: FC = () => {
   const [isChangingDataSource, setIsChangingDataSource] = useState<boolean>(false);
   const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
   const showFileVersions = useObservable<boolean>(fileVersionService.showFileVersion);
-  const isShowModalVersion = useObservable<boolean>(fileVersionService.isModalView);
 
   const prefix = selectedFolder?.prefix ?? "";
 
