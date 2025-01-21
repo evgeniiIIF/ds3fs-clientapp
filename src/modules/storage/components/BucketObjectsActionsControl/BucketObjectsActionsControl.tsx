@@ -54,11 +54,12 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
 
   const uploadFile = () => {
     if (uploadRef.current) {
+      uploadRef.current.value = "";
       uploadRef.current.click();
     }
   };
 
-  const uploadFileshandle = () => {
+  const uploadFilesHandler = () => {
     const files = uploadRef?.current?.files;
     if (files) {
       uploadFiles(files);
@@ -105,7 +106,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
             view="primary"
             disabled={uploadDisabled}
           />
-          <input hidden type="file" multiple ref={uploadRef} onChange={() => uploadFileshandle()} />
+          <input hidden type="file" multiple ref={uploadRef} onChange={() => uploadFilesHandler()} />
           <FilesUploadButton />
         </div>
       )}
