@@ -30,10 +30,13 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
   const handleDownloadClick = async () => {
     await downloadService.downloadFile(fileInfo.bucket, fileInfo.fullName);
   };
+  const isShowModalVersion = useObservable<boolean>(fileVersionService.isModalView);
 
   const handleFileVersionClick = () => {
-    runControlAction(ControlAction.ShowFileVersions);
-    fileVersionService.handelSetSelectedFileVersion({ bucketName: fileInfo.bucket, fileName: fileInfo.fullName })
+    if (!isShowModalVersion) {
+      runControlAction(ControlAction.ShowFileVersions);
+    }
+    fileVersionService.handelSetSelectedFileVersion(fileInfo)
   }
 
   const { t } = useTranslation();

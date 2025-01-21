@@ -13,7 +13,8 @@
     "makePrimary": "Сделать основной",
     "yes": "Да",
     "no": "Нет",
-    "back": "Назад"
+    "back": "Назад",
+    "close": "Закрыть"
   },
   "iconButtons": {
     "clearAll": "Очистить все завершенные",
@@ -55,7 +56,8 @@
     "noDownloadInfo": "Нет информации о загрузках",
     "clearField": "Очистить поле",
     "darkTheme": "Темная тема",
-    "logout": "Выйти"
+    "logout": "Выйти",
+    "modalSwitch": "Версии в окне"
   },
   "plurals": {
     "folders_one": "{{count}} папку",
@@ -81,6 +83,9 @@
     "date_modified": "Дата изменения",
     "view": "Просмотреть",
     "download": "Скачать",
-    "make_main": "Сделать основной"
+    "make_main": "Сделать основной",
+    "modal_title": "Версии Файла",
+    "change_version": "Изменение версии",
+    "change_version_dialog": "Изменить верисю файла с {{curVersion}} на {{newVersion}} ?"
   }
 }
