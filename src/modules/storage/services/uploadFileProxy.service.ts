@@ -9,8 +9,6 @@ interface PutObjectResponseModel {
 
 export class UploadFileProxyService extends ProxyBase {
   async uploadFile(
-    bucketId: string,
-    objectKey: string,
     uploadFile: UploadFile,
     successFunc: (uploadFile: UploadFile) => void,
     errorFunc: (uploadFile: UploadFile) => void,
@@ -43,11 +41,7 @@ export class UploadFileProxyService extends ProxyBase {
           errorFunc(uploadFile);
         });
 
-        xhr.open(
-          "PUT",
-          this.createUrl(`objects/putObject/${bucketId}?name=${objectKey}`),
-          true
-        );
+        xhr.open("PUT", this.createUrl(`objects/putObject/${uploadFile.bucketName}?name=${uploadFile.objectKey}`), true);
 
         const authHeader = this.getHeader();
         xhr.setRequestHeader(authHeader.header, authHeader.value);
@@ -71,5 +65,4 @@ export class UploadFileProxyService extends ProxyBase {
   }
 }
 
-export const uploadFileProxyService: UploadFileProxyService =
-  new UploadFileProxyService();
+export const uploadFileProxyService: UploadFileProxyService = new UploadFileProxyService();

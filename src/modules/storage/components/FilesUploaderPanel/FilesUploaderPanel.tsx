@@ -1,5 +1,3 @@
-import "./FilesUploaderPanel.scss";
-import { UploadFileInfo } from "@storage/components";
 import { UploadFile } from "@storage/models";
 import { uploadFileService } from "@storage/services";
 import { useObservable } from "@share/hooks";
@@ -9,6 +7,8 @@ import { FC } from "react";
 import { IconTrash } from "@consta/icons/IconTrash";
 import { IconClose } from "@consta/icons/IconClose";
 import { useTranslation } from "react-i18next";
+import { UploadFileInfo } from "./UploadFileInfo/UploadFileInfo";
+import "./FilesUploaderPanel.scss";
 
 export interface IFilesUploaderPanelProps {
   uploads: UploadFile[];
@@ -32,9 +32,14 @@ export const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({
       uploadFileService.removeFinished();
     }
   };
-  const handlerAbort = (id: string) => {
+
+  const handleAbort = (id: string) => {
     uploadFileService.abortDownload(id);
   };
+
+  const handleRetry = (id: string) => {
+    uploadFileService.retryFileUpload(id);
+  };  
 
   const { t } = useTranslation();
 
@@ -64,10 +69,10 @@ export const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({
           {uploads.map((t) => {
             return (
               <li className="file-uploader-panel__item" key={t.id}>
-                <UploadFileInfo
-                  uploadFile={t}
+                <UploadFileInfo uploadFile={t}
                   onClean={() => handleClean(t)}
-                  onAbort={() => handlerAbort(t.id)}
+                  onAbort={() => handleAbort(t.id)}
+                  onRetry={() => handleRetry(t.id)}
                 />
               </li>
             );

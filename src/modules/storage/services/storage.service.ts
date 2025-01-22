@@ -3,12 +3,7 @@ import { keyCloakService } from "@core/auth";
 import { BucketContainer, BucketFileInfo } from "@storage/models";
 
 export class StorageService extends ProxyBase {
-  async listObjects(
-    bucketId: string,
-    prefix: string,
-    recursive: boolean,
-    startAfter: string
-  ): Promise<BucketContainer> {
+  async listObjects(bucketId: string, prefix: string): Promise<BucketContainer> {
     const options: RequestInit = this.createRequestOptions();
     const response = await fetch(
       this.createUrl(`objects/listObjects/${bucketId}?prefix=${prefix}`),
@@ -17,24 +12,13 @@ export class StorageService extends ProxyBase {
     return await response.json();
   }
 
-  private async _removeObjects(bucketId: string, objects: string[]) {
-    keyCloakService.checkAuth();
-
-    const options: RequestInit = this.createRequestOptions("POST");
-    options.body = JSON.stringify({ objects });
-    await fetch(this.createUrl(`objects/removeObjects/${bucketId}`), options);
-  }
-
   async removeObjects(bucketId: string, objects: string[]) {
     const options: RequestInit = this.createRequestOptions("POST");
     options.body = JSON.stringify({ objects });
     await fetch(this.createUrl(`objects/removeObjects/${bucketId}`), options);
   }
 
-  async getFileInfo(
-    bucket: string,
-    fileFullName: string
-  ): Promise<BucketFileInfo> {
+  async getFileInfo(bucket: string, fileFullName: string): Promise<BucketFileInfo> {
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions();
@@ -69,7 +53,7 @@ export class StorageService extends ProxyBase {
     const file: BucketFileInfo[] = await response.json();
     return file;
   }
-  
+
   async searchObjects(bucketId: string, searchString: string): Promise<BucketContainer> {
     const options: RequestInit = this.createRequestOptions();
 
@@ -77,7 +61,7 @@ export class StorageService extends ProxyBase {
       searchString
     };
 
-    const params = new URLSearchParams;
+    const params = new URLSearchParams();
     params.append("searchString", searchObject.searchString);
 
     const response = await fetch(
