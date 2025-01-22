@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { useObservable } from "@share/hooks";
 import { downloadService, ExplorerFileContent, fileVersionService, objectsExplorerService } from "@storage/services";
@@ -14,14 +14,11 @@ import { ChangeFileVersion } from "@storage/components";
 
 export const FileVersion: React.FC = () => {
   const [changeVersionDialog, setChangeVersionDialog] = useState<{index: number, id: string} | undefined>(undefined);
+  const [isDirty, setIsDirty] = useState<boolean>(false);
   const file = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
   const selectedFileVersion = file?.fileInfo;
-  const currentFileVersion = useObservable<BucketFileInfo[] | undefined>(
-    fileVersionService.currentFileVersion
-  );
-  const isLoadingVersion = useObservable<boolean>(
-    fileVersionService.isLoadingVersion
-  );
+  const currentFileVersion = useObservable<BucketFileInfo[] | undefined>(fileVersionService.currentFileVersion);
+  const isLoadingVersion = useObservable<boolean>(fileVersionService.isLoadingVersion);
   const handleShowVersions = (state: boolean) => {
     fileVersionService.handelShowFileVersion(state)
   }
@@ -46,9 +43,21 @@ export const FileVersion: React.FC = () => {
   const handleChangeVersion = (versions: number, versionId: string) => {
     setChangeVersionDialog({index: versions, id: versionId});
   }
-  const handleCloseChangeDialog = () => {
-    setChangeVersionDialog(undefined);
+  const handleCloseChangeDialog = (isSuccessRevert: boolean) => {
+    if (isSuccessRevert) {
+      setIsDirty(true);
+      setChangeVersionDialog(undefined);
+    } else {
+      setChangeVersionDialog(undefined);
+    }
   }
+  useEffect(() => {
+    if (file?.fileInfo && selectedFileVersion){
+      objectsExplorerService.selectSingleFile(file.fileInfo.bucket, file.fileInfo.fullName);
+      fileVersionService.getFileVersion(selectedFileVersion)
+      setIsDirty(false);
+    }
+  }, [isDirty])
 
   return (
     <>

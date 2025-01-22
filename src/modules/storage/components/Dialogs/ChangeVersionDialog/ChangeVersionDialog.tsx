@@ -4,9 +4,10 @@ import { Modal } from "@consta/uikit/Modal";
 import { UIButton } from "@UIKit";
 import { useTranslation } from "react-i18next";
 import { BucketFileInfo } from "@storage/models";
+import { storageService } from "@storage/services";
 
 interface ChangeFileVersionProps {
-	onClose: () => void;
+	onClose: (result: boolean) => void;
 	file: BucketFileInfo;
 	changeVersionId: {index: number, id: string} | undefined;
 }
@@ -15,21 +16,22 @@ export const ChangeFileVersion: React.FC<ChangeFileVersionProps> = ({onClose, fi
 
 	const { t } = useTranslation();
 	const isOpen = changeVersionId ? true : false;
-	const handlerChangeVersion = (versionId: string | undefined) => {
-		console.log('changeId', versionId, file);
+	const handlerChangeVersion = async (versionId: string | undefined) => {
+		const response = await storageService.restoreVersion(file.bucket, file.fullName, versionId ? versionId : '');
+		response.isSuccess && onClose(true);
 	}
 
 	return (
 		<Modal
 			isOpen={isOpen}
 			hasOverlay
-			onClickOutside={onClose}
-			onEsc={onClose}
+			onClickOutside={() => onClose(false)}
+			onEsc={() => onClose(false)}
 			className="modal-ui modal-confirm"
 		>
 			<div className="modal-ui__header">
 				<span className="modal-ui__header__title">{t("fileVersion.change_version")} {file.name}</span>
-				<button className="ui-modal__close" onClick={onClose}>
+				<button className="ui-modal__close" onClick={() => onClose(false)}>
 					<IconClose view="primary" size="s" />
 				</button>
 			</div>
@@ -44,7 +46,7 @@ export const ChangeFileVersion: React.FC<ChangeFileVersionProps> = ({onClose, fi
 			<div className="modal-ui__footer">
 				<UIButton
 					label={t("buttons.no")}
-					onClick={onClose}
+					onClick={() => onClose(false)}
 					view="ghost"
 					customVariant="gray"
 				/>
