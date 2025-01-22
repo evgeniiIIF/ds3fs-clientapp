@@ -8,13 +8,16 @@ import { BucketFileInfo } from "@storage/models";
 interface ChangeFileVersionProps {
 	onClose: () => void;
 	file: BucketFileInfo;
-	changeVersionId: number | undefined;
+	changeVersionId: {index: number, id: string} | undefined;
 }
 
 export const ChangeFileVersion: React.FC<ChangeFileVersionProps> = ({onClose, file, changeVersionId}) => {
 
 	const { t } = useTranslation();
 	const isOpen = changeVersionId ? true : false;
+	const handlerChangeVersion = (versionId: string | undefined) => {
+		console.log('changeId', versionId, file);
+	}
 
 	return (
 		<Modal
@@ -34,7 +37,7 @@ export const ChangeFileVersion: React.FC<ChangeFileVersionProps> = ({onClose, fi
 				<div className="modal-ui__body__text">
 					{t("fileVersion.change_version_dialog", {
 						curVersion: file.versions.length,
-						newVersion: changeVersionId,
+						newVersion: changeVersionId?.index,
 					})}
 				</div>
 			</div>
@@ -47,9 +50,8 @@ export const ChangeFileVersion: React.FC<ChangeFileVersionProps> = ({onClose, fi
 				/>
 				<UIButton
 					label={t("buttons.yes")}
-					onClick={onClose}
+					onClick={() => handlerChangeVersion(changeVersionId?.id)}
 					view="primary"
-					disabled={true}
 					customVariant="green"
 				/>
 			</div>
