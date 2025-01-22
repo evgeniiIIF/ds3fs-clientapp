@@ -70,15 +70,18 @@ export class StorageService extends ProxyBase {
     return file;
   }
   
-  async searchObjects(
-    bucketId: string,
-    searchString: string
-  ): Promise<BucketContainer> {
+  async searchObjects(bucketId: string, searchString: string): Promise<BucketContainer> {
     const options: RequestInit = this.createRequestOptions();
+
+    const searchObject = {
+      searchString
+    };
+
+    const params = new URLSearchParams;
+    params.append("searchString", searchObject.searchString);
+
     const response = await fetch(
-      this.createUrl(
-        `objects/SearchObjects/${bucketId}?searchString=${encodeURIComponent(searchString)}`
-      ),
+      this.createUrl(`objects/SearchObjects/${bucketId}?${params.toString()}`),
       options
     );
     return await response.json();
