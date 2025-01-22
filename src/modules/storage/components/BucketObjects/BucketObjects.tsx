@@ -16,6 +16,7 @@ import {
   ExplorerFileContent,
   objectsExplorerService,
   storageService,
+  UploadEvent,
   uploadFileService
 } from "@storage/services";
 import {
@@ -47,6 +48,7 @@ export const BucketObjects: FC = () => {
   const { t } = useTranslation();
 
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
+  const uploadDataEvent = useObservable<UploadEvent>(uploadFileService.uploadDataEvent);
 
   const initTree = (): BucketTree => {
     return {
@@ -236,6 +238,14 @@ export const BucketObjects: FC = () => {
       uploadFileService.uploadFiles(bucketName, prefix, files, debouncedRefresh, () => { });
     }
   };
+
+  useEffect(() => {
+    //ToDo: вопрос, где должна быть проверка на совпадение того, куда загрузили файл и где сейчас находимся.
+    // возможно внутри, так как за время ожидания папка могла поменяться.
+    if (uploadDataEvent.prefix !== null && uploadDataEvent.prefix === prefix) {
+      debouncedRefresh();
+    }
+  }, [uploadDataEvent])
 
   const deleteBucketObjectItems = async () => {
     const itemsToDelete: string[] = [

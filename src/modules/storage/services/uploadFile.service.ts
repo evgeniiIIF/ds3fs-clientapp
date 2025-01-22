@@ -2,9 +2,17 @@ import { UploadFile, UploadFileState } from "@storage/models";
 import { uploadFileProxyService } from "@storage/services";
 import { Observable } from "@share/hooks";
 
+export declare type UploadEvent = {
+  prefix: string | null;
+  fileName: string;
+}
 export class UploadFileService {
   public readonly uploads = new Observable<UploadFile[]>([]);
   public showUploadingPanel = new Observable<boolean>(false);
+
+  public uploadDataEvent = new Observable<UploadEvent>({
+    fileName: "", prefix: null
+  });
 
   private checkUploadFilesQueueInterval?: NodeJS.Timeout | undefined;
   private readonly maxUploads: number = 3;
@@ -28,7 +36,9 @@ export class UploadFileService {
       uploadFile.state = UploadFileState.Prepare;
       this.changeUploadFile(uploadFile);
       //
-      this.runInterval(() => {}, () => {});
+      this.runInterval((prefix: string, fileName: string) => {
+        this.uploadDataEvent.set({ prefix, fileName });
+      }, () => { });
     }
   }
 
@@ -69,7 +79,7 @@ export class UploadFileService {
         this.uploadFile(file,
           () => {
             // success
-            fileUploadedFunc(file.id, file.name);
+            fileUploadedFunc(file.prefix, file.name);
           },
           () => {
             // error
