@@ -1,11 +1,12 @@
+import { FC, useEffect, MouseEvent } from "react";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { Text } from "@consta/uikit/Text";
 import { BucketTreeFile, BucketTreeFolder, IBucketObjectsSource } from "@storage/models";
 import { getPathNameByFilePrefix } from "@share/helpers/fileNames.helper";
 import { UICheckbox, UILoader } from "@UIKit";
-import { FC, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { FileListItem } from "./FileListItem/FileListItem";
+import { ObjectLocationTemplate } from "./ObjectLocationTemplate/ObjectLocationTemplate";
 import { IFileStateData } from "./model";
 import "./BucketObjectsList.scss";
 
@@ -49,24 +50,38 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     onFolderClick(folder);
   };
 
+  const handleLocationClick = (e: MouseEvent<HTMLElement>, location: string) => {
+    e.stopPropagation();
+    if (onFileLocationClick) {
+      onFileLocationClick(location);
+    }
+  }
+
   const createFolderControl = (item: BucketTreeFolder) => {
     const isChecked = selectedFolders.some(t => item.prefix === t.prefix);
-
+    const location = getPathNameByFilePrefix(item.prefix);
     return (
-      <div onClick={() => folderClick(item)} className="item-folder">
-        <div className="item-folder__checkbox">
-          <UICheckbox
-            checked={isChecked}
-            onChange={(e) => handleFolderSelectionClick(item, e.target.checked)}
-            onClick={(e) => e.stopPropagation()}
-          />
+      <div onClick={() => folderClick(item)} className="item-folder bucket-objects-control-row">
+        <div style={{ display: "flex", alignItems: "center", gap: "9px", whiteSpace: "nowrap", cursor: "pointer", overflow: "hidden" }}>
+          <div className="item-folder__checkbox">
+            <UICheckbox
+              checked={isChecked}
+              onChange={(e) => handleFolderSelectionClick(item, e.target.checked)}
+              onClick={(e) => e.stopPropagation()}
+            />
+          </div>
+          <div className="item-folder__icon">
+            <IconFolderClosed size="s" view="ghost" />
+          </div>
+          <div className="item-folder__name">
+            <Text view="primary" size="s" lineHeight="m">{item.name}</Text>
+          </div>
         </div>
-        <div className="item-folder__icon">
-          <IconFolderClosed size="s" view="ghost" />
+        <div>
         </div>
-        <div className="item-folder__name">
-          <Text view="primary" size="s" lineHeight="m">{item.name}</Text>
+        <div>
         </div>
+        {showFileLocation && <ObjectLocationTemplate onClick={(e) => handleLocationClick(e, location)} locationPrefix={location} />}
       </div>
     );
   };
@@ -78,7 +93,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
         file={file}
         showFileLocation={showFileLocation}
         onClick={() => handleFileClick(file)}
-        onFileLocationClick={() => handleFileLocationClick(file)}
+        onFileLocationClick={(location) => handleFileLocationClick(location)}
         selectionChanged={(value: boolean) => handleFileSelectionChanged([{ file, value }])}
         isSelected={isChecked}
         isSingleSelectedFile={isSingleSelectedFile}
@@ -90,8 +105,8 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     onSelectSingleFile(file?.prefix);
   };
 
-  const handleFileLocationClick = (file: BucketTreeFile) => {
-    onFileLocationClick(getPathNameByFilePrefix(file.prefix));
+  const handleFileLocationClick = (location: string) => {
+    onFileLocationClick(location);
   }
 
   const handleFileSelectionChanged = (data: IFileStateData[]) => {

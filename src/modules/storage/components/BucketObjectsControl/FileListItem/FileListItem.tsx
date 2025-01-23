@@ -1,6 +1,5 @@
+import { FC, MouseEvent, useEffect, useRef, useState } from "react";
 import { IconColoredPDFModelling } from "@consta/icons/IconColoredPDFModelling";
-import { IconFolderOpen } from "@consta/icons/IconFolderOpen";
-import { Text } from "@consta/uikit/Text";
 import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { IconPhoto } from "@consta/icons/IconPhoto";
 import { IconVolumeUp } from "@consta/icons/IconVolumeUp";
@@ -11,9 +10,9 @@ import {
 import { BucketTreeFile } from "@storage/models";
 import { primaryTextProps } from "@share/textProps";
 import { UICheckbox, UIText } from "@UIKit";
-import { FC, MouseEvent, useEffect, useRef, useState } from "react";
-import { useTooltipVisibility } from "@share/hooks/useTooltipVisibility";
 import { getPathNameByFilePrefix } from "@share/helpers/fileNames.helper";
+import { useTooltipVisibility } from "@share/hooks/useTooltipVisibility";
+import { ObjectLocationTemplate } from "../ObjectLocationTemplate/ObjectLocationTemplate";
 import "./FileListItem.scss";
 
 export interface IFileListItemProps {
@@ -22,7 +21,7 @@ export interface IFileListItemProps {
   file: BucketTreeFile;
   showFileLocation?: boolean;
   onClick(): void;
-  onFileLocationClick?(): void;
+  onFileLocationClick?(location: string): void;
   selectionChanged(value: boolean): void;
 }
 
@@ -76,13 +75,13 @@ export const FileListItem: FC<IFileListItemProps> = ({
   const targetRef = useRef<HTMLDivElement>(null);
   useTooltipVisibility(sourceRef, targetRef);
 
-  const handleLocationClick = (e: MouseEvent<HTMLElement>) => {
+  const handleLocationClick = (e: MouseEvent<HTMLElement>, location: string) => {
     e.stopPropagation();
     if (onFileLocationClick) {
-      onFileLocationClick();
+      onFileLocationClick(location);
     }
   }
-  
+
   const locationPrefix = getPathNameByFilePrefix(file.prefix);
 
   return (
@@ -122,12 +121,7 @@ export const FileListItem: FC<IFileListItemProps> = ({
           {getFileSizeDisplayFormat(file.size)}
         </UIText>
       </div>
-      {showFileLocation && <div onClick={handleLocationClick} style={{ overflow: "hidden", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "flex-start" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><IconFolderOpen size="s" view="link" style={{ marginRight: "8px" }}></IconFolderOpen></div>
-        <Text className="item-file__cell-item" view="primary" size="s" weight="regular" lineHeight="m" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-          {locationPrefix ? locationPrefix.replace(/\//g,  " > ") : " > "}
-        </Text>
-      </div>}
+      {showFileLocation && <ObjectLocationTemplate onClick={(e) => handleLocationClick(e, locationPrefix)} locationPrefix={locationPrefix} />}
     </div>
   );
 };
