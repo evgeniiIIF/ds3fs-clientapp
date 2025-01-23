@@ -10,9 +10,9 @@ import { UIButton, UIIconButton, UIInput, UIModal, UIText, UITooltip } from "@UI
 import { FC, FormEvent, MouseEvent, useEffect, useMemo, useRef, useState } from "react";
 import "./EditTagsDialog.scss";
 import { useTranslation } from "react-i18next";
-import { validationTagValue } from "@share/helpers/validationTagValue.helper";
 import { BucketFileInfo } from "@storage/models";
 import { tagsService } from "@storage/services/tags.service";
+import { textValidator, ValidationIDs } from "@share/helpers/textValidator.helper";
 
 interface EditTagsDialogProps {
   isOpen: boolean;
@@ -62,8 +62,10 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
   };
 
   const handleChangeTagValue = (value: string) => {
-    setTagSymbolsValidityError(validationTagValue(value));
-    setTagDuplicateError(!!tagsItemsView.find(item => item.tagValue === value));
+    setTagSymbolsValidityError(textValidator(value, ValidationIDs.TagRule));
+    setTagDuplicateError(
+      !!tagsItemsView.find(item => item.tagValue.toLowerCase() === value.toLowerCase())
+    );
     setTagValue(value);
   };
 
@@ -167,7 +169,7 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
                 {tagSymbolsValidityError && (
                   <>
                     <UIText {...primaryTextProps} view= "warning" >
-                      {t("texts.validationTagError")}
+                      {t("texts.symbolsValidationError")}
                     </UIText>
                     <div ref={anchorRef}>
                       <UIIconButton 

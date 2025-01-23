@@ -67,7 +67,6 @@
     "tagsLimitReached": "The tag limit has been reached",
     "tagKey": "Tag key",
     "tagLabel": "Tag label",
-    "validationTagError": "You have entered a forbidden character",
     "allowedСharacters": "Allowed characters: A-Za-z, 0-9, _, @, -, /",
     "tagsFor": "Tags for:",
     "tagDublicate": "An tag with this value already exists",

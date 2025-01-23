@@ -67,7 +67,6 @@
     "tagsLimitReached": "Достигнут лимит тегов",
     "tagKey": "Ключ тега",
     "tagLabel": "Значение тега",
-    "validationTagError": "Вы ввели запрещенный символ",
     "allowedСharacters": "Разрешенные символы: A-Za-z, 0-9, _, @, -, /",
     "tagsFor": "Теги для:",
     "tagDublicate": "Тег с таким значением уже существует",
