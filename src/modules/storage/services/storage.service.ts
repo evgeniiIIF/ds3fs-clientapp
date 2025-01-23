@@ -43,10 +43,10 @@ export class StorageService extends ProxyBase {
     );
   }
 
-  async createFolder(bucketId: string, folderFullName: string) {
+  async createFolder(bucketId: string, folderPrefix: string) {
     const options: RequestInit = this.createRequestOptions("POST");
     return await fetch(
-      this.createUrl(`objects/CreateFolder/${bucketId}?name=${folderFullName}`),
+      this.createUrl(`objects/CreateFolder/${bucketId}?name=${folderPrefix}`),
       options
     );
   }

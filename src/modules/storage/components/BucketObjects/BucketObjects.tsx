@@ -289,15 +289,15 @@ export const BucketObjects: FC = () => {
     setIsOpenCreateFolderDialog(false);
     if (name) {
       const parentFolder = selectedFolder ? selectedFolder : bucketTree;
-      const folderFullName = parentFolder.prefix + name;
+      const folderPrefix = `${parentFolder.prefix}${name}/`;
       const response = await storageService.createFolder(
         bucketName,
-        folderFullName
+        folderPrefix
       );
       if (response.ok) {
         const item = {
           name: name,
-          prefix: `${folderFullName}/`,
+          prefix: folderPrefix,
           folders: [],
           files: [],
         };
@@ -331,12 +331,6 @@ export const BucketObjects: FC = () => {
         return [...prev];
       });
     }
-  };
-
-  const getParentFolder = (): string => {
-    return selectedFolder ? 
-      selectedFolder.prefix.slice(0, -1) : 
-      t("texts.rootFolder");
   };
 
   const handleFolderSelectionClick = (folder: BucketTreeFolder, isChecked: boolean) => {
@@ -428,7 +422,6 @@ export const BucketObjects: FC = () => {
       />
       <CreateFolderDialog
         isOpen={isOpenCreateFolderDialog}
-        parent={getParentFolder()}
         onClose={handleCloseCreateFolderDialog}
         selectedFolder={selectedFolder ?? bucketTree}
       ></CreateFolderDialog>

@@ -10,7 +10,7 @@
       "id": "folderRule",
       "name": "Разрешенные символы для Файлов",
       "description": "Значение используется в хелпере textValidation.helper.ts для выявления запрещенных символов в строке",
-      "regexValue": "[a-zA-Zа-яА-Я@_{}()-\\s]"
+      "regexValue": "[a-zA-Zа-яА-Я0-9@_{}()-\\s]"
     }
   ]
 }

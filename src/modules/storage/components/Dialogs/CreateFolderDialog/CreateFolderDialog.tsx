@@ -8,18 +8,17 @@ import { FC, useCallback, useRef, useState } from "react";
 import "./CreateFolderDialog.scss";
 import { useTranslation } from "react-i18next";
 import { textValidator, ValidationIDs } from "@share/helpers/textValidator.helper";
-import { BucketTreeFolder } from "@storage/models";
 import { IconQuestion } from "@consta/icons/IconQuestion";
+import { BucketTreeFolder } from "@storage/models";
 
 export interface ICreateFolderDialogProps {
-  parent: string;
   isOpen: boolean;
   onClose(folderName: string): void;
   selectedFolder: BucketTreeFolder;
 }
 
-const CreateFolderDialogCore: FC<ICreateFolderDialogProps> = ({
-  parent,
+export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
+  isOpen,
   onClose,
   selectedFolder,
 }) => {
@@ -56,11 +55,16 @@ const CreateFolderDialogCore: FC<ICreateFolderDialogProps> = ({
   const isFormValid = () => {
     return !folderName || symbolsValiditionError || duplicateFolderError;
   };
+  
+  const getParentFolder = (): string => {
+    const prefix = selectedFolder.prefix
+    return prefix ? prefix.slice(0, -1) : t("texts.rootFolder");
+  };
 
   const { t } = useTranslation();
 
   return (
-    <UIModal isOpen={true} onClose={() => close()}>
+    <UIModal isOpen={isOpen} onClose={() => close()}>
       <form
         className="create-folder-card"
         onSubmit={create}
@@ -75,7 +79,7 @@ const CreateFolderDialogCore: FC<ICreateFolderDialogProps> = ({
           <UIText {...primaryTextProps}>{t("texts.parentFolder")}:</UIText>
           <input 
             className="create-folder-card__text__parent-folder"
-            value={parent}
+            value={getParentFolder()}
             disabled
           />
         </div>
@@ -136,8 +140,4 @@ const CreateFolderDialogCore: FC<ICreateFolderDialogProps> = ({
       </form>
     </UIModal>
   );
-};
-
-export const CreateFolderDialog: FC<ICreateFolderDialogProps> = (props) => {
-  return <>{props.isOpen && <CreateFolderDialogCore {...props} />}</>;
 };
