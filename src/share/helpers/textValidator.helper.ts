@@ -6,7 +6,8 @@ export enum ValidationIDs {
 }
 
 export const textValidator = (value: string, type: ValidationIDs) => {
-  return !!value.split("")
-    .find(item => !validationRules.rules.find(rule => rule.id === type)?.regexValue
-    .includes(item.toLowerCase()));
+  const regex = new RegExp(
+    validationRules.rules.find(rule => rule.id === type)?.regexValue ?? "", "g"
+  );
+  return !!value.split("").find(item => !item.match(regex));
 }

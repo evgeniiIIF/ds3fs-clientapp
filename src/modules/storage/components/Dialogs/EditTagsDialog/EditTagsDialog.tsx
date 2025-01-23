@@ -44,6 +44,7 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
   const resetForm = () => {
     setTagValue("");
     setTagSymbolsValidityError(false);
+    setTagDuplicateError(false);
     setDisabledTagInput(false);
     setSelectedTag(null);
   };
