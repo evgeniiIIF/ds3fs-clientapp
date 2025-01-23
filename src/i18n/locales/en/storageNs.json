@@ -13,7 +13,8 @@
     "makePrimary": "Make Primary",
     "yes": "Yes",
     "no": "No",
-    "back": "Back"
+    "back": "Back",
+    "close": "Close"
   },
   "iconButtons": {
     "clearAll": "Clear all completed",
@@ -55,7 +56,8 @@
     "noDownloadInfo": "No download information",
     "clearField": "Clear field",
     "darkTheme": "Dark theme",
-    "logout": "Logout"
+    "logout": "Logout",
+    "modalSwitch": "Versions on modal"
   },
   "plurals": {
     "singleFolder": "folder",
@@ -79,6 +81,9 @@
     "date_modified": "Date modified",
     "view": "View",
     "download": "Download",
-    "make_main": "Make main"
+    "make_main": "Make main",
+    "modal_title": "Versions file",
+    "change_version": "Change version",
+    "change_version_dialog": "Change version file from {{curVersion}} to {{newVersion}} ?"
   }
 }

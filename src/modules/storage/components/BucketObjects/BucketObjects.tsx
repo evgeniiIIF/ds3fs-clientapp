@@ -13,7 +13,7 @@ import {
 import { useObservable } from "@share/hooks";
 import {
   bucketObjectsLoaderService,
-  ExplorerFileContent,
+  ExplorerFileContent, fileVersionService,
   objectsExplorerService,
   storageService,
   UploadEvent,
@@ -37,6 +37,7 @@ import { useTranslation } from "react-i18next";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
 import "./BucketObjects.scss";
+import { FileVersionsModal } from "@storage/components/FileVersion/FileVersionModal/FileVersionModal";
 
 interface ISearchResults {
   files: BucketTreeFile[];
@@ -80,6 +81,7 @@ export const BucketObjects: FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isChangingDataSource, setIsChangingDataSource] = useState<boolean>(false);
   const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
+  const showFileVersions = useObservable<boolean>(fileVersionService.showFileVersion);
 
   const prefix = selectedFolder?.prefix ?? "";
 
@@ -348,6 +350,9 @@ export const BucketObjects: FC = () => {
       selectedFolder ? [...selectedFolder.folders] : [...bucketTree.folders]
     );
   };
+  const closeFileVersion = () => {
+    fileVersionService.handelShowFileVersion(false);
+  }
 
   return (
     <div className="bucket-page">
@@ -407,6 +412,10 @@ export const BucketObjects: FC = () => {
         </div>
       </SplitPanel>
 
+      <FileVersionsModal
+        isOpen={showFileVersions}
+        onClose={closeFileVersion}
+      />
       <CreateFolderDialog
         isOpen={isOpenCreateFolderDialog}
         parent={getParentFolder()}

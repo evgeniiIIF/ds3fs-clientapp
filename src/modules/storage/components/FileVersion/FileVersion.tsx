@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { useObservable } from "@share/hooks";
-import { downloadService, fileVersionService } from "@storage/services";
+import { downloadService, ExplorerFileContent, fileVersionService, objectsExplorerService } from "@storage/services";
 import { BucketFileInfo } from "@storage/models";
 import { getDateDisplayFormat, getFileSizeDisplayFormat } from "@storage/helper";
 import { UIButton, UILoader } from "@UIKit";
@@ -10,17 +10,15 @@ import { IconDownload } from "@consta/icons/IconDownload";
 import { IconRevert } from "@consta/icons/IconRevert";
 import { useTranslation } from "react-i18next";
 import "./FileVersion.scss";
+import { ChangeFileVersion } from "@storage/components";
 
 export const FileVersion: React.FC = () => {
-  const selectedFileVersion = useObservable<BucketFileInfo | undefined>(
-    fileVersionService.selectedFileVersion
-  );
-  const currentFileVersion = useObservable<BucketFileInfo[] | undefined>(
-    fileVersionService.currentFileVersion
-  );
-  const isLoadingVersion = useObservable<boolean>(
-    fileVersionService.isLoadingVersion
-  );
+  const [changeVersionDialog, setChangeVersionDialog] = useState<{index: number, id: string} | undefined>(undefined);
+  const [isDirty, setIsDirty] = useState<boolean>(false);
+  const file = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
+  const selectedFileVersion = file?.fileInfo;
+  const currentFileVersion = useObservable<BucketFileInfo[] | undefined>(fileVersionService.currentFileVersion);
+  const isLoadingVersion = useObservable<boolean>(fileVersionService.isLoadingVersion);
   const handleShowVersions = (state: boolean) => {
     fileVersionService.handelShowFileVersion(state)
   }
@@ -42,6 +40,24 @@ export const FileVersion: React.FC = () => {
     }
     return `${num} ${text}`;
   }
+  const handleChangeVersion = (versions: number, versionId: string) => {
+    setChangeVersionDialog({index: versions, id: versionId});
+  }
+  const handleCloseChangeDialog = (isSuccessRevert: boolean) => {
+    if (isSuccessRevert) {
+      setIsDirty(true);
+      setChangeVersionDialog(undefined);
+    } else {
+      setChangeVersionDialog(undefined);
+    }
+  }
+  useEffect(() => {
+    if (file?.fileInfo && selectedFileVersion){
+      objectsExplorerService.selectSingleFile(file.fileInfo.bucket, file.fileInfo.fullName);
+      fileVersionService.getFileVersion(selectedFileVersion)
+      setIsDirty(false);
+    }
+  }, [isDirty])
 
   return (
     <>
@@ -51,73 +67,77 @@ export const FileVersion: React.FC = () => {
         </div> :
         <>
           {selectedFileVersion && currentFileVersion ?
-            <div className="file-version">
-              <div className="file-version__header">
-                <div className="file-version__header__file" style={{ cursor: "pointer" }} onClick={() => handleShowVersions(false)}>
-                  <div className="file-version__header__file__icon">
-                    <IconDocFilled size="l"></IconDocFilled>
-                  </div>
-                  <div className="file-version__header__file__text">
-                    <span className="file-version__header__file__text__title">{selectedFileVersion.name}</span>
-                    <div className="file-version__header__file__text__info">
-                      <span className="file-version__header__file__text__info__versions">{countVersionText(selectedFileVersion.versions.length)}</span>
-                      <span className="file-version__header__file__text__info__size">{getFileSizeDisplayFormat(selectedFileVersion.size)}</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="file-version__header__filter"></div>
-              </div>
-              <div className="file-version__list">
-                {currentFileVersion && currentFileVersion.map((item, i) => (
-                  <div key={i} className="file-version__list__item">
-                    <div className="file-version__list__item__icon">
-                      <div className="file-version__list__item__icon__line"></div>
+            <>
+              <div className="file-version">
+                <div className="file-version__header">
+                  <div className="file-version__header__file" style={{ cursor: "pointer" }} onClick={() => handleShowVersions(false)}>
+                    <div className="file-version__header__file__icon">
                       <IconDocFilled size="l"></IconDocFilled>
                     </div>
-                    <div className="file-version__list__item__column">
-                  <span className="file-version__list__item__column__title">
-                    Версия {currentFileVersion.length - i}
-                    {selectedFileVersion.versionId === item.versionId 
-                      ? <span className="file-version__list__item__column__title__mark">{t("fileVersion.current_version")}</span> 
-                      : ""}
-                  </span>
-                      <span className="file-version__list__item__column__user">{item.userName ? item.userName : "-"}</span>
-                    </div>
-                    <div className="file-version__list__item__column">
-                      <span className="file-version__list__item__column__name">{t("fileVersion.size")}</span>
-                      <span className="file-version__list__item__column__value">{getFileSizeDisplayFormat(item.size)}</span>
-                    </div>
-                    <div className="file-version__list__item__column">
-                      <span className="file-version__list__item__column__name">{t("fileVersion.date_modified")}</span>
-                      <span className="file-version__list__item__column__value">{getDateDisplayFormat(item.lastModifiedDate)}</span>
-                    </div>
-                    <div className="file-version__list__item__toolbar">
-                      <UIButton
-                        label={t("fileVersion.view")}
-                        iconLeft={IconEye}
-                        onClick={() => {}}
-                        customVariant="green"
-                        view="primary"
-                      />
-                      <UIButton
-                        label={t("fileVersion.download")}
-                        iconLeft={IconDownload}
-                        onClick={() => handleDownloadClick(selectedFileVersion.bucket, selectedFileVersion.fullName, item.versionId)}
-                        view="ghost"
-                        customVariant="gray"
-                      />
-                      <UIButton
-                        label={t("fileVersion.make_main")}
-                        iconLeft={IconRevert}
-                        onClick={() =>{}}
-                        view="ghost"
-                        customVariant="gray"
-                      />
+                    <div className="file-version__header__file__text">
+                      <span className="file-version__header__file__text__title">{selectedFileVersion.name}</span>
+                      <div className="file-version__header__file__text__info">
+                        <span className="file-version__header__file__text__info__versions">{countVersionText(selectedFileVersion.versions.length)}</span>
+                        <span className="file-version__header__file__text__info__size">{getFileSizeDisplayFormat(selectedFileVersion.size)}</span>
+                      </div>
                     </div>
                   </div>
-                ))}
+                  <div className="file-version__header__filter"></div>
+                </div>
+                <div className="file-version__list">
+                  {currentFileVersion && currentFileVersion.map((item, i) => (
+                    <div key={i} className="file-version__list__item">
+                      <div className="file-version__list__item__icon">
+                        <div className="file-version__list__item__icon__line"></div>
+                        <IconDocFilled size="l"></IconDocFilled>
+                      </div>
+                      <div className="file-version__list__item__column">
+                  <span className="file-version__list__item__column__title">
+                    Версия {currentFileVersion.length - i}
+                    {selectedFileVersion.versionId === item.versionId
+                      ? <span className="file-version__list__item__column__title__mark">{t("fileVersion.current_version")}</span>
+                      : ""}
+                  </span>
+                        <span className="file-version__list__item__column__user">{item.userName ? item.userName : "-"}</span>
+                      </div>
+                      <div className="file-version__list__item__column">
+                        <span className="file-version__list__item__column__name">{t("fileVersion.size")}</span>
+                        <span className="file-version__list__item__column__value">{getFileSizeDisplayFormat(item.size)}</span>
+                      </div>
+                      <div className="file-version__list__item__column">
+                        <span className="file-version__list__item__column__name">{t("fileVersion.date_modified")}</span>
+                        <span className="file-version__list__item__column__value">{getDateDisplayFormat(item.lastModifiedDate)}</span>
+                      </div>
+                      <div className="file-version__list__item__toolbar">
+                        <UIButton
+                          label={t("fileVersion.view")}
+                          iconLeft={IconEye}
+                          onClick={() => {}}
+                          customVariant="green"
+                          view="primary"
+                        />
+                        <UIButton
+                          label={t("fileVersion.download")}
+                          iconLeft={IconDownload}
+                          onClick={() => handleDownloadClick(selectedFileVersion.bucket, selectedFileVersion.fullName, item.versionId)}
+                          view="ghost"
+                          customVariant="gray"
+                        />
+                        <UIButton
+                          label={t("fileVersion.make_main")}
+                          iconLeft={IconRevert}
+                          disabled={selectedFileVersion?.versionId === item.versionId}
+                          onClick={() => handleChangeVersion( currentFileVersion.length - i, item.versionId)}
+                          view="ghost"
+                          customVariant="gray"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+              <ChangeFileVersion onClose={handleCloseChangeDialog} file={selectedFileVersion} changeVersionId={changeVersionDialog}/>
+            </>
             :
             <></>
           }
