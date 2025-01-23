@@ -13,7 +13,12 @@
     "makePrimary": "Make Primary",
     "yes": "Yes",
     "no": "No",
-    "back": "Back"
+    "close": "Close",
+    "add": "Add",
+    "tags": "Tags",
+    "back": "Back",
+    "cancel": "Cancel",
+    "toChange": "To change"
   },
   "iconButtons": {
     "clearAll": "Clear all completed",
@@ -55,7 +60,17 @@
     "noDownloadInfo": "No download information",
     "clearField": "Clear field",
     "darkTheme": "Dark theme",
-    "logout": "Logout"
+    "logout": "Logout",
+    "modalSwitch": "Versions on modal",
+    "editTags": "Edit tags",
+    "currentTags": "Current tags",
+    "tagsLimitReached": "The tag limit has been reached",
+    "tagKey": "Tag key",
+    "tagLabel": "Tag label",
+    "validationTagError": "You have entered a forbidden character",
+    "allowedСharacters": "Allowed characters: A-Za-z, 0-9, _, @, -, /",
+    "tagsFor": "Tags for:",
+    "tagDublicate": "An tag with this value already exists"
   },
   "plurals": {
     "singleFolder": "folder",
@@ -79,6 +94,9 @@
     "date_modified": "Date modified",
     "view": "View",
     "download": "Download",
-    "make_main": "Make main"
+    "make_main": "Make main",
+    "modal_title": "Versions file",
+    "change_version": "Change version",
+    "change_version_dialog": "Change version file from {{curVersion}} to {{newVersion}} ?"
   }
 }

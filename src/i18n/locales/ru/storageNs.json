@@ -13,7 +13,12 @@
     "makePrimary": "Сделать основной",
     "yes": "Да",
     "no": "Нет",
-    "back": "Назад"
+    "close": "Закрыть",
+    "add": "Добавить",
+    "tags": "Теги",
+    "back": "Назад",
+    "cancel": "Отменить",
+    "toChange": "Изменить"
   },
   "iconButtons": {
     "clearAll": "Очистить все завершенные",
@@ -55,7 +60,17 @@
     "noDownloadInfo": "Нет информации о загрузках",
     "clearField": "Очистить поле",
     "darkTheme": "Темная тема",
-    "logout": "Выйти"
+    "logout": "Выйти",
+    "modalSwitch": "Версии в окне",
+    "editTags": "Редактировать теги",
+    "currentTags": "Текущие теги",
+    "tagsLimitReached": "Достигнут лимит тегов",
+    "tagKey": "Ключ тега",
+    "tagLabel": "Значение тега",
+    "validationTagError": "Вы ввели запрещенный символ",
+    "allowedСharacters": "Разрешенные символы: A-Za-z, 0-9, _, @, -, /",
+    "tagsFor": "Теги для:",
+    "tagDublicate": "Тег с таким значением уже существует"
   },
   "plurals": {
     "folders_one": "{{count}} папку",
@@ -81,6 +96,9 @@
     "date_modified": "Дата изменения",
     "view": "Просмотреть",
     "download": "Скачать",
-    "make_main": "Сделать основной"
+    "make_main": "Сделать основной",
+    "modal_title": "Версии Файла",
+    "change_version": "Изменение версии",
+    "change_version_dialog": "Изменить верисю файла с {{curVersion}} на {{newVersion}} ?"
   }
 }

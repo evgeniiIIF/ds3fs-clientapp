@@ -2,6 +2,10 @@ import { ProxyBase } from "@core/api";
 import { keyCloakService } from "@core/auth";
 import { BucketContainer, BucketFileInfo } from "@storage/models";
 
+interface BaseResponseModel {
+  isSuccess: boolean;
+  error?: string;
+}
 export class StorageService extends ProxyBase {
   async listObjects(bucketId: string, prefix: string): Promise<BucketContainer> {
     const options: RequestInit = this.createRequestOptions();
@@ -69,6 +73,21 @@ export class StorageService extends ProxyBase {
       options
     );
     return await response.json();
+  }
+
+  async restoreVersion(
+    bucket: string,
+    fileFullName: string,
+    versionId: string
+  ): Promise<BaseResponseModel> {
+    await keyCloakService.checkAuth();
+    const options: RequestInit = this.createRequestOptions("POST");
+    const response = await fetch(
+      this.createUrl(`objects/restoreVersion/${bucket}?name=${fileFullName}&versionId=${versionId}`),
+      options
+    );
+    const res: BaseResponseModel = await response.json();
+    return res;
   }
 }
 

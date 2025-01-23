@@ -18,13 +18,15 @@ export interface FileInfoPreviewProps {
   viewMode: boolean;
   setViewMode: Dispatch<SetStateAction<boolean>>;
   onFileDelete(): void;
+  openEditTagsDialog(): void;
 }
 
 export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
   fileInfo,
   viewMode,
   setViewMode,
-  onFileDelete
+  onFileDelete,
+  openEditTagsDialog,
 }) => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
@@ -64,6 +66,7 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
           fileInfo={fileInfo}
           onFileDelete={onFileDelete}
           viewMode={viewMode}
+          openEditTagsDialog={openEditTagsDialog}
         ></FileActionsControl>
       </div>
       <ul className="file-info-preview__info">
@@ -77,10 +80,12 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
         </li>
         {!!tags && tagsKeys.length > 0 && (
           <li className="file-info-preview__item">
-            <div className="file-info-preview__item-name">Теги</div>
+            <div className="file-info-preview__item-name">
+              {t("headers.tags")}
+            </div>
             {tagsKeys.map((t) => (
               <div key={t} className="mi-side-bar__group__row__value value-tag">
-                {t}: {tags[t]}
+                {t}
               </div>
             ))}
           </li>

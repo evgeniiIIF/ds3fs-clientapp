@@ -1,0 +1,65 @@
+.edit-tags-dialog {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 32px;
+  width: 800px;
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px var(--ui-color-bg-border-1) solid;
+  }
+    /* .edit-tags-dialog__title */
+  &__title {
+  }
+  /* .edit-tags-dialog__subtitle */
+  &__subtitle {
+  }
+  /* .edit-tags-dialog__tags */
+  &__tags {
+  }
+  /* .edit-tags-dialog__tags-title */
+  &__tags-title {
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  /* .edit-tags-dialog__tags-items */
+  &__tags-items {
+    padding: 4px;
+    height: 80px;
+    overflow-y: auto;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  /* .edit-tags-dialog__inputs */
+  &__inputs {
+  }
+  /* .edit-tags-dialog__input-key */
+  &__input-key {
+    margin-bottom: 10px;
+  }
+  /* .edit-tags-dialog__input-label */
+  &__input-label {
+  }
+  &__input-error {
+    display: flex;
+    flex-direction: row;
+    position: absolute;
+    gap: 10px;
+  }
+  /* .edit-tags-dialog__buttons */
+  &__buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: end;
+  }
+  &__footer {
+    display: flex;
+    justify-content: end;
+  }
+}

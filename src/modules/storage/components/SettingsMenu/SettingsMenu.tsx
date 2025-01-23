@@ -11,7 +11,9 @@ import React, { useRef, useState, useEffect } from "react";
 import "./SettingsMenu.scss";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "@storage/context/SettingsContext";
-
+import { useObservable } from "@share/hooks";
+import { fileVersionService } from "@storage/services";
+import { IconGrouping } from "@consta/icons/IconGrouping";
 export const SettingsMenu: React.FC = () => {
   const { t } = useTranslation();
 
@@ -19,6 +21,7 @@ export const SettingsMenu: React.FC = () => {
   const [isDarkTheme, setIsDarkTheme] = useState(false);
   const { setTheme } = useSettings();
   const ref = useRef<HTMLButtonElement>(null);
+  const isVersionModalView = useObservable<boolean>(fileVersionService.isModalView);
 
   useEffect(() => {
     const currentTheme = settingsService.getTheme();
@@ -32,6 +35,9 @@ export const SettingsMenu: React.FC = () => {
     setTheme(newTheme);
     setIsDarkTheme(!isDarkTheme);
   };
+  const toggleVersionModalView = () => {
+    fileVersionService.toggleModalView();
+  }
 
   const logout = async () => {
     await keyCloakService.logout();
@@ -45,6 +51,14 @@ export const SettingsMenu: React.FC = () => {
         <Switch size="m" checked={isDarkTheme} onChange={toggleTheme} />
       ),
       leftSide: isDarkTheme ? <IconMoon size="s" /> : <IconSun size="s" />,
+    },
+    {
+      label: t("texts.modalSwitch"),
+      groupId: 1, //
+      rightSide: (
+        <Switch size="m" checked={isVersionModalView} onChange={toggleVersionModalView} />
+      ),
+      leftSide: <IconGrouping size="s" />,
     },
     {
       label: t("texts.logout"),
