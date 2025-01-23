@@ -13,8 +13,12 @@
     "makePrimary": "Make Primary",
     "yes": "Yes",
     "no": "No",
+    "close": "Close",
+    "add": "Add",
+    "tags": "Tags",
     "back": "Back",
-    "close": "Close"
+    "cancel": "Cancel",
+    "toChange": "To change"
   },
   "iconButtons": {
     "clearAll": "Clear all completed",
@@ -57,7 +61,16 @@
     "clearField": "Clear field",
     "darkTheme": "Dark theme",
     "logout": "Logout",
-    "modalSwitch": "Versions on modal"
+    "modalSwitch": "Versions on modal",
+    "editTags": "Edit tags",
+    "currentTags": "Current tags",
+    "tagsLimitReached": "The tag limit has been reached",
+    "tagKey": "Tag key",
+    "tagLabel": "Tag label",
+    "validationTagError": "You have entered a forbidden character",
+    "allowedСharacters": "Allowed characters: A-Za-z, 0-9, _, @, -, /",
+    "tagsFor": "Tags for:",
+    "tagDublicate": "An tag with this value already exists"
   },
   "plurals": {
     "singleFolder": "folder",

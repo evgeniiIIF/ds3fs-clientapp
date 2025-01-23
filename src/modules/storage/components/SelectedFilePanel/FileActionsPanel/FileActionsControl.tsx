@@ -6,6 +6,7 @@ import { IconDownload } from "@consta/icons/IconDownload";
 import { IconTrash } from "@consta/icons/IconTrash";
 import { IconEye } from "@consta/icons/IconEye";
 import { IconTree } from "@consta/icons/IconTree";
+import { IconPriceLabel } from "@consta/icons/IconPriceLabel";
 import { useTranslation } from "react-i18next";
 import { useObservable } from "@share/hooks";
 import { runControlAction } from "@storage/states/exploreState.service";
@@ -17,6 +18,7 @@ export interface IFileActionsControlProps {
   viewMode: boolean;
   enableViewMode?: () => void;
   onFileDelete(): void;
+  openEditTagsDialog: () => void;
 }
 
 export const FileActionsControl: FC<IFileActionsControlProps> = ({
@@ -24,6 +26,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
   enableViewMode,
   viewMode,
   onFileDelete,
+  openEditTagsDialog,
 }) => {
 
   const isLoadingDownloadFile = useObservable<boolean>(downloadService.isLoadingDownloadFile);
@@ -82,6 +85,15 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
           />
         </li>
       )}
+      <li className="file-actions-control__item">
+        <UIButton
+          label={t("buttons.tags")}
+          onClick={openEditTagsDialog}
+          iconLeft={IconPriceLabel}
+          customVariant="gray"
+          width="full"
+        />
+      </li>
     </ul>
   );
 };
