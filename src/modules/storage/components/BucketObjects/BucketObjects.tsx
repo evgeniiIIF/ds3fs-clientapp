@@ -273,20 +273,28 @@ export const BucketObjects: FC = () => {
     setAllSelected(false);
   };
 
-  const handleCloseCreateFolderDialog = (name: string) => {
+  const handleCloseCreateFolderDialog = async (name: string) => {
     setIsOpenCreateFolderDialog(false);
     if (name) {
       const parentFolder = selectedFolder ? selectedFolder : bucketTree;
-      const item = {
-        name: name,
-        prefix: `${parentFolder.prefix}${name}/`,
-        folders: [],
-        files: [],
-      };
-      updateTreeWithObjects(
-        [...parentFolder.folders, item],
-        [...parentFolder.files]
+      const folderFullName = parentFolder.prefix + name;
+      const response = await storageService.createFolder(
+        bucketName,
+        folderFullName
       );
+      if (response.ok) {
+        const item = {
+          name: name,
+          prefix: `${folderFullName}/`,
+          folders: [],
+          files: [],
+        };
+        updateTreeWithObjects(
+          [...parentFolder.folders, item],
+          [...parentFolder.files]
+        );
+        handleFolderClick(item);
+      }
     }
   };
 
@@ -314,7 +322,9 @@ export const BucketObjects: FC = () => {
   };
 
   const getParentFolder = (): string => {
-    return selectedFolder ? selectedFolder.prefix : t("texts.rootFolder");
+    return selectedFolder ? 
+      selectedFolder.prefix.slice(0, -1) : 
+      t("texts.rootFolder");
   };
 
   const handleFolderSelectionClick = (folder: BucketTreeFolder, isChecked: boolean) => {
@@ -401,6 +411,7 @@ export const BucketObjects: FC = () => {
         isOpen={isOpenCreateFolderDialog}
         parent={getParentFolder()}
         onClose={handleCloseCreateFolderDialog}
+        selectedFolder={selectedFolder ?? bucketTree}
       ></CreateFolderDialog>
       <ConfirmDeleteObjectsDialog
         isOpen={isOpenDeleteModal}

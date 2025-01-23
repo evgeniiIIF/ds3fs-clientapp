@@ -55,7 +55,9 @@
     "noDownloadInfo": "Нет информации о загрузках",
     "clearField": "Очистить поле",
     "darkTheme": "Темная тема",
-    "logout": "Выйти"
+    "logout": "Выйти",
+    "symbolsValidationError": "Вы ввели запрещенный символ",
+    "folderDuplicate": "Папка с таким названием уже существует"
   },
   "plurals": {
     "folders_one": "{{count}} папку",

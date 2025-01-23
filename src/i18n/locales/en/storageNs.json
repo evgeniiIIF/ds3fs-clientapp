@@ -55,7 +55,9 @@
     "noDownloadInfo": "No download information",
     "clearField": "Clear field",
     "darkTheme": "Dark theme",
-    "logout": "Logout"
+    "logout": "Logout",
+    "symbolsValidationError": "You have entered a forbidden symbol",
+    "folderDuplicate": "A folder with that name already exists"
   },
   "plurals": {
     "singleFolder": "folder",
