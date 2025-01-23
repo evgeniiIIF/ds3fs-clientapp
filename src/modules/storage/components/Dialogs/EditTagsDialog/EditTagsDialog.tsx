@@ -186,7 +186,7 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
                       onClickOutside={() => setIsOpenTooltip(false)}
                     >
                       <UIText {...primaryTextProps}>
-                      {t("texts.allowedСharacters")}
+                      {t("texts.allowedTagsСharacters")}
                       </UIText>
                     </UITooltip>
                   </>

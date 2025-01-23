@@ -3,12 +3,13 @@ import {
   primaryTextProps,
   smallTextProps,
 } from "@share/textProps";
-import { UIText, UIButton, UIInput, UIModal } from "@UIKit";
-import { FC, useCallback, useState } from "react";
+import { UIText, UIButton, UIInput, UIModal, UIIconButton, UITooltip } from "@UIKit";
+import { FC, useCallback, useRef, useState } from "react";
 import "./CreateFolderDialog.scss";
 import { useTranslation } from "react-i18next";
 import { textValidator, ValidationIDs } from "@share/helpers/textValidator.helper";
 import { BucketTreeFolder } from "@storage/models";
+import { IconQuestion } from "@consta/icons/IconQuestion";
 
 export interface ICreateFolderDialogProps {
   parent: string;
@@ -25,6 +26,8 @@ const CreateFolderDialogCore: FC<ICreateFolderDialogProps> = ({
   const [folderName, setFolderName] = useState<string>("");
   const [symbolsValiditionError, setSymbolsValiditionError] = useState<boolean>(false);
   const [duplicateFolderError, setDuplicateFolderError] = useState<boolean>(false);
+  const [isOpenTooltip, setIsOpenTooltip] = useState<boolean>(false);
+  const anchorRef = useRef<HTMLDivElement>(null);
 
   const handleReset = () => {
     setFolderName("");
@@ -84,16 +87,38 @@ const CreateFolderDialogCore: FC<ICreateFolderDialogProps> = ({
             onClear={handleReset}
             withClearButton={true}
           />
-          {symbolsValiditionError && (
-            <UIText {...smallTextProps} view= "warning">
-              {t("texts.symbolsValidationError")}
-            </UIText>
-          )}
-          {duplicateFolderError && (
-            <UIText {...smallTextProps} view= "warning">
-              {t("texts.folderDuplicate")}
-            </UIText>
-          )}
+          <div className="create-folder-card__input__error">
+            {symbolsValiditionError && (
+              <>
+                <UIText {...smallTextProps} view= "warning">
+                  {t("texts.symbolsValidationError")}
+                </UIText>
+                <div ref={anchorRef}>
+                  <UIIconButton 
+                    iconLeft={IconQuestion}
+                    onClick={() => setIsOpenTooltip(true)}
+                    size="xs"
+                    iconSize="s"
+                  />
+                </div>
+                <UITooltip
+                  isOpen={isOpenTooltip}
+                  size='s'
+                  anchorRef={anchorRef}
+                  onClickOutside={() => setIsOpenTooltip(false)}
+                >
+                  <UIText {...primaryTextProps}>
+                    {t("texts.allowedFoldersСharacters")}
+                  </UIText>
+                </UITooltip>
+              </>
+            )}
+            {duplicateFolderError && (
+              <UIText {...smallTextProps} view= "warning">
+                {t("texts.folderDuplicate")}
+              </UIText>
+            )}
+          </div>
         </div>
         <div className="create-folder-card__buttons">
         <UIButton

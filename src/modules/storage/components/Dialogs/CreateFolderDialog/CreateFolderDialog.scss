@@ -17,6 +17,7 @@
       width: 100%;
       border: none;
       background-color: transparent;
+      font-size: 14px;
     }
   }
 
@@ -31,8 +32,12 @@
   }
 
   &__input {
-    .ui-text {
+    &__error {
+      display: flex;
+      flex-direction: row;
       position: absolute;
+      gap: 10px;
+      align-items: center;
     }
   }
 }
