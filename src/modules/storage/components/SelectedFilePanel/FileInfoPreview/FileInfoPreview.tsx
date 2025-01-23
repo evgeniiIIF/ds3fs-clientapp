@@ -78,18 +78,6 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
             <UIText {...secondaryTextProps}>{mimeType}</UIText>
           </div>
         </li>
-        {!!tags && tagsKeys.length > 0 && (
-          <li className="file-info-preview__item">
-            <div className="file-info-preview__item-name">
-              {t("headers.tags")}
-            </div>
-            {tagsKeys.map((t) => (
-              <div key={t} className="mi-side-bar__group__row__value value-tag">
-                {t}
-              </div>
-            ))}
-          </li>
-        )}
       </ul>
       <div className="file-info-preview__view">
         {loading ? (

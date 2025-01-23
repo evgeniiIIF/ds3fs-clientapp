@@ -4,22 +4,40 @@
   display: flex;
   flex-direction: column;
   padding: 24px 32px;
-  gap: 10px;
-  min-width: 400px;
+  gap: 20px;
+  width: 800px;
 
   /* .create-folder-card__text */
   &__text {
     display: flex;
     gap: 4px;
+    white-space: nowrap;
+    &__parent-folder {
+      white-space: nowrap;
+      width: 100%;
+      border: none;
+      background-color: transparent;
+      font-size: 14px;
+    }
   }
 
   /* .create-folder-card__buttons */
   &__buttons {
     display: flex;
-    justify-content: space-between;
-
+    justify-content: flex-end;
+    gap: 20px;
     .ui-button {
       width: 163px;
+    }
+  }
+
+  &__input {
+    &__error {
+      display: flex;
+      flex-direction: row;
+      position: absolute;
+      gap: 10px;
+      align-items: center;
     }
   }
 }

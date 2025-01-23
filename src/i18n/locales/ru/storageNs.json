@@ -67,10 +67,12 @@
     "tagsLimitReached": "Достигнут лимит тегов",
     "tagKey": "Ключ тега",
     "tagLabel": "Значение тега",
-    "validationTagError": "Вы ввели запрещенный символ",
-    "allowedСharacters": "Разрешенные символы: A-Za-z, 0-9, _, @, -, /",
+    "allowedTagsСharacters": "Разрешенные символы: A-Za-z, 0-9, _, @, -, /",
+    "allowedFoldersСharacters": "Разрешенные символы: A-Za-z, А-Яа-я, 0-9, @, -, _, {}, ()",
     "tagsFor": "Теги для:",
-    "tagDublicate": "Тег с таким значением уже существует"
+    "tagDublicate": "Тег с таким значением уже существует",
+    "symbolsValidationError": "Вы ввели запрещенный символ",
+    "folderDuplicate": "Папка с таким названием уже существует"
   },
   "plurals": {
     "folders_one": "{{count}} папку",

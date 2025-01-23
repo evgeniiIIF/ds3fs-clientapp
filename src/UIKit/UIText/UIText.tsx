@@ -3,10 +3,11 @@ import { FC, ReactNode } from "react";
 
 interface UITextProps extends TextProps {
   children?: ReactNode;
+  className?: string;
 }
-export const UIText: FC<UITextProps> = ({ children, ...props }) => {
+export const UIText: FC<UITextProps> = ({ children, className, ...props }) => {
   return (
-    <Text className="ui-text" {...props}>
+    <Text className={`ui-text ${className}`} {...props}>
       {children}
     </Text>
   );
