@@ -11,9 +11,7 @@ export interface IStorageProviderProps {
 
 export const StorageProvider: FC<IStorageProviderProps> = ({ children }) => {
   const uploads = useObservable<UploadFile[]>(uploadFileService.uploads);
-  const showUploadingPanel = useObservable<boolean>(
-    uploadFileService.showUploadingPanel
-  );
+  const showUploadingPanel = useObservable<boolean>(uploadFileService.showUploadingPanel);
 
   return (
     <>

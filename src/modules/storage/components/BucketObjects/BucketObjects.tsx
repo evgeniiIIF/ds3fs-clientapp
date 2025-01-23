@@ -13,9 +13,10 @@ import {
 import { useObservable } from "@share/hooks";
 import {
   bucketObjectsLoaderService,
-  ExplorerFileContent,
+  ExplorerFileContent, fileVersionService,
   objectsExplorerService,
   storageService,
+  UploadEvent,
   uploadFileService
 } from "@storage/services";
 import {
@@ -36,6 +37,7 @@ import { useTranslation } from "react-i18next";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
 import "./BucketObjects.scss";
+import { FileVersionsModal } from "@storage/components/FileVersion/FileVersionModal/FileVersionModal";
 
 interface ISearchResults {
   files: BucketTreeFile[];
@@ -47,6 +49,7 @@ export const BucketObjects: FC = () => {
   const { t } = useTranslation();
 
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
+  const uploadDataEvent = useObservable<UploadEvent>(uploadFileService.uploadDataEvent);
 
   const initTree = (): BucketTree => {
     return {
@@ -78,6 +81,7 @@ export const BucketObjects: FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isChangingDataSource, setIsChangingDataSource] = useState<boolean>(false);
   const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
+  const showFileVersions = useObservable<boolean>(fileVersionService.showFileVersion);
 
   const prefix = selectedFolder?.prefix ?? "";
 
@@ -237,6 +241,14 @@ export const BucketObjects: FC = () => {
     }
   };
 
+  useEffect(() => {
+    //ToDo: вопрос, где должна быть проверка на совпадение того, куда загрузили файл и где сейчас находимся.
+    // возможно внутри, так как за время ожидания папка могла поменяться.
+    if (uploadDataEvent.prefix !== null && uploadDataEvent.prefix === prefix) {
+      debouncedRefresh();
+    }
+  }, [uploadDataEvent])
+
   const deleteBucketObjectItems = async () => {
     const itemsToDelete: string[] = [
       ...selectedFiles.map((t) => `${selectedFolder?.prefix ?? ""}${t.name}`),
@@ -348,6 +360,9 @@ export const BucketObjects: FC = () => {
       selectedFolder ? [...selectedFolder.folders] : [...bucketTree.folders]
     );
   };
+  const closeFileVersion = () => {
+    fileVersionService.handelShowFileVersion(false);
+  }
 
   return (
     <div className="bucket-page">
@@ -407,6 +422,10 @@ export const BucketObjects: FC = () => {
         </div>
       </SplitPanel>
 
+      <FileVersionsModal
+        isOpen={showFileVersions}
+        onClose={closeFileVersion}
+      />
       <CreateFolderDialog
         isOpen={isOpenCreateFolderDialog}
         parent={getParentFolder()}

@@ -11,5 +11,5 @@ interface UIInputProps extends TextFieldProps<"TextField"> {
 }
 
 export const UIInput: FC<UIInputProps> = ({ onChange, ...props }) => {
-  return <TextField onChange={onChange} {...props} />;
+  return <TextField className="ui-input" onChange={onChange} {...props} />;
 };

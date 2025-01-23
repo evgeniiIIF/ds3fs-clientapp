@@ -2,26 +2,18 @@ import { BucketFileInfo } from "@storage/models";
 import { Observable } from "@share/hooks";
 import { storageService } from "@storage/services/storage.service";
 
-export interface FileVersionProps {
-  bucketName: string;
-  fileName: string;
-}
 
 class FileVersionService {
   public showFileVersion = new Observable<boolean>(false);
   public isLoadingVersion = new Observable<boolean>(false);
-  public selectedFileVersion = new Observable<BucketFileInfo | undefined>(undefined);
+  public isModalView = new Observable<boolean>(false);
   public currentFileVersion = new Observable<BucketFileInfo[] | undefined>(undefined);
 
-  public async getFileVersion(bucketName: string, fileName: string) {
+  public async getFileVersion(file: BucketFileInfo) {
     try {
       this.handelShowFileVersion(true);
       this.isLoadingVersion.set(true);
-      const file = await storageService.getFileInfo(bucketName, fileName);
-      const version = await storageService.getFileVersion(bucketName, fileName);
-      if (file) {
-        this.selectedFileVersion.set(file);
-      }
+      const version = await storageService.getFileVersion(file.bucket, file.name);
       if (version) {
         this.currentFileVersion.set(version);
       }
@@ -34,12 +26,15 @@ class FileVersionService {
     }
   }
 
-  public async handelSetSelectedFileVersion(file: FileVersionProps) {
-    this.getFileVersion(file.bucketName, file.fileName);
+  public async handelSetSelectedFileVersion(file: BucketFileInfo) {
+    this.getFileVersion(file);
   }
 
   public handelShowFileVersion(state: boolean) {
     this.showFileVersion.set(state);
+  }
+  public toggleModalView() {
+    this.isModalView.set(!this.isModalView.get());
   }
 }
 

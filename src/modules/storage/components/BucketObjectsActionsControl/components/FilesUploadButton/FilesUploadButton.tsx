@@ -27,9 +27,8 @@ export const FilesUploadButton: FC<IFilesUploadButtonProps> = () => {
     });
   }, [uploads]);
 
-  const showUploadingPanel = useObservable<boolean>(
-    uploadFileService.showUploadingPanel
-  );
+  const showUploadingPanel = useObservable<boolean>(uploadFileService.showUploadingPanel);
+  
   const handleClick = () => {
     uploadFileService.setUploadingPanelState(!showUploadingPanel);
   };

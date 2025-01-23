@@ -1,24 +1,25 @@
 import { IconComponent } from "@consta/icons/Icon";
-import { UploadFileInfoButton, ProgressBar } from "@storage/components";
 import { UploadFile, UploadFileState } from "@storage/models";
 import { secondaryTextProps } from "@share/textProps";
 import { UIText } from "@UIKit";
 import { FC, useEffect, useState } from "react";
 import { IconClose } from "@consta/icons/IconClose";
 import { IconRevert } from "@consta/icons/IconRevert";
-import "./UploadFileInfo.scss";
 import { t } from "i18next";
+import { ProgressBar } from "./ProgressBar/ProgressBar";
+import "./UploadFileInfo.scss";
 
 export interface IUploadFileInfoProps {
   uploadFile: UploadFile;
   onClean(): void;
   onAbort(): void;
+  onRetry(): void;
 }
 
-export interface UploadInfoItem {
+interface UploadInfoItem {
   lineClassName: string;
   text: string;
-  icon: FC | IconComponent;
+  icon: IconComponent;
   handler: () => void;
 }
 
@@ -26,11 +27,10 @@ export const UploadFileInfo: FC<IUploadFileInfoProps> = ({
   uploadFile,
   onClean,
   onAbort,
+  onRetry
 }) => {
   const [progress, setProgress] = useState<number>(0);
-  const [uploadInfoItem, setUploadInfoItem] = useState<UploadInfoItem | null>(
-    null
-  );
+  const [uploadInfoItem, setUploadInfoItem] = useState<UploadInfoItem | null>(null);
 
   const uploadInfoItems: { [key in UploadFileState]: UploadInfoItem } = {
     [UploadFileState.Progress]: {
@@ -55,7 +55,7 @@ export const UploadFileInfo: FC<IUploadFileInfoProps> = ({
       lineClassName: "error-line",
       text: t("headers.error"),
       icon: IconRevert,
-      handler: onClean,
+      handler: onRetry,
     },
     [UploadFileState.Cancel]: {
       lineClassName: "error-line",
@@ -98,6 +98,12 @@ export const UploadFileInfo: FC<IUploadFileInfoProps> = ({
     setProgress(value);
   }, [uploadFile]);
 
+  const getIconElement = (icon: IconComponent | undefined): IconComponent | undefined => {
+    return icon;
+  }
+
+  const Icon = getIconElement(uploadInfoItem?.icon);
+
   return (
     <div className="upload-file-info">
       <div className="upload-file-info__top">
@@ -105,14 +111,16 @@ export const UploadFileInfo: FC<IUploadFileInfoProps> = ({
           <UIText {...secondaryTextProps}>{uploadFile.name}</UIText>
         </div>
         {uploadInfoItem && (
-          <div className="upload-file-info__button">
-            <UploadFileInfoButton item={uploadInfoItem} />
+          <div className="upload-file-info__button-div">
+            <button className="upload-file-info__button" onClick={() => {uploadInfoItem.handler()}}>
+              {Icon && <Icon size="s" />}
+            </button>
           </div>
         )}
       </div>
       {uploadInfoItem && (
         <div className="upload-file-info__progress">
-          <ProgressBar item={uploadInfoItem} progress={progress} />
+          <ProgressBar text={uploadInfoItem.text} lineClassName={uploadInfoItem.lineClassName} progress={progress} />
         </div>
       )}
     </div>

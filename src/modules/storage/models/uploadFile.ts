@@ -9,6 +9,8 @@ export enum UploadFileState {
 export interface UploadFile {
   id: string;
   name: string;
+  bucketName: string;
+  prefix: string;
   objectKey: string;
   state: UploadFileState;
   percents: number;

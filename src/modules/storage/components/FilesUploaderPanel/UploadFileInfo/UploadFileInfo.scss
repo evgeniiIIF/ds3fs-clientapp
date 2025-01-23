@@ -19,11 +19,14 @@
     }
   }
 
-  /* .upload-file-info__button */
-  &__button {
+  &__button-div {
     margin-left: auto;
-    .icons--Icon {
-      color: var(--ui-color-icon-upload);
-    }
   }
+
+  &__button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--ui-color-icon-upload);
+  }  
 }

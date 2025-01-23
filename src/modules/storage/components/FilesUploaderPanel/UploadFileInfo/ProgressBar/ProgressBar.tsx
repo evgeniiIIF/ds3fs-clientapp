@@ -1,24 +1,22 @@
-import { UploadInfoItem } from "@storage/components";
-import { smallTextProps } from "@share/textProps";
-import { UIText } from "@UIKit";
+import { Text } from "@consta/uikit/Text";
 import { FC } from "react";
 import "./ProgressBar.scss";
 
 interface ProgressBarProps {
   progress: number;
-  item: UploadInfoItem;
+  text: string;
+  lineClassName: string;
 }
 
-export const ProgressBar: FC<ProgressBarProps> = ({ item, progress }) => {
+export const ProgressBar: FC<ProgressBarProps> = ({ text, progress, lineClassName }) => {
   return (
     <div className="progress-bar">
       <div className="progress-bar__item">
-        {/* eslint-disable-next-line no-undef */}
         <div className="progress-bar__text">
-          <UIText {...smallTextProps}>{item.text}</UIText>
+          <Text view="primary" size="xs" weight="regular" lineHeight="m">{text}</Text>
         </div>
         <div
-          className={`progress-bar__line ${item.lineClassName}`}
+          className={`progress-bar__line ${lineClassName}`}
           style={{ width: `${progress}%` }}
         ></div>
       </div>

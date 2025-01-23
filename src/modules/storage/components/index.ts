@@ -3,7 +3,7 @@ export * from "./BucketObjectsTreeControl";
 export * from "./BucketsNavigationControl";
 export * from "./Dialogs";
 export * from "./BucketObjectsActionsControl/components/FilesUploadButton";
-export * from "./FilesUploaderPanel";
+export * from "./FilesUploaderPanel/FilesUploaderPanel";
 export * from "./SelectedFilePanel";
 export * from "./SettingsMenu";
 export * from "./BucketObjectsActionsControl/components/SearchPanel/SearchPanel";

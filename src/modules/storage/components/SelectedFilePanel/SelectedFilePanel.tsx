@@ -8,6 +8,8 @@ import { Sidebar } from "@consta/uikit/Sidebar";
 import { StateType } from "@storage/states/model";
 import { useBucketName } from "@storage/hooks/useBucket";
 import "./SelectedFilePanel.scss";
+import { BucketFileInfo } from "@storage/models";
+import { EditTagsDialog } from "../Dialogs/EditTagsDialog/EditTagsDialog";
 
 interface SelectedFilePanelProps {
   onFileDelete(): void;
@@ -17,6 +19,13 @@ export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({
 }) => {
   const bucketName = useBucketName();
   
+  const [isOpenEditTagsDialog, setIsOpenEditTagsDialog] =
+    useState<boolean>(false);
+
+  const openEditTagsDialog = () => {
+    setIsOpenEditTagsDialog(true);
+  };
+
   const file = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
   const fileIsLoading = useObservable<boolean>(objectsExplorerService.fileIsLoading);
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
@@ -28,14 +37,24 @@ export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({
   }, [currentState]);
 
   const [viewMode, setViewMode] = useState<boolean>(false);
+  const [fileInfo, setFileInfo] = useState<BucketFileInfo | null>(null);
+
+  useEffect(() => {
+    if (file?.fileInfo) {
+      setFileInfo(file.fileInfo);
+    }
+  }, [file]);
 
   const clearInfo = () => {
     objectsExplorerService.clearSingleFileSelection();
   };
 
+  const onTagsChange = (tags: Record<string,string>) => {
+    objectsExplorerService.updateSelectedFileInfo({ tags: tags });
+  }
+
   const refreshFileData = async () => {
     await objectsExplorerService.refreshSelectedFile(bucketName);
-    //objectsExplorerService.updateSelectedFileInfo({ tags: { "asasas": "232323232323" } });
   }
 
   return (
@@ -47,23 +66,26 @@ export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({
     >
       <div className="selected-file-panel">
         <div className="selected-file-panel__body">
-          {file?.fileInfo &&
+          {fileInfo &&
+            !fileIsLoading &&
             (viewMode ? (
               <FileInfoPreview
                 onClose={clearInfo}
                 onFileDelete={onFileDelete}
-                fileInfo={file.fileInfo}
+                fileInfo={fileInfo}
                 viewMode={viewMode}
                 setViewMode={setViewMode}
+                openEditTagsDialog={openEditTagsDialog}
               ></FileInfoPreview>
             ) : (
               <FileInfoControl
-                onClose={clearInfo}
                 onFileDelete={onFileDelete}
-                fileInfo={file.fileInfo}
+                fileInfo={fileInfo}
                 viewMode={viewMode}
                 setViewMode={setViewMode}
                 onRefresh={refreshFileData}
+                onClose={clearInfo}
+                openEditTagsDialog={openEditTagsDialog}
               ></FileInfoControl>
             ))}
         </div>
@@ -71,6 +93,14 @@ export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({
           <div className="selected-file-panel__spinner">
             <UILoader />
           </div>
+        )}
+        {fileInfo && (
+          <EditTagsDialog
+            isOpen={isOpenEditTagsDialog}
+            fileInfo={fileInfo}
+            onClose={() => setIsOpenEditTagsDialog(false)}
+            onTagsChange={onTagsChange}
+          />
         )}
       </div>
     </Sidebar>
