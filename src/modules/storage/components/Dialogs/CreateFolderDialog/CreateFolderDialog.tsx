@@ -4,7 +4,7 @@ import {
   smallTextProps,
 } from "@share/textProps";
 import { UIText, UIButton, UIInput, UIModal, UIIconButton, UITooltip } from "@UIKit";
-import { FC, useCallback, useRef, useState } from "react";
+import { FC, FormEvent, useCallback, useRef, useState } from "react";
 import "./CreateFolderDialog.scss";
 import { useTranslation } from "react-i18next";
 import { textValidator, ValidationIDs } from "@share/helpers/textValidator.helper";
@@ -28,7 +28,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
   const [isOpenTooltip, setIsOpenTooltip] = useState<boolean>(false);
   const anchorRef = useRef<HTMLDivElement>(null);
 
-  const handleReset = () => {
+  const resetForm = () => {
     setFolderName("");
     setSymbolsValiditionError(false);
     setDuplicateFolderError(false);
@@ -44,11 +44,14 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
 
   const close = useCallback(() => {
     onClose("");
+    resetForm();
   }, [onClose]);
 
-  const create = () => {
+  const create = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
     if (folderName) {
       onClose(folderName);
+      resetForm();
     }
   };
 
@@ -68,7 +71,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
       <form
         className="create-folder-card"
         onSubmit={create}
-        onReset={handleReset}
+        onReset={resetForm}
       >
         <div className="create-folder-card__title">
           <UIText {...secondaryH3TextProps}>
@@ -88,7 +91,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
             value={folderName}
             onChange={(value) => handleChangeFolderName(value ?? "")}
             placeholder={t("texts.enterText")}
-            onClear={handleReset}
+            onClear={resetForm}
             withClearButton={true}
           />
           <div className="create-folder-card__input__error">
