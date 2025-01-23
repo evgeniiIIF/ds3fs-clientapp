@@ -7,6 +7,7 @@ import {
 } from "@storage/helper";
 import { BucketFileInfo } from "@storage/models";
 import {
+  primaryTextProps,
   secondaryH3TextProps,
   secondaryTextProps,
   smallTextProps,
@@ -21,6 +22,7 @@ export interface IFileInfoControlProps {
   onClose(): void;
   viewMode: boolean;
   setViewMode: Dispatch<SetStateAction<boolean>>;
+  openEditTagsDialog(): void;
   onFileDelete(): void;
   onRefresh(): void;
 }
@@ -31,7 +33,8 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
   viewMode,
   setViewMode,
   onFileDelete,
-  onRefresh
+  onRefresh,
+  openEditTagsDialog,
 }) => {
   const enableViewMode = async () => {
     setViewMode(true);
@@ -58,6 +61,7 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
           onFileDelete={onFileDelete}
           enableViewMode={enableViewMode}
           viewMode={viewMode}
+          openEditTagsDialog={openEditTagsDialog}
         ></FileActionsControl>
       </div>
       <ul className="file-info-control__info">
@@ -117,10 +121,14 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
         </li>
         {!!tags && tagsKeys.length > 0 && (
           <li className="file-info-control__item">
-            <div className="file-info-control__item-name">Теги</div>
+            <div className="file-info-control__item-name">
+              <UIText {...primaryTextProps}>{t("headers.tags")}</UIText>
+            </div>
             {tagsKeys.map((t) => (
               <div key={t} className="mi-side-bar__group__row__value value-tag">
-                {t}: {tags[t]}
+                <UIText {...secondaryTextProps}>
+                  {t}
+                </UIText>
               </div>
             ))}
           </li>
