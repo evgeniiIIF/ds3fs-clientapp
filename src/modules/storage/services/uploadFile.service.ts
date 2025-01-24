@@ -1,5 +1,5 @@
 import { UploadFile, UploadFileState } from "@storage/models";
-import { uploadFileProxyService } from "@storage/services";
+import { storageService, uploadFileProxyService } from "@storage/services";
 import { Observable } from "@share/hooks";
 
 export declare type UploadEvent = {
@@ -30,10 +30,11 @@ export class UploadFileService {
     }
   }
 
-  retryFileUpload(id: string) {
+  retryFileUpload(id: string, hasUploadConfirmation: boolean = false) {
     const uploadFile = this.uploads.get().find((item) => item.id === id);
     if (uploadFile) {
       uploadFile.state = UploadFileState.Prepare;
+      uploadFile.hasUploadConfirmation = hasUploadConfirmation;
       this.changeUploadFile(uploadFile);
       //
       this.runInterval((prefix: string, fileName: string) => {
@@ -76,7 +77,7 @@ export class UploadFileService {
 
       for (let i = 0; i < Math.min(queueUploads.length, availableSlots); i++) {
         const file = queueUploads[i];
-        this.uploadFile(file,
+        this.uploadFileFunc(file,
           () => {
             // success
             fileUploadedFunc(file.prefix, file.name);
@@ -110,6 +111,7 @@ export class UploadFileService {
         state: UploadFileState.Prepare,
         percents: 0,
         file: file,
+        hasUploadConfirmation: false
       };
 
       this.addUpload(uploadFile);
@@ -137,7 +139,7 @@ export class UploadFileService {
     }
   }
 
-  private uploadFile(uploadFile: UploadFile, successFunc: () => void, errorFunc: () => void) {
+  private async uploadFileFunc(uploadFile: UploadFile, successFunc: () => void, errorFunc: () => void) {
     const changeUploadFile = (uploadFile: UploadFile) => {
       this.changeUploadFile(uploadFile);
     };
@@ -163,6 +165,20 @@ export class UploadFileService {
       uploadFile.percents = percents;
       changeUploadFile(uploadFile);
     };
+    
+    if (!uploadFile.hasUploadConfirmation) {
+      const result = await storageService.checkFileExists(uploadFile.bucketName, uploadFile.objectKey);
+      if (!result.isSuccess) {
+        uploadFile.state = UploadFileState.Error;
+      } else if (result.exists) {
+        uploadFile.state = UploadFileState.WaitingConfirmation;
+      }
+
+      if (!result.isSuccess || result.exists) {
+        errorFunction(uploadFile);
+        return;
+      }
+    }
 
     const fileReader = new FileReader();
     fileReader.onload = async function (event: ProgressEvent<FileReader>) {

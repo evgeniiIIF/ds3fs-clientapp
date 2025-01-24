@@ -63,25 +63,16 @@ export const UploadFileInfo: FC<IUploadFileInfoProps> = ({
       icon: IconClose,
       handler: onClean,
     },
+    [UploadFileState.WaitingConfirmation]: {
+      lineClassName: "confirm-line",
+      text: "Файл существует, подтвердите загрузку",
+      icon: IconClose,
+      handler: onClean,
+    },    
   };
 
   useEffect(() => {
-    switch (uploadFile.state) {
-      case UploadFileState.Error:
-        setUploadInfoItem(uploadInfoItems[UploadFileState.Error]);
-        break;
-      case UploadFileState.Success:
-        setUploadInfoItem(uploadInfoItems[UploadFileState.Success]);
-        break;
-      case UploadFileState.Progress:
-        setUploadInfoItem(uploadInfoItems[UploadFileState.Progress]);
-        break;
-      case UploadFileState.Cancel:
-        setUploadInfoItem(uploadInfoItems[UploadFileState.Cancel]);
-        break;
-      default:
-        setUploadInfoItem(uploadInfoItems[UploadFileState.Prepare]);
-    }
+    setUploadInfoItem(uploadInfoItems[uploadFile.state]);
   }, [uploadFile.state]);
 
   useEffect(() => {
@@ -90,6 +81,7 @@ export const UploadFileInfo: FC<IUploadFileInfoProps> = ({
       case UploadFileState.Error:
       case UploadFileState.Success:
       case UploadFileState.Cancel:
+      case UploadFileState.WaitingConfirmation:
         value = 100;
         break;
       default:

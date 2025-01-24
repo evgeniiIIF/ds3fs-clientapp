@@ -4,6 +4,7 @@ export enum UploadFileState {
   Success = "Success",
   Cancel = "Cancel",
   Error = "Error",
+  WaitingConfirmation = "WaitingConfirmation"  
 }
 
 export interface UploadFile {
@@ -13,6 +14,7 @@ export interface UploadFile {
   prefix: string;
   objectKey: string;
   state: UploadFileState;
+  hasUploadConfirmation: boolean;
   percents: number;
   error?: string;
   file: File;

@@ -1,11 +1,9 @@
 import { ProxyBase } from "@core/api";
 import { keyCloakService } from "@core/auth";
 import { BucketContainer, BucketFileInfo } from "@storage/models";
+import { BaseResponseModel } from "@storage/models/response/baseResponseModel";
+import { CheckFileExistsResult } from "@storage/models/response/checkFileExistsResult";
 
-interface BaseResponseModel {
-  isSuccess: boolean;
-  error?: string;
-}
 export class StorageService extends ProxyBase {
   async listObjects(bucketId: string, prefix: string): Promise<BucketContainer> {
     const options: RequestInit = this.createRequestOptions();
@@ -20,6 +18,18 @@ export class StorageService extends ProxyBase {
     const options: RequestInit = this.createRequestOptions("POST");
     options.body = JSON.stringify({ objects });
     await fetch(this.createUrl(`objects/removeObjects/${bucketId}`), options);
+  }
+
+  async checkFileExists(bucket: string, fileFullName: string): Promise<CheckFileExistsResult> {
+    const options: RequestInit = this.createRequestOptions();
+    const response = await fetch(
+      this.createUrl(`objects/checkFileExists/${bucket}?name=${fileFullName}`),
+      options
+    ).catch(() => {
+      return null;
+    });
+    const result: CheckFileExistsResult = await (response !== null ? response.json() : { isSuccess: false });
+    return result;
   }
 
   async getFileInfo(bucket: string, fileFullName: string): Promise<BucketFileInfo> {

@@ -1,11 +1,12 @@
-import { UploadFile } from "@storage/models";
+import { UploadFile, UploadFileState } from "@storage/models";
 import { uploadFileService } from "@storage/services";
 import { useObservable } from "@share/hooks";
-import { primaryTextProps, secondaryH3TextProps } from "@share/textProps";
-import { UIIconButton, UISidebar, UIText } from "@UIKit";
-import { FC } from "react";
+import { UIIconButton, UISidebar } from "@UIKit";
+import { Text } from "@consta/uikit/Text";
+import { FC, useEffect, useState } from "react";
 import { IconTrash } from "@consta/icons/IconTrash";
 import { IconClose } from "@consta/icons/IconClose";
+import { Button } from "@consta/uikit/Button";
 import { useTranslation } from "react-i18next";
 import { UploadFileInfo } from "./UploadFileInfo/UploadFileInfo";
 import "./FilesUploaderPanel.scss";
@@ -15,8 +16,15 @@ export interface IFilesUploaderPanelProps {
 }
 
 export const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({
-  uploads,
+  uploads
 }) => {
+  const [confirmFile, setConfirmFile] = useState<UploadFile | null>(null);
+
+  useEffect(() => {
+    const items = uploads.filter(t => t.state === UploadFileState.WaitingConfirmation);
+    setConfirmFile(items.length ? items[0] : null);
+  }, [uploads]);
+
   const showUploadingPanel = useObservable<boolean>(
     uploadFileService.showUploadingPanel
   );
@@ -39,7 +47,15 @@ export const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({
 
   const handleRetry = (id: string) => {
     uploadFileService.retryFileUpload(id);
-  };  
+  };
+
+  const confirmFileUpload = (file: UploadFile) => {
+    uploadFileService.retryFileUpload(file.id, true);
+  }
+
+  const cancelFileUpload = (file: UploadFile) => {
+    uploadFileService.removeUpload(file);
+  }  
 
   const { t } = useTranslation();
 
@@ -53,9 +69,9 @@ export const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({
       <div className="file-uploader-panel">
         <div className="file-uploader-panel__top">
           <div className="file-uploader-panel__title">
-            <UIText {...secondaryH3TextProps}>
+            <Text view="secondary" size="l">
               {t("headers.loadingFiles")}
-            </UIText>
+            </Text>
           </div>
           <div className="file-uploader-panel__clean-all">
             <UIIconButton
@@ -65,6 +81,13 @@ export const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({
             />
           </div>
         </div>
+        {confirmFile && <div>
+          <span style={{ fontSize: "10px" }}>Файл уже есть {confirmFile.name}. Загрузить?</span>
+          <div>
+            <Button view="clear" onClick={() => confirmFileUpload(confirmFile)} label="Загрузить"></Button>
+            <Button view="clear" onClick={() => cancelFileUpload(confirmFile)} label="Не загружать"></Button>
+          </div>
+        </div>}
         <ul className="file-uploader-panel__list">
           {uploads.map((t) => {
             return (
@@ -79,7 +102,7 @@ export const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({
           })}
         </ul>
         {uploads.length === 0 && (
-          <UIText {...primaryTextProps}>{t("texts.noDownloadInfo")}</UIText>
+          <Text view="primary" size="s">{t("texts.noDownloadInfo")}</Text>
         )}
         <button
           className="file-uploader-panel__close"
