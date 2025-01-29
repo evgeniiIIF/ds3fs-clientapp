@@ -32,9 +32,7 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
   const [loading, setLoading] = useState<boolean>(false);
 
   const mimeType = fileInfo.metadata["Content-Type"];
-  const tags = fileInfo.tags;
-  const tagsKeys = Object.keys(tags);
-
+  
   const handleClose = () => {
     setViewMode(false);
   };

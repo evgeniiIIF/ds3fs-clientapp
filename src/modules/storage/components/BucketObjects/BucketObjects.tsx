@@ -31,13 +31,13 @@ import { getFileNameByPrefix } from "@share/helpers/fileNames.helper";
 import { debounce } from "@storage/helper";
 import { exploreStateService, NavigationState, runControlAction } from "@storage/states/exploreState.service";
 import { createFolderByPrefix } from "@storage/models/bucketFolderViewModel";
+import { FileVersionsModal } from "@storage/components/FileVersion/FileVersionModal/FileVersionModal";
 import { ControlAction, StateType } from "@storage/states/model";
 import { useBucketName } from "@storage/hooks/useBucket";
 import { useTranslation } from "react-i18next";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
 import "./BucketObjects.scss";
-import { FileVersionsModal } from "@storage/components/FileVersion/FileVersionModal/FileVersionModal";
 
 interface ISearchResults {
   files: BucketTreeFile[];
@@ -170,7 +170,9 @@ export const BucketObjects: FC = () => {
   }, [selectedFolder]);
 
   useEffect(() => {
-    loadBucketObjects(bucketName, selectedFolder?.prefix ?? "");
+    (async () => {
+      await loadBucketObjects(bucketName, selectedFolder?.prefix ?? "");
+    })();
   }, [bucketName, selectedFolder]);
 
   const refresh = async () => {
@@ -182,16 +184,17 @@ export const BucketObjects: FC = () => {
       refresh();
     }, 5000),
     [refresh]
-  );
+  );  
 
   const handleFolderClick = async (folder: BucketTreeFolder | null, reload: boolean = false) => {
-    const folderIsChanged = (folder?.prefix && folder?.prefix !== selectedFolder?.prefix);
+    const clickFolderPrefix = folder?.prefix ?? "";
+    const folderIsChanged = clickFolderPrefix !== selectedFolder?.prefix;
     runControlAction(ControlAction.FolderClick);
     setIsChangingDataSource((reload || !folderIsChanged) ? false : true);
     setSelectedFolder(folder);
     clearSearchResult();
 
-    if (reload || !folderIsChanged) {
+    if (reload) {
       await loadBucketObjects(bucketName, prefix);
     }
   };
