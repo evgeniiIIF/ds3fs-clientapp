@@ -1,18 +1,15 @@
-import { UploadFile, UploadFileState } from "@storage/models";
+import { BucketFileModel, UploadFile, UploadFileState } from "@storage/models";
 import { storageService, uploadFileProxyService } from "@storage/services";
 import { Observable } from "@share/hooks";
 
 export declare type UploadEvent = {
-  prefix: string | null;
-  fileName: string;
+  file: BucketFileModel | undefined;
 }
 export class UploadFileService {
   public readonly uploads = new Observable<UploadFile[]>([]);
   public showUploadingPanel = new Observable<boolean>(false);
 
-  public uploadDataEvent = new Observable<UploadEvent>({
-    fileName: "", prefix: null
-  });
+  public uploadDataEvent = new Observable<UploadEvent>({ file: undefined });
 
   private checkUploadFilesQueueInterval?: NodeJS.Timeout | undefined;
   private readonly maxUploads: number = 3;
@@ -37,8 +34,8 @@ export class UploadFileService {
       uploadFile.hasUploadConfirmation = hasUploadConfirmation;
       this.changeUploadFile(uploadFile);
       //
-      this.runInterval((prefix: string, fileName: string) => {
-        this.uploadDataEvent.set({ prefix, fileName });
+      this.runInterval((file: BucketFileModel) => {
+        this.uploadDataEvent.set({ file });
       }, () => { });
     }
   }
@@ -60,7 +57,7 @@ export class UploadFileService {
     }
   }
 
-  private uploadQueueFiles(fileUploadedFunc: (prefix: string, fileName: string) => void): boolean {
+  private uploadQueueFiles(fileUploadedFunc: (payload: BucketFileModel) => void): boolean {
     const uploads = this.uploads.get();
 
     const waitUploads = uploads.filter(t => t.state === UploadFileState.Prepare || t.state === UploadFileState.Progress);
@@ -78,9 +75,9 @@ export class UploadFileService {
       for (let i = 0; i < Math.min(queueUploads.length, availableSlots); i++) {
         const file = queueUploads[i];
         this.uploadFileFunc(file,
-          () => {
+          (uploadedFile: BucketFileModel) => {
             // success
-            fileUploadedFunc(file.prefix, file.name);
+            fileUploadedFunc(uploadedFile);
           },
           () => {
             // error
@@ -93,7 +90,7 @@ export class UploadFileService {
   }
 
   public uploadFiles(bucketName: string, prefix: string, files: File[],
-    fileUploadedFunc: (prefix: string, fileName: string) => void,
+    fileUploadedFunc: (file: BucketFileModel) => void,
     finishFunc: () => void
   ) {
     for (let i = 0; i < files.length; i++) {
@@ -121,7 +118,7 @@ export class UploadFileService {
   }
 
   //ToDo: не должно быть функций, так как ХЗ кто их вызывает, должен быть подписчик.
-  private runInterval = (fileUploadedFunc: (prefix: string, fileName: string) => void, finishFunc: () => void) => {
+  private runInterval = (fileUploadedFunc: (file: BucketFileModel) => void, finishFunc: () => void) => {
     if (!this.checkUploadFilesQueueInterval) {
       this.checkUploadFilesQueueInterval = setInterval(() => {
         try {
@@ -139,7 +136,7 @@ export class UploadFileService {
     }
   }
 
-  private async uploadFileFunc(uploadFile: UploadFile, successFunc: () => void, errorFunc: () => void) {
+  private async uploadFileFunc(uploadFile: UploadFile, successFunc: (payload: BucketFileModel) => void, errorFunc: () => void) {
     const changeUploadFile = (uploadFile: UploadFile) => {
       this.changeUploadFile(uploadFile);
     };
@@ -147,10 +144,10 @@ export class UploadFileService {
     uploadFile.state = UploadFileState.Progress;
     changeUploadFile(uploadFile);
 
-    const successFunction = (uploadFile: UploadFile) => {
+    const successFunction = (uploadFile: UploadFile, payload: BucketFileModel) => {
       changeUploadFile(uploadFile);
       if (successFunc) {
-        successFunc();
+        successFunc(payload);
       }
     };
 

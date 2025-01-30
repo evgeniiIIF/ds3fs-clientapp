@@ -13,13 +13,11 @@ export interface IBucketObjectsTreeControlProps {
   treeCaption: string;
   bucketTree: BucketTree;
   selectedFolder: BucketTreeFolder | null;
-  isLoading: boolean;
   onFolderClick(folder: BucketTreeFolder | null): void;
 }
 
 export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   treeCaption,
-  isLoading,
   bucketTree,
   selectedFolder,
   onFolderClick,
@@ -30,6 +28,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
 
   const folders = bucketTree.folders ?? [];
 
+  const [isInit, setIsInit] = useState<boolean>(false);
   const [isReload, setIsReload] = useState<boolean>(false);
 
   const rootClick = () => {
@@ -37,8 +36,9 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
     onFolderClick(null);
   }
 
-  useEffect(() => {    
+  useEffect(() => {
     setIsReload(false);
+    setIsInit(true);
   }, [bucketTree]);
 
   return (
@@ -85,7 +85,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
             );
           })
         )}
-        {!isLoading && folders.length === 0 && (
+        {!isReload && folders.length === 0 && !isInit && (
           <div className="bucket-objects-tree__items-loader">Папок нет</div>
         )}
       </div>

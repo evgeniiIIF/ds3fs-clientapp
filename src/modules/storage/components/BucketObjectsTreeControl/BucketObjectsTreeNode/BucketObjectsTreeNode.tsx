@@ -67,7 +67,7 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
         <div className="item-objects-tree__icon">
           <IconFolderClosed size="s" view="ghost" />
         </div>
-        <div className="item-objects-tree__name" onClick={() => folderClick(folder)}>
+        <div className="item-objects-tree__name">
           <div className="item-objects-tree__name--source" ref={sourceRef}>
             <Text view="primary" size="s" weight="regular" lineHeight="m">{folder.name}</Text>
           </div>

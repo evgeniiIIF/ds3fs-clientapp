@@ -49,6 +49,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   showFileLocation,
   onFileLocationClick
 }) => {
+
   const folderClick = (folder: BucketTreeFolder) => {
     onFolderClick(folder);
   };
