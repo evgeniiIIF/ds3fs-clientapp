@@ -269,6 +269,10 @@ export const BucketObjects: FC = () => {
   };
 
   const fileUploaded = (file: BucketTreeFile) => {
+    if (!file) {
+      return;
+    }
+
     setSelectedFolder((prev: BucketTreeFolder | null) => {
       const prefix = getPathNameByFilePrefix(file.prefix);
       if (!prev || prev.prefix !== prefix) {
