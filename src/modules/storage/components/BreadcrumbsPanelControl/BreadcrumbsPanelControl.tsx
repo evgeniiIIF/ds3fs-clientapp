@@ -12,7 +12,7 @@ export interface IBreadcrumbsPanelControlProps {
   selectedFolder: IBucketFolderViewModel | null;
   selectedFileName: string;
   searchQuery: string;
-  onFolderClick(folder: IBucketFolderViewModel | null): void;
+  onFolderClick(folderPrefix: string): void;
 }
 
 enum BreadcrumbPanels {
@@ -65,11 +65,11 @@ export const BreadcrumbsPanelControl: FC<IBreadcrumbsPanelControlProps> = ({
         selectedFolder={selectedFolder}
       ></FoldersBreadcrumbs>}
       {type === BreadcrumbPanels.Search &&
-        <SearchBreadcrumbs onReturnClick={() => onFolderClick(null)} searchQuery={searchQuery} />
+        <SearchBreadcrumbs onReturnClick={() => onFolderClick("")} searchQuery={searchQuery} />
       }
       {type === BreadcrumbPanels.File &&
         <FileBreadcrumbs
-          onRootClick={() => onFolderClick(null)}
+          onRootClick={() => onFolderClick("")}
           onReturnClick={onFileClick}
           filePropertyPart={filePropertyPart}
           onFileClick={onFileClick}

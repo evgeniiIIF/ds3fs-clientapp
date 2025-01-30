@@ -12,7 +12,7 @@ export interface IFoldersBreadcrumbsProps {
   selectedFileName: string;
   searchQuery: string;
   filePropertyPart: string,
-  onFolderClick(folder: IBucketFolderViewModel | null): void;
+  onFolderClick(folderPrefix: string): void;
   onFileClick(): void;
 }
 
@@ -42,7 +42,7 @@ export const FoldersBreadcrumbs: FC<IFoldersBreadcrumbsProps> = ({
 
   return (
     <>
-      <div className="breadcrumb-folders__home" onClick={() => onFolderClick(null)}>
+      <div className="breadcrumb-folders__home" onClick={() => onFolderClick("")}>
         <IconHome view="primary" size="xs" />
       </div>
       <div style={{ display: "flex", flexDirection: "row" }}>
@@ -51,7 +51,7 @@ export const FoldersBreadcrumbs: FC<IFoldersBreadcrumbsProps> = ({
       {folders.map((t, i) => (
         <div key={i} style={{ display: "flex", flexDirection: "row" }}>
           {i !== 0 && separator}
-          <div className="breadcrumb-folders__item" onClick={() => onFolderClick(t)}>
+          <div className="breadcrumb-folders__item" onClick={() => onFolderClick(t.prefix)}>
             <UIText {...primaryTextProps}>{t.name}</UIText>
           </div>
         </div>

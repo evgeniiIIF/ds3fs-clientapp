@@ -7,6 +7,7 @@ import {
   BucketTreeFolder,
   createBucketTreeFile,
   createBucketTreeFolder,
+  findTreeFolder,
   IBucketObjectsSource,
   mergeFolders,
 } from "@storage/models";
@@ -198,6 +199,28 @@ export const BucketObjects: FC = () => {
       await loadBucketObjects(bucketName, prefix);
     }
   };
+
+  const handleBreadcrumsFolderClick = async (folderPrefix: string) => {
+    runControlAction(ControlAction.FolderClick);
+    clearSearchResult();
+
+    const folderIsChanged = folderPrefix !== selectedFolder?.prefix;
+    if (folderIsChanged) {
+      let treeFolder = findTreeFolder(bucketTree, folderPrefix);
+      if (!treeFolder) {
+        const folder = createFolderByPrefix(folderPrefix);
+        treeFolder = {
+          ...folder,
+          files: [],
+          folders: []
+        }
+      }
+      setIsChangingDataSource(true);
+      setSelectedFolder(treeFolder);
+    } else {
+      await loadBucketObjects(bucketName, prefix);
+    }
+  }
 
   const handleTreeFolderClick = async (folder: BucketTreeFolder | null) => {
     await handleFolderClick(folder, !folder && !selectedFolder?.prefix);
@@ -391,7 +414,7 @@ export const BucketObjects: FC = () => {
               selectedFolder={selectedFolder}
               selectedFileName={selectedSingleFile ? getFileNameByPrefix(selectedSingleFile.fullName) : ""}
               searchQuery={searchQuery}
-              onFolderClick={handleFolderClick}
+              onFolderClick={handleBreadcrumsFolderClick}
             />
           </div>
           <div className="bucket-control__objects">
