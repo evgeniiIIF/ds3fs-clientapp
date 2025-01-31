@@ -9,10 +9,11 @@ export class ImagePreviewProvider implements PreviewProvider {
     );
   }
 
-  async getPreviewUrl(fileInfo: BucketFileInfo): Promise<string> {
+  async getPreviewUrl(fileInfo: BucketFileInfo, version?: string): Promise<string> {
     const response = await storageService.downloadFile(
       fileInfo.bucket,
-      fileInfo.fullName
+      fileInfo.fullName,
+      version
     );
     const blob = await response.blob();
     return URL.createObjectURL(blob);
