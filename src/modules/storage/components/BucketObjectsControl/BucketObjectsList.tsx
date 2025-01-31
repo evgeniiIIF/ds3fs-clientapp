@@ -118,21 +118,27 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   const checkAB = (checkA: string | number | Date, checkB: string | number | Date, direction: string) => {
     const valA = direction === "Asc" ? checkA : checkB;
     const valB = direction === "Asc" ? checkB : checkA;
-    const minStr: number = 4;
-    const prepareVal = (str: string | number | Date) => {
-      if (typeof str === "string") {
-        if (/\d/.test(str[0])) { // проверка является ли первый символ числом
-          let onlyName = str.slice(0, str.lastIndexOf("."));
-          let defRepeat = (minStr - onlyName.length) <= 0 ? 0 : minStr - onlyName.length; // сколько "0" необходимо добавить в начало строки
-          let defStr = "0".repeat(defRepeat);
-          return defStr.concat(onlyName);
-        }
-      }
-      return str;
+    const getFirstNumber = (input: string) => {
+      const match = input.match(/^(\d+)/);
+      return match ? parseInt(match[1], 10) : input;
     }
-    if (prepareVal(valA) < prepareVal(valB)) {
+    if (typeof valA === "string" && typeof valB === "string") {
+      if (getFirstNumber(valA) < getFirstNumber(valB)) {
+        return -1
+      } else if (getFirstNumber(valA) > getFirstNumber(valB)) {
+        return 1
+      } else {
+        if (valA < valB) {
+          return -1
+        } else if (valA > valB) {
+          return 1
+        }
+        return 0
+      }
+    }
+    if (valA < valB) {
       return -1
-    } else if (prepareVal(valA) > prepareVal(valB)) {
+    } else if (valA > valB) {
       return 1
     }
     return 0
