@@ -1,4 +1,5 @@
 import { FC, useState, useCallback, useEffect, useMemo } from "react";
+import { SnackBar } from "@consta/uikit/SnackBar";
 import {
   BucketFileModel,
   BucketFolderModel,
@@ -72,10 +73,10 @@ export const BucketObjects: FC = () => {
   const [selectedFolders, setSelectedFolders] = useState<BucketTreeFolder[]>([]);
   const [selectedFiles, setSelectedFiles] = useState<BucketTreeFile[]>([]);
   const selectedSingleFile = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
-  const [isLoadingDelete, setIsLoadingDelete] = useState<boolean>(false);
+  const [isDeletingObjects, setIsDeletingObjects] = useState<boolean>(false);
   const [isOpenCreateFolderDialog, setIsOpenCreateFolderDialog] = useState(false);
-  const [isOpenDeleteModal, setIsOpenDeleteModal] = useState<boolean>(false);
-  const [isOpenDeleteSimpleModal, setIsOpenSimpleDeleteModal] = useState<boolean>(false);
+  const [isOpenDeleteObjectsDialog, setIsOpenDeleteObjectsDialog] = useState<boolean>(false);
+  const [isOpenDeleteSingleFileDialog, setIsOpenDeleteSingleFileDialog] = useState<boolean>(false);
   const [allSelected, setAllSelected] = useState<boolean>(false);
   const [searchResults, setSearchResults] = useState<ISearchResults>({ files: [], folders: [] });
   const [searchQuery, setSearchQuery] = useState("");
@@ -299,40 +300,74 @@ export const BucketObjects: FC = () => {
     }
   }, [uploadDataEvent])
 
-  const deleteBucketObjectItems = async () => {
-    const itemsToDelete: string[] = [
-      ...selectedFiles.map((t) => `${selectedFolder?.prefix ?? ""}${t.name}`),
-      ...selectedFolders.map((t) => `${t.prefix}`),
-    ];
-    setIsLoadingDelete(true);
-    await storageService.removeObjects(bucketName, itemsToDelete);
-    await refresh();
+  const clearObjectsSelection = () => {
     setSelectedFiles([]);
     setSelectedFolders([]);
-    setIsLoadingDelete(false);
-    setIsOpenDeleteModal(false);
     setAllSelected(false);
+  }
+
+  const getSelectedObjectsPrefixes = () => {
+    return [
+      ...selectedFiles.map((t) => `${selectedFolder?.prefix ?? ""}${t.name}`),
+      ...selectedFolders.map(t => t.prefix)
+    ];
+  }
+
+  const runDeleteObjects = async () => {
+    const prefixes = getSelectedObjectsPrefixes();
+    if (!prefixes || !prefixes.length) {
+      return;
+    }
+
+    let success = true;
+    try {
+      setIsDeletingObjects(true);
+      await storageService.removeObjects(bucketName, prefixes);
+    } catch (e) {
+      console.log(e);
+      processError("Ошибка удаления объектов");
+      success = false;
+    } finally {
+      //
+    }
+    setIsDeletingObjects(false);
+    setIsOpenDeleteObjectsDialog(false);
+
+    if (success) {
+      await refresh();
+      clearObjectsSelection();
+    }
   };
 
-  const deleteSimpleFile = async () => {
+  const runDeleteSelectedFile = async () => {
     if (!selectedSingleFile) {
       return;
     }
-    setIsLoadingDelete(true);
-    await storageService.removeObjects(bucketName, [selectedSingleFile.fullName]);
-    runControlAction(ControlAction.FileDeleted);
-    if (currentState.stateType === StateType.Search) {
-      handleSearch(searchQuery);
-      objectsExplorerService.clearSingleFileSelection();
-    } else {
-      await refresh();
-    }
 
-    setSelectedFiles([]);
-    setSelectedFolders([]);
-    setIsLoadingDelete(false);
-    setIsOpenSimpleDeleteModal(false);
-    setAllSelected(false);
+    const prefixes = [selectedSingleFile.fullName];
+
+    let success = true;
+    try {
+      setIsDeletingObjects(true);
+      await storageService.removeObjects(bucketName, prefixes);
+      runControlAction(ControlAction.FileDeleted);
+    } catch {
+      processError("Ошибка удаления объектов");
+      success = false;
+    } finally {
+      //
+    }
+    setIsDeletingObjects(false);
+    setIsOpenDeleteSingleFileDialog(false);
+
+    if (success) {
+      if (currentState.hasStateType(StateType.Search)) {
+        handleSearch(searchQuery);
+      } else {
+        await refresh();
+      }
+      clearObjectsSelection();
+    }
   };
 
   const handleCloseCreateFolderDialog = async (name: string) => {
@@ -403,6 +438,16 @@ export const BucketObjects: FC = () => {
     fileVersionService.handelShowFileVersion(false);
   }
 
+  const [lastErrorMessage, setLastErrorMessage] = useState<{ key: string, message: string, status: string } | null>(null);
+
+  const processError = (message: string) => {
+    setLastErrorMessage({ key: "0", message: message, status: "alert" })
+  }
+
+  const onClearError = () => {
+    setLastErrorMessage(null);
+  }
+
   return (
     <div className="bucket-page">
       <SplitPanel>
@@ -418,7 +463,7 @@ export const BucketObjects: FC = () => {
           <div className="bucket-control__buttons">
             <BucketObjectsActionsControl
               onCreateFolder={() => setIsOpenCreateFolderDialog(true)}
-              onDelete={() => setIsOpenDeleteModal(true)}
+              onDelete={() => setIsOpenDeleteObjectsDialog(true)}
               onRefresh={refresh}
               onSearch={handleSearch}
               searchQuery={searchQuery}
@@ -448,14 +493,14 @@ export const BucketObjects: FC = () => {
               handleFolderSelectionClick={handleFolderSelectionClick}
               selectAllFolders={selectAllFolders}
               allSelected={allSelected}
-              setAllSelected={setAllSelected}
+              setAllSelected={(value) => setAllSelected(value)}
               emptyFolderCaption={currentState.hasStateType(StateType.Search)
                 ? t("search.emptySearchResult") : t("headers.empty")
               }
             />
           </div>
           <div className="bucket-control__selected-file">
-            <SelectedFilePanel onFileDelete={() => setIsOpenSimpleDeleteModal(true)} />
+            <SelectedFilePanel onFileDelete={() => setIsOpenDeleteSingleFileDialog(true)} />
           </div>
         </div>
       </SplitPanel>
@@ -469,23 +514,26 @@ export const BucketObjects: FC = () => {
         onClose={handleCloseCreateFolderDialog}
         selectedFolder={selectedFolder ?? bucketTree}
       ></CreateFolderDialog>
-      <ConfirmDeleteObjectsDialog
-        isOpen={isOpenDeleteModal}
-        isLoading={isLoadingDelete}
+      {isOpenDeleteObjectsDialog && <ConfirmDeleteObjectsDialog
+        isOpen={isOpenDeleteObjectsDialog}
+        isRequestRunning={isDeletingObjects}
         files={selectedFiles.map((t) => t.name)}
         folders={selectedFolders.map((t) => t.name)}
-        onClose={() => setIsOpenDeleteModal(false)}
-        onDelete={deleteBucketObjectItems}
-      />
-      {selectedSingleFile?.fileInfo && (
+        onClose={() => !isDeletingObjects ? setIsOpenDeleteObjectsDialog(false) : null}
+        onDelete={() => runDeleteObjects()}
+      />}
+      {selectedSingleFile?.fileInfo && isOpenDeleteSingleFileDialog && (
         <ConfirmDeleteObjectsDialog
-          isOpen={isOpenDeleteSimpleModal}
-          isLoading={isLoadingDelete}
+          isOpen={isOpenDeleteSingleFileDialog}
+          isRequestRunning={isDeletingObjects}
           files={[selectedSingleFile.fileInfo.name]}
-          onClose={() => setIsOpenSimpleDeleteModal(false)}
-          onDelete={deleteSimpleFile}
+          onClose={() => !isDeletingObjects ? setIsOpenDeleteSingleFileDialog(false) : null}
+          onDelete={() => runDeleteSelectedFile()}
         />
       )}
+      <div style={{ display: "block", position: "absolute", right: "8px", top: "8px", zIndex: "100", minWidth: "400px" }}>
+        {lastErrorMessage && <SnackBar items={[lastErrorMessage]} progressView="spinText" onItemClose={() => { onClearError() }} />}
+      </div>
     </div>
   );
 };
