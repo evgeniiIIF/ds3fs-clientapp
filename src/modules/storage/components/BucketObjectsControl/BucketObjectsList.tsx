@@ -26,7 +26,7 @@ export interface IBucketObjectsListProps {
     isChecked: boolean
   ): void;
   selectAllFolders: (isChecked: boolean) => void;
-  setAllSelected: React.Dispatch<React.SetStateAction<boolean>>;
+  setAllSelected: (value: boolean) => void;
   allSelected: boolean;
   emptyFolderCaption: string;
   showFileLocation: boolean;

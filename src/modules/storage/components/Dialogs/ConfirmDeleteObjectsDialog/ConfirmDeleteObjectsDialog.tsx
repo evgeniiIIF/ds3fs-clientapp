@@ -10,7 +10,7 @@ import "./ConfirmDeleteObjectsDialog.scss";
 
 interface IConfirmDeleteObjectsDialogProps {
   isOpen: boolean;
-  isLoading: boolean;
+  isRequestRunning: boolean;
   folders?: string[];
   files?: string[];
   onClose: () => void;
@@ -19,7 +19,7 @@ interface IConfirmDeleteObjectsDialogProps {
 
 export const ConfirmDeleteObjectsDialog: FC<IConfirmDeleteObjectsDialogProps> = ({
   isOpen,
-  isLoading,
+  isRequestRunning,
   folders,
   files,
   onClose,
@@ -95,7 +95,7 @@ export const ConfirmDeleteObjectsDialog: FC<IConfirmDeleteObjectsDialogProps> = 
               label={t("buttons.yes")}
               customVariant="green"
               onClick={onDelete}
-              loading={isLoading}
+              loading={isRequestRunning}
             />
           </li>
           <li className="confirm-delete-card__button">
