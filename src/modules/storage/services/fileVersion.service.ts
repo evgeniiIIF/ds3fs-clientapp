@@ -13,7 +13,7 @@ class FileVersionService {
     try {
       this.handelShowFileVersion(true);
       this.isLoadingVersion.set(true);
-      const version = await storageService.getFileVersion(file.bucket, file.name);
+      const version = await storageService.getFileVersion(file.bucket, file.fullName);
       if (version) {
         this.currentFileVersion.set(version);
       }
@@ -35,6 +35,7 @@ class FileVersionService {
   }
   public toggleModalView() {
     this.isModalView.set(!this.isModalView.get());
+    this.showFileVersion.set(false);
   }
 }
 

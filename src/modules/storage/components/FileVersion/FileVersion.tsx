@@ -11,6 +11,7 @@ import { IconRevert } from "@consta/icons/IconRevert";
 import { useTranslation } from "react-i18next";
 import "./FileVersion.scss";
 import { ChangeFileVersion } from "@storage/components";
+import { FileViewModal } from "../../../../UIKit/UIModal/FileViewModal/FileViewModal";
 
 export const FileVersion: React.FC = () => {
   const [changeVersionDialog, setChangeVersionDialog] = useState<{index: number, id: string} | undefined>(undefined);
@@ -19,6 +20,14 @@ export const FileVersion: React.FC = () => {
   const selectedFileVersion = file?.fileInfo;
   const currentFileVersion = useObservable<BucketFileInfo[] | undefined>(fileVersionService.currentFileVersion);
   const isLoadingVersion = useObservable<boolean>(fileVersionService.isLoadingVersion);
+  const [showFileVersion, setShowFileVersion] = useState<string>("");
+
+  const handleShowFile = (version: string) => {
+    setShowFileVersion(version);
+  }
+  const handleCloseShowFile = () => {
+    setShowFileVersion("");
+  }
   const handleShowVersions = (state: boolean) => {
     fileVersionService.handelShowFileVersion(state)
   }
@@ -112,7 +121,7 @@ export const FileVersion: React.FC = () => {
                         <UIButton
                           label={t("fileVersion.view")}
                           iconLeft={IconEye}
-                          onClick={() => {}}
+                          onClick={() => handleShowFile(item.versionId)}
                           customVariant="green"
                           view="primary"
                         />
@@ -136,6 +145,7 @@ export const FileVersion: React.FC = () => {
                   ))}
                 </div>
               </div>
+              <FileViewModal onClose={handleCloseShowFile} file={selectedFileVersion} version={showFileVersion}/>
               <ChangeFileVersion onClose={handleCloseChangeDialog} file={selectedFileVersion} changeVersionId={changeVersionDialog}/>
             </>
             :
