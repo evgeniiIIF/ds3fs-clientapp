@@ -5,6 +5,7 @@ import { FC, useRef, useState } from "react";
 import { IconArrowDown } from "@consta/icons/IconArrowDown";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { useTooltipVisibility } from "@share/hooks/useTooltipVisibility";
+import { IconFolderOpen } from "@consta/icons/IconFolderOpen";
 
 export interface IBucketObjectsTreeNodeProps {
   folder: BucketTreeFolder;
@@ -65,7 +66,11 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
           <IconArrowDown view="primary" size="s" />
         </div>
         <div className="item-objects-tree__icon">
-          <IconFolderClosed size="s" view="ghost" />
+          {isExpand ?
+            <IconFolderOpen size="s" view="ghost" />
+            :
+            <IconFolderClosed size="s" view="ghost" />
+          }
         </div>
         <div className="item-objects-tree__name">
           <div className="item-objects-tree__name--source" ref={sourceRef}>
