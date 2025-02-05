@@ -1,10 +1,12 @@
 import { PreviewProvider } from "./PreviewProvider";
 import { ImagePreviewProvider } from "./ImagePreviewProvider";
+import { VideoPreviewProvider } from "./VideoPreviewProvider";
 
 export class PreviewProviderFactory {
   static getProvider(mimeType: string): PreviewProvider | null {
     const providers: PreviewProvider[] = [
       new ImagePreviewProvider(),
+      new VideoPreviewProvider()
       // тут можем добавить другие провайдеры
       // TODO сделать для Word && Excel
     ];

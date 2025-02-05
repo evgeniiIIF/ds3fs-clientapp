@@ -1,10 +1,8 @@
 import { BucketFileInfo } from "@storage/models";
 import { UnknownFileTypeViewer, PDFViewer, ImageViewer } from "@UIKit";
 import * as React from "react";
-
+import { VideoViewer } from "./VideoViewer/VideoViewer";
 import "./UIFileViewer.scss";
-import "@react-pdf-viewer/core/lib/styles/index.css";
-import "@react-pdf-viewer/default-layout/lib/styles/index.css";
 
 interface FileViewerProps {
   fileInfo: BucketFileInfo;
@@ -35,6 +33,8 @@ export const FileViewer: React.FC<FileViewerProps> = ({
     // case 'application/vnd.ms-excel':
     // case 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
     //   return <ExcelViewer file={file} />;
+    case "video/mp4":
+      return <VideoViewer fileInfo={fileInfo} />
     default:
       return <UnknownFileTypeViewer fileInfo={fileInfo} />;
   }

@@ -11,6 +11,7 @@ import { FileViewer, UILoader, UIText } from "@UIKit";
 import { Dispatch, FC, SetStateAction, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "./FileInfoPreview.scss";
+import { getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
 
 export interface FileInfoPreviewProps {
   fileInfo: BucketFileInfo;
@@ -67,13 +68,23 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
           openEditTagsDialog={openEditTagsDialog}
         ></FileActionsControl>
       </div>
-      <ul className="file-info-preview__info">
+      <ul className="file-info-preview__info" style={{ display: "flex", flexDirection: "row" }}>
         <li className="file-info-preview__item">
           <div className="file-info-preview__item-name">
             <UIText {...smallTextProps}>{t("headers.format")}</UIText>
           </div>
           <div className="file-info-preview__item-value" title={mimeType}>
             <UIText {...secondaryTextProps}>{mimeType}</UIText>
+          </div>
+        </li>
+        <li className="file-info-control__item">
+          <div className="file-info-control__item-name">
+            <UIText {...smallTextProps}>{t("headers.size")}</UIText>
+          </div>
+          <div className="file-info-control__item-value">
+            <UIText {...secondaryTextProps}>
+              {getFileSizeDisplayFormat(fileInfo.size)}
+            </UIText>
           </div>
         </li>
       </ul>
