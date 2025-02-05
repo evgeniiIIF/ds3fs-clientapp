@@ -138,3 +138,18 @@
   cursor: pointer;
   user-select: none;
 }
+.item-file{
+  &__prefix{
+    .icons--Icon{
+      color: var(--color-typo-ghost);
+    }
+    .item-file__cell-item{
+      color: var(--color-typo-primary);
+    }
+  }
+  &__date{
+    .Text{
+      font-family: sans-serif;
+    }
+  }
+}

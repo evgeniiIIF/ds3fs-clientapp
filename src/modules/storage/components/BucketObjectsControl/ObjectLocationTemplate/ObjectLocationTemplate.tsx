@@ -13,7 +13,7 @@ export const ObjectLocationTemplate: FC<IObjectLocationTemplateProps> = ({ onCli
   }
 
   return (
-    <div onClick={handleLocationClick} style={{ overflow: "hidden", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "flex-start" }}>
+    <div className="item-file__prefix" onClick={handleLocationClick} style={{ overflow: "hidden", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "flex-start" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><IconFolderOpen size="s" view="link" style={{ marginRight: "8px" }}>
         </IconFolderOpen>
         </div>
