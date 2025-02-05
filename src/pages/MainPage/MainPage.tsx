@@ -1,9 +1,9 @@
 import { bucketsService } from "@storage/services";
 import { FC, useState, useEffect } from "react";
-import "./MainPage.scss";
 import { Link } from "react-router-dom";
 import { IconDataNull } from "@consta/icons/IconDataNull";
 import { Text } from "@consta/uikit/Text";
+import "./MainPage.scss";
 
 export type IMainPageProps = object;
 
@@ -21,13 +21,10 @@ export const MainPage: FC<IMainPageProps> = () => {
 
   return (
     <>
-      <div>
-        Навигация по бакетам (переход на страницу с конкретным бакетом по идентификатору): {buckets.length}
-      </div>
       <div className="bucket-list">
-        {buckets.map((t) => {
+        {buckets.map((t, i) => {
           return (
-            <Link className="bucket-list__item" to={`b/${t}`}>
+            <Link className="bucket-list__item" to={`b/${t}`} key={i}>
               <div className="bucket-list__item__icon">
                 <IconDataNull />
               </div>

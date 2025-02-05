@@ -1,14 +1,14 @@
+import { FC, useEffect, useState } from "react";
 import { BucketObjectsTreeNode } from "@storage/components";
 import { BucketTree, BucketTreeFolder } from "@storage/models";
 import { IconDataNull } from "@consta/icons/IconDataNull";
-import { IconBento } from "@consta/icons/IconBento";
-import { FC, useEffect, useState } from "react";
+// import { IconBento } from "@consta/icons/IconBento";
+import { Link } from "react-router-dom";
 import { Text } from "@consta/uikit/Text";
 import { Loader } from "@consta/uikit/Loader";
 import logoWhiteSrc from "../../../../assets/images/logo-white-text.png";
 import logoSrc from "../../../../assets/images/logo.png";
 import "./BucketObjectsTreeControl.scss";
-import { Link } from "react-router-dom";
 
 export interface IBucketObjectsTreeControlProps {
   treeCaption: string;
@@ -63,8 +63,8 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
             <Text view="primary" size="s" weight="regular">{treeCaption}</Text>
           </div>
           <div className="bucket-objects-tree__top-control">
-            <Text view="primary" size="s" weight="regular">Все</Text>
-            <IconBento size="m" view="ghost" />
+            {/* <Text view="primary" size="s" weight="regular">Все</Text>
+            <IconBento size="m" view="ghost" /> */}
           </div>
         </div>
       </div>

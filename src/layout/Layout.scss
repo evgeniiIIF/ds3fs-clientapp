@@ -1,13 +1,26 @@
 .header {
-  height: 64px;
-  padding: 8px;
+  height: 48px;
+  padding: 8px 0;
   display: flex;
   justify-content: space-between;
   width: 100%;
   align-items: center;
-  background-color: lavender;
+  background: var(--color-bg-secondary);
 }
 
 .spacer {
   flex: 1;
+}
+
+.layout-exit-icon {
+  color: var(--color-typo-primary);
+  margin: 5px;
+}
+
+.layout-exit {
+  word-wrap: break-word;
+  box-sizing: border-box;
+  gap: var(--space-xs);
+  justify-content: space-between;
+  color: var(--color-typo-primary);
 }
