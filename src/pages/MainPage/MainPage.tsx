@@ -1,7 +1,9 @@
-import { BucketsNavigationControl } from "@storage/components";
 import { bucketsService } from "@storage/services";
 import { FC, useState, useEffect } from "react";
 import "./MainPage.scss";
+import { Link } from "react-router-dom";
+import { IconDataNull } from "@consta/icons/IconDataNull";
+import { Text } from "@consta/uikit/Text";
 
 export type IMainPageProps = object;
 
@@ -19,24 +21,23 @@ export const MainPage: FC<IMainPageProps> = () => {
 
   return (
     <>
-      Бакеты:
-      {buckets.map((t, i) => {
-        return (
-          <div
-            key={i}
-            style={{ fontWeight: "bold", fontSize: "20px", cursor: "pointer" }}
-          >
-            {t}
-          </div>
-        );
-      })}
       <div>
-        <hr></hr>
-        <div>
-          Навигация по бакетам (переход на страницу с конкретным бакетом по
-          идентификатору):
-        </div>
-        <BucketsNavigationControl buckets={buckets}></BucketsNavigationControl>
+        Навигация по бакетам (переход на страницу с конкретным бакетом по идентификатору): {buckets.length}
+      </div>
+      <div className="bucket-list">
+        {buckets.map((t) => {
+          return (
+            <Link className="bucket-list__item" to={`b/${t}`}>
+              <div className="bucket-list__item__icon">
+                <IconDataNull />
+              </div>
+              <div className="bucket-list__item__name">
+                <Text view="primary" size="m" weight="regular">{t}</Text>
+              </div>
+              <div className="bucket-list__item__info"></div>
+            </Link>
+          )
+        })}
       </div>
     </>
   );

@@ -8,6 +8,7 @@ import { Loader } from "@consta/uikit/Loader";
 import logoWhiteSrc from "../../../../assets/images/logo-white-text.png";
 import logoSrc from "../../../../assets/images/logo.png";
 import "./BucketObjectsTreeControl.scss";
+import { Link } from "react-router-dom";
 
 export interface IBucketObjectsTreeControlProps {
   treeCaption: string;
@@ -44,7 +45,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   return (
     <div className="bucket-objects-tree">
       <div className="bucket-objects-tree__top">
-        <div className="bucket-objects-tree__top-logo">
+        <Link to="/" className="bucket-objects-tree__top-logo">
           <img
             className="bucket-objects-tree__top-logo-img bucket-objects-tree__top-logo-img--default"
             src={logoSrc}
@@ -55,7 +56,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
             src={logoWhiteSrc}
             alt="logo"
           />
-        </div>
+        </Link>
         <div className="bucket-objects-tree__top-controls" onClick={() => rootClick()}>
           <div className="bucket-objects-tree__top-control">
             <IconDataNull size="s" view="ghost" />
