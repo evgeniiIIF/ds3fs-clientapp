@@ -40,6 +40,7 @@ export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({
   const [fileInfo, setFileInfo] = useState<BucketFileInfo | null>(null);
 
   useEffect(() => {
+    setFileInfo(null);
     if (file?.fileInfo) {
       setFileInfo(file.fileInfo);
     }
