@@ -11,6 +11,7 @@ import {
   createBucketTreeFile,
   createBucketTreeFolder,
   findTreeFolder,
+  getFolderNameFromPrefix,
   IBucketObjectsSource,
   mergeFolders,
 } from "@storage/models";
@@ -132,6 +133,28 @@ export const BucketObjects: FC = () => {
     setPrefix(newPrefix);
   }, [selectedFolder]);
 
+  useEffect(() => {
+    const queryPrefix =
+      new URLSearchParams(location.search).get("prefix") || "";
+
+    if (queryPrefix !== prefix) {
+      setPrefix(queryPrefix);
+      if (queryPrefix) {
+        const folderName = getFolderNameFromPrefix(queryPrefix);
+        const folder = {
+          files: [],
+          folders: [],
+          prefix: queryPrefix,
+          name: folderName,
+        };
+
+        setSelectedFolder(folder);
+      } else {
+        setSelectedFolder(null);
+      }
+    }
+  }, [location.search]);
+
   const toggleSearchOpen = () => {
     setSearchQuery("");
     clearSearchResult();
@@ -226,7 +249,6 @@ export const BucketObjects: FC = () => {
         folders: folders,
       };
       setRootBucketTree(customTree);
-      setSelectedFolder(null);
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error("Error initializing custom tree", err);

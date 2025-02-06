@@ -20,7 +20,9 @@ export interface BucketTreeFile {
   lastModifiedDate: Date;
 }
 
-export function createBucketTreeFolder(item: BucketFolderModel): BucketTreeFolder {
+export function createBucketTreeFolder(
+  item: BucketFolderModel
+): BucketTreeFolder {
   return {
     name: item.name,
     prefix: item.prefix,
@@ -35,7 +37,10 @@ export function createBucketTreeFile(item: BucketFileModel): BucketTreeFile {
   };
 }
 
-export function mergeFolders(currentFolders: BucketTreeFolder[], newFolders: BucketTreeFolder[]) {
+export function mergeFolders(
+  currentFolders: BucketTreeFolder[],
+  newFolders: BucketTreeFolder[]
+) {
   const result = (newFolders ?? []).map((t) => {
     const exist = (currentFolders ?? []).find((f) => f.prefix === t.prefix);
     return exist ? exist : t;
@@ -43,7 +48,10 @@ export function mergeFolders(currentFolders: BucketTreeFolder[], newFolders: Buc
   return result;
 }
 
-export function findParentFolder(tree: BucketTreeFolder, folderPrefix: string): BucketTreeFolder | null {
+export function findParentFolder(
+  tree: BucketTreeFolder,
+  folderPrefix: string
+): BucketTreeFolder | null {
   if (!folderPrefix) {
     return null;
   }
@@ -64,19 +72,35 @@ export function findParentFolder(tree: BucketTreeFolder, folderPrefix: string): 
   return null;
 }
 
-export function findTreeFolder(tree: BucketTreeFolder, folderPrefix: string): BucketTreeFolder | null {
+export function findTreeFolder(
+  tree: BucketTreeFolder,
+  folderPrefix: string
+): BucketTreeFolder | null {
   if (!folderPrefix) {
     return null;
   }
 
   const folders = tree.folders ?? [];
   const exist = folders.find((t) => t.prefix === folderPrefix);
-  if (exist) { return exist; }
+  if (exist) {
+    return exist;
+  }
 
   for (let i = 0; i < folders.length; i++) {
     const folder = findTreeFolder(folders[i], folderPrefix);
-    if (folder) { return folder; }
+    if (folder) {
+      return folder;
+    }
   }
 
   return null;
+}
+
+export function getFolderNameFromPrefix(prefix: string) {
+  const parts = prefix.split("/");
+  if (parts[parts.length - 1] === "") {
+    return parts[parts.length - 2];
+  } else {
+    return parts[parts.length - 1];
+  }
 }
