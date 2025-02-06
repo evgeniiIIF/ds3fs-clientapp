@@ -21,7 +21,6 @@ export const Layout: FC<LayoutProps> = () => {
       <header className="header">
         <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
           <img src={logoSrc} alt="logo" />
-          <img src={logoWhiteSrc} alt="logo" />
         </div>
 
         <div className="spacer"></div>
