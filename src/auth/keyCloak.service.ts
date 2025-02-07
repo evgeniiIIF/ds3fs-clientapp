@@ -1,7 +1,11 @@
+/* eslint-disable no-console */
 import { settingsService } from "@share/services";
 import Keycloak from "keycloak-js";
+import Cookies from "universal-cookie";
+import { DialogsService } from "../common/dialogs/dialogs.service";
 
 const useOldPath = false;
+const cookiesTokenKey = "x-ds3fs-token";
 
 class KeyCloakService {
   private _keycloak: Keycloak | null = null;
@@ -28,7 +32,26 @@ class KeyCloakService {
       realm: keycloakSettings.realm,
     });
 
+    this._keycloak.onAuthLogout = async () => {
+      this.logout();
+    }
+
+    this._keycloak.onTokenExpired = async () => {
+      this.updateToken();
+    }
+
     return this._keycloak;
+  }
+
+  private saveTokenToCookie() {
+    const token = this._keycloak?.token;
+    const cookies = new Cookies();
+    cookies.set(cookiesTokenKey, token);
+  }
+
+  private clearTokenFromCookie() {
+    const cookies = new Cookies();
+    cookies.set(cookiesTokenKey, undefined);
   }
 
   public get token(): string | undefined {
@@ -36,6 +59,7 @@ class KeyCloakService {
   }
 
   public async logout(): Promise<boolean> {
+    this.clearTokenFromCookie();
     return await this.keycloak
       .logout({
         logoutMethod: "POST",
@@ -45,7 +69,6 @@ class KeyCloakService {
         return true;
       })
       .catch((e) => {
-        // eslint-disable-next-line no-console
         console.error(`keycloak logout exception: ${e}`);
         window.location.reload();
         return false;
@@ -61,10 +84,19 @@ class KeyCloakService {
         checkLoginIframe: false,
       })
       .catch((e) => {
-        // eslint-disable-next-line no-console
         console.error(e);
-        // return false;
       });
+  }
+
+  public async processAccessDeniedRequest(code: 401 | 403): Promise<void> {
+    if (code === 401 || code === 403) {
+      const result = await DialogsService.showSessionExpiredDialog();
+      if (result === "login") {
+        this.keycloak.login();
+      } else if (result === "logout") {
+        this.logout();
+      }
+    }
   }
 
   public async login(): Promise<boolean> {
@@ -72,52 +104,32 @@ class KeyCloakService {
 
     if (!this.authenticated()) {
       await this.keycloak.login().catch((e) => {
-        // eslint-disable-next-line no-console
         console.error(`keycloak init exception: ${e}`);
         return false;
       });
-      return true;
-      // return await this.keycloak.init({
-      //   onLoad: 'check-sso', // 'check-sso'
-      //   checkLoginIframe: false
-      // })
-      // .catch((e) => {
-      //   console.log(`keycloak init exception: ${e}`);
-      //   return false;
-      // });
     }
 
-    if (this.authenticated()) {
-      this.checkTokenUpdate();
-    }
-
+    this.saveTokenToCookie();
+    
     return this.authenticated();
-  }
-
-  private updateTokenInterval?: NodeJS.Timeout;
-
-  private checkTokenUpdate() {
-    if (this.updateTokenInterval) {
-      clearInterval(this.updateTokenInterval);
-    }
-
-    this.updateTokenInterval = setInterval(
-      () => {
-        try {
-          this.keycloak.updateToken();
-        } catch (e) {
-          // eslint-disable-next-line no-console
-          console.error(e);
-        }
-      },
-      1000 * 60 * 1
-    );
   }
 
   public async checkAuth() {
     if (this.keycloak.isTokenExpired()) {
-      await this.keycloak.login();
+      await this.refreshSession();
     }
+  }
+
+  private updateToken() {
+    return this.keycloak.updateToken().then(() => {
+      this.saveTokenToCookie();
+    });
+  }
+
+  private async refreshSession() {
+    await this.updateToken().catch(async () => {
+      await this.keycloak.login();
+    });
   }
 }
 

@@ -1,7 +1,10 @@
 import { ProxyBase } from "@core/api";
+import { keyCloakService } from "auth/keyCloak.service";
 
 export class BucketsService extends ProxyBase {
   async getBuckets(): Promise<string[]> {
+    await keyCloakService.checkAuth();
+    
     const options: RequestInit = this.createRequestOptions();
     const response = await fetch(this.createUrl("buckets"), options)
       .then((response) => {
