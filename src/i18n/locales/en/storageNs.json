@@ -72,7 +72,9 @@
     "tagsFor": "Tags for:",
     "tagDublicate": "An tag with this value already exists",
     "symbolsValidationError": "You have entered a forbidden symbol",
-    "folderDuplicate": "A folder with that name already exists"
+    "folderDuplicate": "A folder with that name already exists",
+    "noAccess": "No access",
+    "sessionExpiredText": "The session has most likely been completed. You can log out or try to resume the session"
   },
   "plurals": {
     "singleFolder": "folder",

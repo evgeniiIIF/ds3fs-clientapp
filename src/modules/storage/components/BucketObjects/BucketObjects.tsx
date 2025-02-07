@@ -121,6 +121,7 @@ export const BucketObjects: FC = () => {
     fileVersionService.showFileVersion
   );
   const [prefix, setPrefix] = useState<string>(selectedFolder?.prefix ?? "");
+  const [accessingFolder, setAccessingFolder] = useState<boolean>(false)
 
   useEffect(() => {
     const newPrefix =
@@ -232,16 +233,10 @@ export const BucketObjects: FC = () => {
   const initializeRootTree = useCallback(async (bucketId: string) => {
     try {
       setIsRequestRunning(true);
-      const objects = await bucketObjectsLoaderService.listObjects2(
-        bucketId,
-        ""
-      );
-      const folders = objects.folders.map((t) =>
-        createBucketTreeFolder(t as BucketFolderModel)
-      );
-      const files = objects.files.map((t) =>
-        createBucketTreeFile(t as BucketFileModel)
-      );
+      const objects = await bucketObjectsLoaderService.listObjects2(bucketId, "");
+      const folders = objects.folders.map(t => createBucketTreeFolder(t as BucketFolderModel));
+      const files = objects.files.map((t) => createBucketTreeFile(t as BucketFileModel));
+
       const customTree: BucketTree = {
         name: bucketId,
         prefix: prefix,
@@ -250,6 +245,7 @@ export const BucketObjects: FC = () => {
       };
       setRootBucketTree(customTree);
     } catch (err) {
+      setAccessingFolder(true)
       // eslint-disable-next-line no-console
       console.error("Error initializing custom tree", err);
     } finally {

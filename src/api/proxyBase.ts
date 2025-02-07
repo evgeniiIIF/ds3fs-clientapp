@@ -3,7 +3,7 @@ import { Buffer } from "buffer";
 
 export const BASE_URL = "/api";
 export abstract class ProxyBase {
-  protected createRequestOptions(method = "GET") {
+  protected createRequestOptions(method = "GET"): RequestInit {
     let headers: HeadersInit | undefined;
 
     if (process.env.REACT_APP_AUTH === "keys") {
