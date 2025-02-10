@@ -18,7 +18,9 @@
     "tags": "Tags",
     "back": "Back",
     "cancel": "Cancel",
-    "toChange": "To change"
+    "toChange": "To change",
+    "replace": "Replace",
+    "notUpload": "Not upload"
   },
   "iconButtons": {
     "clearAll": "Clear all completed",
@@ -74,7 +76,8 @@
     "symbolsValidationError": "You have entered a forbidden symbol",
     "folderDuplicate": "A folder with that name already exists",
     "noAccess": "No access",
-    "sessionExpiredText": "The session has most likely been completed. You can log out or try to resume the session"
+    "sessionExpiredText": "The session has most likely been completed. You can log out or try to resume the session",
+    "fileDuplicateError": "It's already in this folder. Replace it with an uploaded file?"
   },
   "plurals": {
     "singleFolder": "folder",
