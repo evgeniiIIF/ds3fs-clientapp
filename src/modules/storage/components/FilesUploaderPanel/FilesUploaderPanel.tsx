@@ -1,12 +1,11 @@
 import { UploadFile, UploadFileState } from "@storage/models";
 import { uploadFileService } from "@storage/services";
 import { useObservable } from "@share/hooks";
-import { UIIconButton, UISidebar } from "@UIKit";
+import { UIButton, UIIconButton, UISidebar } from "@UIKit";
 import { Text } from "@consta/uikit/Text";
 import { FC, useEffect, useState } from "react";
 import { IconTrash } from "@consta/icons/IconTrash";
 import { IconClose } from "@consta/icons/IconClose";
-import { Button } from "@consta/uikit/Button";
 import { useTranslation } from "react-i18next";
 import { UploadFileInfo } from "./UploadFileInfo/UploadFileInfo";
 import "./FilesUploaderPanel.scss";
@@ -67,7 +66,7 @@ export const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({
       onClose={handleCloseClick}
     >
       <div className="file-uploader-panel">
-        <div className="file-uploader-panel__top">
+        <div className={`file-uploader-panel__top ${confirmFile ? "duplicate-error" : ""}`}>
           <div className="file-uploader-panel__title">
             <Text view="secondary" size="l">
               {t("headers.loadingFiles")}
@@ -81,11 +80,22 @@ export const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({
             />
           </div>
         </div>
-        {confirmFile && <div>
-          <span style={{ fontSize: "10px" }}>Файл уже есть {confirmFile.name}. Загрузить?</span>
-          <div>
-            <Button view="clear" onClick={() => confirmFileUpload(confirmFile)} label="Загрузить"></Button>
-            <Button view="clear" onClick={() => cancelFileUpload(confirmFile)} label="Не загружать"></Button>
+        {confirmFile && <div className="file-uploader-panel__duplicate">
+          <span className="file-uploader-panel__duplicate__file">{confirmFile.name}</span>
+          <span className="file-uploader-panel__duplicate__text">{t("texts.fileDuplicateError")}</span>
+          <div className="file-uploader-panel__duplicate__container">
+            <UIButton
+              view="clear"
+              size="xs"
+              onClick={() => confirmFileUpload(confirmFile)}
+              label={t("buttons.replace")}
+            />
+            <UIButton
+              view="clear"
+              size="xs"
+              onClick={() => cancelFileUpload(confirmFile)}
+              label={t("buttons.notUpload")} 
+            />
           </div>
         </div>}
         <ul className="file-uploader-panel__list">
