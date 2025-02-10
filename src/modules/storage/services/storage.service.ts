@@ -6,13 +6,6 @@ import { CheckFileExistsResult } from "@storage/models/response/checkFileExistsR
 
 export class StorageService extends ProxyBase {
 
-  private async processResponse(response: Response) {
-    if (response.status === 403 || response.status === 401) {
-      keyCloakService.processAccessDeniedRequest(response.status);
-    }
-    return response;
-  }
-
   async listObjects(bucketId: string, prefix: string): Promise<BucketContainer> {
     await keyCloakService.checkAuth();
 

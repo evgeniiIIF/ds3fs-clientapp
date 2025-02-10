@@ -14,7 +14,8 @@ export class MediaProxyService extends ProxyBase {
     await keyCloakService.checkAuth();
     
     const options: RequestInit = this.createRequestOptions("GET");
-    const response = await fetch(this.createVideoLinkUrl(bucketId, fileFullName, versionId), options);
+    const response = await fetch(this.createVideoLinkUrl(bucketId, fileFullName, versionId), options)
+      .then(async res => this.processResponse(res));
     return await response.text();
   }
 }
