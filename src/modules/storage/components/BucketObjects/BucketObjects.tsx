@@ -11,7 +11,7 @@ import {
   createBucketTreeFile,
   createBucketTreeFolder,
   findTreeFolder,
-  getFolderNameFromPrefix,
+  // getFolderNameFromPrefix,
   IBucketObjectsSource,
   mergeFolders,
 } from "@storage/models";
@@ -124,37 +124,34 @@ export const BucketObjects: FC = () => {
   const [accessingFolder, setAccessingFolder] = useState<boolean>(false)
 
   useEffect(() => {
-    const newPrefix =
-      selectedFolder?.prefix ??
-      new URLSearchParams(location.search).get("prefix") ??
-      "";
+    const newPrefix = selectedFolder?.prefix ?? new URLSearchParams(location.search).get("prefix") ?? "";
     if (newPrefix === prefix) {
       return;
     }
     setPrefix(newPrefix);
   }, [selectedFolder]);
 
-  useEffect(() => {
-    const queryPrefix =
-      new URLSearchParams(location.search).get("prefix") || "";
+  // useEffect(() => {
+  //   const queryPrefix =
+  //     new URLSearchParams(location.search).get("prefix") || "";
 
-    if (queryPrefix !== prefix) {
-      setPrefix(queryPrefix);
-      if (queryPrefix) {
-        const folderName = getFolderNameFromPrefix(queryPrefix);
-        const folder = {
-          files: [],
-          folders: [],
-          prefix: queryPrefix,
-          name: folderName,
-        };
+  //   if (queryPrefix !== prefix) {
+  //     setPrefix(queryPrefix);
+  //     if (queryPrefix) {
+  //       const folderName = getFolderNameFromPrefix(queryPrefix);
+  //       const folder = {
+  //         files: [],
+  //         folders: [],
+  //         prefix: queryPrefix,
+  //         name: folderName,
+  //       };
 
-        setSelectedFolder(folder);
-      } else {
-        setSelectedFolder(null);
-      }
-    }
-  }, [location.search]);
+  //       setSelectedFolder(folder);
+  //     } else {
+  //       setSelectedFolder(null);
+  //     }
+  //   }
+  // }, [location.search]);
 
   const toggleSearchOpen = () => {
     setSearchQuery("");
