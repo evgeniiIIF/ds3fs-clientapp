@@ -1,4 +1,5 @@
 import { ProxyBase } from "@core/api";
+import { keyCloakService } from "@core/auth";
 
 export class MediaProxyService extends ProxyBase {
   createVideoUrl(bucketId: string, fileFullName: string, versionId?: string) {
@@ -10,10 +11,12 @@ export class MediaProxyService extends ProxyBase {
   }
 
   async getVideoLinkUrl(bucketId: string, fileFullName: string, versionId?: string): Promise<string> {
+    await keyCloakService.checkAuth();
+    
     const options: RequestInit = this.createRequestOptions("GET");
     const response = await fetch(this.createVideoLinkUrl(bucketId, fileFullName, versionId), options);
     return await response.text();
-  }  
+  }
 }
 
 export const mediaProxyService: MediaProxyService = new MediaProxyService();
