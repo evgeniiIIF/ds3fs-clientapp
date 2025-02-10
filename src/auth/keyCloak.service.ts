@@ -40,6 +40,10 @@ class KeyCloakService {
       this.updateToken();
     }
 
+    this._keycloak.onReady = async () => {
+      this.saveTokenToCookie();
+    }
+
     return this._keycloak;
   }
 
@@ -47,11 +51,17 @@ class KeyCloakService {
     const token = this._keycloak?.token;
     const cookies = new Cookies();
     cookies.set(cookiesTokenKey, token);
+    cookies.update();
   }
 
-  private clearTokenFromCookie() {
+  public actualizeCookie() {
+    this.saveTokenToCookie();
+  }
+
+  public clearTokenFromCookie() {
     const cookies = new Cookies();
     cookies.set(cookiesTokenKey, undefined);
+    cookies.update();
   }
 
   public get token(): string | undefined {
@@ -109,8 +119,6 @@ class KeyCloakService {
       });
     }
 
-    this.saveTokenToCookie();
-    
     return this.authenticated();
   }
 

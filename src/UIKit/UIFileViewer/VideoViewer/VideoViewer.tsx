@@ -1,7 +1,7 @@
-import { keyCloakService } from "@core/auth";
 import { BucketFileInfo } from "@storage/models/bucketObject.model";
 import { mediaProxyService } from "@storage/services/mediaProxy.service";
-import { FC, useEffect, useRef } from "react";
+import { FC, useEffect, useRef, useState } from "react";
+import { keyCloakService } from "../../../auth/keyCloak.service";
 
 interface VideoViewerProps {
   fileInfo: BucketFileInfo;
@@ -11,7 +11,22 @@ export const VideoViewer: FC<VideoViewerProps> = ({
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const startRef = useRef<HTMLDivElement>(null);
-  const videoUrl = mediaProxyService.createVideoUrl(fileInfo.bucket, fileInfo.fullName, fileInfo.versionId);
+  // const videoUrl = mediaProxyService.createVideoUrl(fileInfo.bucket, fileInfo.fullName, fileInfo.versionId);
+
+  const [minioVideoUrl, setMinioVideoUrl] = useState<string>("");
+
+  useEffect(() => {
+    keyCloakService.actualizeCookie();
+
+    (async () => {
+      const link = await mediaProxyService.getVideoLinkUrl(fileInfo.bucket, fileInfo.fullName, fileInfo.versionId)
+      setMinioVideoUrl(link);
+    })();    
+
+    return () => {
+      keyCloakService.clearTokenFromCookie();
+    }
+  }, []);
 
   useEffect(() => {
     if (videoRef?.current) {
@@ -28,47 +43,54 @@ export const VideoViewer: FC<VideoViewerProps> = ({
         }
       }
     }
-  }, [videoRef])
-
-  const getHeader = (): { header: string; value: string } => {
-    return {
-      header: "Authorization",
-      value: `Bearer ${keyCloakService.token}`,
-    };
-  }
+  }, [videoRef]);
 
   const click = () => {
-    const xhr = new XMLHttpRequest();
-    xhr.responseType = "blob";
-    xhr.open("GET", videoUrl, true);
-    const authHeader = getHeader();
-    xhr.setRequestHeader(authHeader.header, authHeader.value);
-    xhr.send();
-
-    if (videoRef?.current) {
-      videoRef.current.src = xhr.responseURL;
-    }
-
-    xhr.onload = () => {
-      if (xhr.status == 200) {
-        if (videoRef?.current) {
-          const url = URL.createObjectURL(xhr.response);
-          videoRef.current.src = url;
-
-          videoRef.current.load();
-          videoRef.current.play().then(() => {
-            //        
-          }).catch(() => {
-            //
-          });          
-        }
-      }
-    };
-
     if (startRef?.current) {
       startRef.current.style.display = "none";
     }
-  }
+
+    if (videoRef.current) {
+      videoRef.current.load();
+      videoRef.current.play().then(() => {
+        //        
+      }).catch(() => {
+        //
+      });
+    }
+  };
+
+  // const getHeader = (): { header: string; value: string } => {
+  //   return {
+  //     header: "Authorization",
+  //     value: `Bearer ${keyCloakService.token}`,
+  //   };
+  // }
+
+  // const loadWithXhr = () => {
+  //   const xhr = new XMLHttpRequest();
+  //   xhr.responseType = "blob";
+  //   xhr.open("GET", videoUrl, true);
+  //   const authHeader = getHeader();
+  //   xhr.setRequestHeader(authHeader.header, authHeader.value);
+  //   xhr.send();
+
+  //   xhr.onload = () => {
+  //     if (xhr.status == 200) {
+  //       if (videoRef?.current) {
+  //         const url = URL.createObjectURL(xhr.response);
+  //         videoRef.current.src = url;
+
+  //         videoRef.current.load();
+  //         videoRef.current.play().then(() => {
+  //           //        
+  //         }).catch(() => {
+  //           //
+  //         });
+  //       }
+  //     }
+  //   };
+  // }
 
   return (
     <>
@@ -77,8 +99,7 @@ export const VideoViewer: FC<VideoViewerProps> = ({
         display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center"
       }}>
         <video playsInline preload="none" id="video-element" style={{ width: "100%" }} ref={videoRef} controls>
-          {/* <source src={videoUrl} type="video/mp4"></source> */}
-          <source type="video/mp4"></source>
+          <source src={minioVideoUrl} type="video/mp4"></source>
         </video>
         <div style={{
           position: "absolute",
@@ -90,7 +111,7 @@ export const VideoViewer: FC<VideoViewerProps> = ({
           alignItems: "center",
           justifyContent: "center",
           zIndex: "100",
-          background: "rgba(0, 0, 0, 0.5)",          
+          background: "rgba(0, 0, 0, 0.5)",
         }} ref={startRef}>
           <button onClick={() => click()} style={{ padding: "10px", borderRadius: "20px" }}>Запустить</button>
         </div>

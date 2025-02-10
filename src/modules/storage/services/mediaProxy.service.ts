@@ -4,6 +4,16 @@ export class MediaProxyService extends ProxyBase {
   createVideoUrl(bucketId: string, fileFullName: string, versionId?: string) {
     return this.createUrl(`media/video/${bucketId}?prefix=${fileFullName}${versionId ? "&versionId=" + versionId : ""}`);
   }
+
+  createVideoLinkUrl(bucketId: string, fileFullName: string, versionId?: string) {
+    return this.createUrl(`media/videoLink/${bucketId}?prefix=${fileFullName}${versionId ? "&versionId=" + versionId : ""}`);
+  }
+
+  async getVideoLinkUrl(bucketId: string, fileFullName: string, versionId?: string): Promise<string> {
+    const options: RequestInit = this.createRequestOptions("GET");
+    const response = await fetch(this.createVideoLinkUrl(bucketId, fileFullName, versionId), options);
+    return await response.text();
+  }  
 }
 
 export const mediaProxyService: MediaProxyService = new MediaProxyService();

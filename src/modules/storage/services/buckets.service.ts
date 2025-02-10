@@ -1,5 +1,5 @@
 import { ProxyBase } from "@core/api";
-import { keyCloakService } from "auth/keyCloak.service";
+import { keyCloakService } from "@core/auth";
 
 export class BucketsService extends ProxyBase {
   async getBuckets(): Promise<string[]> {
