@@ -46,10 +46,12 @@ import { createFolderByPrefix } from "@storage/models/bucketFolderViewModel";
 import { FileVersionsModal } from "@storage/components/FileVersion/FileVersionModal/FileVersionModal";
 import { ControlAction, StateType } from "@storage/states/model";
 import { useBucketName } from "@storage/hooks/useBucket";
+import { SearchObjectModel, searchService } from "@storage/services/search.service";
 import { useTranslation } from "react-i18next";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
 import "./BucketObjects.scss";
+import { FilterChips } from "../BucketObjectsActionsControl/components/FilterChips/FilterChips";
 
 interface ISearchResults {
   files: BucketTreeFile[];
@@ -69,6 +71,9 @@ export const BucketObjects: FC = () => {
   );
   const uploadDataEvent = useObservable<UploadEvent>(
     uploadFileService.uploadDataEvent
+  );
+  const searchObject = useObservable<SearchObjectModel>(
+    searchService.searchObject
   );
 
   const initTree = (): BucketTree => {
@@ -250,15 +255,16 @@ export const BucketObjects: FC = () => {
     }
   }, []);
 
-  const handleSearch = async (searchString: string) => {
+  const handleSearch = async (searchObject: SearchObjectModel) => {
     try {
       runControlAction(ControlAction.RunSearch);
       setIsRequestRunning(true);
       clearSearchResult();
-      setSearchQuery(searchString);
+      setSearchQuery(searchObject.searchString ?? "");
+      searchService.setSearchObject(searchObject);
       const searchResults = await storageService.searchObjects(
         bucketName,
-        searchString
+        searchObject
       );
       const files: BucketTreeFile[] =
         searchResults.files.map(createBucketTreeFile);
@@ -266,7 +272,7 @@ export const BucketObjects: FC = () => {
         createBucketTreeFolder
       );
       setSearchResults({ files, folders });
-      setSearchParams({ search: searchString });
+      setSearchParams({ search: searchObject.searchString });
     } catch (error) {
       // eslint-disable-next-line no-console
       console.error("Search failed:", error);
@@ -304,7 +310,7 @@ export const BucketObjects: FC = () => {
     setSearchQuery(query);
 
     if (query) {
-      handleSearch(query);
+      handleSearch(searchObject.update({ searchString: query }));
     } else {
       clearSearchResult();
     }
@@ -505,7 +511,8 @@ export const BucketObjects: FC = () => {
 
     if (success) {
       if (currentState.hasStateType(StateType.Search)) {
-        handleSearch(searchQuery);
+        const searchObject: SearchObjectModel = new SearchObjectModel({ searchString: searchQuery });
+        handleSearch(searchObject);
       } else {
         await refresh();
       }
@@ -624,7 +631,6 @@ export const BucketObjects: FC = () => {
               onDelete={() => setIsOpenDeleteObjectsDialog(true)}
               onRefresh={refresh}
               onSearch={handleSearch}
-              searchQuery={searchQuery}
               toggleSearch={toggleSearchOpen}
               selectedBucketObjectsCount={selectedBucketObjectsCount}
               uploadFiles={uploadFiles}
@@ -642,6 +648,9 @@ export const BucketObjects: FC = () => {
               onFolderClick={handleBreadcrumsFolderClick}
             />
           </div>
+          {searchObject.isSearchFilters() && (
+            <FilterChips onSearch={handleSearch}/> 
+          )}
           <div className="bucket-control__objects">
             <BucketObjectsExplorerControl
               selectedFolders={selectedFolders}

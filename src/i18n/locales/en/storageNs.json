@@ -20,7 +20,8 @@
     "cancel": "Cancel",
     "toChange": "To change",
     "replace": "Replace",
-    "notUpload": "Not upload"
+    "notUpload": "Not upload",
+    "Search": "Search"
   },
   "iconButtons": {
     "clearAll": "Clear all completed",
@@ -30,7 +31,22 @@
   },
   "search": {
     "breadcrumbs": "Search results: «{{searchQuery}}»",
-    "emptySearchResult": "Empty"
+    "emptySearchResult": "Empty",
+    "B": "Bytes",
+    "KiB": "Kibibytes",
+    "MiB": "Mebibytes",
+    "GiB": "Gibibytes",
+    "date": "Date",
+    "from": "From",
+    "fromValue": "from",
+    "before": "Before",
+    "beforeValue": "before",
+    "tags": "Tags",
+    "tagDuplicate": "The tag has already been added",
+    "extensionDuplicate": "The file type has already been added",
+    "filters": "Filters",
+    "filterSearchResult": "Search results by filters",
+    "searchResultWithFilters": "Search results for «{{searchQuery}}» with filter refinement"
   },
   "headers": {
     "title": "Title",
@@ -52,7 +68,9 @@
     "createFolder": "Create Folder",
     "uploadDate": "Upload Date",
     "tags": "Tags",
-    "empty": "Empty"
+    "empty": "Empty",
+    "searchTags": "Search tags",
+    "fileType": "File Type"
   },
   "texts": {
     "parentFolder": "Parent Folder",
@@ -72,7 +90,8 @@
     "allowedTagsСharacters": "Allowed characters: A-Za-z, 0-9, _, @, -, /",
     "allowedFoldersСharacters": "Allowed characters: A-Za-z, А-Яа-я, 0-9, @, -, _, {}, ()",
     "tagsFor": "Tags for:",
-    "tagDublicate": "An tag with this value already exists",
+    "tagDuplicate": "An tag with this value already exists",
+    "pressEnter": "Enter the value and press «Enter»",
     "symbolsValidationError": "You have entered a forbidden symbol",
     "folderDuplicate": "A folder with that name already exists",
     "noAccess": "No access",

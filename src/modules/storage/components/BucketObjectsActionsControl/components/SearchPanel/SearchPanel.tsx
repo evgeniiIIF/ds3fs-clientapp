@@ -1,67 +1,111 @@
 import { IconClear } from "@consta/icons/IconClear";
 import { IconClose } from "@consta/icons/IconClose";
+import { IconFilter } from "@consta/icons/IconFilter";
 import { IconSearchStroked } from "@consta/icons/IconSearchStroked";
 import { Button } from "@consta/uikit/Button";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-
+import { SearchObjectModel, searchService } from "@storage/services/search.service";
+import { useObservable } from "@share/hooks";
 import "./SearchPanel.scss";
+import { UIPopover } from "@UIKit";
+import { FilterPanel } from "../FilterPanel/FilterPanel";
 
 type Props = {
   toggleSearch: () => void;
   showSearch: boolean;
-  onSearch: (searchString: string) => void;
-  searchText: string;
+  onSearch: (searchObject: SearchObjectModel) => void;
 };
 
 export const SearchPanel: React.FC<Props> = ({
   toggleSearch,
   showSearch,
   onSearch,
-  searchText
 }) => {
   const { t } = useTranslation();
-
-  const [value, setSearchValue] = useState<string>(searchText);
-
-  useEffect(() => {
-    setSearchValue(searchText);
-  }, [searchText]);
+  const searchObjectModel = useObservable<SearchObjectModel>(searchService.searchObject);
+  const [searchObject, setSearchObject] = useState<SearchObjectModel>(searchObjectModel);
+  const [isOpenFilterPanel, setIsOpenFilterPanel] = useState(false);
+  const anchorRef = useRef<HTMLDivElement>(null);
 
   const onClear = () => {
-    setSearchValue("");
+    handleSearchValue("");
   }
+
+  const handleSearchValue = (value: string) => {
+    setSearchObject(searchObject.update({ searchString: value }));
+  };
+
+  const handleOnSearch = () => {
+    onSearch(searchObject);
+    setIsOpenFilterPanel(false);
+  };
+
+  useEffect(() => {
+    setSearchObject(searchObjectModel)
+  }, [searchObjectModel])
 
   return (
     <div className="search-panel">
       {showSearch && (
-        <div className="search-panel__input">
-          <input
-            placeholder={t("iconButtons.search")}
-            type="text"
-            value={value}
-            onChange={(e) => setSearchValue(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && value.trim()) {
-                onSearch(value);
-              }
-            }}
-          />
-          {value && (
-            <Button
-              onlyIcon
-              label={t("texts.clearField")}
-              view="clear"
-              iconRight={IconClear}
-              size="xs"
-              form="round"
-              onClick={() => onClear()}
+        <>
+          <div className="search-panel__input" ref={anchorRef}>
+            <input
+              placeholder={t("iconButtons.search")}
+              type="text"
+              value={searchObject.searchString}
+              onChange={(e) => handleSearchValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && (searchObject.isSearchFilters() || searchObject.searchString)) {
+                  handleOnSearch()
+                }
+              }}
             />
+            {searchObject.searchString && (
+              <Button
+                onlyIcon
+                label={t("texts.clearField")}
+                view="clear"
+                iconRight={IconClear}
+                size="xs"
+                form="round"
+                onClick={onClear}
+              />
+            )}
+            <Button 
+              className={`search-panel__filter-btn ${searchObjectModel.isSearchFilters() ? "indicator" : ""}`}
+              iconRight={IconFilter}
+              onClick={() => setIsOpenFilterPanel(!isOpenFilterPanel)}
+              size="s"
+              onlyIcon
+              view="ghost"
+              form="round"
+            />
+          </div>
+          {isOpenFilterPanel && (
+            <UIPopover
+              direction="downCenter"
+              offset="3xs"
+              arrowOffset={0}
+              onClickOutside={() => setIsOpenFilterPanel(false)}
+              isInteractive={true}
+              anchorRef={anchorRef}
+              equalAnchorWidth={true}
+              className="search-panel__filter-popover"
+              style={{ width: anchorRef.current?.clientWidth }}
+            >
+              <FilterPanel
+                setSearchObject={setSearchObject}
+                searchObject={searchObject}
+                onSearch={handleOnSearch}
+              />
+            </UIPopover>
           )}
-        </div>
+        </>
       )}
       <Button
         onlyIcon
+        className={`search-panel__search-btn ${(searchObjectModel.isSearchFilters() && !showSearch) ? "indicator" : ""}`}
         label={t("iconButtons.settings")}
         view="ghost"
         iconRight={showSearch ? IconClose : IconSearchStroked}

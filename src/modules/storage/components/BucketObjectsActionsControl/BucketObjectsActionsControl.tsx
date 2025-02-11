@@ -7,6 +7,7 @@ import { IconAdd } from "@consta/icons/IconAdd";
 import { useObservable } from "@share/hooks";
 import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
 import { StateType } from "@storage/states/model";
+import { SearchObjectModel } from "@storage/services/search.service";
 import { useTranslation } from "react-i18next";
 import { SearchPanel } from "./components/SearchPanel/SearchPanel";
 import { FilesUploadButton } from "./components/FilesUploadButton";
@@ -16,8 +17,7 @@ import "./BucketObjectsActionsControl.scss";
 export interface IBucketObjectsActionsControlProps {
   selectedBucketObjectsCount: number;
   toggleSearch: () => void;
-  onSearch: (searchString: string) => void;
-  searchQuery: string;
+  onSearch: (searchObject: SearchObjectModel) => void;
   onRefresh: () => void;
   onDelete: () => void;
   onCreateFolder: () => void;
@@ -28,7 +28,6 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   selectedBucketObjectsCount,
   toggleSearch,
   onSearch,
-  searchQuery,
   onRefresh,
   onDelete,
   onCreateFolder,
@@ -115,7 +114,6 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
           showSearch={isSearchPanelOpen}
           toggleSearch={toggleSearchHandle}
           onSearch={onSearch}
-          searchText={searchQuery}
         />
         <SettingsMenu />
       </div>

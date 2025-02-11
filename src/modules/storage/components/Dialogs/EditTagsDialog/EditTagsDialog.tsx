@@ -194,7 +194,7 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
                 )}
                 {tagDuplicateError && (
                   <UIText {...primaryTextProps} view="warning">
-                    {t("texts.tagDublicate")}
+                    {t("texts.tagDuplicate")}
                   </UIText>
                 )}
                 {disabledTagInput && (

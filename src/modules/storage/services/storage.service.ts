@@ -1,8 +1,10 @@
 import { ProxyBase } from "@core/api";
 import { keyCloakService } from "@core/auth";
+import { dateConverting } from "@share/helpers";
 import { BucketContainer, BucketFileInfo } from "@storage/models";
 import { BaseResponseModel } from "@storage/models/response/baseResponseModel";
 import { CheckFileExistsResult } from "@storage/models/response/checkFileExistsResult";
+import { SearchObjectModel } from "./search.service";
 
 export class StorageService extends ProxyBase {
 
@@ -93,16 +95,29 @@ export class StorageService extends ProxyBase {
     return file;
   }
 
-  async searchObjects(bucketId: string, searchString: string): Promise<BucketContainer> {
+  async searchObjects(bucketId: string, searchObject: SearchObjectModel): Promise<BucketContainer> {
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions();
-    const searchObject = {
-      searchString
-    };
 
     const params = new URLSearchParams();
-    params.append("searchString", searchObject.searchString);
+    if (searchObject.searchString) {
+      params.append("searchString", searchObject.searchString);
+    }
+    if (searchObject.createdDateStart) {
+      params.append("createdDateStart", dateConverting(searchObject.createdDateStart));
+    }
+    if (searchObject.createdDateEnd) {
+      params.append("createdDateEnd", dateConverting(searchObject.createdDateEnd));
+    }
+    if (searchObject.fileSizeStart) {
+      params.append("FileSizeStart", (searchObject.fileSizeStart * searchObject.fileSizeType).toString());
+    }
+    if (searchObject.fileSizeEnd) {
+      params.append("FileSizeEnd", (searchObject.fileSizeEnd * searchObject.fileSizeType).toString());
+    }
+    searchObject.tagNames?.forEach(tag => params.append("tagNames", tag));
+    searchObject.extensionFiles?.forEach(extension => params.append("extensionFiles", extension));
 
     const response = await fetch(
       this.createUrl(`objects/SearchObjects/${bucketId}?${params.toString()}`),

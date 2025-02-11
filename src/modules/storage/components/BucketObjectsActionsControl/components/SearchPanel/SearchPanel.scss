@@ -5,9 +5,13 @@
   align-items: flex-start;
   justify-content: flex-end;
   flex-grow: 1;
-
+  &__filter-popover {
+    padding: 0;
+    width: 100%;
+  }
   &__input {
     flex-grow: 1;
+    padding: 4px;
     margin-right: 16px;
     height: 41px;
     background-color: var(--ui-color-bg-1);
@@ -41,7 +45,23 @@
       --icon-size: 14px;
 
       svg {
-        fill: var(--control-default-typo-placeholder);
+        fill: var(--ui-color-control-typo-2);
+      }
+    }
+  }
+
+  &__search-btn, &__filter-btn {
+    overflow: visible;
+    &.indicator {
+      &::before {
+        position: absolute;
+        top: 0 ;
+        right: 0;
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #08DD7A;
       }
     }
   }

@@ -1,0 +1,99 @@
+.filter-panel {
+  width: 100%;
+  height: max-content;
+  background-color: var(--ui-color-bg-1);
+  padding: 30px;
+  border-radius: 10px;
+  border: 1px solid var(--control-default-bg-border);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  &__body {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: max-content;
+    justify-items: flex-start;
+    align-items: flex-start;
+    column-gap: 64px;
+    row-gap: 20px;
+  }
+
+  &__action {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    column-gap: 20px;
+    align-items: center;
+    .TextField-Input {
+      color: var(--ui-color-typo-2)
+    }
+    &__title {
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--ui-color-typo-1);
+    }
+    .DatePickerMixRangeField-Fields {
+      gap: 20px;
+      .TextField-InputContainer {
+        border: 1px solid var(--control-default-bg-border);
+        border-radius: 4px;
+        &:hover {
+          border-color: var(--color-control-bg-border-default-hover);
+        }
+        &_focus {
+          box-shadow: none;
+          border-color: var(--color-control-bg-border-focus)
+        }
+      }
+    }
+    .TextField-InputContainer {
+      .TextField-Side_type_string {
+        color:  var(--ui-color-typo-1);
+      }
+    }
+  }
+
+  &__file-size-fields {
+    display: grid;
+    grid-template-columns: 2fr 2fr 1fr;
+    column-gap: 20px;
+  }
+
+  &__chips {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    .ChipsItem {
+      font-size: 14px;
+      line-height: 21px;
+      color: var(--color-typo-primary);
+      height: 21px;
+      padding: 0 10px;
+    }
+    .extension-chip {
+      background: none;
+    }
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 20px;
+    .ui-button {
+      padding: 0 16px;
+    }
+  }
+
+  &__input {
+    width: 100%;
+    .ui-text {
+      position: absolute;
+    }
+  }
+
+
+}

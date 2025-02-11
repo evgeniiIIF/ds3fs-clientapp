@@ -1,0 +1,47 @@
+.filter-chips {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  padding: 8px 16px;
+  gap: 30px;
+  background: var(--ui-color-bg-1);
+  border: 1px solid var(--control-default-bg-border);
+  border-radius: 5px;
+  margin: 0px 16px 26px ;
+
+  &__title {
+    color: var(--ui-color-control-typo-2);
+  }
+
+  &__icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  &__container {
+    display: flex;
+    column-gap: 50px;
+    row-gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  &__date {
+    background: none;
+  }
+
+  &__file-size {
+    background: none;
+  }
+
+  &__group {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    .ChipsItem {
+      height: 21px;
+      font-size: 14px;
+      padding: 0 10px;
+      color: var(--color-typo-primary);
+    }
+  }
+}
