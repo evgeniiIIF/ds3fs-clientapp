@@ -20,7 +20,8 @@
     "cancel": "Отменить",
     "toChange": "Изменить",
     "replace": "Заменить",
-    "notUpload": "Не загружать"
+    "notUpload": "Не загружать",
+    "search": "Поиск"
   },
   "iconButtons": {
     "clearAll": "Очистить все завершенные",
@@ -29,8 +30,23 @@
     "search": "Поиск"
   },
   "search": {
-    "breadcrumbs": "Результаты поиска: «{{searchQuery}}»",
-    "emptySearchResult": "Поиск не дал результатов"
+    "breadcrumbs": "Результаты поиска «{{searchQuery}}»",
+    "emptySearchResult": "Поиск не дал результатов",
+    "B": "Байты",
+    "KiB": "Килобайты",
+    "MiB": "Мегабайты",
+    "GiB": "Гигабайты",
+    "date": "Дата",
+    "from": "От",
+    "fromValue": "от",
+    "before": "До",
+    "beforeValue": "до",
+    "tags": "Теги",
+    "tagDuplicate": "Тег уже добавлен",
+    "extensionDuplicate": "Тип файла уже добавлен",
+    "filters": "Фильтры",
+    "filterSearchResult": "Результаты поиска по фильтрам",
+    "searchResultWithFilters": "Результаты поиска «{{searchQuery}}» с уточнением по фильтрам"
   },
   "headers": {
     "title": "Название",
@@ -52,7 +68,9 @@
     "createNewFolder": "Создание новой папки",
     "uploadDate": "Дата загрузки",
     "tags": "Теги",
-    "empty": "Эта папка пуста"
+    "empty": "Эта папка пуста",
+    "searchTags": "Теги для поиска",
+    "fileType": "Тип файла"
   },
   "texts": {
     "parentFolder": "Родительская папка",
@@ -72,7 +90,8 @@
     "allowedTagsСharacters": "Разрешенные символы: A-Za-z, 0-9, _, @, -, /",
     "allowedFoldersСharacters": "Разрешенные символы: A-Za-z, А-Яа-я, 0-9, @, -, _, {}, ()",
     "tagsFor": "Теги для:",
-    "tagDublicate": "Тег с таким значением уже существует",
+    "tagDuplicate": "Тег с таким значением уже существует",
+    "pressEnter": "Введите значение и нажмите Enter",
     "symbolsValidationError": "Вы ввели запрещенный символ",
     "folderDuplicate": "Папка с таким названием уже существует",
     "noAccess": "Нет доступа",

@@ -8,3 +8,4 @@ export * from "./UICheckbox/UICheckbox";
 export * from "./UIIconButton/UIIconButton";
 export * from "./UIFileViewer";
 export * from "./UITooltip/UITooltip";
+export * from "./UIPopover/UIPopover";
