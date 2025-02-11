@@ -12,9 +12,7 @@ export class StorageService extends ProxyBase {
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions();
-    const response = await fetch(
-      this.createUrl(`objects/listObjects/${bucketId}?prefix=${prefix}`), options
-    )
+    const response = await fetch(this.createUrl(`objects/listObjects/${bucketId}?prefix=${prefix}`), options)
       .then(async res => this.processResponse(res));
 
     return await (response !== null ? response.json() : { isSuccess: false });

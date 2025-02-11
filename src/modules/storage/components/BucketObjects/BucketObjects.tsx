@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import { FC, useState, useCallback, useEffect, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useSearchParams } from "react-router-dom";
@@ -13,7 +14,7 @@ import {
   findTreeFolder,
   // getFolderNameFromPrefix,
   IBucketObjectsSource,
-  mergeFolders,
+  mergeFolders
 } from "@storage/models";
 import { useObservable } from "@share/hooks";
 import {
@@ -23,24 +24,24 @@ import {
   objectsExplorerService,
   storageService,
   UploadEvent,
-  uploadFileService,
+  uploadFileService
 } from "@storage/services";
 import {
   BreadcrumbsPanelControl as BreadcrumbsPanel,
   BucketObjectsTreeControl,
   CreateFolderDialog,
   ConfirmDeleteObjectsDialog,
-  SelectedFilePanel,
+  SelectedFilePanel
 } from "@storage/components";
 import { SplitPanel } from "@core/layout";
 import {
   getFileNameByPrefix,
-  getPathNameByFilePrefix,
+  getPathNameByFilePrefix
 } from "@share/helpers/fileNames.helper";
 import {
   exploreStateService,
   NavigationState,
-  runControlAction,
+  runControlAction
 } from "@storage/states/exploreState.service";
 import { createFolderByPrefix } from "@storage/models/bucketFolderViewModel";
 import { FileVersionsModal } from "@storage/components/FileVersion/FileVersionModal/FileVersionModal";
@@ -50,8 +51,8 @@ import { SearchObjectModel, searchService } from "@storage/services/search.servi
 import { useTranslation } from "react-i18next";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
-import "./BucketObjects.scss";
 import { FilterChips } from "../BucketObjectsActionsControl/components/FilterChips/FilterChips";
+import "./BucketObjects.scss";
 
 interface ISearchResults {
   files: BucketTreeFile[];
@@ -66,15 +67,9 @@ export const BucketObjects: FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const currentState = useObservable<NavigationState>(
-    exploreStateService.currentState
-  );
-  const uploadDataEvent = useObservable<UploadEvent>(
-    uploadFileService.uploadDataEvent
-  );
-  const searchObject = useObservable<SearchObjectModel>(
-    searchService.searchObject
-  );
+  const currentState = useObservable<NavigationState>(exploreStateService.currentState);
+  const uploadDataEvent = useObservable<UploadEvent>(uploadFileService.uploadDataEvent);
+  const searchObject = useObservable<SearchObjectModel>(searchService.searchObject);
 
   const initTree = (): BucketTree => {
     return {
@@ -91,72 +86,51 @@ export const BucketObjects: FC = () => {
       folders: [],
     };
   };
-
-  const [rootBucketTree, setRootBucketTree] = useState<BucketTree>(initTree());
+  
   const [bucketTree, setBucketTree] = useState<BucketTree>(initTree());
-  const [selectedFolder, setSelectedFolder] = useState<BucketTreeFolder | null>(
-    null
-  );
-  const [selectedFolders, setSelectedFolders] = useState<BucketTreeFolder[]>(
-    []
-  );
+  const [selectedFolder, setSelectedFolder] = useState<BucketTreeFolder | null>(null);
+  const [selectedFolders, setSelectedFolders] = useState<BucketTreeFolder[]>([]);
   const [selectedFiles, setSelectedFiles] = useState<BucketTreeFile[]>([]);
-  const selectedSingleFile = useObservable<ExplorerFileContent | undefined>(
-    objectsExplorerService.selectedSingleFile
-  );
+  const selectedSingleFile = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
   const [isDeletingObjects, setIsDeletingObjects] = useState<boolean>(false);
-  const [isOpenCreateFolderDialog, setIsOpenCreateFolderDialog] =
-    useState(false);
-  const [isOpenDeleteObjectsDialog, setIsOpenDeleteObjectsDialog] =
-    useState<boolean>(false);
-  const [isOpenDeleteSingleFileDialog, setIsOpenDeleteSingleFileDialog] =
-    useState<boolean>(false);
+  const [isOpenCreateFolderDialog, setIsOpenCreateFolderDialog] = useState(false);
+  const [isOpenDeleteObjectsDialog, setIsOpenDeleteObjectsDialog] = useState<boolean>(false);
+  const [isOpenDeleteSingleFileDialog, setIsOpenDeleteSingleFileDialog] = useState<boolean>(false);
   const [allSelected, setAllSelected] = useState<boolean>(false);
-  const [searchResults, setSearchResults] = useState<ISearchResults>({
-    files: [],
-    folders: [],
-  });
-  const [searchQuery, setSearchQuery] = useState(
-    searchParams.get("search") || ""
-  );
-  const [isChangingDataSource, setIsChangingDataSource] =
-    useState<boolean>(false);
+  const [searchResults, setSearchResults] = useState<ISearchResults>({ files: [], folders: [] });
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
+  const [isChangingDataSource, setIsChangingDataSource] = useState<boolean>(false);
   const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
-  const showFileVersions = useObservable<boolean>(
-    fileVersionService.showFileVersion
-  );
+  const showFileVersions = useObservable<boolean>(fileVersionService.showFileVersion);
   const [prefix, setPrefix] = useState<string>(selectedFolder?.prefix ?? "");
-  const [accessingFolder, setAccessingFolder] = useState<boolean>(false)
+
+  const [isRootInit, setRootInit] = useState<boolean>(false);
 
   useEffect(() => {
-    const newPrefix = selectedFolder?.prefix ?? new URLSearchParams(location.search).get("prefix") ?? "";
-    if (newPrefix === prefix) {
-      return;
-    }
+    const newPrefix = selectedFolder?.prefix ?? "";
+    if (newPrefix === prefix) { return; }
+
     setPrefix(newPrefix);
   }, [selectedFolder]);
 
-  // useEffect(() => {
-  //   const queryPrefix =
-  //     new URLSearchParams(location.search).get("prefix") || "";
+  useEffect(() => {
+    (async () => {
+      await loadBucketObjects(bucketName, "");
+      setRootInit(true);
+    })();
+  }, []);
 
-  //   if (queryPrefix !== prefix) {
-  //     setPrefix(queryPrefix);
-  //     if (queryPrefix) {
-  //       const folderName = getFolderNameFromPrefix(queryPrefix);
-  //       const folder = {
-  //         files: [],
-  //         folders: [],
-  //         prefix: queryPrefix,
-  //         name: folderName,
-  //       };
-
-  //       setSelectedFolder(folder);
-  //     } else {
-  //       setSelectedFolder(null);
-  //     }
-  //   }
-  // }, [location.search]);
+  useEffect(() => {
+    (async () => {
+      if (isRootInit) {
+        const queryPrefix = new URLSearchParams(location.search).get("prefix");
+        if (!queryPrefix || queryPrefix === prefix) {
+          return;
+        }
+        handleVirtualFolderClick(queryPrefix);
+      }
+    })();
+  }, [isRootInit]);
 
   const toggleSearchOpen = () => {
     setSearchQuery("");
@@ -172,9 +146,7 @@ export const BucketObjects: FC = () => {
 
   const objectsDataSource = currentState.hasStateType(StateType.Search)
     ? { ...searchResults }
-    : selectedFolder
-      ? selectedFolder
-      : bucketTree;
+    : (selectedFolder ? selectedFolder : bucketTree);
 
   const updateTreeWithObjects = useCallback(
     (folders: BucketTreeFolder[], files: BucketTreeFile[]) => {
@@ -200,60 +172,23 @@ export const BucketObjects: FC = () => {
     [selectedFolder]
   );
 
-  const loadBucketObjects = useCallback(
-    async (
-      bucketId: string,
-      prefix: string,
-      checkExitRequest: boolean = false
-    ) => {
-      if (isRequestRunning && checkExitRequest) {
-        return;
-      }
-      try {
-        setIsRequestRunning(true);
-        const objects = await bucketObjectsLoaderService.listObjects2(
-          bucketId,
-          prefix
-        );
-        const folders = objects.folders.map((t) =>
-          createBucketTreeFolder(t as BucketFolderModel)
-        );
-        const files = objects.files.map((t) =>
-          createBucketTreeFile(t as BucketFileModel)
-        );
-        updateTreeWithObjects(folders, files);
-      } catch (err) {
-        // eslint-disable-next-line no-console
-        console.error("Error in list objects", err);
-      } finally {
-        setIsRequestRunning(false);
-      }
-    },
-    [updateTreeWithObjects]
-  );
+  const loadBucketObjects = useCallback(async (bucketId: string, prefix: string, checkExitRequest: boolean = false) => {
+    if (isRequestRunning && checkExitRequest) {
+      return;
+    }
 
-  const initializeRootTree = useCallback(async (bucketId: string) => {
     try {
       setIsRequestRunning(true);
-      const objects = await bucketObjectsLoaderService.listObjects2(bucketId, "");
+      const objects = await bucketObjectsLoaderService.listObjects2(bucketId, prefix);
       const folders = objects.folders.map(t => createBucketTreeFolder(t as BucketFolderModel));
-      const files = objects.files.map((t) => createBucketTreeFile(t as BucketFileModel));
-
-      const customTree: BucketTree = {
-        name: bucketId,
-        prefix: prefix,
-        files: files,
-        folders: folders,
-      };
-      setRootBucketTree(customTree);
+      const files = objects.files.map(t => createBucketTreeFile(t as BucketFileModel));
+      updateTreeWithObjects(folders, files);
     } catch (err) {
-      setAccessingFolder(true)
-      // eslint-disable-next-line no-console
-      console.error("Error initializing custom tree", err);
+      console.error("Error in list objects", err);
     } finally {
       setIsRequestRunning(false);
     }
-  }, []);
+  }, [updateTreeWithObjects]);
 
   const handleSearch = async (searchObject: SearchObjectModel) => {
     try {
@@ -262,19 +197,12 @@ export const BucketObjects: FC = () => {
       clearSearchResult();
       setSearchQuery(searchObject.searchString ?? "");
       searchService.setSearchObject(searchObject);
-      const searchResults = await storageService.searchObjects(
-        bucketName,
-        searchObject
-      );
-      const files: BucketTreeFile[] =
-        searchResults.files.map(createBucketTreeFile);
-      const folders: BucketTreeFolder[] = searchResults.folders.map(
-        createBucketTreeFolder
-      );
+      const searchResults = await storageService.searchObjects(bucketName, searchObject);
+      const files: BucketTreeFile[] = searchResults.files.map(createBucketTreeFile);
+      const folders: BucketTreeFolder[] = searchResults.folders.map(createBucketTreeFolder);
       setSearchResults({ files, folders });
       setSearchParams({ search: searchObject.searchString });
     } catch (error) {
-      // eslint-disable-next-line no-console
       console.error("Search failed:", error);
     } finally {
       setIsRequestRunning(false);
@@ -295,15 +223,11 @@ export const BucketObjects: FC = () => {
 
   useEffect(() => {
     (async () => {
-      await loadBucketObjects(bucketName, prefix);
+      if (isRootInit) {
+        await loadBucketObjects(bucketName, prefix);
+      }
     })();
   }, [bucketName, prefix]);
-
-  useEffect(() => {
-    if (bucketName) {
-      initializeRootTree(bucketName);
-    }
-  }, [bucketName]);
 
   useEffect(() => {
     const query = searchParams.get("search") || "";
@@ -320,7 +244,7 @@ export const BucketObjects: FC = () => {
     await loadBucketObjects(bucketName, prefix, true);
   };
 
-  const handleBreadcrumsFolderClick = async (folderPrefix: string) => {
+  const handleVirtualFolderClick = async (folderPrefix: string) => {
     runControlAction(ControlAction.FolderClick);
     clearSearchResult();
 
@@ -342,6 +266,10 @@ export const BucketObjects: FC = () => {
     }
   };
 
+  const handleBreadcrumsFolderClick = async (folderPrefix: string) => {
+    handleVirtualFolderClick(folderPrefix);
+  };
+
   const handleTreeFolderClick = async (folder: BucketTreeFolder | null) => {
     const prefix = folder?.prefix ?? "";
     const selectedPrefix = selectedFolder?.prefix ?? "";
@@ -357,14 +285,28 @@ export const BucketObjects: FC = () => {
     clearSearchResult();
     setIsChangingDataSource(folderIsChanged);
 
-    navigate(`?prefix=${prefix}`);
-
     if (folderIsChanged) {
       setSelectedFolder(folder);
     } else if (reload) {
       await loadBucketObjects(bucketName, prefix);
     }
   };
+
+  useEffect(() => {
+    actualizeQueryString(prefix);
+  }, [prefix]);
+
+  const actualizeQueryString = (prefix: string) => {
+    if (!isRootInit) {
+      return;
+    }
+
+    if (prefix) {
+      navigate(`?prefix=${prefix}`);
+    } else {
+      navigate("?");
+    }
+  }
 
   const handleSingleFileClick = (fileFullName: string) => {
     runControlAction(ControlAction.SelectFile);
@@ -377,11 +319,11 @@ export const BucketObjects: FC = () => {
     const folder = createFolderByPrefix(folderPrefix);
     const treeFolder: BucketTreeFolder | null = folderPrefix
       ? {
-          files: [],
-          folders: [],
-          name: folder.name,
-          prefix: folder.prefix,
-        }
+        files: [],
+        folders: [],
+        name: folder.name,
+        prefix: folder.prefix,
+      }
       : null;
     handleTreeFolderClick(treeFolder);
   };
@@ -412,7 +354,7 @@ export const BucketObjects: FC = () => {
         prefix,
         files,
         fileUploaded,
-        () => {}
+        () => { }
       );
     }
   };
@@ -472,7 +414,6 @@ export const BucketObjects: FC = () => {
       setIsDeletingObjects(true);
       await storageService.removeObjects(bucketName, prefixes);
     } catch (e) {
-      // eslint-disable-next-line no-console
       console.log(e);
       processError("Ошибка удаления объектов");
       success = false;
@@ -525,10 +466,7 @@ export const BucketObjects: FC = () => {
     if (name) {
       const parentFolder = selectedFolder ? selectedFolder : bucketTree;
       const folderPrefix = `${parentFolder.prefix}${name}/`;
-      const response = await storageService.createFolder(
-        bucketName,
-        folderPrefix
-      );
+      const response = await storageService.createFolder(bucketName, folderPrefix);
       if (response.ok) {
         const createdFolder = {
           name: name,
@@ -551,9 +489,7 @@ export const BucketObjects: FC = () => {
     }
   }, [selectedSingleFile]);
 
-  const handleFileSelectionChanged = (
-    data: { file: BucketTreeFile; value: boolean }[]
-  ) => {
+  const handleFileSelectionChanged = (data: { file: BucketTreeFile; value: boolean }[]) => {
     for (let i = 0; i < data.length; i++) {
       const file = data[i].file;
       const value = data[i].value;
@@ -570,10 +506,7 @@ export const BucketObjects: FC = () => {
     }
   };
 
-  const handleFolderSelectionClick = (
-    folder: BucketTreeFolder,
-    isChecked: boolean
-  ) => {
+  const handleFolderSelectionClick = (folder: BucketTreeFolder, isChecked: boolean) => {
     setSelectedFolders(
       isChecked
         ? [...selectedFolders, folder]
@@ -590,9 +523,7 @@ export const BucketObjects: FC = () => {
       setSelectedFolders([]);
       return;
     }
-    setSelectedFolders(
-      selectedFolder ? [...selectedFolder.folders] : [...bucketTree.folders]
-    );
+    setSelectedFolders(selectedFolder ? [...selectedFolder.folders] : [...bucketTree.folders]);
   };
 
   const closeFileVersion = () => {
@@ -619,7 +550,7 @@ export const BucketObjects: FC = () => {
         <div className="bucket-page__sidebar">
           <BucketObjectsTreeControl
             treeCaption={bucketName}
-            bucketTree={rootBucketTree}
+            bucketTree={bucketTree}
             selectedFolder={selectedFolder}
             onFolderClick={handleTreeFolderClick}
           />
@@ -639,24 +570,16 @@ export const BucketObjects: FC = () => {
           <div className="bucket-control__breadcrumbs">
             <BreadcrumbsPanel
               selectedFolder={selectedFolder}
-              selectedFileName={
-                selectedSingleFile
-                  ? getFileNameByPrefix(selectedSingleFile.fullName)
-                  : ""
-              }
+              selectedFileName={selectedSingleFile ? getFileNameByPrefix(selectedSingleFile.fullName) : ""}
               searchQuery={searchQuery}
               onFolderClick={handleBreadcrumsFolderClick}
             />
           </div>
-          {searchObject.isSearchFilters() && (
-            <FilterChips onSearch={handleSearch}/> 
-          )}
+          {searchObject.isSearchFilters() && (<FilterChips onSearch={handleSearch} />)}
           <div className="bucket-control__objects">
             <BucketObjectsExplorerControl
               selectedFolders={selectedFolders}
-              singleSelectedFile={
-                selectedSingleFile ? selectedSingleFile.fullName : ""
-              }
+              singleSelectedFile={selectedSingleFile ? selectedSingleFile.fullName : ""}
               onFileSelectionChanged={handleFileSelectionChanged}
               dataSource={objectsDataSource}
               isLoading={isRequestRunning || isChangingDataSource}
@@ -675,9 +598,7 @@ export const BucketObjects: FC = () => {
             />
           </div>
           <div className="bucket-control__selected-file">
-            <SelectedFilePanel
-              onFileDelete={() => setIsOpenDeleteSingleFileDialog(true)}
-            />
+            <SelectedFilePanel onFileDelete={() => setIsOpenDeleteSingleFileDialog(true)} />
           </div>
         </div>
       </SplitPanel>
@@ -694,9 +615,7 @@ export const BucketObjects: FC = () => {
           isRequestRunning={isDeletingObjects}
           files={selectedFiles.map((t) => t.name)}
           folders={selectedFolders.map((t) => t.name)}
-          onClose={() =>
-            !isDeletingObjects ? setIsOpenDeleteObjectsDialog(false) : null
-          }
+          onClose={() => !isDeletingObjects ? setIsOpenDeleteObjectsDialog(false) : null}
           onDelete={() => runDeleteObjects()}
         />
       )}
@@ -705,9 +624,7 @@ export const BucketObjects: FC = () => {
           isOpen={isOpenDeleteSingleFileDialog}
           isRequestRunning={isDeletingObjects}
           files={[selectedSingleFile.fileInfo.name]}
-          onClose={() =>
-            !isDeletingObjects ? setIsOpenDeleteSingleFileDialog(false) : null
-          }
+          onClose={() => !isDeletingObjects ? setIsOpenDeleteSingleFileDialog(false) : null}
           onDelete={() => runDeleteSelectedFile()}
         />
       )}
