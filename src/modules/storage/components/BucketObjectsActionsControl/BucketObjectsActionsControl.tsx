@@ -8,6 +8,7 @@ import { useObservable } from "@share/hooks";
 import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
 import { StateType } from "@storage/states/model";
 import { SearchObjectModel } from "@storage/services/search.service";
+import { useUserActions } from "@storage/hooks/useUserActions";
 import { useTranslation } from "react-i18next";
 import { SearchPanel } from "./components/SearchPanel/SearchPanel";
 import { FilesUploadButton } from "./components/FilesUploadButton";
@@ -47,9 +48,20 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   const [uploadDisabled, setUploadDisabled] = useState<boolean>(false);
   const [isSearchPanelOpen, setIsSearchPanelOpen] = useState<boolean>(false);
 
+  const [deleteButtonVisibility, setDeleteButtonVisibility] = useState<boolean>(false);
+  const [createFolderButtonVisibility, setCreateFolderButtonVisibility] = useState<boolean>(false);
+  const [uploadButtonVisibility, setUploadButtonVisibility] = useState<boolean>(false);
+
   const { t } = useTranslation();
 
   const uploadRef = useRef<HTMLInputElement | null>(null);
+
+  const userActions = useUserActions();
+  useEffect(() => {
+    setCreateFolderButtonVisibility(userActions?.create ?? false);
+    setDeleteButtonVisibility(userActions?.delete ?? false);
+    setUploadButtonVisibility(userActions?.upload ?? false);
+  }, [userActions]);
 
   const uploadFile = () => {
     if (uploadRef.current) {
@@ -74,13 +86,13 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
     <>
       {!isSearchPanelOpen && (
         <div className="bucket-control__items">
-          <UIButton
-            label={`${t("buttons.delete")} ${selectedBucketObjectsCount ? ` (${selectedBucketObjectsCount})` : ""}`}
+          {<UIButton
+            label={`${t("buttons.delete")} ${deleteButtonVisibility && selectedBucketObjectsCount ? ` (${selectedBucketObjectsCount})` : ""}`}
             iconLeft={IconTrash}
             onClick={() => onDelete()}
-            disabled={!selectedBucketObjectsCount}
+            disabled={!selectedBucketObjectsCount || !deleteButtonVisibility}
             customVariant="gray"
-          />
+          />}
           <UIButton
             label={t("buttons.update")}
             iconLeft={IconRevert}
@@ -89,22 +101,22 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
             customVariant="gray"
             disabled={refreshDisabled}
           />
-          <UIButton
+          {createFolderButtonVisibility && <UIButton
             label={t("buttons.createFolder")}
             iconLeft={IconAdd}
             onClick={() => onCreateFolder()}            
             view="ghost"
             customVariant="gray"
             disabled={createDisabled}
-          />
-          <UIButton
+          />}
+          {uploadButtonVisibility && <UIButton
             label={t("buttons.uploadFile")}
             iconLeft={IconUpload}
             onClick={() => uploadFile()}
             customVariant="green"
             view="primary"
             disabled={uploadDisabled}
-          />
+          />}
           <input hidden type="file" multiple ref={uploadRef} onChange={() => uploadFilesHandler()} />
           <FilesUploadButton />
         </div>

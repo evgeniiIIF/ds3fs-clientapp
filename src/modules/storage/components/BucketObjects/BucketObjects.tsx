@@ -12,7 +12,6 @@ import {
   createBucketTreeFile,
   createBucketTreeFolder,
   findTreeFolder,
-  // getFolderNameFromPrefix,
   IBucketObjectsSource,
   mergeFolders
 } from "@storage/models";
@@ -127,7 +126,7 @@ export const BucketObjects: FC = () => {
         if (!queryPrefix || queryPrefix === prefix) {
           return;
         }
-        handleVirtualFolderClick(queryPrefix);
+        handleAnyFolderSelection(queryPrefix);
       }
     })();
   }, [isRootInit]);
@@ -244,7 +243,7 @@ export const BucketObjects: FC = () => {
     await loadBucketObjects(bucketName, prefix, true);
   };
 
-  const handleVirtualFolderClick = async (folderPrefix: string) => {
+  const handleAnyFolderSelection = async (folderPrefix: string) => {
     runControlAction(ControlAction.FolderClick);
     clearSearchResult();
 
@@ -267,7 +266,7 @@ export const BucketObjects: FC = () => {
   };
 
   const handleBreadcrumsFolderClick = async (folderPrefix: string) => {
-    handleVirtualFolderClick(folderPrefix);
+    handleAnyFolderSelection(folderPrefix);
   };
 
   const handleTreeFolderClick = async (folder: BucketTreeFolder | null) => {

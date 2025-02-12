@@ -2,8 +2,8 @@ import { keyCloakService } from "@core/auth";
 import { FC } from "react";
 import { Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useUserSettings } from "@storage/hooks/useUserSettings";
 import { IconExit } from "@consta/icons/IconExit";
-import logoWhiteSrc from "../assets/images/logo-white-text.png";
 import logoSrc from "../assets/images/logo.png";
 import "./Layout.scss";
 
@@ -16,15 +16,16 @@ export const Layout: FC<LayoutProps> = () => {
     await keyCloakService.logout();
   };
 
+  const userSettings = useUserSettings();
+
   return (
     <>
       <header className="header">
         <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
           <img src={logoSrc} alt="logo" />
         </div>
-
         <div className="spacer"></div>
-
+        <div className="layout-user-name">{userSettings?.userName ?? ""}</div>
         <div style={{
           display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center", marginRight: "1rem", cursor: "pointer"
         }} onClick={() => logout()}>

@@ -1,4 +1,6 @@
+import React, { useRef, useState, useEffect } from "react";
 import { IconExit } from "@consta/icons/IconExit";
+import { IconUser } from "@consta/icons/IconUser";
 import { IconMoon } from "@consta/icons/IconMoon";
 import { IconSettings } from "@consta/icons/IconSettings";
 import { IconSun } from "@consta/icons/IconSun";
@@ -7,13 +9,14 @@ import { ContextMenu } from "@consta/uikit/ContextMenu";
 import { Switch } from "@consta/uikit/Switch";
 import { keyCloakService } from "@core/auth";
 import { settingsService, UITheme } from "@share/services";
-import React, { useRef, useState, useEffect } from "react";
-import "./SettingsMenu.scss";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "@storage/context/SettingsContext";
 import { useObservable } from "@share/hooks";
 import { fileVersionService } from "@storage/services";
 import { IconGrouping } from "@consta/icons/IconGrouping";
+import { useUserSettings } from "@storage/hooks/useUserSettings";
+import "./SettingsMenu.scss";
+
 export const SettingsMenu: React.FC = () => {
   const { t } = useTranslation();
 
@@ -22,6 +25,8 @@ export const SettingsMenu: React.FC = () => {
   const { setTheme } = useSettings();
   const ref = useRef<HTMLButtonElement>(null);
   const isVersionModalView = useObservable<boolean>(fileVersionService.isModalView);
+
+  const userSettings = useUserSettings();
 
   useEffect(() => {
     const currentTheme = settingsService.getTheme();
@@ -43,34 +48,43 @@ export const SettingsMenu: React.FC = () => {
     await keyCloakService.logout();
   };
 
-  const menuItems = [
+  const defaultMenuItems = [
     {
       label: t("texts.darkTheme"),
-      groupId: 1, //
-      rightSide: (
-        <Switch size="m" checked={isDarkTheme} onChange={toggleTheme} />
-      ),
-      leftSide: isDarkTheme ? <IconMoon size="s" /> : <IconSun size="s" />,
+      groupId: 1,
+      rightSide: <Switch size="m" checked={isDarkTheme} onChange={toggleTheme} />,
+      leftSide: isDarkTheme ? <IconMoon size="s" /> : <IconSun size="s" />
     },
     {
       label: t("texts.modalSwitch"),
-      groupId: 1, //
-      rightSide: (
-        <Switch size="m" checked={isVersionModalView} onChange={toggleVersionModalView} />
-      ),
-      leftSide: <IconGrouping size="s" />,
+      groupId: 1,
+      rightSide: <Switch size="m" checked={isVersionModalView} onChange={toggleVersionModalView} />,
+      leftSide: <IconGrouping size="s" />
     },
     {
       label: t("texts.logout"),
       groupId: 2,
       leftSide: <IconExit size="s" />,
-      onClick: logout,
-    },
+      onClick: logout
+    }
   ];
+
+  const [menuItems, setMenuItems] = useState(defaultMenuItems);
+
+  useEffect(() => {
+    if (userSettings?.userName) {
+      const userNameMenuItem = {
+        label: userSettings.userName,
+        groupId: 3,
+        rightSide: <div></div>,
+        leftSide: <IconUser size="s" />
+      }
+      setMenuItems([userNameMenuItem, ...menuItems]);
+    }
+  }, [userSettings]);
 
   return (
     <div className="settings-menu">
-      {/* Иконка шестеренки */}
       <Button
         onlyIcon
         ref={ref}
@@ -81,7 +95,6 @@ export const SettingsMenu: React.FC = () => {
         form="round"
         onClick={() => setIsMenuOpen(!isMenuOpen)}
       />
-      {/* Контекстное меню */}
       <ContextMenu
         isOpen={isMenuOpen}
         items={menuItems}

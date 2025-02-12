@@ -17,6 +17,15 @@
   margin: 5px;
 }
 
+.layout-user-name {
+  word-wrap: break-word;
+  box-sizing: border-box;
+  gap: var(--space-xs);
+  justify-content: space-between;
+  color: var(--color-typo-primary);
+  margin-right: 20px;
+}
+
 .layout-exit {
   word-wrap: break-word;
   box-sizing: border-box;

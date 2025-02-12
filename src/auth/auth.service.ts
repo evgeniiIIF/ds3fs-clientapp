@@ -1,44 +1,23 @@
-import { BASE_URL, ProxyBase } from "@core/api";
-import { AuthData } from "@core/auth";
+import { Observable } from "@share/hooks/observable";
+import { UserSettings } from "./model/userSettings";
+import { AuthData } from "./model/authData";
+import { AuthProxyService } from "./authProxy.service";
 
-interface AppSettingsDto {
-  keycloakUrl: string;
-  keycloakRealm: string;
-  keycloakClientId: string;
-}
+export class AuthService {
+  public userSettings = new Observable<UserSettings | null>(null);
+  public loadSettingsFailed = new Observable<boolean>(false);
 
-export class AuthService extends ProxyBase {
-  public async authUser(): Promise<AuthData | null> {
-    return await fetch(this.createUrl("app"), {
-      method: "GET",
-    })
-      .then((response) => {
-        return this.getResponseData<AppSettingsDto>(response);
-      })
-      .then((dto) => {
-        if (!dto.data) {
-          return null;
-        }
-        const data: AuthData = {
-          keycloak: {
-            url: dto.data.keycloakUrl,
-            realm: dto.data.keycloakRealm,
-            clientId: `${dto.data.keycloakClientId}-pub`,
-          },
-        };
-        return data;
-      })
-      .catch(() => {
-        return null;
-      });
+  public async loadUserSettings() {
+    const settings = await AuthProxyService.instance.getUserSettings();
+    if (settings) {
+      this.userSettings.set(settings);      
+    } else {
+      this.loadSettingsFailed.set(true);
+    }
   }
 
-  override createUrl(url: string) {
-    if (!url.startsWith("/")) {
-      url = `/${url}`;
-    }
-
-    return `${BASE_URL}${url}`;
+  public async getAuthData(): Promise<AuthData | null> {
+    return await AuthProxyService.instance.getAuthData();
   }
 }
 

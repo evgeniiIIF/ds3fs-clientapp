@@ -1,4 +1,4 @@
-import { FC } from "react";
+import { FC, useEffect, useState } from "react";
 import { BucketFileInfo } from "@storage/models";
 import { downloadService, fileVersionService } from "@storage/services";
 import { UIButton } from "@UIKit";
@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { useObservable } from "@share/hooks";
 import { runControlAction } from "@storage/states/exploreState.service";
 import { ControlAction } from "@storage/states/model";
+import { useUserActions } from "@storage/hooks/useUserActions";
 import "./FileActionsControl.scss";
 
 export interface IFileActionsControlProps {
@@ -28,6 +29,15 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
   onFileDelete,
   openEditTagsDialog,
 }) => {
+
+  const [deleteButtonVisibility, setDeleteButtonVisibility] = useState<boolean>(false);
+  const [tagsButtonVisibility, setTagsButtonVisibility] = useState<boolean>(false);
+
+  const userActions = useUserActions();
+  useEffect(() => {  
+    setDeleteButtonVisibility(userActions?.delete ?? false);
+    setTagsButtonVisibility(userActions?.tags ?? false);
+  }, [userActions]);
 
   const isLoadingDownloadFile = useObservable<boolean>(downloadService.isLoadingDownloadFile);
   const handleDownloadClick = async () => {
@@ -56,7 +66,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
           width="full"
         />
       </li>
-      <li className="file-actions-control__item">
+      {deleteButtonVisibility && <li className="file-actions-control__item">
         <UIButton
           label={t("buttons.delete")}
           onClick={() => onFileDelete()}
@@ -64,7 +74,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
           customVariant="gray"
           width="full"
         />
-      </li>
+      </li>}
       {!viewMode && enableViewMode && (
         <UIButton
           label={t("buttons.view")}
@@ -85,7 +95,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
           />
         </li>
       )}
-      <li className="file-actions-control__item">
+      {tagsButtonVisibility && <li className="file-actions-control__item">
         <UIButton
           label={t("buttons.tags")}
           onClick={openEditTagsDialog}
@@ -93,7 +103,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
           customVariant="gray"
           width="full"
         />
-      </li>
+      </li>}
     </ul>
   );
 };
