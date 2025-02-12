@@ -2,7 +2,6 @@ import { FC, useEffect, useState } from "react";
 import { BucketObjectsTreeNode } from "@storage/components";
 import { BucketTree, BucketTreeFolder } from "@storage/models";
 import { IconDataNull } from "@consta/icons/IconDataNull";
-// import { IconBento } from "@consta/icons/IconBento";
 import { Link } from "react-router-dom";
 import { Text } from "@consta/uikit/Text";
 import { Loader } from "@consta/uikit/Loader";
