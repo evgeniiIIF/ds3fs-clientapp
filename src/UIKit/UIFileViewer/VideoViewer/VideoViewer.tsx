@@ -1,18 +1,50 @@
+/* eslint-disable no-console */
 import { BucketFileInfo } from "@storage/models/bucketObject.model";
 import { mediaProxyService } from "@storage/services/mediaProxy.service";
-import { FC, useEffect, useRef, useState } from "react";
+import { ChangeEvent, FC, SyntheticEvent, useEffect, useRef, useState } from "react";
+import "./VideoViewer.scss";
+import { IconVolumeUp } from "@consta/icons/IconVolumeUp";
+import { IconVolumeDown } from "@consta/icons/IconVolumeDown";
+import { IconPlay } from "@consta/icons/IconPlay";
+import { IconPause } from "@consta/icons/IconPause";
+import { IconArrowNext } from "@consta/icons/IconArrowNext";
+import { IconArrowPrevious } from "@consta/icons/IconArrowPrevious";
+import { IconExpand } from "@consta/icons/IconExpand";
+import playSrc from "@assets/images/play.png";
+import { Loader } from "@consta/uikit/Loader";
 import { keyCloakService } from "../../../auth/keyCloak.service";
 
 interface VideoViewerProps {
   fileInfo: BucketFileInfo;
 }
+interface FullScreenElement extends HTMLElement {
+  mozRequestFullScreen?: () => Promise<void>;
+  webkitRequestFullscreen?: () => Promise<void>;
+  msRequestFullscreen?: () => Promise<void>;
+}
+
+interface DocumentWithFullScreen extends Document {
+  mozCancelFullScreen?: () => Promise<void>;
+  webkitExitFullscreen?: () => Promise<void>;
+  msExitFullscreen?: () => Promise<void>;
+}
 export const VideoViewer: FC<VideoViewerProps> = ({
   fileInfo
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const startRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   // const videoUrl = mediaProxyService.createVideoUrl(fileInfo.bucket, fileInfo.fullName, fileInfo.versionId);
-
+  const [isPlay, setIsPlay] = useState<boolean>(false);
+  const [isUserActive, setIsUserActive] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  // const [loadingProgress, setLoadingProgress] = useState<string>("");
+  const [isLoaded, setIsLoaded] = useState<boolean>(false);
+  const [currTime, setCurrTime] = useState<string>("00:00");
+  const [currTimePosition, setCurrTimePosition] = useState<string>("1");
+  const [duration, setDuration] = useState<string>("00:00");
+  const [metaDuration, setMetaDuration] = useState<number>(0);
+  const [volume, setVolume] = useState<number>(1);
+  const vi = videoRef?.current;
   const [minioVideoUrl, setMinioVideoUrl] = useState<string>("");
 
   useEffect(() => {
@@ -21,100 +53,229 @@ export const VideoViewer: FC<VideoViewerProps> = ({
     (async () => {
       const link = await mediaProxyService.getVideoLinkUrl(fileInfo.bucket, fileInfo.fullName, fileInfo.versionId)
       setMinioVideoUrl(link);
-    })();    
+    })();
 
     return () => {
       keyCloakService.clearTokenFromCookie();
     }
   }, []);
 
-  useEffect(() => {
-    if (videoRef?.current) {
-      const video = videoRef?.current;
-      video.onloadedmetadata = () => {
-        const height = video.videoHeight;
-        const width = video.videoWidth;
-        if (width > height) {
-          video.style.width = "100%";
-          video.style.height = "unset";
-        } else {
-          video.style.height = "100%";
-          video.style.width = "unset";
-        }
+  const secondsToTime = (time: number) => {
+    let h: number = Math.floor(time / 3600);
+    let dm: number = time % 3600;
+    let m: number | string = Math.floor(dm / 60);
+    let ds: number = dm % 60;
+    let s: number | string = Math.ceil(ds);
+    if (s === 60) {
+      s = 0;
+      m += 1;
+    }
+    if (s < 10) {
+      s = "0" + s;
+    }
+    if (m === 60) {
+      m = 0;
+      h += 1;
+    }
+    if (m < 10) {
+      m = "0" + m;
+    }
+    let fullTime: string;
+    if (h === 0) {
+      fullTime = `${m}:${s}`;
+    } else {
+      fullTime = `${h}:${m}:${s}`;
+    }
+    return fullTime;
+  }
+  const timeToPercent = (curr: number , all: number) => {
+    return Math.round(curr / all * 100000);
+  }
+
+  const handlePausePlay = () => {
+    if (vi){
+      if (isPlay) {
+        vi.pause();
+      } else {
+        vi.play();
       }
     }
-  }, [videoRef]);
+  }
+  const handleRewind = (num: number) => {
+    if(vi) {
+      vi.currentTime = vi.currentTime + num;
+    }
+  }
+  const handleFullscreen = () => {
+    const imageElement = wrapRef.current as FullScreenElement | null;
+    const doc = document as DocumentWithFullScreen;
+
+    if (!imageElement) return;
+
+    if (!document.fullscreenElement) {
+      if (imageElement.requestFullscreen) {
+        imageElement.requestFullscreen();
+      } else if (imageElement.mozRequestFullScreen) {
+        // Firefox
+        imageElement.mozRequestFullScreen();
+      } else if (imageElement.webkitRequestFullscreen) {
+        // Chrome, Safari and Opera
+        imageElement.webkitRequestFullscreen();
+      } else if (imageElement.msRequestFullscreen) {
+        // IE/Edge
+        imageElement.msRequestFullscreen();
+      }
+    } else {
+      if (doc.exitFullscreen) {
+        doc.exitFullscreen();
+      } else if (doc.mozCancelFullScreen) {
+        // Firefox
+        doc.mozCancelFullScreen();
+      } else if (doc.webkitExitFullscreen) {
+        // Chrome, Safari and Opera
+        doc.webkitExitFullscreen();
+      } else if (doc.msExitFullscreen) {
+        // IE/Edge
+        doc.msExitFullscreen();
+      }
+    }
+  }
+  const handleOnError = (e: SyntheticEvent<HTMLVideoElement, Event>) => {
+    console.log("error", e)
+    setIsLoading(false);
+    setIsLoaded(false);
+  }
+  const handleOnPlayPause = (e: SyntheticEvent<HTMLVideoElement, Event>, state: boolean) => {
+    setIsPlay(state);
+  }
+  const handleOnData = () => {
+    if (vi) {
+      setDuration(secondsToTime(vi.duration));
+      setMetaDuration(vi.duration);
+      setIsLoaded(true);
+      const height = vi.videoHeight;
+      const width = vi.videoWidth;
+      if (width > height) {
+        vi.style.width = "100%";
+        vi.style.height = "unset";
+      } else {
+        vi.style.height = "100%";
+        vi.style.width = "unset";
+      }
+    }
+  }
+  const handleOnTimeUpdate = () => {
+    if (vi) {
+      setCurrTime(secondsToTime(vi.currentTime));
+      setCurrTimePosition(timeToPercent(vi.currentTime, metaDuration).toString());
+    }
+  }
+  const handleOnChangeVolume = (e: ChangeEvent<HTMLInputElement>) => {
+    setVolume(Number(e.target.value) / 100);
+    if (vi) {
+      vi.volume = volume;
+    }
+  }
+  const handleOnChangeProgress = (e: ChangeEvent<HTMLInputElement>) => {
+    setCurrTimePosition(e.target.value);
+    if (vi && metaDuration) {
+      vi.currentTime = metaDuration / 100000 * Number(e.target.value);
+    }
+  };
 
   const click = () => {
-    if (startRef?.current) {
-      startRef.current.style.display = "none";
-    }
-
     if (videoRef.current) {
       videoRef.current.load();
+      setIsLoaded(true);
+      setIsLoading(false);
+      handleUserActive();
       videoRef.current.play().then(() => {
-        //        
+        //
       }).catch(() => {
         //
       });
     }
   };
+  const handleUserActive = () => {
+    const setDown = isUserActive ? true : false;
+    setIsUserActive(true);
+    const timer = setTimeout(() => {
+      setIsUserActive(false);
+    }, 5000);
+    if (setDown) {
+      clearTimeout(timer);
+    }
 
-  // const getHeader = (): { header: string; value: string } => {
-  //   return {
-  //     header: "Authorization",
-  //     value: `Bearer ${keyCloakService.token}`,
-  //   };
-  // }
-
-  // const loadWithXhr = () => {
-  //   const xhr = new XMLHttpRequest();
-  //   xhr.responseType = "blob";
-  //   xhr.open("GET", videoUrl, true);
-  //   const authHeader = getHeader();
-  //   xhr.setRequestHeader(authHeader.header, authHeader.value);
-  //   xhr.send();
-
-  //   xhr.onload = () => {
-  //     if (xhr.status == 200) {
-  //       if (videoRef?.current) {
-  //         const url = URL.createObjectURL(xhr.response);
-  //         videoRef.current.src = url;
-
-  //         videoRef.current.load();
-  //         videoRef.current.play().then(() => {
-  //           //        
-  //         }).catch(() => {
-  //           //
-  //         });
-  //       }
-  //     }
-  //   };
-  // }
+  }
 
   return (
     <>
-      <div style={{
-        width: "100%", height: "100%", background: "whitesmoke", padding: "1rem", position: "relative",
-        display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center"
-      }}>
-        <video playsInline preload="none" id="video-element" style={{ width: "100%" }} ref={videoRef} controls>
+      <div className="video-viewer" ref={wrapRef} onMouseMove={() => handleUserActive()}>
+        <video playsInline preload="none" id="video-element" style={{ width: "100%" }}
+               ref={videoRef}
+               onError={(e) => handleOnError(e)}
+               onPause={(e) => handleOnPlayPause(e, false)}
+               onPlay={(e) => handleOnPlayPause(e, true)}
+               onLoadedMetadata={() => handleOnData()}
+               onTimeUpdate={() => handleOnTimeUpdate()}
+        >
+          {/* <source src={videoUrl} type="video/mp4"></source> */}
           <source src={minioVideoUrl} type="video/mp4"></source>
         </video>
-        <div style={{
-          position: "absolute",
-          top: "0",
-          left: "0",
-          display: "flex",
-          width: "100%",
-          height: "100%",
-          alignItems: "center",
-          justifyContent: "center",
-          zIndex: "100",
-          background: "rgba(0, 0, 0, 0.5)",
-        }} ref={startRef}>
-          <button onClick={() => click()} style={{ padding: "10px", borderRadius: "20px" }}>Запустить</button>
-        </div>
+        {isLoaded ?
+          (<div className={`video-viewer__control__wrap ${isUserActive ? 'show' : ''}`}>
+            <div className="video-viewer__control__progress-bar">
+              <span className="video-viewer__control__progress-bar__time">{currTime}</span>
+              <div className="video-viewer__control__slider">
+                <input value={currTimePosition} type="range" min="1" step="2" max="100000" onChange={(e) => handleOnChangeProgress(e)}/>
+              </div>
+              <span className="video-viewer__control__progress-bar__time">{duration}</span>
+            </div>
+            <div className="video-viewer__control">
+              <div className="video-viewer__control__volume">
+                <button className="video-viewer__control__btn">
+                  {volume <= 0.5 ?
+                    <IconVolumeDown size="s"/>
+                    :
+                    <IconVolumeUp size="s"/>
+                  }
+                </button>
+                <div className="video-viewer__control__slider">
+                  <input value={volume * 100} type="range" min="1" step="1" max="100" onChange={(e) => handleOnChangeVolume(e)}/>
+                </div>
+              </div>
+              <div className="video-viewer__control__general">
+                <button className="video-viewer__control__btn" onClick={() => handleRewind(-10)}>
+                  <IconArrowNext size="s"/>
+                </button>
+                <button className="video-viewer__control__btn" onClick={() => handlePausePlay()}>
+                  {isPlay ? <IconPause size="s"/> : <IconPlay size="s"/>}
+
+                </button>
+                <button className="video-viewer__control__btn" onClick={() => handleRewind(10)}>
+                  <IconArrowPrevious size="s"/>
+                </button>
+              </div>
+              <div className="video-viewer__control__fullscreen">
+                <button className="video-viewer__control__btn" onClick={() => handleFullscreen()}>
+                  <IconExpand size="s"/>
+                </button>
+              </div>
+            </div>
+          </div>)
+          :
+          (<div className="video-viewer__start">
+              {isLoading ?
+                (<Loader />)
+              :
+                (<button className="video-viewer__start__btn" onClick={() => click()}>
+                  <img
+                    src={playSrc}
+                    alt="play"
+                  />
+                </button>)}
+            </div>
+          )}
       </div>
     </>
   );

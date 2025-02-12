@@ -1,0 +1,189 @@
+.video-viewer{
+  width: 100%;
+  height: 100%;
+  background: whitesmoke;
+  padding: 1rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  video{
+    max-width: 100%;
+    max-height: 100%;
+  }
+  &__start{
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.5);
+    &__btn{
+      outline: none;
+      border: none;
+      background-color: transparent;
+      cursor: pointer;
+      height: 100px;
+      width: 100px;
+      position: relative;
+      &:hover{
+        opacity: 0.7;
+      }
+      img{
+        height: 100%;
+      }
+    }
+  }
+  &__control{
+    position: relative;
+    width: 100%;
+    height: 40px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    margin-top: 25px;
+    margin-bottom: 30px;
+    &__wrap{
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      width: 100%;
+      height: 140px;
+      z-index: 101;
+      background: rgba(0,0,0,0.4);
+      opacity: 0;
+      transition: opacity linear 0.2s;
+      &.show{
+        opacity: 1;
+      }
+      &:hover{
+        opacity: 1;
+      }
+    }
+    &__progress-bar{
+      width: 100%;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      padding: 0 20px;
+      &__time{
+        min-width: 50px;
+        flex-shrink: 0;
+        font-size: 16px;
+        display: inline-block;
+        color: #FFFFFF;
+      }
+      .video-viewer__control__slider{
+        & + .video-viewer__control__progress-bar__time{
+          text-align: right;
+        }
+      }
+    }
+    &__slider{
+      width: 100%;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      input{
+        -webkit-appearance: none;
+        width: 100%;
+        height: 5px;
+        border-radius: 5px;
+        background: #FAFAFA99;
+        outline: none;
+        opacity: 0.7;
+        -webkit-transition: .2s;
+        transition: opacity .2s;
+        &::-webkit-slider-thumb {
+          -webkit-appearance: none;
+          appearance: none;
+          width: 16px;
+          height: 16px;
+          border-radius: 50%;
+          background: #FFFFFF;
+          cursor: pointer;
+          box-shadow: 1px 2px 10px 0px #00000026;
+        }
+        &::-moz-range-thumb {
+          width: 16px;
+          height: 16px;
+          border-radius: 50%;
+          background: #FFFFFF;
+          cursor: pointer;
+          box-shadow: 1px 2px 10px 0px #00000026;
+        }
+      }
+    }
+    &__btn{
+      width: 40px;
+      height: 40px;
+      background-color: transparent;
+      border: none;
+      outline: none;
+      color: #FAFAFA;
+      overflow: hidden;
+      cursor: pointer;
+      opacity: 0.7;
+      &:hover{
+        opacity: 1;
+      }
+    }
+    &__volume{
+      margin-right: 1px;
+      height: 40px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      flex-wrap: nowrap;
+      background: #FFFFFF66;
+      box-shadow: 1px 2px 10px 0px #00000026;
+      padding: 0 15px;
+      border-radius: 10px 0 0 10px;
+      .video-viewer__control__slider{
+        margin-left: 12px;
+        width: 150px;
+      }
+    }
+    &__general{
+      height: 40px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      flex-wrap: nowrap;
+      background: #FFFFFF66;
+      box-shadow: 1px 2px 10px 0px #00000026;
+      padding: 0 20px;
+      gap: 5px;
+    }
+    &__fullscreen{
+      margin-left: 1px;
+      height: 40px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      flex-wrap: nowrap;
+      background: #FFFFFF66;
+      box-shadow: 1px 2px 10px 0px #00000026;
+      padding: 0 20px;
+      border-radius: 0 10px 10px 0;
+    }
+  }
+}
