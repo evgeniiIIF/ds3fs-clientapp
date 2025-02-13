@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { FC, useRef, useState, useEffect } from "react";
 import { IconExit } from "@consta/icons/IconExit";
 import { IconUser } from "@consta/icons/IconUser";
 import { IconMoon } from "@consta/icons/IconMoon";
@@ -17,29 +17,35 @@ import { IconGrouping } from "@consta/icons/IconGrouping";
 import { useUserSettings } from "@storage/hooks/useUserSettings";
 import "./SettingsMenu.scss";
 
-export const SettingsMenu: React.FC = () => {
+enum MenuItemType {
+  User,
+  Theme,
+  VersionView,
+  Logout
+}
+
+interface ISwitch {
+  value: boolean,
+  onChange: (value: boolean | undefined) => void,
+}
+
+interface IMenuItem {
+  label: string,
+  type: MenuItemType,
+  groupId: number,
+  switch?: ISwitch,
+  onClick?: () => void,
+}
+
+export const SettingsMenu: FC = () => {
   const { t } = useTranslation();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isDarkTheme, setIsDarkTheme] = useState(false);
   const { setTheme } = useSettings();
   const ref = useRef<HTMLButtonElement>(null);
   const isVersionModalView = useObservable<boolean>(fileVersionService.isModalView);
-
   const userSettings = useUserSettings();
 
-  useEffect(() => {
-    const currentTheme = settingsService.getTheme();
-    setTheme(currentTheme);
-    setIsDarkTheme(currentTheme === UITheme.Dark);
-  }, [setTheme]);
-
-  const toggleTheme = () => {
-    const newTheme = isDarkTheme ? UITheme.Light : UITheme.Dark;
-    settingsService.setTheme(newTheme);
-    setTheme(newTheme);
-    setIsDarkTheme(!isDarkTheme);
-  };
   const toggleVersionModalView = () => {
     fileVersionService.toggleModalView();
   }
@@ -48,38 +54,99 @@ export const SettingsMenu: React.FC = () => {
     await keyCloakService.logout();
   };
 
-  const defaultMenuItems = [
+  const toggleTheme = (value: boolean | undefined) => {
+    const newTheme = value ? UITheme.Light : UITheme.Dark;
+    settingsService.setTheme(newTheme);
+    setTheme(newTheme);
+  };
+
+  const onChange = (switchItem: IMenuItem) => {
+    const newItems = menuItems.map((item, index) => {
+      if (switchItem.label === item.label && switchItem.switch) {
+        const { value, onChange } = switchItem.switch
+        onChange(value)
+        const leftSide = !value ? <IconMoon size="s" /> : <IconSun size="s" />
+        return { 
+          ...menuItems[index],
+          leftSide: leftSide,
+          switch: { value: !value, onChange: onChange },
+        };
+      }
+      return item;
+    });
+
+    setMenuItems(newItems);
+  };
+
+  const defaultMenuItems: IMenuItem[] = [
     {
       label: t("texts.darkTheme"),
+      type: MenuItemType.Theme,
       groupId: 1,
-      rightSide: <Switch size="m" checked={isDarkTheme} onChange={toggleTheme} />,
-      leftSide: isDarkTheme ? <IconMoon size="s" /> : <IconSun size="s" />
+      switch: {
+        value: settingsService.getTheme() === UITheme.Dark,
+        onChange: toggleTheme,
+      },
     },
     {
       label: t("texts.modalSwitch"),
+      type: MenuItemType.VersionView,
       groupId: 1,
-      rightSide: <Switch size="m" checked={isVersionModalView} onChange={toggleVersionModalView} />,
-      leftSide: <IconGrouping size="s" />
+      switch: {
+        value: isVersionModalView,
+        onChange: toggleVersionModalView,
+      },
     },
     {
       label: t("texts.logout"),
+      type: MenuItemType.Logout,
       groupId: 2,
-      leftSide: <IconExit size="s" />,
-      onClick: logout
+      onClick: logout,
     }
   ];
 
-  const [menuItems, setMenuItems] = useState(defaultMenuItems);
+  const [menuItems, setMenuItems] = useState<IMenuItem[]>(defaultMenuItems);
+
+  function renderRightSide(
+    item: IMenuItem,
+    onChange: (item: IMenuItem) => void,
+  ): React.ReactNode {
+    if (item.switch) {
+      return (
+        <Switch
+          size="m"
+          checked={item.switch.value}
+          onChange={() => onChange(item)}
+          key="Switch"
+        />
+      );
+    }      
+  };
+
+  function renderLeftSide(item: IMenuItem): React.ReactNode {
+    switch (item.type) {
+      case MenuItemType.Theme:
+        return item.switch?.value ? <IconMoon size="s" /> : <IconSun size="s" />; 
+      case MenuItemType.VersionView:
+        return <IconGrouping size="s" />;
+      case MenuItemType.Logout:
+        return <IconExit size="s" />;
+      case MenuItemType.User:
+        return <IconUser size="s" />;
+    }
+  };
 
   useEffect(() => {
     if (userSettings?.userName) {
       const userNameMenuItem = {
         label: userSettings.userName,
+        type: MenuItemType.User,
         groupId: 3,
-        rightSide: <div></div>,
-        leftSide: <IconUser size="s" />
-      }
-      setMenuItems([userNameMenuItem, ...menuItems]);
+      };
+      setMenuItems([
+        userNameMenuItem,
+        ...menuItems.filter(item => item.type !== MenuItemType.User)
+      ]);
     }
   }, [userSettings]);
 
@@ -99,8 +166,8 @@ export const SettingsMenu: React.FC = () => {
         isOpen={isMenuOpen}
         items={menuItems}
         getItemLabel={(item) => item.label}
-        getItemRightSide={(item) => item.rightSide}
-        getItemLeftSide={(item) => item.leftSide}
+        getItemRightSide={(item) => renderRightSide(item, onChange)}
+        getItemLeftSide={(item) => renderLeftSide(item)}
         getItemOnClick={(item) => item.onClick}
         getItemGroupId={(item) => item.groupId}
         direction="downStartLeft"
