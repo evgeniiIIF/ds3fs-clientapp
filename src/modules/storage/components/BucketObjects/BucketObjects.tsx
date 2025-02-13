@@ -50,8 +50,8 @@ import { SearchObjectModel, searchService } from "@storage/services/search.servi
 import { useTranslation } from "react-i18next";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
-import { FilterChips } from "../BucketObjectsActionsControl/components/FilterChips/FilterChips";
 import "./BucketObjects.scss";
+import { CurrentFilters } from "../BucketObjectsActionsControl/components/CurrentFilters/CurrentFilters";
 
 interface ISearchResults {
   files: BucketTreeFile[];
@@ -66,9 +66,15 @@ export const BucketObjects: FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const currentState = useObservable<NavigationState>(exploreStateService.currentState);
-  const uploadDataEvent = useObservable<UploadEvent>(uploadFileService.uploadDataEvent);
-  const searchObject = useObservable<SearchObjectModel>(searchService.searchObject);
+  const currentState = useObservable<NavigationState>(
+    exploreStateService.currentState
+  );
+  const uploadDataEvent = useObservable<UploadEvent>(
+    uploadFileService.uploadDataEvent
+  );
+  const searchObject = useObservable<SearchObjectModel>(
+    searchService.searchObject
+  );
 
   const initTree = (): BucketTree => {
     return {
@@ -97,7 +103,6 @@ export const BucketObjects: FC = () => {
   const [isOpenDeleteSingleFileDialog, setIsOpenDeleteSingleFileDialog] = useState<boolean>(false);
   const [allSelected, setAllSelected] = useState<boolean>(false);
   const [searchResults, setSearchResults] = useState<ISearchResults>({ files: [], folders: [] });
-  const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
   const [isChangingDataSource, setIsChangingDataSource] = useState<boolean>(false);
   const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
   const showFileVersions = useObservable<boolean>(fileVersionService.showFileVersion);
@@ -132,7 +137,6 @@ export const BucketObjects: FC = () => {
   }, [isRootInit]);
 
   const toggleSearchOpen = () => {
-    setSearchQuery("");
     clearSearchResult();
     if (currentState.hasStateType(StateType.Search)) {
       runControlAction(ControlAction.CloseSearch);
@@ -194,11 +198,16 @@ export const BucketObjects: FC = () => {
       runControlAction(ControlAction.RunSearch);
       setIsRequestRunning(true);
       clearSearchResult();
-      setSearchQuery(searchObject.searchString ?? "");
       searchService.setSearchObject(searchObject);
-      const searchResults = await storageService.searchObjects(bucketName, searchObject);
-      const files: BucketTreeFile[] = searchResults.files.map(createBucketTreeFile);
-      const folders: BucketTreeFolder[] = searchResults.folders.map(createBucketTreeFolder);
+      const searchResults = await storageService.searchObjects(
+        bucketName,
+        searchObject
+      );
+      const files: BucketTreeFile[] =
+        searchResults.files.map(createBucketTreeFile);
+      const folders: BucketTreeFolder[] = searchResults.folders.map(
+        createBucketTreeFolder
+      );
       setSearchResults({ files, folders });
       setSearchParams({ search: searchObject.searchString });
     } catch (error) {
@@ -230,13 +239,10 @@ export const BucketObjects: FC = () => {
 
   useEffect(() => {
     const query = searchParams.get("search") || "";
-    setSearchQuery(query);
 
     if (query) {
       handleSearch(searchObject.update({ searchString: query }));
-    } else {
-      clearSearchResult();
-    }
+    } 
   }, [searchParams]);
 
   const refresh = async () => {
@@ -451,7 +457,6 @@ export const BucketObjects: FC = () => {
 
     if (success) {
       if (currentState.hasStateType(StateType.Search)) {
-        const searchObject: SearchObjectModel = new SearchObjectModel({ searchString: searchQuery });
         handleSearch(searchObject);
       } else {
         await refresh();
@@ -570,11 +575,10 @@ export const BucketObjects: FC = () => {
             <BreadcrumbsPanel
               selectedFolder={selectedFolder}
               selectedFileName={selectedSingleFile ? getFileNameByPrefix(selectedSingleFile.fullName) : ""}
-              searchQuery={searchQuery}
               onFolderClick={handleBreadcrumsFolderClick}
             />
           </div>
-          {searchObject.isSearchFilters() && (<FilterChips onSearch={handleSearch} />)}
+          <CurrentFilters onSearch={handleSearch}/> 
           <div className="bucket-control__objects">
             <BucketObjectsExplorerControl
               selectedFolders={selectedFolders}

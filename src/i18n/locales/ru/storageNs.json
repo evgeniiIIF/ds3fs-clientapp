@@ -30,7 +30,7 @@
     "search": "Поиск"
   },
   "search": {
-    "breadcrumbs": "Результаты поиска «{{searchQuery}}»",
+    "breadcrumbs": "Результаты поиска «{{searchString}}»",
     "emptySearchResult": "Поиск не дал результатов",
     "B": "Байты",
     "KiB": "Килобайты",
@@ -46,7 +46,7 @@
     "extensionDuplicate": "Тип файла уже добавлен",
     "filters": "Фильтры",
     "filterSearchResult": "Результаты поиска по фильтрам",
-    "searchResultWithFilters": "Результаты поиска «{{searchQuery}}» с уточнением по фильтрам"
+    "searchResultWithFilters": "Результаты поиска «{{searchString}}» с уточнением по фильтрам"
   },
   "headers": {
     "title": "Название",

@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { IconClear } from "@consta/icons/IconClear";
 import { IconClose } from "@consta/icons/IconClose";
 import { IconFilter } from "@consta/icons/IconFilter";
@@ -22,6 +23,7 @@ export const SearchPanel: React.FC<Props> = ({
   showSearch,
   onSearch,
 }) => {
+  const [searchParams] = useSearchParams();
   const { t } = useTranslation();
   const searchObjectModel = useObservable<SearchObjectModel>(searchService.searchObject);
   const [searchObject, setSearchObject] = useState<SearchObjectModel>(searchObjectModel);
@@ -36,14 +38,19 @@ export const SearchPanel: React.FC<Props> = ({
     setSearchObject(searchObject.update({ searchString: value }));
   };
 
-  const handleOnSearch = () => {
+  const handleOnSearch = (searchObject: SearchObjectModel) => {
     onSearch(searchObject);
     setIsOpenFilterPanel(false);
   };
 
   useEffect(() => {
-    setSearchObject(searchObjectModel)
-  }, [searchObjectModel])
+    setSearchObject(searchObjectModel.update({ searchString: searchObject.searchString }));
+  }, [searchObjectModel]);
+
+  useEffect(() => {
+    const searchString = searchParams.get("search") || "";
+    setSearchObject(searchObjectModel.update({ searchString: searchString }));
+  }, []);
 
   return (
     <div className="search-panel">
@@ -56,8 +63,8 @@ export const SearchPanel: React.FC<Props> = ({
               value={searchObject.searchString}
               onChange={(e) => handleSearchValue(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && (searchObject.isSearchFilters() || searchObject.searchString)) {
-                  handleOnSearch()
+                if (e.key === "Enter" && (searchObject.hasFilter() || searchObject.searchString)) {
+                  handleOnSearch(searchObject)
                 }
               }}
             />
@@ -73,7 +80,7 @@ export const SearchPanel: React.FC<Props> = ({
               />
             )}
             <Button 
-              className={`search-panel__filter-btn ${searchObjectModel.isSearchFilters() ? "indicator" : ""}`}
+              className={`search-panel__filter-btn ${searchObjectModel.hasFilter() ? "indicator" : ""}`}
               iconRight={IconFilter}
               onClick={() => setIsOpenFilterPanel(!isOpenFilterPanel)}
               size="s"
@@ -97,7 +104,7 @@ export const SearchPanel: React.FC<Props> = ({
               <FilterPanel
                 setSearchObject={setSearchObject}
                 searchObject={searchObject}
-                onSearch={handleOnSearch}
+                onSearch={() => handleOnSearch(searchObject)}
               />
             </UIPopover>
           )}
@@ -105,7 +112,7 @@ export const SearchPanel: React.FC<Props> = ({
       )}
       <Button
         onlyIcon
-        className={`search-panel__search-btn ${(searchObjectModel.isSearchFilters() && !showSearch) ? "indicator" : ""}`}
+        className={`search-panel__search-btn ${(searchObjectModel.hasFilter() && !showSearch) ? "indicator" : ""}`}
         label={t("iconButtons.settings")}
         view="ghost"
         iconRight={showSearch ? IconClose : IconSearchStroked}

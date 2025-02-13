@@ -38,7 +38,7 @@ export class SearchObjectModel {
   public createdDateStart: Date | undefined = undefined;
   public createdDateEnd: Date  | undefined = undefined;
 
-  public isSearchFilters() {
+  public hasFilter() {
     return !!Object.keys(this).filter(key  => key !== "searchString" && key !== "fileSizeType").find(key => {
       const value = this[key as  keyof SearchObjectModel];
       if (Array.isArray(value)) {
@@ -54,12 +54,6 @@ export class SearchObjectModel {
     const updatedProps = { ...this, ...updates };
     return new (this.constructor as new (props: SearchObjectModelProps) => this)(updatedProps);
   };
-};
-
-export interface SearchChipsItemView {
-  label: string;
-  id: string;
-  propertyKey: keyof SearchObjectModel;
 };
 
 class SearchService {

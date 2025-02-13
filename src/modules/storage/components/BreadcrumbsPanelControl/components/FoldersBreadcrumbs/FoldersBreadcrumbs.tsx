@@ -10,7 +10,6 @@ import { createFoldersArrayByPrefix, IBucketFolderViewModel } from "@storage/mod
 export interface IFoldersBreadcrumbsProps {
   selectedFolder: IBucketFolderViewModel | null;
   selectedFileName: string;
-  searchQuery: string;
   filePropertyPart: string,
   onFolderClick(folderPrefix: string): void;
   onFileClick(): void;

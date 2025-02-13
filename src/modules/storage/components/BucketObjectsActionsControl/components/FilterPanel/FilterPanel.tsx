@@ -1,10 +1,9 @@
-import { IconClose } from "@consta/icons/IconClose";
-import { IconCalendar } from "@consta/icons/IconCalendar";
 import { IconSearchStroked } from "@consta/icons/IconSearchStroked";
+import { IconAdd } from "@consta/icons/IconAdd";
 import { IconRevert } from "@consta/icons/IconRevert";
 import { DatePicker } from "@consta/uikit/DatePicker"
 import { Select } from "@consta/uikit/Select"
-import { UIButton, UIInput, UIText } from "@UIKit"
+import { UIInput, UIText } from "@UIKit"
 import {  Dispatch, FC, SetStateAction, useMemo, useState } from "react"
 import "./FilterPanel.scss"
 import { useTranslation } from "react-i18next"
@@ -12,6 +11,11 @@ import { ChipsItem } from "@consta/uikit/Chips"
 import { TextField } from "@consta/uikit/TextField";
 import { primaryTextProps } from "@share/textProps";
 import { SearchObjectModel, FileSizeType, fileSizeTypeNames } from "@storage/services/search.service";
+import { Button } from "@consta/uikit/Button";
+import { ReactComponent as  IconFile } from "../../../../../../assets/images/file.svg";
+import { ReactComponent as  IconTag } from "../../../../../../assets/images/tag.svg";
+import { ReactComponent as  IconClose } from "../../../../../../assets/images/close.svg";
+import { ReactComponent as  IconCalendar } from "../../../../../../assets/images/calendar.svg";
 
 interface TagsItemView {
   tagValue: string;
@@ -29,7 +33,7 @@ type SizeTypes = {
 interface FilterPanelProps {
   setSearchObject: Dispatch<SetStateAction<SearchObjectModel>>;
   searchObject: SearchObjectModel;
-  onSearch: () => void;
+  onSearch: (searchObject: SearchObjectModel) => void;
 }
 
 const sizeTypes: SizeTypes[] = [
@@ -127,12 +131,6 @@ export const FilterPanel: FC<FilterPanelProps> = ({
     setExtensionDuplicateError(!!newValue?.find(item => item === value.extensionValue));
   };
 
-  const handleChangeData = (value: [Date?, Date?] | null) => {
-    if (value) {
-      changeField({ createdDateStart: value[0], createdDateEnd: value[1] });
-    }
-  };
-
   const resetForm = () => {
     setSearchObject(new SearchObjectModel({}));
   };
@@ -146,6 +144,16 @@ export const FilterPanel: FC<FilterPanelProps> = ({
       addValue();
     }
   };
+
+  const handleOnSearch = () => {
+    if (tagValue && !tagDuplicateError) {
+      searchObject.tagNames.push(tagValue);
+    }
+    if (extensionValue && !extensionDuplicateError) {
+      searchObject.extensionFiles.push(extensionValue);
+    }
+    onSearch(searchObject);
+  }
 
   const tagsItemsView = useMemo<TagsItemView[]>(() => {
     const tags = searchObject.tagNames?.map(tag => ({
@@ -163,121 +171,188 @@ export const FilterPanel: FC<FilterPanelProps> = ({
 
   return (
     <form className="filter-panel"
-      onSubmit={onSearch}
+      onSubmit={handleOnSearch}
       onReset={resetForm}
     >
       <div className="filter-panel__body">
-        <div className="filter-panel__action">
-            <span className="filter-panel__action__title">{t("headers.uploadDate")}</span>
-            <DatePicker
-              leftSide={[t("search.from"), t("search.before")]}
-              rightSide={[IconCalendar, IconCalendar]}
-              labelIcon={IconClose}
-              iconSize="m"
-              type="date-range"
-              value={[searchObject.createdDateStart, searchObject.createdDateEnd]}
-              onChange={(date) => handleChangeData(date)}
-              maxDate={new Date()}
-            />
-        </div>
-        <div className="filter-panel__action">
-          <span className="filter-panel__action__title">{t("headers.fileSize")}</span>
-          <div className="filter-panel__file-size-fields">
-            <TextField 
-              leftSide={t("search.from")}
-              placeholder="0"
-              value={searchObject.fileSizeStart?.toString() ?? ""}
-              onChange={(value) => changeField({ fileSizeStart: Number(value) })}
-              type="number"
-            />
-            <TextField 
-              leftSide={t("search.before")}
-              placeholder="1000"
-              value={searchObject.fileSizeEnd?.toString() ?? ""}
-              onChange={(value) => changeField({ fileSizeEnd: Number(value) })}
-              type="number"
-            />
-            <Select
-              items={sizeTypes}
-              value={selectedSizeType}
-              onChange={(value) => handleSelectSizeType(value)}
-            />
+        <div className="filter-panel__container">
+          <div className="filter-panel__action">
+              <span className="filter-panel__action__title">{t("headers.uploadDate")}</span>
+              <div className="filter-panel__date-fields">
+                <DatePicker
+                  leftSide={t("search.from")}
+                  rightSide={IconCalendar}
+                  iconSize="m"
+                  type="date"
+                  value={searchObject.createdDateStart}
+                  onChange={(date) => changeField({ createdDateStart:  date })}
+                  maxDate={new Date()}
+                  withClearButton
+                />
+                <DatePicker
+                  leftSide={t("search.before")}
+                  rightSide={IconCalendar}
+                  iconSize="m"
+                  type="date"
+                  value={searchObject.createdDateEnd}
+                  onChange={(date) => changeField({ createdDateEnd:  date })}
+                  maxDate={new Date()}
+                  withClearButton
+                />
+              </div>
           </div>
-        </div>
-        <div className="filter-panel__action">
-          <span className="filter-panel__action__title">{t("headers.fileType")}</span>
-          <div className="filter-panel__input">
-            <UIInput 
-              placeholder={t("texts.pressEnter")}
-              value={extensionValue}
-              onChange={(value) => handleChangeExtension(value ?? "")}
-              onKeyDown={(e) => handleInputKeyDown(e, handleAddExtension)}
-            />
-            {extensionDuplicateError && (
-              <UIText {...primaryTextProps} view="warning">
-                {t("search.extensionDuplicate")}
-              </UIText>
-            )}
-          </div>
-        </div>
-        <div className="filter-panel__chips">
-          {extensionItemsView.map((item, key) => {
-            return (
-              <ChipsItem 
-                className="extension-chip"
-                key={key}
-                label={item.extensionValue}
-                iconRight={IconClose}
-                onRightIconClick={() => handleDeleteExtension(item)}
-                size="s"
+          <div className="filter-panel__action">
+            <span className="filter-panel__action__title">{t("headers.fileSize")}</span>
+            <div className="filter-panel__file-size-fields">
+              <TextField 
+                leftSide={t("search.from")}
+                placeholder="0"
+                min={0}
+                value={searchObject.fileSizeStart?.toString() ?? ""}
+                onChange={(value) => {
+                  changeField({ fileSizeStart:  Number(value ?? undefined) })}
+                }
+                type="number"
+                incrementButtons={false}
+                withClearButton
               />
-            )
-          })}
-        </div>
-        <div className="filter-panel__action">
-          <span className="filter-panel__action__title">{t("headers.searchTags")}</span>
-          <div className="filter-panel__input">
-            <UIInput 
-              value={tagValue}
-              placeholder={t("texts.pressEnter")}
-              onChange={(value) => handleChangeTag(value ?? "")}
-              onKeyDown={(e) => handleInputKeyDown(e, handleAddTag)}
-            />
-            {tagDuplicateError && (
-              <UIText {...primaryTextProps} view="warning">
-                {t("search.tagDuplicate")}
-              </UIText>
-            )}
+              <TextField 
+                leftSide={t("search.before")}
+                placeholder="1000"
+                min={0}
+                value={searchObject.fileSizeEnd?.toString() ?? ""}
+                onChange={(value) => {
+                  changeField({ fileSizeEnd: Number(value ?? undefined) })}
+                }
+                type="number"
+                incrementButtons={false}
+                withClearButton
+              />
+              <Select
+                items={sizeTypes}
+                value={selectedSizeType}
+                onChange={(value) => handleSelectSizeType(value)}
+                dropdownClassName="select-dropdown"
+              />
+            </div>
+          </div>
+          <div className="filter-panel__action">
+            <span className="filter-panel__action__title">
+              {t("headers.fileType")}
+              <IconFile />
+            </span>
+            <div className="filter-panel__input">
+              <UIInput 
+                placeholder={t("texts.pressEnter")}
+                value={extensionValue}
+                onChange={(value) => handleChangeExtension(value ?? "")}
+                onKeyDown={(e) => handleInputKeyDown(e, handleAddExtension)}
+                withClearButton
+              />
+              <Button
+                className="filter-panel__input__button"
+                onlyIcon
+                disabled={extensionDuplicateError}
+                view="ghost"
+                iconRight={IconAdd}
+                size="s"
+                form="round"
+                onClick={handleAddExtension}
+              />
+              {extensionDuplicateError && (
+                <UIText {...primaryTextProps} view="warning">
+                  {t("search.extensionDuplicate")}
+                </UIText>
+              )}
+            </div>
+          </div>
+          <div className="filter-panel__action">
+            <span className="filter-panel__action__title">
+              {t("headers.searchTags")}
+              <IconTag/>
+            </span>
+            <div className="filter-panel__input">
+              <UIInput 
+                value={tagValue}
+                placeholder={t("texts.pressEnter")}
+                onChange={(value) => handleChangeTag(value ?? "")}
+                onKeyDown={(e) => handleInputKeyDown(e, handleAddTag)}
+                withClearButton
+              />
+              <Button
+                className="filter-panel__input__button"
+                onlyIcon
+                disabled={tagDuplicateError}
+                view="clear"
+                iconRight={IconAdd}
+                size="s"
+                form="round"
+                onClick={handleAddTag}
+              />
+              {tagDuplicateError && (
+                <UIText {...primaryTextProps} view="warning">
+                  {t("search.tagDuplicate")}
+                </UIText>
+              )}
+            </div>
           </div>
         </div>
-        <div className="filter-panel__chips">
-          {tagsItemsView.map((item, key) => {
-            return (
-              <ChipsItem 
-                key={key}
-                label={item.tagValue}
-                iconRight={IconClose}
-                onRightIconClick={() => handleDeleteTags(item)}
-                size="s"
-              />
-            )
-          })}
-        </div>
+        {(!!extensionItemsView.length || !!tagsItemsView.length) && (
+          <div  className="filter-panel__chips">
+            <div className="filter-panel__chips__group">
+              {extensionItemsView.map((item, key) => {
+                return (
+                  <>
+                    {!key && <IconFile />}
+                    <ChipsItem 
+                      key={`extension${item.extensionValue}`}
+                      label={item.extensionValue}
+                      iconRight={IconClose}
+                      onRightIconClick={() => handleDeleteExtension(item)}
+                      size="s"
+                    />
+                  </>
+                )
+              })}
+            </div>
+            <div className="filter-panel__chips__group">
+              {tagsItemsView.map((item, key) => {
+                return (
+                  <>
+                    {!key && <IconTag />}
+                    <ChipsItem 
+                      key={`tag${item.tagValue}`}
+                      label={item.tagValue}
+                      iconRight={IconClose}
+                      onRightIconClick={() => handleDeleteTags(item)}
+                      size="s"
+                    />
+                  </>
+                )
+              })}
+            </div>
+          </div>
+        )}
       </div>
       <div className="filter-panel__footer">
-        <UIButton
+        <Button
+          className="filter-panel__footer__close-btn"
           iconLeft={IconRevert}
+          view="clear"
           iconSize="xs"
           label={t("buttons.clear")}
           type="reset"
-          customVariant="gray"
+          size="s"
+          form="round"
         />
-        <UIButton
+        <Button
           iconLeft={IconSearchStroked}
           iconSize="s"
           label={t("buttons.search")}
           type="submit"
-          customVariant="green"
+          view="primary"
+          size="s"
+          form="round"
         />
       </div>
     </form> 
