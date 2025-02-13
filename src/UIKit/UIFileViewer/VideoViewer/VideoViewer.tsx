@@ -152,6 +152,7 @@ export const VideoViewer: FC<VideoViewerProps> = ({
     if (vi) {
       setDuration(secondsToTime(vi.duration));
       setMetaDuration(vi.duration);
+      setIsLoading(false);
       setIsLoaded(true);
       const height = vi.videoHeight;
       const width = vi.videoWidth;
@@ -184,16 +185,15 @@ export const VideoViewer: FC<VideoViewerProps> = ({
   };
 
   const click = () => {
+    setIsLoading(true);
     if (videoRef.current) {
       videoRef.current.load();
-      setIsLoaded(true);
-      setIsLoading(false);
-      handleUserActive();
       videoRef.current.play().then(() => {
         //
       }).catch(() => {
         //
       });
+      handleUserActive();
     }
   };
   const handleUserActive = () => {
