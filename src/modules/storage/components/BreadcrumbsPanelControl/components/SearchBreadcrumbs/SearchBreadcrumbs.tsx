@@ -8,21 +8,21 @@ import { useObservable } from "@share/hooks";
 import { SearchObjectModel, searchService } from "@storage/services/search.service";
 
 export interface ISearchBreadcrumbsProps {
-  searchQuery: string;
   onReturnClick(): void;
 }
 
-export const SearchBreadcrumbs: FC<ISearchBreadcrumbsProps> = ({ searchQuery, onReturnClick }) => {
+export const SearchBreadcrumbs: FC<ISearchBreadcrumbsProps> = ({ onReturnClick }) => {
   const { t } = useTranslation();
   const searchObject = useObservable<SearchObjectModel>(searchService.searchObject);
+  const { searchString } = searchObject;
 
   const getTextBreadcrumbs = () => {
-    if (searchObject.searchString && searchObject.isSearchFilters()) {
-      return t("search.searchResultWithFilters", { searchQuery })
-    } else if (searchObject.isSearchFilters()) {
+    if (searchString && searchObject.hasFilter()) {
+      return t("search.searchResultWithFilters", { searchString })
+    } else if (searchObject.hasFilter()) {
       return t("search.filterSearchResult")
     } else {
-      return t("search.breadcrumbs", { searchQuery })
+      return t("search.breadcrumbs", { searchString })
     }
   }
 

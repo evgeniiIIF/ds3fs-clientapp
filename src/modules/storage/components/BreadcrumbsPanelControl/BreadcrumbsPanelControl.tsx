@@ -11,7 +11,6 @@ import "./BreadcrumbsPanelControl.scss";
 export interface IBreadcrumbsPanelControlProps {
   selectedFolder: IBucketFolderViewModel | null;
   selectedFileName: string;
-  searchQuery: string;
   onFolderClick(folderPrefix: string): void;
 }
 
@@ -25,7 +24,6 @@ export const BreadcrumbsPanelControl: FC<IBreadcrumbsPanelControlProps> = ({
   selectedFolder,
   onFolderClick,
   selectedFileName,
-  searchQuery,
 }) => {
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   const [type, setType] = useState<BreadcrumbPanels>(BreadcrumbPanels.Folders);
@@ -61,11 +59,10 @@ export const BreadcrumbsPanelControl: FC<IBreadcrumbsPanelControlProps> = ({
         onFileClick={onFileClick}
         selectedFileName={selectedFileName}
         filePropertyPart={filePropertyPart}
-        searchQuery={searchQuery}
         selectedFolder={selectedFolder}
       ></FoldersBreadcrumbs>}
       {type === BreadcrumbPanels.Search &&
-        <SearchBreadcrumbs onReturnClick={() => onFolderClick("")} searchQuery={searchQuery} />
+        <SearchBreadcrumbs onReturnClick={() => onFolderClick("")} />
       }
       {type === BreadcrumbPanels.File &&
         <FileBreadcrumbs
