@@ -124,13 +124,13 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
             <div className="file-info-control__item-name">
               <UIText {...primaryTextProps}>{t("headers.tags")}</UIText>
             </div>
-            {tagsKeys.map((t) => (
-              <div key={t} className="mi-side-bar__group__row__value value-tag">
-                <UIText {...secondaryTextProps}>
+            <div className="file-info-control__tag-list">
+              {tagsKeys.map((t) => (
+                <div key={t} className="file-info-control__tag-list__tag">
                   {t}
-                </UIText>
-              </div>
-            ))}
+                </div>
+              ))}
+            </div>
           </li>
         )}
       </ul>

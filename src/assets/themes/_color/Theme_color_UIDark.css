@@ -20,9 +20,10 @@
   --ui-color-on-bg: #FFFFFF;
   --ui-color-typo-3: #FFFFFFCC;
   --ui-color-typo-4: #FFFFFF;
+  --ui-color-typo-on-acent: #000000CC;
 
   /* borders */
-  --ui-color-bg-border-1: #f0f0f0;
+  --ui-color-bg-border-1: #000000;
   --ui-color-bg-border-2: #363636b2;
   --control-default-bg-border: #00426947;
 
@@ -32,7 +33,7 @@
   --ui-color-control-typo-1: #fff;
 
   /* controls ghost */
-  --ui-color-control-bg-2: #fafafa52;
+  --ui-color-control-bg-2: #FFFFFF29;
   --ui-color-control-bg-2-hover: #fafafa3b;
   --ui-color-control-typo-2: #ffffffbf;
   --ui-color-control-typo-2-hover: #ffffffe6;
