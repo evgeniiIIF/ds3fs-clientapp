@@ -17,7 +17,7 @@ import { registerRoute } from "workbox-routing";
 import {
   StaleWhileRevalidate,
   // CacheFirst,
-  // NetworkOnly,
+  NetworkOnly,
   // NetworkFirst,
 } from "workbox-strategies";
 import { BackgroundSyncPlugin } from "workbox-background-sync";
@@ -40,114 +40,15 @@ precacheAndRoute(self.__WB_MANIFEST);
 const bgSyncPlugin = new BackgroundSyncPlugin("myQueueName", {
   maxRetentionTime: 24 * 60, // Попытка выполнения повторного запроса будет выполнена в течение 24 часов (в минутах)
 });
-// Регистрация маршрута для кэширования данных с учетом пагинации
-// registerRoute(
-//   ({ url }) => {
-//     // Проверяем, что URL соответствует базовому URL и содержит параметры пагинации
-//     return (
-//       url.origin === "http://localhost:3000" &&
-//       url.pathname === "/api/app"
-//     );
-//   },
-//   new StaleWhileRevalidate({
-//     cacheName: "auth-data",
-//     plugins: [
-//       new CacheableResponsePlugin({
-//         statuses: [0, 200],
-//       }),
-//       new ExpirationPlugin({
-//         maxEntries: 50, // Максимальное количество записей в кэше
-//         maxAgeSeconds: 60 * 60 * 24, // Срок хранения кэша в секундах (24 часа)
-//       }),
-//     ],
-//   })
-// );
 
-// // Регистрируем маршрут для обработки POST-запросов на /posts
-// registerRoute(
-//   ({ url }) => url.pathname === "/posts",
-//   new NetworkOnly({
-//     plugins: [bgSyncPlugin], // Используем плагин для фоновой синхронизации
-//   }),
-//   "POST" // Обрабатываем только POST-запросы
-// );
-
-// const fileExtensionRegexp = new RegExp("/[^/?]+\\.[^/]+$");
-// registerRoute(
-//   // Возвращает значение false, чтобы игнорировать запросы от выполнения с помощью index.html.
-//   ({ request, url }: { request: Request; url: URL }) => {
-//     // If this isn't a navigation, skip.
-//     if (request.mode !== "navigate") {
-//       return false;
-//     }
-
-//     // Если это не навигация, игнорируем.
-//     // Это может быть использовано для исключения определенных путей, например, для служебных маршрутов.
-//     if (url.pathname.startsWith("/_")) {
-//       return false;
-//     }
-
-//     // Если это похоже на URL-адрес ресурса, поскольку он содержит
-//     // расширение файла, игнорируем.
-//     if (url.pathname.match(fileExtensionRegexp)) {
-//       return false;
-//     }
-
-//     // Возвращает true, чтобы сигнализировать о том, что мы хотим использовать обработчик.
-//     return true;
-//   },
-//   // Обработчик, который будет возвращать содержимое index.html для всех запросов, которые не были пропущены предыдущими условиями.
-//   createHandlerBoundToURL(process.env.PUBLIC_URL + "/index.html")
-// );
-
-// // Пример маршрута кэширования во время выполнения для запросов, которые не обрабатываются предварительным кэшированием
-// registerRoute(
-//   // Проверяем, что URL имеет тот же домен и заканчивается на .png
-//   ({ url }) =>
-//     url.origin === self.location.origin && url.pathname.endsWith(".png"),
-//   // Эта стратегия сначала возвращает данные из кеша (если они есть), а затем обновляет кеш, запрашивая данные с сервера. Таким образом, пользователь получает данные быстро, но кеш постепенно обновляется.
-//   new StaleWhileRevalidate({
-//     cacheName: "images",
-//     plugins: [
-//       // Это плагин, который управляет временем жизни записей в кеше. В данном случае он ограничивает количество записей в кеше до 50, удаляя старые записи, когда лимит достигнут
-//       new ExpirationPlugin({ maxEntries: 50 }),
-//     ],
-//   })
-// );
-// // Кешируем иконки .ico и .png с использованием стратегии CacheFirst
-// registerRoute(
-//   ({ url }) =>
-//     url.origin === self.location.origin &&
-//     (url.pathname.endsWith(".ico") || url.pathname.endsWith(".png")),
-//   // Стратегия кеширования, которая сначала пытается обслужить запрос из кеша, и только если данные в кеше отсутствуют, делает запрос на сервер
-//   new CacheFirst({
-//     cacheName: "icons",
-//     plugins: [new ExpirationPlugin({ maxEntries: 50 })],
-//   })
-// );
-// // Регистрируем маршрут для кеширования данных с конкретного API-эндпоинта
-// registerRoute(
-//   // Проверяем, что URL соответствует API-эндпоинту для получения списка пользователей
-//   ({ url }) =>
-//     url.origin === "https://jsonplaceholder.typicode.com" &&
-//     url.pathname === "/users",
-//   // Используем стратегию StaleWhileRevalidate для обслуживания запросов из кеша и обновления данных из сети
-//   new StaleWhileRevalidate({
-//     cacheName: "users-list",
-//     plugins: [
-//       // Ограничиваем количество кешированных записей до 1, удаляя старые при необходимости
-//       new ExpirationPlugin({ maxEntries: 1 }),
-//     ],
-//   })
-// );
-// // Исключаем файлы CSS из кеширования
-// registerRoute(
-//   // Проверяем, что URL имеет тот же домен и заканчивается на .css
-//   ({ url }) =>
-//     url.origin === self.location.origin && url.pathname.endsWith(".css"),
-//   // Используем стратегию NetworkOnly для загрузки файлов CSS только из сети и никогда не кеширования
-//   new NetworkOnly()
-// );
+// Регистрируем маршрут для обработки POST-запросов на /posts
+registerRoute(
+  ({ url }) => url.pathname === "/posts",
+  new NetworkOnly({
+    plugins: [bgSyncPlugin], // Используем плагин для фоновой синхронизации
+  }),
+  "POST" // Обрабатываем только POST-запросы
+);
 
 // skipWaiting заставляет новый сервис-воркер пропустить состояние ожидания и сразу же стать активным.
 self.addEventListener("message", (event) => {
@@ -156,57 +57,16 @@ self.addEventListener("message", (event) => {
   }
 });
 
-// // Кэширование данных авторизации
-// registerRoute(
-//   // Проверяем, является ли запрос авторизацией
-//   ({ request }) => request.url.includes("/realms/"),
-//   new StaleWhileRevalidate({
-//       // Указываем имя кэша для данных авторизации
-//       cacheName: "auth-cache",
-//   })
-// );
-
-// // Кэширование пользовательских настроек
-// registerRoute(
-//   // Проверяем, является ли запрос к пользовательским настройкам
-//   ({ request }) => request.url.includes("/api/app/userSettings"),
-//   new StaleWhileRevalidate({
-//       // Указываем имя кэша для пользовательских настроек
-//       cacheName: "user-settings-cache",
-//   })
-// );
-
 // Кэширование списка бакетов
 registerRoute(
   // Проверяем, является ли запрос к списку бакетов
   ({ request }) => request.url.includes("/api/v1/buckets"),
   new StaleWhileRevalidate({
-      // Указываем имя кэша для списка бакетов
-      cacheName: "buckets-cache",
+    // Указываем имя кэша для списка бакетов
+    cacheName: "buckets-cache",
   })
 );
 
-// // Кэширование основного API-запроса
-// registerRoute(
-//   // Проверяем, является ли запрос к основному API
-//   ({ request }) => request.url.includes("/api/app"),
-//   new CacheFirst({
-//       // Указываем имя кэша для основного API
-//       cacheName: "app-cache",
-//       plugins: [
-//           {
-//               // Плагин для обработки кэширования
-//               cacheWillUpdate: async ({ request, response }) => {
-//                   // Проверяем статус ответа
-//                   if (response && response.status === 200) {
-//                       return response; // Возвращаем ответ для кэширования
-//                   }
-//                   return null; // Не кэшируем неуспешные ответы
-//               },
-//           },
-//       ],
-//   })
-// );
 
 // Регистрация маршрута для кэширования GET-запросов к /api/v1/objects/listObjects/{id}
 // Регистрируем маршрут для кэширования данных с конкретного API-эндпоинта
@@ -221,6 +81,16 @@ registerRoute(
       // new ExpirationPlugin({ maxEntries: 50 }),
     ],
   })
+);
+
+registerRoute(
+  ({ url }) =>
+    url.pathname.toLowerCase().startsWith("/api/v1/objects/createfolder/") &&
+    url.searchParams.has("name"),
+  new NetworkOnly({
+    plugins: [bgSyncPlugin],
+  }),
+  "POST"
 );
 
 // Логирование запросов для отладки
