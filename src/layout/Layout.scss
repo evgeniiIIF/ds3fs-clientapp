@@ -33,3 +33,23 @@
   justify-content: space-between;
   color: var(--color-typo-primary);
 }
+.Theme_color{
+  &_UIDark{
+    .header{
+      &__logo{
+        &.def-logo{
+          display: none;
+        }
+      }
+    }
+  }
+  &_UIDefault{
+    .header{
+      &__logo{
+        &.white-logo{
+          display: none;
+        }
+      }
+    }
+  }
+}

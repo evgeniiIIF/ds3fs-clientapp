@@ -48,6 +48,9 @@
     align-items: center;
     gap: 6px;
     cursor: pointer;
+    .icons--Icon{
+      flex-shrink: 0;
+    }
   }
 
   /* .bucket-objects-tree__items */

@@ -10,6 +10,9 @@
   &__title {
     padding: 24px 50px 14px 24px;
     margin: 0;
+    .Text{
+      word-break: break-word;
+    }
   }
 
   /* .file-info-control__actions */
@@ -60,6 +63,27 @@
     border: none;
     background: transparent;
     cursor: pointer;
+  }
+  &__tag-list{
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+    &__tag{
+      display: inline-block;
+      flex-shrink: 0;
+      font-family: var(--font-primary);
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 21px;
+      padding: 0 8px;
+      background-color: var(--ui-color-bg-5);
+      color: var(--ui-color-typo-4);
+      border-radius: 16px;
+    }
   }
 }
 
