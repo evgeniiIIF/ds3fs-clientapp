@@ -99,7 +99,7 @@ class KeyCloakService {
   }
 
   public async processAccessDeniedRequest(code: 401 | 403): Promise<void> {
-    if (code === 401 || code === 403) {
+    if (code === 401) {
       const result = await DialogsService.showSessionExpiredDialog();
       if (result === "login") {
         this.keycloak.login();
