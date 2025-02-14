@@ -22,6 +22,7 @@ export default [
         },
       },
       globals: {
+        ServiceWorkerGlobalScope : "readonly",
         HeadersInit: "readonly",
         RequestInit: "readonly",
         React: "readonly",

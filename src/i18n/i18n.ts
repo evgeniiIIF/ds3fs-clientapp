@@ -16,7 +16,7 @@ const resources = {
 
 i18next.use(initReactI18next).init({
   lng: "ru",
-  debug: process.env.NODE_ENV === "development",
+  // debug: process.env.NODE_ENV === "development",
   resources,
   defaultNS,
   interpolation: {

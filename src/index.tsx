@@ -6,6 +6,7 @@ import { SettingsContextProvider } from "./modules/storage/context/SettingsConte
 import reportWebVitals from "./reportWebVitals";
 import SettingsProvider from "./share/providers/SettingsProvider";
 import StorageProvider from "./modules/storage/providers/StorageProvider";
+import * as serviceWorkerRegistration from "./serviceWorkerRegistration";
 import "./i18n/i18n";
 import "./index.scss";
 
@@ -30,3 +31,5 @@ root.render(
 // to log results (for example: reportWebVitals(console.log))
 // or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
 reportWebVitals();
+
+serviceWorkerRegistration.register()

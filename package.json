@@ -10,6 +10,7 @@
     "@react-pdf-viewer/default-layout": "3.6.0",
     "@react-pdf-viewer/locales": "^1.0.0",
     "buffer": "^6.0.3",
+    "express-http-proxy": "^2.1.1",
     "i18next": "^23.7.9",
     "keycloak-js": "^24.0.5",
     "pdfjs-dist": "^2.15.349",
