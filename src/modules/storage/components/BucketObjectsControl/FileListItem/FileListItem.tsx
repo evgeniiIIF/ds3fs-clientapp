@@ -21,7 +21,7 @@ export interface IFileListItemProps {
   file: BucketTreeFile;
   showFileLocation?: boolean;
   onClick(): void;
-  onFileLocationClick?(location: string): void;
+  onLocationClick(location: string): void;
   selectionChanged(value: boolean): void;
 }
 
@@ -31,7 +31,7 @@ export const FileListItem: FC<IFileListItemProps> = ({
   selectionChanged,
   isSelected,
   isSingleSelectedFile,
-  onFileLocationClick,
+  onLocationClick,
   showFileLocation = false
 }) => {
   const [isChecked, setIsChecked] = useState<boolean>(false);
@@ -75,13 +75,6 @@ export const FileListItem: FC<IFileListItemProps> = ({
   const targetRef = useRef<HTMLDivElement>(null);
   useTooltipVisibility(sourceRef, targetRef);
 
-  const handleLocationClick = (e: MouseEvent<HTMLElement>, location: string) => {
-    e.stopPropagation();
-    if (onFileLocationClick) {
-      onFileLocationClick(location);
-    }
-  }
-
   const locationPrefix = getPathNameByFilePrefix(file.prefix);
 
   return (
@@ -121,7 +114,7 @@ export const FileListItem: FC<IFileListItemProps> = ({
           {getFileSizeDisplayFormat(file.size)}
         </UIText>
       </div>
-      {showFileLocation && <ObjectLocationTemplate onClick={(e) => handleLocationClick(e, locationPrefix)} locationPrefix={locationPrefix} />}
+      {showFileLocation && <ObjectLocationTemplate onClick={() => onLocationClick(locationPrefix)} locationPrefix={locationPrefix} />}
     </div>
   );
 };

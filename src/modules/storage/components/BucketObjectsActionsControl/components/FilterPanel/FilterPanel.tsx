@@ -132,7 +132,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
   };
 
   const resetForm = () => {
-    setSearchObject(new SearchObjectModel({}));
+    setSearchObject(new SearchObjectModel());
   };
 
   const handleInputKeyDown = (

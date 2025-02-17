@@ -25,7 +25,6 @@ import {
   uploadFileService
 } from "@storage/services";
 import {
-  BreadcrumbsPanelControl as BreadcrumbsPanel,
   BucketObjectsTreeControl,
   CreateFolderDialog,
   ConfirmDeleteObjectsDialog,
@@ -50,7 +49,7 @@ import { useTranslation } from "react-i18next";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
 import "./BucketObjects.scss";
-import { CurrentFilters } from "../BucketObjectsActionsControl/components/CurrentFilters/CurrentFilters";
+import { NavigationControl } from "../NavigationControl/NavigationControl";
 
 interface ISearchResults {
   files: BucketTreeFile[];
@@ -121,6 +120,12 @@ export const BucketObjects: FC = () => {
       await loadBucketObjects(bucketName, "");
       setRootInit(true);
     })();
+
+    const query = searchParams.get("search") || "";
+
+    if (query) {
+      handleSearch(searchObject.update({ searchString: query }));
+    } 
   }, []);
 
   useEffect(() => {
@@ -138,6 +143,7 @@ export const BucketObjects: FC = () => {
   const toggleSearchOpen = () => {
     clearSearchResult();
     if (currentState.hasStateType(StateType.Search)) {
+      setSearchParams();
       runControlAction(ControlAction.CloseSearch);
     }
   };
@@ -236,14 +242,6 @@ export const BucketObjects: FC = () => {
     })();
   }, [bucketName, prefix]);
 
-  useEffect(() => {
-    const query = searchParams.get("search") || "";
-
-    if (query) {
-      handleSearch(searchObject.update({ searchString: query }));
-    } 
-  }, [searchParams]);
-
   const refresh = async () => {
     await loadBucketObjects(bucketName, prefix, true);
   };
@@ -319,7 +317,7 @@ export const BucketObjects: FC = () => {
 
   //ToDo: пока сомнительно такая реализация. Объект не "из дерева". Хотя при поиске он тоже не "из дерева"
   // Возможно такая папка есть в дерево и уже с файлами. Можно на нее перевести ВЫбор
-  const handleFileLocationClick = (folderPrefix: string) => {
+  const handleLocationClick = (folderPrefix: string) => {
     const folder = createFolderByPrefix(folderPrefix);
     const treeFolder: BucketTreeFolder | null = folderPrefix
       ? {
@@ -570,14 +568,14 @@ export const BucketObjects: FC = () => {
               uploadFiles={uploadFiles}
             ></BucketObjectsActionsControl>
           </div>
-          <div className="bucket-control__breadcrumbs">
-            <BreadcrumbsPanel
+          <div className="bucket-control__navigation">
+            <NavigationControl 
               selectedFolder={selectedFolder}
               selectedFileName={selectedSingleFile ? getFileNameByPrefix(selectedSingleFile.fullName) : ""}
               onFolderClick={handleBreadcrumsFolderClick}
+              onSearch={handleSearch}
             />
           </div>
-          <CurrentFilters onSearch={handleSearch}/> 
           <div className="bucket-control__objects">
             <BucketObjectsExplorerControl
               selectedFolders={selectedFolders}
@@ -587,7 +585,7 @@ export const BucketObjects: FC = () => {
               isLoading={isRequestRunning || isChangingDataSource}
               onFolderClick={handleTreeFolderClick}
               onSelectSingleFile={handleSingleFileClick}
-              onFileLocationClick={handleFileLocationClick}
+              onLocationClick={handleLocationClick}
               handleFolderSelectionClick={handleFolderSelectionClick}
               selectAllFolders={selectAllFolders}
               allSelected={allSelected}
