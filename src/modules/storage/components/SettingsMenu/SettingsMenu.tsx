@@ -12,10 +12,10 @@ import { settingsService, UITheme } from "@share/services";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "@storage/context/SettingsContext";
 import { useObservable } from "@share/hooks";
-import { fileVersionService } from "@storage/services";
 import { IconGrouping } from "@consta/icons/IconGrouping";
 import { useUserSettings } from "@storage/hooks/useUserSettings";
 import "./SettingsMenu.scss";
+import { objectsExplorerService } from "@storage/services";
 
 enum MenuItemType {
   User,
@@ -43,11 +43,11 @@ export const SettingsMenu: FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { setTheme } = useSettings();
   const ref = useRef<HTMLButtonElement>(null);
-  const isVersionModalView = useObservable<boolean>(fileVersionService.isModalView);
+  const showFileVersionModal = useObservable<boolean>(objectsExplorerService.showFileVersionModal);
   const userSettings = useUserSettings();
 
   const toggleVersionModalView = () => {
-    fileVersionService.toggleModalView();
+    objectsExplorerService.toggleShowFileVersionModal();
   }
 
   const logout = async () => {
@@ -93,7 +93,7 @@ export const SettingsMenu: FC = () => {
       type: MenuItemType.VersionView,
       groupId: 1,
       switch: {
-        value: isVersionModalView,
+        value: showFileVersionModal,
         onChange: toggleVersionModalView,
       },
     },

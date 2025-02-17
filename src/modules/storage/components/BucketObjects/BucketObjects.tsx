@@ -19,7 +19,6 @@ import { useObservable } from "@share/hooks";
 import {
   bucketObjectsLoaderService,
   ExplorerFileContent,
-  fileVersionService,
   objectsExplorerService,
   storageService,
   UploadEvent,
@@ -105,7 +104,7 @@ export const BucketObjects: FC = () => {
   const [searchResults, setSearchResults] = useState<ISearchResults>({ files: [], folders: [] });
   const [isChangingDataSource, setIsChangingDataSource] = useState<boolean>(false);
   const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
-  const showFileVersions = useObservable<boolean>(fileVersionService.showFileVersion);
+  const showFileVersions = useObservable<boolean>(objectsExplorerService.showFileVersion);
   const [prefix, setPrefix] = useState<string>(selectedFolder?.prefix ?? "");
 
   const [isRootInit, setRootInit] = useState<boolean>(false);
@@ -531,7 +530,7 @@ export const BucketObjects: FC = () => {
   };
 
   const closeFileVersion = () => {
-    fileVersionService.handelShowFileVersion(false);
+    objectsExplorerService.handelShowFileVersion(false);
   };
 
   const [lastErrorMessage, setLastErrorMessage] = useState<{
