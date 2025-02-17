@@ -1,6 +1,6 @@
 import { FC, useEffect, useState } from "react";
 import { BucketFileInfo } from "@storage/models";
-import { downloadService, fileVersionService } from "@storage/services";
+import { downloadService, objectsExplorerService } from "@storage/services";
 import { UIButton } from "@UIKit";
 import { IconDownload } from "@consta/icons/IconDownload";
 import { IconTrash } from "@consta/icons/IconTrash";
@@ -43,13 +43,13 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
   const handleDownloadClick = async () => {
     await downloadService.downloadFile(fileInfo.bucket, fileInfo.fullName);
   };
-  const isShowModalVersion = useObservable<boolean>(fileVersionService.isModalView);
+  const showFileVersionModal = useObservable<boolean>(objectsExplorerService.showFileVersionModal);
 
   const handleFileVersionClick = () => {
-    if (!isShowModalVersion) {
+    if (!showFileVersionModal) {
       runControlAction(ControlAction.ShowFileVersions);
     }
-    fileVersionService.handelSetSelectedFileVersion(fileInfo)
+    objectsExplorerService.handelSetSelectedFileVersion(fileInfo)
   }
 
   const { t } = useTranslation();

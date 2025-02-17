@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { useObservable } from "@share/hooks";
-import { downloadService, ExplorerFileContent, fileVersionService, objectsExplorerService } from "@storage/services";
+import { downloadService, ExplorerFileContent, objectsExplorerService } from "@storage/services";
 import { BucketFileInfo } from "@storage/models";
 import { getDateDisplayFormat, getFileSizeDisplayFormat } from "@storage/helper";
 import { UIButton, UILoader } from "@UIKit";
@@ -15,22 +15,21 @@ import { FileViewModal } from "../../../../UIKit/UIModal/FileViewModal/FileViewM
 
 export const FileVersion: React.FC = () => {
   const [changeVersionDialog, setChangeVersionDialog] = useState<{index: number, id: string} | undefined>(undefined);
-  const [isDirty, setIsDirty] = useState<boolean>(false);
   const file = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
   const selectedFileVersion = file?.fileInfo;
-  const currentFileVersion = useObservable<BucketFileInfo[] | undefined>(fileVersionService.currentFileVersion);
-  const isLoadingVersion = useObservable<boolean>(fileVersionService.isLoadingVersion);
+  const currentFileVersion = useObservable<BucketFileInfo[] | undefined>(objectsExplorerService.currentFileVersion);
+  const isLoadingVersion = useObservable<boolean>(objectsExplorerService.isLoadingVersion);
   const [showFileVersion, setShowFileVersion] = useState<string>("");
 
   const handleShowFile = (version: string) => {
     setShowFileVersion(version);
-  }
+  };
   const handleCloseShowFile = () => {
     setShowFileVersion("");
-  }
+  };
   const handleShowVersions = (state: boolean) => {
-    fileVersionService.handelShowFileVersion(state)
-  }
+    objectsExplorerService.handelShowFileVersion(state);
+  };
   const handleDownloadClick = async (bucket: string, fileName: string, fileVersion?: string) => {
     await downloadService.downloadFile(bucket, fileName, fileVersion);
   };
@@ -48,25 +47,17 @@ export const FileVersion: React.FC = () => {
       }
     }
     return `${num} ${text}`;
-  }
+  };
   const handleChangeVersion = (versions: number, versionId: string) => {
-    setChangeVersionDialog({index: versions, id: versionId});
-  }
+    setChangeVersionDialog({ index: versions, id: versionId });
+  };
   const handleCloseChangeDialog = (isSuccessRevert: boolean) => {
-    if (isSuccessRevert) {
-      setIsDirty(true);
-      setChangeVersionDialog(undefined);
-    } else {
-      setChangeVersionDialog(undefined);
+    if (isSuccessRevert && selectedFileVersion) {
+      objectsExplorerService.selectSingleFile(selectedFileVersion.bucket, selectedFileVersion.fullName);
+      objectsExplorerService.getFileVersion(selectedFileVersion);
     }
-  }
-  useEffect(() => {
-    if (file?.fileInfo && selectedFileVersion){
-      objectsExplorerService.selectSingleFile(file.fileInfo.bucket, file.fileInfo.fullName);
-      fileVersionService.getFileVersion(selectedFileVersion)
-      setIsDirty(false);
-    }
-  }, [isDirty])
+    setChangeVersionDialog(undefined);
+  };
 
   return (
     <>
