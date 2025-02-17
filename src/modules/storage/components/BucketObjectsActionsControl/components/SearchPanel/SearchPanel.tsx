@@ -1,4 +1,3 @@
-import { useSearchParams } from "react-router-dom";
 import { IconClear } from "@consta/icons/IconClear";
 import { IconClose } from "@consta/icons/IconClose";
 import { IconFilter } from "@consta/icons/IconFilter";
@@ -7,6 +6,7 @@ import { Button } from "@consta/uikit/Button";
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SearchObjectModel, searchService } from "@storage/services/search.service";
+import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
 import { useObservable } from "@share/hooks";
 import "./SearchPanel.scss";
 import { UIPopover } from "@UIKit";
@@ -23,8 +23,8 @@ export const SearchPanel: React.FC<Props> = ({
   showSearch,
   onSearch,
 }) => {
-  const [searchParams] = useSearchParams();
   const { t } = useTranslation();
+  const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   const searchObjectModel = useObservable<SearchObjectModel>(searchService.searchObject);
   const [searchObject, setSearchObject] = useState<SearchObjectModel>(searchObjectModel);
   const [isOpenFilterPanel, setIsOpenFilterPanel] = useState(false);
@@ -44,13 +44,14 @@ export const SearchPanel: React.FC<Props> = ({
   };
 
   useEffect(() => {
-    setSearchObject(searchObjectModel.update({ searchString: searchObject.searchString }));
+    setSearchObject(searchObjectModel);
   }, [searchObjectModel]);
 
   useEffect(() => {
-    const searchString = searchParams.get("search") || "";
-    setSearchObject(searchObjectModel.update({ searchString: searchString }));
-  }, []);
+    if (searchService.needCleanSearchObject(currentState.stateType)) {
+      searchService.clearSearchObject();
+    }
+  }, [currentState]);
 
   return (
     <div className="search-panel">

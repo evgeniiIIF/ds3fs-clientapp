@@ -2,7 +2,7 @@
 export enum StateType {
   Explore = "Explore",
   FileView = "FileView",
-  Search = "Search"
+  Search = "Search",
 }
 
 export enum ControlAction {

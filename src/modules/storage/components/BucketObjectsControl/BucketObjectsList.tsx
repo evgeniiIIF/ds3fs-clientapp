@@ -1,4 +1,4 @@
-import { FC, useEffect, MouseEvent, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { Text } from "@consta/uikit/Text";
 import { BucketTreeFile, BucketTreeFolder, IBucketObjectsSource } from "@storage/models";
@@ -18,7 +18,7 @@ export interface IBucketObjectsListProps {
   singleSelectedFile: string;
   isLoading: boolean;
   onFolderClick(folder: BucketTreeFolder): void;
-  onFileLocationClick(folderPrefix: string): void;
+  onLocationClick(folderPrefix: string): void;
   onFileSelectionChanged(data: IFileStateData[]): void;
   onSelectSingleFile(fileFullName: string): void;
   handleFolderSelectionClick(
@@ -47,19 +47,11 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   setAllSelected,
   emptyFolderCaption,
   showFileLocation,
-  onFileLocationClick
+  onLocationClick
 }) => {
-
   const folderClick = (folder: BucketTreeFolder) => {
     onFolderClick(folder);
   };
-
-  const handleLocationClick = (e: MouseEvent<HTMLElement>, location: string) => {
-    e.stopPropagation();
-    if (onFileLocationClick) {
-      onFileLocationClick(location);
-    }
-  }
 
   const createFolderControl = (item: BucketTreeFolder) => {
     const isChecked = selectedFolders.some(t => item.prefix === t.prefix);
@@ -85,7 +77,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
         </div>
         <div>
         </div>
-        {showFileLocation && <ObjectLocationTemplate onClick={(e) => handleLocationClick(e, location)} locationPrefix={location} />}
+        {showFileLocation && <ObjectLocationTemplate onClick={() => onLocationClick(location)} locationPrefix={location} />}
       </div>
     );
   };
@@ -97,7 +89,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
         file={file}
         showFileLocation={showFileLocation}
         onClick={() => handleFileClick(file)}
-        onFileLocationClick={(location) => handleFileLocationClick(location)}
+        onLocationClick={onLocationClick}
         selectionChanged={(value: boolean) => handleFileSelectionChanged([{ file, value }])}
         isSelected={isChecked}
         isSingleSelectedFile={isSingleSelectedFile}
@@ -108,10 +100,6 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   const handleFileClick = async (file: BucketTreeFile) => {
     onSelectSingleFile(file?.prefix);
   };
-
-  const handleFileLocationClick = (location: string) => {
-    onFileLocationClick(location);
-  }
 
   const handleFileSelectionChanged = (data: IFileStateData[]) => {
     onFileSelectionChanged(data);

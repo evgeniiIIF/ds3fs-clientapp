@@ -1,4 +1,5 @@
 import { Observable } from "@share/hooks";
+import { StateType } from "@storage/states/model";
 
 export enum FileSizeType {
   Bytes = 1,
@@ -14,19 +15,8 @@ export const fileSizeTypeNames = {
   [FileSizeType.GiB]: "GiB",
 };
 
-export interface SearchObjectModelProps {
-  searchString?: string;
-  extensionFiles?: string[];
-  tagNames?: string[];
-  fileSizeStart?: number | null;
-  fileSizeEnd?: number | null;
-  fileSizeType?: FileSizeType;
-  createdDateStart?: Date | undefined;
-  createdDateEnd?: Date | undefined;
-};
-
 export class SearchObjectModel {
-  constructor(props: SearchObjectModelProps) {
+  constructor(props?: SearchObjectModel) {
     Object.assign(this, props);
   };
   public searchString: string = "";
@@ -52,16 +42,24 @@ export class SearchObjectModel {
   // метод который возвращает новый экземпляр класса с обновленнными данными. нужен чтобы избежать проблемы иммутабельности
   public update(updates: Partial<this>): this {
     const updatedProps = { ...this, ...updates };
-    return new (this.constructor as new (props: SearchObjectModelProps) => this)(updatedProps);
+    return new (this.constructor as new (props: SearchObjectModel) => this)(updatedProps);
   };
 };
 
 class SearchService {
-  public searchObject = new Observable<SearchObjectModel>(new SearchObjectModel({}));
+  public searchObject = new Observable<SearchObjectModel>(new SearchObjectModel());
 
   public setSearchObject(value: SearchObjectModel) {
     this.searchObject.set(value);
   };
+
+  public clearSearchObject() {
+    this.setSearchObject(new SearchObjectModel());
+  };
+
+  public needCleanSearchObject(value: StateType): boolean {
+    return ![StateType.Search, StateType.FileView].includes(value);
+  }
 };
 
 export const searchService: SearchService = new SearchService();
