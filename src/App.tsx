@@ -1,96 +1,23 @@
 import { RouterProvider } from "react-router-dom";
+import { useInstallApp } from "@share/hooks/useInstallApp";
+import { useNetworkStatus } from "@share/hooks/useNetworkStatus";
 import { router } from "./router";
 import "./App.scss";
-import { useState, useEffect } from "react";
-
-// Глобальная переменная для хранения события beforeinstallprompt
-let deferredPromptGlobal: any = null;
-
-// Глобальный обработчик события beforeinstallprompt
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  deferredPromptGlobal = e; // Сохраняем событие в глобальной переменной
-});
+import { useMediaQueries } from "@share/hooks/useMediaQueries";
 
 function App() {
-  const [showNetworkConnectNotePanel, setShowNetworkConnectNotePanel] =
-    useState<boolean>(false);
-  const [isNetworkConnected, setIsNetworkConnected] = useState<boolean>(true);
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
-  const [showInstallButton, setShowInstallButton] = useState<boolean>(false);
-
-  useEffect(() => {
-    // Обработка событий онлайн/офлайн
-    const handleNetworkChange = () => {
-      setShowNetworkConnectNotePanel(true);
-      setIsNetworkConnected(navigator.onLine);
-      if (navigator.onLine) {
-        setTimeout(() => setShowNetworkConnectNotePanel(false), 2000);
-      }
-    };
-
-    window.addEventListener("offline", handleNetworkChange);
-    window.addEventListener("online", handleNetworkChange);
-
-    // Проверка, установлено ли приложение
-    const checkIfAppIsInstalled = () => {
-      const isStandalone = window.matchMedia(
-        "(display-mode: standalone)"
-      ).matches;
-      if (isStandalone) {
-        setShowInstallButton(false); // Скрываем кнопку, если приложение уже установлено
-      }
-    };
-
-    checkIfAppIsInstalled();
-
-    // Обработка события успешной установки
-    const handleAppInstalled = () => {
-      setDeferredPrompt(null);
-      setShowInstallButton(false); // Скрываем кнопку после установки
-    };
-
-    window.addEventListener("appinstalled", handleAppInstalled);
-
-    // Проверяем, есть ли сохранённое событие beforeinstallprompt
-    if (deferredPromptGlobal) {
-      setDeferredPrompt(deferredPromptGlobal);
-      setShowInstallButton(true);
-    }
-
-    // Очистка событий при размонтировании компонента
-    return () => {
-      window.removeEventListener("offline", handleNetworkChange);
-      window.removeEventListener("online", handleNetworkChange);
-      window.removeEventListener("appinstalled", handleAppInstalled);
-    };
-  }, []);
-
-  const handleInstallClick = () => {
-    if (deferredPrompt) {
-      // Показываем подсказку установки
-      deferredPrompt.prompt();
-
-      // Ждём ответа пользователя
-      deferredPrompt.userChoice.then((choiceResult: any) => {
-        if (choiceResult.outcome === "accepted") {
-          console.log("Пользователь согласился на установку");
-        } else {
-          console.log("Пользователь отказался от установки");
-        }
-        setDeferredPrompt(null); // Сбрасываем событие
-        setShowInstallButton(false); // Скрываем кнопку
-      });
-    }
-  };
-
+  const { showInstallButton, handleInstallClick } = useInstallApp();
+  const { isNetworkConnected, showNetworkConnectNotePanel } =
+    useNetworkStatus();
+  const { isMobile, isTablet, isDesktop } = useMediaQueries();
+  
   return (
     <div className="app">
       {showInstallButton && (
         <button
           onClick={handleInstallClick}
           style={{
-            width:"100%",
+            width: "100%",
             padding: "10px",
             background: "blue",
             color: "white",
@@ -101,6 +28,19 @@ function App() {
           Установить приложение
         </button>
       )}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          fontSize: "29px",
+          border: "1px solid black",
+          padding: "8px",
+        }}
+      >
+        {isMobile && <p>Мобильное</p>}
+        {isTablet && <p>Планшет</p>}
+        {isDesktop && <p>Десктоп</p>}
+      </div>
       <RouterProvider router={router} />
       {showNetworkConnectNotePanel && (
         <div

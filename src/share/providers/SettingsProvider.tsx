@@ -14,14 +14,14 @@ export interface ISettingsProviderProps {
 export const SettingsProvider: FC<ISettingsProviderProps> = ({ children }) => {
   const [loaded, setLoaded] = useState<boolean>(false);
   const [error, setError] = useState<boolean>(false);
-  const isOnline = () => {
-    return navigator.onLine;
-  };
+  // const isOnline = () => {
+  //   return navigator.onLine;
+  // };
 
-  useEffect(()=>{
-    console.log(isOnline());
+  // useEffect(()=>{
+  //   console.log(isOnline());
     
-  },[])
+  // },[])
 
   const userSettings = useObservable<UserSettings | null>(authService.userSettings);
   const loadSettingsFailed = useObservable<boolean>(authService.loadSettingsFailed);

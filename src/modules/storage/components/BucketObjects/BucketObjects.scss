@@ -47,3 +47,20 @@
     flex: 1 1 auto;
   }
 }
+
+.mobile-bucket-objects {
+  height: 100%;
+
+  /* .mobile-bucket-objects__tree */
+  &__tree {
+    position: fixed;
+    width: 50%;
+    height: 100%;
+    background: #eee;
+    z-index: 1;
+  }
+  /* .mobile-bucket-objects__list */
+  &__list {
+    height: 100%;
+  }
+}

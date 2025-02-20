@@ -93,7 +93,7 @@ registerRoute(
   "POST"
 );
 
-// Логирование запросов для отладки
-self.addEventListener("fetch", (event) => {
-  console.log("Обрабатывается запрос:", event.request.url);
-});
+// // Логирование запросов для отладки
+// self.addEventListener("fetch", (event) => {
+//   console.log("Обрабатывается запрос:", event.request.url);
+// });

@@ -1,8 +1,22 @@
+@import './index';
 .app {
   display: flex;
   flex-direction: column;
   height: 100vh;
   overflow-y: auto;
+
+
+  @include mobile {
+    background-color: green;
+  }
+  
+  @include tablet {
+    background-color: yellow;
+  }
+  
+  @include desktop {
+    background-color: lightcoral;
+  }
 }
 
 .main {
