@@ -1,4 +1,4 @@
-import { FC, useEffect, useState } from "react";
+import { FC, SyntheticEvent, useEffect, useState } from "react";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { Text } from "@consta/uikit/Text";
 import { BucketTreeFile, BucketTreeFolder, IBucketObjectsSource } from "@storage/models";
@@ -57,8 +57,8 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     const isChecked = selectedFolders.some(t => item.prefix === t.prefix);
     const location = getPathNameByFilePrefix(item.prefix);
     return (
-      <div onClick={() => folderClick(item)} className="item-folder bucket-objects-control-row">
-        <div style={{ display: "flex", alignItems: "center", gap: "9px", whiteSpace: "nowrap", cursor: "pointer", overflow: "hidden" }}>
+      <div onClick={() => folderClick(item)} className="item-folder bucket-objects-control-row ">
+        <div className="col-to-resize" style={{ display: "flex", alignItems: "center", gap: "9px", whiteSpace: "nowrap", cursor: "pointer", overflow: "hidden" }}>
           <div className="item-folder__checkbox">
             <UICheckbox
               checked={isChecked}
@@ -73,9 +73,9 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
             <Text view="primary" size="s" lineHeight="m">{item.name}</Text>
           </div>
         </div>
-        <div>
+        <div className="col-to-resize">
         </div>
-        <div>
+        <div className="col-to-resize">
         </div>
         {showFileLocation && <ObjectLocationTemplate onClick={() => onLocationClick(location)} locationPrefix={location} />}
       </div>
@@ -228,30 +228,80 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     return <Text view="primary" size="xs" lineHeight="m" className={className}>{value}</Text>
   }
 
+  const [startProps, setStartProps] = useState<{startPos: number, startWidth: number, index: number} | undefined>(undefined);
+  const handleMouseDown = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>, index: number) => {
+    if (ev.target) {
+      const parentWidth = ev.currentTarget.closest(".col-to-resize")?.clientWidth;
+      setStartProps({startPos: ev.nativeEvent.screenX, startWidth: parentWidth ? parentWidth : 0, index: index});
+    }
+  }
+
+  const stylesheet = document.styleSheets[0];
+
+  const handleMouseMove = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>) => {
+    if (startProps && stylesheet) {
+      const style = `.bucket-objects-control-row > .col-to-resize:nth-child(${startProps.index}) {width: ${startProps.startWidth + -(startProps.startPos - ev.nativeEvent.screenX)}px; flex: 0 0 auto}`;
+      const ruleIndex = Array.from(stylesheet.cssRules).findIndex((item) => item.cssText.indexOf(`.bucket-objects-control-row > .col-to-resize:nth-child(${startProps.index})`) !== -1);
+      if (ruleIndex !== -1) {
+        stylesheet.deleteRule(ruleIndex);
+        stylesheet.insertRule(style, ruleIndex);
+      } else {
+        stylesheet.insertRule(style, stylesheet.cssRules.length);
+      }
+      // const el = document.querySelectorAll(".bucket-objects-control-row > *:nth-child(" + startProps.index +")")
+      // stylesheet.cssRules[ruleIndex].cssText = `.bucket-objects-control-row > *:nth-child(${startProps.index}) {width: ${startProps.startWidth + -(startProps.startPos - ev.nativeEvent.screenX)}px}`;
+      // console.log(el);
+      // ev.currentTarget.style.width = startProps.startWidth + -(startProps.startPos - ev.nativeEvent.screenX) + 'px';
+    }
+  }
+  const handleMouseUp = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>) => {
+    setStartProps(undefined)
+  }
+
   return (
     <div className="bucket-objects-control">
       <div className="bucket-objects-control__headers">
         <div className="bucket-objects-control-row">
-          <div className="bucket-objects-control__checkbox-header">
+          <div className="bucket-objects-control__checkbox-header col-to-resize">
             <UICheckbox checked={allSelected} onChange={(e) => handleSelectionAll(e.target.checked)} />
             <div className="sort-wrap" onClick={() => handleSortToggle("name")}>
               {sortBtn("name")}
               {headerText(t("headers.title"), "check-box-header-text")}
             </div>
+            <div className="bucket-objects-control-row__edge"
+                 onMouseDown={(e) => handleMouseDown(e, 1)}
+                 onMouseMove={(e) => handleMouseMove(e)}
+                 onMouseUp={(e) => handleMouseUp(e)}
+                 onMouseLeave={(e) => handleMouseUp(e)}
+            ></div>
           </div>
-          <div className="bucket-objects-control-row__col">
+          <div className="bucket-objects-control-row__col col-to-resize">
             <div className="sort-wrap" onClick={() => handleSortToggle("date")}>
               {sortBtn("date")}
               {headerText(t("headers.modified"))}
             </div>
+            <div className="bucket-objects-control-row__edge"
+                 onMouseDown={(e) => handleMouseDown(e, 2)}
+                 onMouseMove={(e) => handleMouseMove(e)}
+                 onMouseUp={(e) => handleMouseUp(e)}
+                 onMouseLeave={(e) => handleMouseUp(e)}
+            ></div>
           </div>
-          <div className="bucket-objects-control-row__col">
+          <div className="bucket-objects-control-row__col col-to-resize">
             <div className="sort-wrap" onClick={() => handleSortToggle("size")}>
               {sortBtn("size")}
               {headerText(t("headers.fileSize"))}
             </div>
+            {showFileLocation &&
+              <div className="bucket-objects-control-row__edge"
+                   onMouseDown={(e) => handleMouseDown(e, 3)}
+                   onMouseMove={(e) => handleMouseMove(e)}
+                   onMouseUp={(e) => handleMouseUp(e)}
+                   onMouseLeave={(e) => handleMouseUp(e)}
+              ></div>
+            }
           </div>
-          {showFileLocation && <div>
+          {showFileLocation && <div className="col-to-resize">
             <div className="sort-wrap" onClick={() => handleSortToggle("prefix")}>
               {sortBtn("prefix")}
               {headerText("Расположение")}

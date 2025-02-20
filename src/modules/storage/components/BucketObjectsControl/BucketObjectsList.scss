@@ -16,6 +16,7 @@
     display: flex;
     align-items: center;
     justify-content: start;
+    position: relative;
 
     & .check-box-header-text {
       margin-left: 8px;
@@ -77,6 +78,42 @@
     align-items: center;
     justify-content: flex-start;
     flex-wrap: nowrap;
+    position: relative;
+  }
+  &__edge{
+    position: absolute;
+    height: 40px;
+    width: 40px;
+    right: -32px;
+    top: -8px;
+    cursor: e-resize;
+    user-select: none;
+    &:before{
+      content: "";
+      position: absolute;
+      left: calc(50% - 1px);
+      width: 1px;
+      height: 28px;
+      border-radius: 3px;
+      top: 6px;
+      background-color: #00426947;
+    }
+    &:hover{
+      &:before{
+        background-color: #24D6FF;
+        border: 1px solid #24D6FF;
+      }
+      &:after{
+        content: "";
+        position: absolute;
+        left: 50%;
+        width: 1px;
+        height: 100vh;
+        border-radius: 3px;
+        top: 30px;
+        border-left: 1px dashed #24D6FF;
+      }
+    }
   }
 }
 
