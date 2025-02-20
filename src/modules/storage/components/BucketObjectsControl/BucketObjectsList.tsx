@@ -231,31 +231,38 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   const [startProps, setStartProps] = useState<{startPos: number, startWidth: number, index: number} | undefined>(undefined);
   const handleMouseDown = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>, index: number) => {
     if (ev.target) {
-      const parentWidth = ev.currentTarget.closest(".col-to-resize")?.clientWidth;
-      setStartProps({startPos: ev.nativeEvent.screenX, startWidth: parentWidth ? parentWidth : 0, index: index});
+      const parentWidth = ev.currentTarget.closest(".col-to-resize")?.clientWidth; // запоминаем ширину колонки
+      setStartProps({startPos: ev.nativeEvent.screenX, startWidth: parentWidth ? parentWidth : 0, index: index}); // записываем стартовые параметры
     }
   }
 
-  const stylesheet = document.styleSheets[0];
+  const stylesheet = document.styleSheets[0]; // находим файл стилей (всё равно какой так как мы его не очищаем)
 
   const handleMouseMove = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>) => {
     if (startProps && stylesheet) {
-      const style = `.bucket-objects-control-row > .col-to-resize:nth-child(${startProps.index}) {width: ${startProps.startWidth + -(startProps.startPos - ev.nativeEvent.screenX)}px; flex: 0 0 auto}`;
-      const ruleIndex = Array.from(stylesheet.cssRules).findIndex((item) => item.cssText.indexOf(`.bucket-objects-control-row > .col-to-resize:nth-child(${startProps.index})`) !== -1);
+      const selector = `.bucket-objects-control-row > .col-to-resize:nth-child(${startProps.index})`; // селектор по которому будем проверять есть ли правило и добовлять
+      const style = `${selector} {width: ${startProps.startWidth + -(startProps.startPos - ev.nativeEvent.screenX)}px; flex: 0 0 auto}`; // записываем новую ширину по сравнению положения курора с стартовой кординатой
+      const ruleIndex = Array.from(stylesheet.cssRules).findIndex((item) => item.cssText.indexOf(selector) !== -1); // находим индекс изменяемого правила
       if (ruleIndex !== -1) {
-        stylesheet.deleteRule(ruleIndex);
+        stylesheet.deleteRule(ruleIndex); // удаляем старое правило прежде чем записать новое
         stylesheet.insertRule(style, ruleIndex);
       } else {
         stylesheet.insertRule(style, stylesheet.cssRules.length);
       }
-      // const el = document.querySelectorAll(".bucket-objects-control-row > *:nth-child(" + startProps.index +")")
-      // stylesheet.cssRules[ruleIndex].cssText = `.bucket-objects-control-row > *:nth-child(${startProps.index}) {width: ${startProps.startWidth + -(startProps.startPos - ev.nativeEvent.screenX)}px}`;
-      // console.log(el);
-      // ev.currentTarget.style.width = startProps.startWidth + -(startProps.startPos - ev.nativeEvent.screenX) + 'px';
     }
   }
   const handleMouseUp = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>) => {
     setStartProps(undefined)
+  }
+  const draggableEdge = (index: number) => {
+    return (
+      <div className="bucket-objects-control-row__edge"
+           onMouseDown={(e) => handleMouseDown(e, index)}
+           onMouseMove={(e) => handleMouseMove(e)}
+           onMouseUp={(e) => handleMouseUp(e)}
+           onMouseLeave={(e) => handleMouseUp(e)}
+      ></div>
+    )
   }
 
   return (
@@ -268,24 +275,14 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
               {sortBtn("name")}
               {headerText(t("headers.title"), "check-box-header-text")}
             </div>
-            <div className="bucket-objects-control-row__edge"
-                 onMouseDown={(e) => handleMouseDown(e, 1)}
-                 onMouseMove={(e) => handleMouseMove(e)}
-                 onMouseUp={(e) => handleMouseUp(e)}
-                 onMouseLeave={(e) => handleMouseUp(e)}
-            ></div>
+            {draggableEdge(1)}
           </div>
           <div className="bucket-objects-control-row__col col-to-resize">
             <div className="sort-wrap" onClick={() => handleSortToggle("date")}>
               {sortBtn("date")}
               {headerText(t("headers.modified"))}
             </div>
-            <div className="bucket-objects-control-row__edge"
-                 onMouseDown={(e) => handleMouseDown(e, 2)}
-                 onMouseMove={(e) => handleMouseMove(e)}
-                 onMouseUp={(e) => handleMouseUp(e)}
-                 onMouseLeave={(e) => handleMouseUp(e)}
-            ></div>
+            {draggableEdge(2)}
           </div>
           <div className="bucket-objects-control-row__col col-to-resize">
             <div className="sort-wrap" onClick={() => handleSortToggle("size")}>
@@ -293,12 +290,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
               {headerText(t("headers.fileSize"))}
             </div>
             {showFileLocation &&
-              <div className="bucket-objects-control-row__edge"
-                   onMouseDown={(e) => handleMouseDown(e, 3)}
-                   onMouseMove={(e) => handleMouseMove(e)}
-                   onMouseUp={(e) => handleMouseUp(e)}
-                   onMouseLeave={(e) => handleMouseUp(e)}
-              ></div>
+              draggableEdge(3)
             }
           </div>
           {showFileLocation && <div className="col-to-resize">
