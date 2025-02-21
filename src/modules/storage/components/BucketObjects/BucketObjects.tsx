@@ -609,6 +609,7 @@ export const BucketObjects: FC = () => {
   const { isMobile } = useMediaQueries();
   const [isOpenTree, setIsOpenTree] = useState<boolean>(false);
 
+
   return (
     <div className="bucket-page">
       {!isMobile ? (
