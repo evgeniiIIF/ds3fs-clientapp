@@ -9,14 +9,14 @@
   /* .bucket-objects-tree__top-logo */
   &__top-logo {
     display: block;
-    width: 125px;
-    height: 48px;
+    width: 100%;
+    height: 56px;
   }
 
   /* .bucket-objects-tree__top-logo-img */
   &__top-logo-img {
     display: none;
-    width: 100%;
+    height: 100%;
 
     /* .bucket-objects-tree__top-logo-img--default */
     &--default {

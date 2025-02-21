@@ -2,7 +2,7 @@
   position: relative;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-end;
   flex-grow: 1;
   &__filter-popover {
@@ -13,10 +13,11 @@
     flex-grow: 1;
     padding: 4px;
     margin-right: 16px;
-    height: 41px;
+    height: 40px;
     background-color: var(--ui-color-bg-1);
     border: 1px solid var(--control-default-bg-border);
     border-radius: 4px;
+    top: -4px;
     position: relative;
     display: flex;
     flex-flow: row nowrap;
