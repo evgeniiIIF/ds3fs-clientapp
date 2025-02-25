@@ -12,8 +12,9 @@ import { useUserActions } from "@storage/hooks/useUserActions";
 import { useTranslation } from "react-i18next";
 import { SearchPanel } from "./components/SearchPanel/SearchPanel";
 import { FilesUploadButton } from "./components/FilesUploadButton";
-import { SettingsMenu } from "../SettingsMenu";
+import { SettingsMenu } from "../SettingsMenu/SettingsMenu";
 import "./BucketObjectsActionsControl.scss";
+import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
 
 export interface IBucketObjectsActionsControlProps {
   selectedBucketObjectsCount: number;
@@ -23,6 +24,7 @@ export interface IBucketObjectsActionsControlProps {
   onDelete: () => void;
   onCreateFolder: () => void;
   uploadFiles: (files: FileList) => void;
+  toggleShowMd: (state: boolean) => void;
 }
 
 export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> = ({
@@ -32,7 +34,8 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   onRefresh,
   onDelete,
   onCreateFolder,
-  uploadFiles
+  uploadFiles,
+  toggleShowMd
 }) => {
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   useEffect(() => {
@@ -86,6 +89,13 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
     <>
       {!isSearchPanelOpen && (
         <div className="bucket-control__items">
+          <UIButton
+            iconLeft={IconPanelLeft}
+            onClick={() => toggleShowMd(true)}
+            view="ghost"
+            customVariant="gray"
+            className="button-md"
+          />
           {<UIButton
             label={`${t("buttons.delete")} ${deleteButtonVisibility && selectedBucketObjectsCount ? ` (${selectedBucketObjectsCount})` : ""}`}
             iconLeft={IconTrash}

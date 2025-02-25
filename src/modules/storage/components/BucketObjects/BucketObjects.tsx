@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 import { FC, useState, useCallback, useEffect, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { SnackBar } from "@consta/uikit/SnackBar";
 import {
   BucketFileModel,
@@ -50,6 +50,7 @@ import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/Buck
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
 import "./BucketObjects.scss";
 import { NavigationControl } from "../NavigationControl/NavigationControl";
+import logoSrc from "@assets/images/logo-md.png";
 
 interface ISearchResults {
   files: BucketTreeFile[];
@@ -544,20 +545,32 @@ export const BucketObjects: FC = () => {
   const onClearError = () => {
     setLastErrorMessage(null);
   };
+  const [isShowMd, setIsShowMd] = useState<boolean>(false);
+  const toggleShowMd = (state: boolean) => {
+    setIsShowMd(state);
+  }
 
   return (
     <div className="bucket-page">
-      <SplitPanel>
+      <SplitPanel isShowMd={isShowMd} toggleShowMd={toggleShowMd}>
         <div className="bucket-page__sidebar">
           <BucketObjectsTreeControl
             treeCaption={bucketName}
             bucketTree={bucketTree}
             selectedFolder={selectedFolder}
             onFolderClick={handleTreeFolderClick}
+            toggleShowMd={toggleShowMd}
           />
         </div>
         <div className="bucket-page__controls bucket-control">
           <div className="bucket-control__buttons">
+            <Link to="/" className="bucket-control__buttons__logo">
+              <img
+                className="bucket-control__buttons__logo__icon"
+                src={logoSrc}
+                alt="logo"
+              />
+            </Link>
             <BucketObjectsActionsControl
               onCreateFolder={() => setIsOpenCreateFolderDialog(true)}
               onDelete={() => setIsOpenDeleteObjectsDialog(true)}
@@ -566,6 +579,7 @@ export const BucketObjects: FC = () => {
               toggleSearch={toggleSearchOpen}
               selectedBucketObjectsCount={selectedBucketObjectsCount}
               uploadFiles={uploadFiles}
+              toggleShowMd={toggleShowMd}
             ></BucketObjectsActionsControl>
           </div>
           <div className="bucket-control__navigation">

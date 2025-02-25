@@ -3,9 +3,11 @@ import "./SplitPanel.scss";
 
 interface SplitPaneProps {
   children: ReactNode[];
+  isShowMd: boolean;
+  toggleShowMd: (state: boolean) => void;
 }
 
-export const SplitPanel: FC<SplitPaneProps> = ({ children }) => {
+export const SplitPanel: FC<SplitPaneProps> = ({ children,isShowMd,toggleShowMd }) => {
   const [leftWidth, setLeftWidth] = useState<number>(230); // Начальная ширина левой области
   const [isResizing, setIsResizing] = useState<boolean>(false);
   const resizeRef = useRef<number | null>(null);
@@ -35,7 +37,7 @@ export const SplitPanel: FC<SplitPaneProps> = ({ children }) => {
       style={{ flexWrap: "nowrap", cursor: isResizing ? "col-resize" : "" }}
     >
       <div
-        className="split-pane__left"
+        className={`split-pane__left ${isShowMd ? 'show' : ''}`}
         style={{
           width: `${leftWidth}px`,
           pointerEvents: isResizing ? "none" : "auto",
