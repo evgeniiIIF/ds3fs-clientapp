@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-import { FC, useState, useCallback, useEffect, useMemo } from "react";
+import { FC, useState, useCallback, useEffect, useMemo, DragEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useSearchParams } from "react-router-dom";
 import { SnackBar } from "@consta/uikit/SnackBar";
@@ -545,6 +545,26 @@ export const BucketObjects: FC = () => {
     setLastErrorMessage(null);
   };
 
+  const [isDragged, setIsDragged] = useState<boolean>(false);
+  const onDragEnter = (e: DragEvent) => {
+    e.preventDefault();
+    setIsDragged(true);
+  }
+  const onDragLive = (e: DragEvent) => {
+    e.preventDefault();
+    setIsDragged(false);
+  }
+  const onDrop = (e: DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    uploadFiles(e.dataTransfer.files);
+    setIsDragged(false);
+  }
+  const onDragOver = (e: DragEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+  }
+
   return (
     <div className="bucket-page">
       <SplitPanel>
@@ -576,7 +596,15 @@ export const BucketObjects: FC = () => {
               onSearch={handleSearch}
             />
           </div>
-          <div className="bucket-control__objects">
+          <div className={`bucket-control__objects ${isDragged ? 'drag-area' : ''}`}
+               onDragEnter={(e) => onDragEnter(e)}
+          >
+            <div className="bucket-control__objects__drop-zone"
+                 onDragLeave={(e) => onDragLive(e)}
+                 onDragEnd={(e) => onDragLive(e)}
+                 onDragOver={(e) => onDragOver(e)}
+                 onDrop={(e) => onDrop(e)}
+            ></div>
             <BucketObjectsExplorerControl
               selectedFolders={selectedFolders}
               singleSelectedFile={selectedSingleFile ? selectedSingleFile.fullName : ""}
