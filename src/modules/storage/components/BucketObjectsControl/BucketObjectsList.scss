@@ -55,15 +55,18 @@
   &> {
     :nth-child(1) {
       flex: 1 1 410px;
+      min-width: 180px;
     }
         
     :nth-child(2) {
       flex: 1 1 280px;
       display: flex;
       justify-content: end;
+      min-width: 180px;
     }
 
     :nth-child(3) {
+      min-width: 80px;
       flex: 1 1 280px;
     }    
 

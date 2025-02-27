@@ -12,6 +12,10 @@
       right: 5px;
       top: 10px;
       z-index: 1;
+      display: none;
+      @media screen and (max-width: 970px){
+        display: flex;
+      }
     }
   }
   /* .bucket-objects-tree__top-logo */

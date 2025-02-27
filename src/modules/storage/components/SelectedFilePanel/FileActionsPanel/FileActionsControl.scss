@@ -9,5 +9,8 @@
 .file-actions-control--view-mode {
   &.file-actions-control {
     flex-direction: row;
+    @media screen and (max-width: 500px){
+      flex-direction: column;
+    }
   }
 }
