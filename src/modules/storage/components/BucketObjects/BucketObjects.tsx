@@ -108,6 +108,8 @@ export const BucketObjects: FC = () => {
 
   const [isRootInit, setRootInit] = useState<boolean>(false);
 
+  const viewFileVersion = currentState.stateType === StateType.FileView && currentState.hasStateParam("FileVerisons");
+
   useEffect(() => {
     const newPrefix = selectedFolder?.prefix ?? "";
     if (newPrefix === prefix) { return; }
@@ -243,7 +245,11 @@ export const BucketObjects: FC = () => {
   }, [bucketName, prefix]);
 
   const refresh = async () => {
-    await loadBucketObjects(bucketName, prefix, true);
+    if (viewFileVersion) {
+      await objectsExplorerService.refreshFileVersion();
+    } else {
+      await loadBucketObjects(bucketName, prefix, true);
+    }
   };
 
   const handleAnyFolderSelection = async (folderPrefix: string) => {
