@@ -228,20 +228,22 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     return <Text view="primary" size="xs" lineHeight="m" className={className}>{value}</Text>
   }
 
-  const [startProps, setStartProps] = useState<{startPos: number, startWidth: number, index: number} | undefined>(undefined);
+  const [dragColumn, setDragColumn] = useState<{startPos: number, startWidth: number, index: number} | undefined>(undefined);
   const handleMouseDown = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>, index: number) => {
     if (ev.target) {
       const parentWidth = ev.currentTarget.closest(".col-to-resize")?.clientWidth; // запоминаем ширину колонки
-      setStartProps({startPos: ev.nativeEvent.screenX, startWidth: parentWidth ? parentWidth : 0, index: index}); // записываем стартовые параметры
+      setDragColumn({startPos: ev.nativeEvent.screenX, startWidth: parentWidth ? parentWidth : 0, index: index}); // записываем стартовые параметры
     }
   }
 
-  const stylesheet = document.styleSheets[0]; // находим файл стилей (всё равно какой так как мы его не очищаем)
+
 
   const handleMouseMove = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>) => {
-    if (startProps && stylesheet) {
-      const selector = `.bucket-objects-control-row > .col-to-resize:nth-child(${startProps.index})`; // селектор по которому будем проверять есть ли правило и добовлять
-      const style = `${selector} {width: ${startProps.startWidth + -(startProps.startPos - ev.nativeEvent.screenX)}px; flex: 0 0 auto}`; // записываем новую ширину по сравнению положения курора с стартовой кординатой
+    if (dragColumn) {
+      const stylesheet = document.styleSheets[0]; // находим файл стилей (всё равно какой так как мы его не очищаем)
+      const selector = `.bucket-objects-control-row > .col-to-resize:nth-child(${dragColumn.index})`; // селектор по которому будем проверять есть ли правило и добовлять
+      const newWidth = dragColumn.startWidth + (ev.nativeEvent.screenX - dragColumn.startPos);
+      const style = `${selector} {width: ${newWidth}px; flex: 0 0 auto}`; // записываем новую ширину по сравнению положения курора с стартовой кординатой
       const ruleIndex = Array.from(stylesheet.cssRules).findIndex((item) => item.cssText.indexOf(selector) !== -1); // находим индекс изменяемого правила
       if (ruleIndex !== -1) {
         stylesheet.deleteRule(ruleIndex); // удаляем старое правило прежде чем записать новое
@@ -252,7 +254,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     }
   }
   const handleMouseUp = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>) => {
-    setStartProps(undefined)
+    setDragColumn(undefined)
   }
   const draggableEdge = (index: number) => {
     return (
