@@ -102,6 +102,9 @@ export const SearchPanel: React.FC<Props> = ({
               className="search-panel__filter-popover"
               style={{ width: anchorRef.current?.clientWidth }}
             >
+              <button className="ui-modal__close" onClick={() => setIsOpenFilterPanel(false)}>
+                <IconClose view="primary" size="s" />
+              </button>
               <FilterPanel
                 setSearchObject={setSearchObject}
                 searchObject={searchObject}

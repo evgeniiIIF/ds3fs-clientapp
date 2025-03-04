@@ -42,7 +42,7 @@ import {
 } from "@storage/states/exploreState.service";
 import { createFolderByPrefix } from "@storage/models/bucketFolderViewModel";
 import { FileVersionsModal } from "@storage/components/FileVersion/FileVersionModal/FileVersionModal";
-import { ControlAction, StateType } from "@storage/states/model";
+import { ControlAction, DeviceSize, StateType } from "@storage/states/model";
 import { useBucketName } from "@storage/hooks/useBucket";
 import { SearchObjectModel, searchService } from "@storage/services/search.service";
 import { useTranslation } from "react-i18next";
@@ -73,6 +73,9 @@ export const BucketObjects: FC = () => {
   );
   const searchObject = useObservable<SearchObjectModel>(
     searchService.searchObject
+  );
+  const currentSize = useObservable<DeviceSize>(
+    exploreStateService.deviceSize
   );
 
   const initTree = (): BucketTree => {
@@ -580,6 +583,7 @@ export const BucketObjects: FC = () => {
               selectedBucketObjectsCount={selectedBucketObjectsCount}
               uploadFiles={uploadFiles}
               toggleShowMd={toggleShowMd}
+              currentSize={currentSize}
             ></BucketObjectsActionsControl>
           </div>
           <div className="bucket-control__navigation">

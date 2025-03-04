@@ -1,28 +1,60 @@
 import { Observable } from "@share/hooks";
-import { ControlAction, StateParams, StateType } from "./model";
+import { ControlAction, DeviceSize, StateParams, StateType } from "./model";
 
 class ExploreStateService {
-  public currentState = new Observable<NavigationState>(new NavigationState(StateType.Explore, undefined, [], undefined));
+  public currentState = new Observable<NavigationState>(
+    new NavigationState(StateType.Explore, undefined, [], undefined)
+  );
+  public deviceSize = new Observable<DeviceSize>(DeviceSize.XL);
 
-  public changeStateWith(type: StateType, params: StateParams[] = [], isChild: boolean = false) {
+  public async watchDeviceSize(size: number) {
+    if (size <= 375) {
+      this.deviceSize.set(DeviceSize.SM);
+    } else if (size <= 560) {
+      this.deviceSize.set(DeviceSize.MD);
+    } else if (size <= 970) {
+      this.deviceSize.set(DeviceSize.LG);
+    } else {
+      this.deviceSize.set(DeviceSize.XL);
+    }
+  }
+
+  public changeStateWith(
+    type: StateType,
+    params: StateParams[] = [],
+    isChild: boolean = false
+  ) {
     const state = this.currentState.get();
-    if (this.needToChangeState(type)) {    
-      const prevState = (isChild || state.parent?.stateType === type) && state.prevState ? {
-        ...state.prevState
-      } : {
-        ...state,
-        prevState: undefined
-      };
-      const navState = new NavigationState(type, prevState, params, isChild ? state : undefined);  
+    if (this.needToChangeState(type)) {
+      const prevState =
+        (isChild || state.parent?.stateType === type) && state.prevState
+          ? {
+              ...state.prevState,
+            }
+          : {
+              ...state,
+              prevState: undefined,
+            };
+      const navState = new NavigationState(
+        type,
+        prevState,
+        params,
+        isChild ? state : undefined
+      );
       this.currentState.set(navState);
     } else {
-      const navState = new NavigationState(state.stateType, state.prevState, [...params], state.parent)
+      const navState = new NavigationState(
+        state.stateType,
+        state.prevState,
+        [...params],
+        state.parent
+      );
       this.currentState.set(navState);
     }
   }
   public addChildState(type: StateType, params: StateParams[] = []) {
     this.changeStateWith(type, params, true);
-  }  
+  }
 
   private needToChangeState(nextStateType: StateType) {
     return this.currentState.get().stateType !== nextStateType;
@@ -30,13 +62,18 @@ class ExploreStateService {
 }
 
 export class NavigationState implements INavigationState {
-  constructor(type: StateType, prevState: INavigationState | undefined, params: StateParams[], parent: NavigationState | undefined) {
+  constructor(
+    type: StateType,
+    prevState: INavigationState | undefined,
+    params: StateParams[],
+    parent: NavigationState | undefined
+  ) {
     this.stateType = type;
     this.prevState = prevState;
     this.params = params;
     this.parent = parent;
   }
-  public stateType: StateType = StateType.Explore;  
+  public stateType: StateType = StateType.Explore;
   public prevState: INavigationState | undefined = undefined;
   public params: StateParams[] = [];
   public parent: NavigationState | undefined = undefined;
@@ -46,8 +83,8 @@ export class NavigationState implements INavigationState {
   }
 
   public hasStateParam(param: StateParams) {
-    return this.params.some(t => t === param);
-  }  
+    return this.params.some((t) => t === param);
+  }
 }
 
 export interface INavigationState {
@@ -65,9 +102,9 @@ export function runControlAction(action: ControlAction) {
       service.changeStateWith(StateType.Search);
       break;
     }
-    case ControlAction.CloseSearch: {      
+    case ControlAction.CloseSearch: {
       service.changeStateWith(StateType.Explore);
-      //service.changeStateWith(prevState?.stateType ?? StateType.Explore);      
+      //service.changeStateWith(prevState?.stateType ?? StateType.Explore);
       break;
     }
     case ControlAction.SelectFile: {
@@ -88,11 +125,12 @@ export function runControlAction(action: ControlAction) {
     case ControlAction.FileDeleted: {
       service.changeStateWith(prevState?.stateType ?? StateType.Explore);
       break;
-    }    
+    }
     default:
       service.changeStateWith(StateType.Explore);
       break;
   }
 }
 
-export const exploreStateService: ExploreStateService = new ExploreStateService();
+export const exploreStateService: ExploreStateService =
+  new ExploreStateService();

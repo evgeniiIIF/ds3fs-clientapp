@@ -8,6 +8,15 @@
   &__filter-popover {
     padding: 0;
     width: 100%;
+    @media screen and (max-width: 560px){
+      width: 100%!important;
+      height: 100%;
+      left: 0;
+      top: 0;
+      .filter-panel{
+        height: 100%;
+      }
+    }
   }
   &__input {
     flex-grow: 1;
