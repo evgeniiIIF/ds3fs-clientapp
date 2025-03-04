@@ -27,7 +27,7 @@ export interface IBucketObjectsActionsControlProps {
   onDelete: () => void;
   onCreateFolder: () => void;
   uploadFiles: (files: FileList) => void;
-  toggleShowMd: (state: boolean) => void;
+  toggleShowSideBar: (value: boolean) => void;
   currentSize: string;
 }
 
@@ -39,7 +39,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   onDelete,
   onCreateFolder,
   uploadFiles,
-  toggleShowMd,
+  toggleShowSideBar,
   currentSize
 }) => {
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
@@ -55,7 +55,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   const [createDisabled, setCreateDisabled] = useState<boolean>(false);
   const [uploadDisabled, setUploadDisabled] = useState<boolean>(false);
   const [isSearchPanelOpen, setIsSearchPanelOpen] = useState<boolean>(false);
-  const [openMobilMenu, setOpenMobilMenu] = useState<boolean>(false);
+  const [openMobileMenu, setOpenMobileMenu] = useState<boolean>(false);
 
   const [deleteButtonVisibility, setDeleteButtonVisibility] = useState<boolean>(false);
   const [createFolderButtonVisibility, setCreateFolderButtonVisibility] = useState<boolean>(false);
@@ -127,8 +127,8 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
       <FilesUploadButton />
     </>
   }
-  const toggleMobilMenu = () => {
-    setOpenMobilMenu(!openMobilMenu)
+  const toggleMobileMenu = () => {
+    setOpenMobileMenu(!openMobileMenu)
   }
 
   return (
@@ -137,7 +137,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
         <div className="bucket-control__items">
           <UIButton
             iconLeft={IconPanelLeft}
-            onClick={() => toggleShowMd(true)}
+            onClick={() => toggleShowSideBar(true)}
             view="ghost"
             customVariant="gray"
             className="button-md"
@@ -146,19 +146,19 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
             <>
               <UIButton
                 iconLeft={IconHamburger}
-                onClick={() => toggleMobilMenu()}
+                onClick={() => toggleMobileMenu()}
                 view="ghost"
                 customVariant="gray"
                 className="button-md"
               />
               <Modal
-                isOpen={openMobilMenu}
-                onEsc={() => setOpenMobilMenu(false)}
+                isOpen={openMobileMenu}
+                onEsc={() => setOpenMobileMenu(false)}
                 position="top"
                 hasOverlay={false}
                 className="modal-ui mobil-menu"
               >
-                <button className="ui-modal__close" onClick={() => setOpenMobilMenu(false)}>
+                <button className="ui-modal__close" onClick={() => setOpenMobileMenu(false)}>
                   <IconClose view="primary" size="s" />
                 </button>
                 {allDefBtn()}

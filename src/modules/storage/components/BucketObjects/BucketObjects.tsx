@@ -582,7 +582,7 @@ export const BucketObjects: FC = () => {
               toggleSearch={toggleSearchOpen}
               selectedBucketObjectsCount={selectedBucketObjectsCount}
               uploadFiles={uploadFiles}
-              toggleShowMd={toggleShowMd}
+              toggleShowSideBar={toggleShowMd}
               currentSize={currentSize}
             ></BucketObjectsActionsControl>
           </div>
