@@ -4,6 +4,12 @@ export enum StateType {
   FileView = "FileView",
   Search = "Search",
 }
+export enum DeviceSize {
+  XL = "XL",
+  LG = "LG",
+  MD = "MD",
+  SM = "SM",
+}
 
 export enum ControlAction {
   FolderClick = "FolderClick",

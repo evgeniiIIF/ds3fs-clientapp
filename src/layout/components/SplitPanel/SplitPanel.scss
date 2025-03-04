@@ -9,6 +9,16 @@
     flex-shrink: 0;
     min-width: 230px;
     transition: all 0s ease 0s;
+    @media screen and (max-width: 970px){
+      position: absolute;
+      height: 100%;
+      z-index: 1;
+      background-color: var(--color-bg-default);
+      display: none;
+      &.show{
+        display: block;
+      }
+    }
   }
 
   /* .split-pane__splitter */

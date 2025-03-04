@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 import { FC, useState, useCallback, useEffect, useMemo, DragEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { SnackBar } from "@consta/uikit/SnackBar";
 import {
   BucketFileModel,
@@ -42,7 +42,7 @@ import {
 } from "@storage/states/exploreState.service";
 import { createFolderByPrefix } from "@storage/models/bucketFolderViewModel";
 import { FileVersionsModal } from "@storage/components/FileVersion/FileVersionModal/FileVersionModal";
-import { ControlAction, StateType } from "@storage/states/model";
+import { ControlAction, DeviceSize, StateType } from "@storage/states/model";
 import { useBucketName } from "@storage/hooks/useBucket";
 import { SearchObjectModel, searchService } from "@storage/services/search.service";
 import { useTranslation } from "react-i18next";
@@ -50,6 +50,7 @@ import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/Buck
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
 import "./BucketObjects.scss";
 import { NavigationControl } from "../NavigationControl/NavigationControl";
+import logoSrc from "@assets/images/logo-md.png";
 
 interface ISearchResults {
   files: BucketTreeFile[];
@@ -72,6 +73,9 @@ export const BucketObjects: FC = () => {
   );
   const searchObject = useObservable<SearchObjectModel>(
     searchService.searchObject
+  );
+  const currentSize = useObservable<DeviceSize>(
+    exploreStateService.deviceSize
   );
 
   const initTree = (): BucketTree => {
@@ -544,6 +548,10 @@ export const BucketObjects: FC = () => {
   const onClearError = () => {
     setLastErrorMessage(null);
   };
+  const [isShowMd, setIsShowMd] = useState<boolean>(false);
+  const toggleShowMd = (state: boolean) => {
+    setIsShowMd(state);
+  }
 
   const [isDragged, setIsDragged] = useState<boolean>(false);
   const onDragEnter = (e: DragEvent) => {
@@ -567,17 +575,25 @@ export const BucketObjects: FC = () => {
 
   return (
     <div className="bucket-page">
-      <SplitPanel>
+      <SplitPanel isShowMd={isShowMd} toggleShowMd={toggleShowMd}>
         <div className="bucket-page__sidebar">
           <BucketObjectsTreeControl
             treeCaption={bucketName}
             bucketTree={bucketTree}
             selectedFolder={selectedFolder}
             onFolderClick={handleTreeFolderClick}
+            toggleShowMd={toggleShowMd}
           />
         </div>
         <div className="bucket-page__controls bucket-control">
           <div className="bucket-control__buttons">
+            <Link to="/" className="bucket-control__buttons__logo">
+              <img
+                className="bucket-control__buttons__logo__icon"
+                src={logoSrc}
+                alt="logo"
+              />
+            </Link>
             <BucketObjectsActionsControl
               onCreateFolder={() => setIsOpenCreateFolderDialog(true)}
               onDelete={() => setIsOpenDeleteObjectsDialog(true)}
@@ -586,6 +602,8 @@ export const BucketObjects: FC = () => {
               toggleSearch={toggleSearchOpen}
               selectedBucketObjectsCount={selectedBucketObjectsCount}
               uploadFiles={uploadFiles}
+              toggleShowSideBar={toggleShowMd}
+              currentSize={currentSize}
             ></BucketObjectsActionsControl>
           </div>
           <div className="bucket-control__navigation">
