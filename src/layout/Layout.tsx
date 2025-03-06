@@ -1,6 +1,6 @@
 import { keyCloakService } from "@core/auth";
 import { FC } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useUserSettings } from "@storage/hooks/useUserSettings";
 import { IconExit } from "@consta/icons/IconExit";

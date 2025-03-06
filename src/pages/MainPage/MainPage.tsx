@@ -1,6 +1,6 @@
 import { bucketsService } from "@storage/services";
 import { FC, useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { IconDataNull } from "@consta/icons/IconDataNull";
 import { Text } from "@consta/uikit/Text";
 import "./MainPage.scss";
