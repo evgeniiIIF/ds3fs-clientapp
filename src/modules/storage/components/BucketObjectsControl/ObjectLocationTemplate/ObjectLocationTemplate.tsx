@@ -16,7 +16,7 @@ export const ObjectLocationTemplate: FC<IObjectLocationTemplateProps> = ({ onCli
   }
 
   return (
-    <a className="location item-file__prefix" href={`${window.location.pathname}?prefix=${locationPrefix}`} onClick={handleLocationClick}>
+    <a className="location item-file__prefix col-to-resize" href={`${window.location.pathname}?prefix=${locationPrefix}`} onClick={handleLocationClick}>
       <div className="location__icon">
         <IconFolderOpen size="s" view="link" />
       </div>

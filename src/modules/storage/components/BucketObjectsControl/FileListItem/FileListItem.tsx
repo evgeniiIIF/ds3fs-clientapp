@@ -82,7 +82,7 @@ export const FileListItem: FC<IFileListItemProps> = ({
       className={`item-file bucket-objects-control-row ${isSingleSelectedFile ? "item-file--selected" : ""}`}
       onClick={onClick}
     >
-      <div className="item-file__first">
+      <div className="item-file__first col-to-resize">
         <div className="item-file__checkbox">
           <UICheckbox
             checked={isChecked}
@@ -104,12 +104,12 @@ export const FileListItem: FC<IFileListItemProps> = ({
           </div>
         </div>
       </div>
-      <div className="item-file__date">
+      <div className="item-file__date col-to-resize">
         <UIText {...primaryTextProps}>
           {getDateDisplayFormat(file.lastModifiedDate)}
         </UIText>
       </div>
-      <div className="item-file__size">
+      <div className="item-file__size col-to-resize">
         <UIText {...primaryTextProps}>
           {getFileSizeDisplayFormat(file.size)}
         </UIText>

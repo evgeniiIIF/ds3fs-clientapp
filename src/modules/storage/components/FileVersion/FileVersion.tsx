@@ -91,7 +91,7 @@ export const FileVersion: React.FC = () => {
                         <div className="file-version__list__item__icon__line"></div>
                         <IconDocFilled size="l"></IconDocFilled>
                       </div>
-                      <div className="file-version__list__item__column">
+                      <div className="file-version__list__item__column column-first">
                   <span className="file-version__list__item__column__title">
                     Версия {currentFileVersion.length - i}
                     {selectedFileVersion.versionId === item.versionId
@@ -130,6 +130,7 @@ export const FileVersion: React.FC = () => {
                           onClick={() => handleChangeVersion( currentFileVersion.length - i, item.versionId)}
                           view="ghost"
                           customVariant="gray"
+                          className="mod-not-compact"
                         />
                       </div>
                     </div>

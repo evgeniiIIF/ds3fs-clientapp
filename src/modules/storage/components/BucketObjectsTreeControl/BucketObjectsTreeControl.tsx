@@ -8,12 +8,15 @@ import { Loader } from "@consta/uikit/Loader";
 import logoWhiteSrc from "../../../../assets/images/logo-white-text.png";
 import logoSrc from "../../../../assets/images/logo.png";
 import "./BucketObjectsTreeControl.scss";
+import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
+import { UIButton } from "@UIKit";
 
 export interface IBucketObjectsTreeControlProps {
   treeCaption: string;
   bucketTree: BucketTree;
   selectedFolder: BucketTreeFolder | null;
   onFolderClick(folder: BucketTreeFolder | null): void;
+  toggleShowMd: (state: boolean) => void;
 }
 
 export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
@@ -21,6 +24,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   bucketTree,
   selectedFolder,
   onFolderClick,
+  toggleShowMd,
 }) => {
   const folderClick = (folder: BucketTreeFolder) => {
     onFolderClick(folder);
@@ -56,6 +60,13 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
             alt="logo"
           />
         </Link>
+        <UIButton
+          iconLeft={IconPanelLeft}
+          onClick={() => toggleShowMd(false)}
+          view="ghost"
+          customVariant="gray"
+          className="button-md"
+        />
         <div className="bucket-objects-tree__top-controls" onClick={() => rootClick()}>
           <div className="bucket-objects-tree__top-control">
             <IconDataNull size="s" view="ghost" />
