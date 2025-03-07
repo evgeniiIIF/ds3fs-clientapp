@@ -1,8 +1,9 @@
 import { BucketFileInfo } from "@storage/models";
-import { UnknownFileTypeViewer, PDFViewer, ImageViewer } from "@UIKit";
+import { UnknownFileTypeViewer, ImageViewer } from "@UIKit";
 import * as React from "react";
 import { VideoViewer } from "./VideoViewer/VideoViewer";
 import "./UIFileViewer.scss";
+import { DocViewer } from "./DocViewer/DocViewer";
 
 interface FileViewerProps {
   fileInfo: BucketFileInfo;
@@ -20,7 +21,8 @@ export const FileViewer: React.FC<FileViewerProps> = ({
 
   switch (mimeType) {
     case "application/pdf":
-      return <PDFViewer previewUrl={previewUrl} />;
+    case "text/plain":
+      return <DocViewer previewUrl={previewUrl} mimeType={mimeType} />
     case "image/jpeg":
     case "image/png":
     case "image/gif":

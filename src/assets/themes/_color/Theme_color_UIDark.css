@@ -12,6 +12,7 @@
   --ui-color-bg-4: #FFFFFF12;
   --ui-color-bg-4-hover: #FFFFFF33;
   --ui-color-bg-5: #32363A;
+  --ui-color-bg-6: #000000;
 
   /* texts */
   --ui-color-typo-1: #fff9;
@@ -43,6 +44,7 @@
   --ui-color-icon-2: #24d6ff;
   --ui-color-icon-3: #FFFFFF;
   --ui-color-icon-4: #24d6ff;
+  --ui-color-icon-5: #FFFFFF;
   --ui-color-icon-upload: #32607c;
   --control-default-typo-placeholder: #00203359;
   --ui-color-grey-line: #AFB9BE;
