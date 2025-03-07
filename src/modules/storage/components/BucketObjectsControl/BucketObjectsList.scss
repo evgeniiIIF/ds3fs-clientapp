@@ -91,9 +91,27 @@
     top: -8px;
     cursor: e-resize;
     user-select: none;
-    z-index: 1;
-    &:before{
+    //z-index: 1;
+    &:before,&:after{
       content: "";
+      display: none;
+      position: absolute;
+      width: 160px;
+      height: 80px;
+      top: -20px;
+    }
+    &:before{
+      right: calc(100% - 20px);
+    }
+    &:after{
+      left: calc(100% - 20px);
+    }
+    &.dragged{
+      &:before,&:after{
+        display: block;
+      }
+    }
+    &__line{
       position: absolute;
       left: calc(50% - 1px);
       width: 1px;
@@ -103,19 +121,19 @@
       background-color: #00426947;
     }
     &:hover{
-      &:before{
+      .bucket-objects-control-row__edge__line{
         background-color: #24D6FF;
-        border: 1px solid #24D6FF;
-      }
-      &:after{
-        content: "";
-        position: absolute;
-        left: 50%;
-        width: 1px;
-        height: 100vh;
-        border-radius: 3px;
-        top: 30px;
-        border-left: 1px dashed #24D6FF;
+        width: 3px;
+        &:after{
+          content: "";
+          position: absolute;
+          left: 50%;
+          width: 1px;
+          height: 100vh;
+          border-radius: 3px;
+          top: 30px;
+          border-left: 1px dashed #24D6FF;
+        }
       }
     }
   }

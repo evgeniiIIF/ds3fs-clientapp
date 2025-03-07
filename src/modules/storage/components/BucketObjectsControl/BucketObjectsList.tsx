@@ -231,6 +231,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   const [dragColumn, setDragColumn] = useState<{startPos: number, startWidth: number, index: number} | undefined>(undefined);
   const handleMouseDown = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>, index: number) => {
     if (ev.target) {
+      ev.currentTarget.classList.add('dragged');
       const parentWidth = ev.currentTarget.closest(".col-to-resize")?.clientWidth; // запоминаем ширину колонки
       setDragColumn({startPos: ev.nativeEvent.screenX, startWidth: parentWidth ? parentWidth : 0, index: index}); // записываем стартовые параметры
     }
@@ -243,7 +244,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
       const stylesheet = document.styleSheets[0]; // находим файл стилей (всё равно какой так как мы его не очищаем)
       const selector = `.bucket-objects-control-row > .col-to-resize:nth-child(${dragColumn.index})`; // селектор по которому будем проверять есть ли правило и добовлять
       const newWidth = dragColumn.startWidth + (ev.nativeEvent.screenX - dragColumn.startPos);
-      const style = `${selector} {width: ${newWidth}px; flex: 0 0 auto}`; // записываем новую ширину по сравнению положения курора с стартовой кординатой
+      const style = `${selector} {width: ${newWidth}px; flex: 0 0 auto}`; // записываем новую ширину по сравнению положения курсора с стартовой кординатой
       const ruleIndex = Array.from(stylesheet.cssRules).findIndex((item) => item.cssText.indexOf(selector) !== -1); // находим индекс изменяемого правила
       if (ruleIndex !== -1) {
         stylesheet.deleteRule(ruleIndex); // удаляем старое правило прежде чем записать новое
@@ -254,6 +255,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     }
   }
   const handleMouseUp = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>) => {
+    ev.currentTarget.classList.remove('dragged');
     setDragColumn(undefined)
   }
   const draggableEdge = (index: number) => {
@@ -263,7 +265,9 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
            onMouseMove={(e) => handleMouseMove(e)}
            onMouseUp={(e) => handleMouseUp(e)}
            onMouseLeave={(e) => handleMouseUp(e)}
-      ></div>
+      >
+        <div className="bucket-objects-control-row__edge__line"></div>
+      </div>
     )
   }
 
