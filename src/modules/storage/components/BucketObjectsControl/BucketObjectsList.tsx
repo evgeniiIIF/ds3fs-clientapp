@@ -233,6 +233,22 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     if (ev.target) {
       ev.currentTarget.classList.add('dragged');
       const parentWidth = ev.currentTarget.closest(".col-to-resize")?.clientWidth; // запоминаем ширину колонки
+      const allColl = ev.currentTarget.closest(".col-to-resize")?.parentNode?.children;
+      if (index > 1) {
+        for(let i = 0; i < index - 1; i++ ) {
+          const stylesheet = document.styleSheets[0]; // находим файл стилей (всё равно какой так как мы его не очищаем)
+          const selector = `.bucket-objects-control-row > .col-to-resize:nth-child(${i + 1})`; // селектор по которому будем проверять есть ли правило и добовлять
+          const newWidth = allColl?.[i].clientWidth;
+          const style = `${selector} {width: ${newWidth}px; flex: 0 0 auto}`; // записываем новую ширину по сравнению положения курсора с стартовой кординатой
+          const ruleIndex = Array.from(stylesheet.cssRules).findIndex((item) => item.cssText.indexOf(selector) !== -1); // находим индекс изменяемого правила
+          if (ruleIndex !== -1) {
+            stylesheet.deleteRule(ruleIndex); // удаляем старое правило прежде чем записать новое
+            stylesheet.insertRule(style, ruleIndex);
+          } else {
+            stylesheet.insertRule(style, stylesheet.cssRules.length);
+          }
+        }
+      }
       setDragColumn({startPos: ev.nativeEvent.screenX, startWidth: parentWidth ? parentWidth : 0, index: index}); // записываем стартовые параметры
     }
   }
