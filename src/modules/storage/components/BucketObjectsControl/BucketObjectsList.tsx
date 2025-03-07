@@ -229,6 +229,19 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   }
 
   const [dragColumn, setDragColumn] = useState<{startPos: number, startWidth: number, index: number} | undefined>(undefined);
+
+  const changeCssRules = (index: number, newWidth: number) => {
+    const stylesheet = document.styleSheets[0]; // находим файл стилей (всё равно какой так как мы его не очищаем)
+    const selector = `.bucket-objects-control-row > .col-to-resize:nth-child(${index})`; // селектор по которому будем проверять есть ли правило и добовлять
+    const style = `${selector} {width: ${newWidth}px; flex: 0 0 auto}`; // записываем новую ширину по сравнению положения курсора с стартовой кординатой
+    const ruleIndex = Array.from(stylesheet.cssRules).findIndex((item) => item.cssText.indexOf(selector) !== -1); // находим индекс изменяемого правила
+    if (ruleIndex !== -1) {
+      stylesheet.deleteRule(ruleIndex); // удаляем старое правило прежде чем записать новое
+      stylesheet.insertRule(style, ruleIndex);
+    } else {
+      stylesheet.insertRule(style, stylesheet.cssRules.length);
+    }
+  }
   const handleMouseDown = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>, index: number) => {
     if (ev.target) {
       ev.currentTarget.classList.add('dragged');
@@ -236,16 +249,9 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
       const allColl = ev.currentTarget.closest(".col-to-resize")?.parentNode?.children;
       if (index > 1) {
         for(let i = 0; i < index - 1; i++ ) {
-          const stylesheet = document.styleSheets[0]; // находим файл стилей (всё равно какой так как мы его не очищаем)
-          const selector = `.bucket-objects-control-row > .col-to-resize:nth-child(${i + 1})`; // селектор по которому будем проверять есть ли правило и добовлять
           const newWidth = allColl?.[i].clientWidth;
-          const style = `${selector} {width: ${newWidth}px; flex: 0 0 auto}`; // записываем новую ширину по сравнению положения курсора с стартовой кординатой
-          const ruleIndex = Array.from(stylesheet.cssRules).findIndex((item) => item.cssText.indexOf(selector) !== -1); // находим индекс изменяемого правила
-          if (ruleIndex !== -1) {
-            stylesheet.deleteRule(ruleIndex); // удаляем старое правило прежде чем записать новое
-            stylesheet.insertRule(style, ruleIndex);
-          } else {
-            stylesheet.insertRule(style, stylesheet.cssRules.length);
+          if (newWidth) {
+            changeCssRules((i + 1), newWidth);
           }
         }
       }
@@ -253,21 +259,10 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     }
   }
 
-
-
   const handleMouseMove = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>) => {
     if (dragColumn) {
-      const stylesheet = document.styleSheets[0]; // находим файл стилей (всё равно какой так как мы его не очищаем)
-      const selector = `.bucket-objects-control-row > .col-to-resize:nth-child(${dragColumn.index})`; // селектор по которому будем проверять есть ли правило и добовлять
       const newWidth = dragColumn.startWidth + (ev.nativeEvent.screenX - dragColumn.startPos);
-      const style = `${selector} {width: ${newWidth}px; flex: 0 0 auto}`; // записываем новую ширину по сравнению положения курсора с стартовой кординатой
-      const ruleIndex = Array.from(stylesheet.cssRules).findIndex((item) => item.cssText.indexOf(selector) !== -1); // находим индекс изменяемого правила
-      if (ruleIndex !== -1) {
-        stylesheet.deleteRule(ruleIndex); // удаляем старое правило прежде чем записать новое
-        stylesheet.insertRule(style, ruleIndex);
-      } else {
-        stylesheet.insertRule(style, stylesheet.cssRules.length);
-      }
+      changeCssRules((dragColumn.index), newWidth);
     }
   }
   const handleMouseUp = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>) => {
