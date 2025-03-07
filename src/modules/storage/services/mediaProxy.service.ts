@@ -18,6 +18,13 @@ export class MediaProxyService extends ProxyBase {
       .then(async res => this.processResponse(res));
     return await response.text();
   }
+
+  async getTextContent(previewUrl: string) {
+    const text = await fetch(previewUrl)
+      .then((res) => this.processResponse(res))
+      .then(res => res.text());
+    return text
+  }
 }
 
 export const mediaProxyService: MediaProxyService = new MediaProxyService();

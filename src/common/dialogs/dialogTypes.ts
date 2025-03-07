@@ -5,3 +5,8 @@ export interface IDialogPropsBase<T = undefined> {
 export type SessionExpiredDialogResult = "login" | "logout";
 
 export type ISessionExpiredDialogProps = IDialogPropsBase<SessionExpiredDialogResult | undefined>;
+
+export interface IDocFullscreenDialogProps extends IDialogPropsBase {
+  previewUrl: string;
+  mimeType: string;
+};

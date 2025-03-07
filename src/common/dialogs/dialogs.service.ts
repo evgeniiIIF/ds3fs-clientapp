@@ -1,8 +1,9 @@
 /* eslint-disable react/no-deprecated */
 import { createElement, FC } from "react";
 import ReactDOM from "react-dom";
-import { IDialogPropsBase, ISessionExpiredDialogProps, SessionExpiredDialogResult } from "./dialogTypes";
+import { IDialogPropsBase, IDocFullscreenDialogProps, ISessionExpiredDialogProps, SessionExpiredDialogResult } from "./dialogTypes";
 import { SessionExpiredDialog } from "./sessionExpiredDialog/SessionExpiredDialog";
+import { DocFullscreenDialog } from "./docFullscreenDialog/DocFullscreenDialog";
 
 export class DialogsService {
   private static close(dialogId: string) {
@@ -27,6 +28,7 @@ export class DialogsService {
       const wrapper = document.createElement("div");
 
       wrapper.setAttribute("id", dialogId);
+      wrapper.className = "Theme Theme_color_UIDefault Theme_control_UI Theme_font_UI Theme_size_UI Theme_space_UI Theme_shadow_UI Sidebar Sidebar_position_right"
       document.body.appendChild(wrapper);
       ReactDOM.render(component, wrapper);
     });
@@ -35,6 +37,24 @@ export class DialogsService {
   public static async showSessionExpiredDialog() {
     const dialogId = "sessionExpiredDialog";
     const data = await DialogsService.open<ISessionExpiredDialogProps, SessionExpiredDialogResult>(dialogId, SessionExpiredDialog);
+    DialogsService.close(dialogId);
+
+    return data;
+  }
+
+  public static async showDocFullscreenDialog(
+    previewUrl: string,
+    mimeType: string
+  ) {
+    const dialogId = "documentsFullscreenDialog";
+    const data = await DialogsService.open<IDocFullscreenDialogProps>(
+      dialogId,
+      DocFullscreenDialog,
+      { 
+        previewUrl: previewUrl,
+        mimeType: mimeType
+       }
+    );
     DialogsService.close(dialogId);
 
     return data;

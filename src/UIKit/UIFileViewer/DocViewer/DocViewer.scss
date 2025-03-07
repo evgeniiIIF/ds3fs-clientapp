@@ -1,0 +1,8 @@
+.doc-viewer {
+  height: 100%;
+  border: 1px solid var(--ui-color-bg-border-1);
+  border-radius: 8px;
+  background-color: var(--ui-color-bg-2);
+  display: flex;
+  flex-direction: column;
+}

@@ -1,0 +1,20 @@
+.text-viewer {
+  height: 100%;
+  overflow: auto;
+  position: relative;
+  padding: 10px;
+
+  &__text {
+    width: 100%;
+    transform-origin: top left;
+    text-wrap: wrap;
+  }
+
+  &__loader, &__error {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: max-content;
+  }
+}
