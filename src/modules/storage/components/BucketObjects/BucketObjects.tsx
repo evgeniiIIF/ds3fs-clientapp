@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-import { FC, useState, useCallback, useEffect, useMemo } from "react";
+import { FC, useState, useCallback, useEffect, useMemo, DragEvent } from "react";
 import { useLocation, useNavigate, Link, useSearchParams } from "react-router";
 import { SnackBar } from "@consta/uikit/SnackBar";
 import {
@@ -564,8 +564,10 @@ export const BucketObjects: FC = () => {
   const onDrop = (e: DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    uploadFiles(e.dataTransfer.files);
-    setIsDragged(false);
+    if (e.dataTransfer) {
+      uploadFiles(e.dataTransfer.files);
+      setIsDragged(false);
+    }
   }
   const onDragOver = (e: DragEvent) => {
     e.stopPropagation();
