@@ -2,7 +2,7 @@ import { FC, useEffect, useState } from "react";
 import { BucketObjectsTreeNode } from "@storage/components";
 import { BucketTree, BucketTreeFolder } from "@storage/models";
 import { IconDataNull } from "@consta/icons/IconDataNull";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Text } from "@consta/uikit/Text";
 import { Loader } from "@consta/uikit/Loader";
 import logoWhiteSrc from "../../../../assets/images/logo-white-text.png";

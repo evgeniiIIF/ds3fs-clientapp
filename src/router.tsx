@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter } from "react-router";
 import { Layout } from "./layout/Layout";
 import { BucketFilesPage } from "./pages/BucketFilesPage/BucketFilesPage";
 import { MainPage } from "./pages/MainPage/MainPage";
