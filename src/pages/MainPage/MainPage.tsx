@@ -4,14 +4,16 @@ import { Link } from "react-router-dom";
 import { IconDataNull } from "@consta/icons/IconDataNull";
 import { Text } from "@consta/uikit/Text";
 import "./MainPage.scss";
-import { useNetworkStatus } from "@share/hooks/useNetworkStatus";
+import { useObservable } from "@share/hooks";
+import { isNetworkConnectedObservable } from "@share/providers";
 
 export type IMainPageProps = object;
 
 export const MainPage: FC<IMainPageProps> = () => {
   const [buckets, setBuckets] = useState<string[]>([]);
 
-  const { isNetworkConnected } = useNetworkStatus();
+  // const { isNetworkConnected } = useNetworkStatus();
+  const isNetworkConnected = useObservable(isNetworkConnectedObservable);
 
   const getBuckets = async () => {
     const buckets = await bucketsService.getBuckets();
@@ -23,7 +25,6 @@ export const MainPage: FC<IMainPageProps> = () => {
   useEffect(() => {
     getBuckets();
   }, []);
-
 
   const getCachedData = async (cacheName: string) => {
     const cache = await caches.open(cacheName);
@@ -46,8 +47,7 @@ export const MainPage: FC<IMainPageProps> = () => {
     requests.forEach((request) => {
       const url = new URL(request.url);
       const pathParts = url.pathname.split("/");
-      // Предположим, что имя бакета находится в определенной части пути
-      const bucketName = pathParts[5]; // Например, /api/v1/objects/listObjects/{bucketName}/
+      const bucketName = pathParts[5]; // из /api/v1/objects/listObjects/{bucketName}/
       if (bucketName) {
         buckets.add(bucketName);
       }
@@ -69,7 +69,6 @@ export const MainPage: FC<IMainPageProps> = () => {
     };
     getData();
   }, []);
-  console.log(cachedBuckets, cachedData);
 
   return (
     <>
@@ -80,17 +79,31 @@ export const MainPage: FC<IMainPageProps> = () => {
               className="bucket-list__item"
               to={`b/${t}`}
               key={i}
-              style={{ opacity: !cachedBuckets.includes(t) && !isNetworkConnected ? 0.2 : 1 }}
+              style={{
+                opacity:
+                  !cachedBuckets.includes(t) && !isNetworkConnected ? 0.5 : 1,
+              }}
             >
               <div className="bucket-list__item__icon">
                 <IconDataNull />
               </div>
-              <div className="bucket-list__item__name">
+              <div
+                className="bucket-list__item__name"
+                style={{
+                  opacity:
+                    !cachedBuckets.includes(t) && !isNetworkConnected ? 0.3 : 1,
+                }}
+              >
                 <Text view="primary" size="m" weight="regular">
                   {t}
                 </Text>
               </div>
               <div className="bucket-list__item__info"></div>
+              {!cachedBuckets.includes(t) && !isNetworkConnected && (
+                <div className="bucket-list__offline-placeholder">
+                  Не доступно офлайн
+                </div>
+              )}
             </Link>
           );
         })}

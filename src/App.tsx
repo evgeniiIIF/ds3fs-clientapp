@@ -4,10 +4,14 @@ import { useNetworkStatus } from "@share/hooks/useNetworkStatus";
 import { router } from "./router";
 import "./App.scss";
 import { useMediaQueries } from "@share/hooks/useMediaQueries";
+import { useObservable } from "@share/hooks";
+import { isNetworkConnectedObservable } from "@share/providers";
 
 function App() {
   const { showInstallButton, handleInstallClick } = useInstallApp();
-  const { isNetworkConnected, showNetworkConnectNotePanel } =
+  const isNetworkConnected = useObservable(isNetworkConnectedObservable);
+
+  const { showNetworkConnectNotePanel } =
     useNetworkStatus();
   const { isMobile, isTablet, isDesktop } = useMediaQueries();
   

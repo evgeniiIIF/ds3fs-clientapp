@@ -10,11 +10,13 @@ interface IBeforeInstallPromptEvent extends Event {
 }
 
 // Глобальная переменная для хранения события beforeinstallprompt
-let deferredPromptGlobal: any = null;
+let deferredPromptGlobal: IBeforeInstallPromptEvent | null = null;
+
+
 
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
-  deferredPromptGlobal = e;
+  deferredPromptGlobal = e as IBeforeInstallPromptEvent;
 });
 
 export const useInstallApp = (): {

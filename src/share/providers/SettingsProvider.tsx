@@ -6,25 +6,28 @@ import { settingsService } from "@share/services/settings.service";
 import { useObservable } from "@share/hooks/observable.hook";
 import { authService } from "../../auth/auth.service";
 import { UserSettings } from "../../auth/model/userSettings";
+import { Observable } from "@share/hooks";
+import { useNetworkStatus } from "@share/hooks/useNetworkStatus";
 
 export interface ISettingsProviderProps {
   children: React.ReactNode;
 }
+export const isNetworkConnectedObservable = new Observable<boolean>(true);
 
 export const SettingsProvider: FC<ISettingsProviderProps> = ({ children }) => {
   const [loaded, setLoaded] = useState<boolean>(false);
   const [error, setError] = useState<boolean>(false);
-  // const isOnline = () => {
-  //   return navigator.onLine;
-  // };
+  const userSettings = useObservable<UserSettings | null>(
+    authService.userSettings
+  );
+  const loadSettingsFailed = useObservable<boolean>(
+    authService.loadSettingsFailed
+  );
+  const { isNetworkConnected } = useNetworkStatus();
 
-  // useEffect(()=>{
-  //   console.log(isOnline());
-    
-  // },[])
-
-  const userSettings = useObservable<UserSettings | null>(authService.userSettings);
-  const loadSettingsFailed = useObservable<boolean>(authService.loadSettingsFailed);
+  useEffect(() => {
+    isNetworkConnectedObservable.set(isNetworkConnected);
+  }, [isNetworkConnected]);
 
   const setErrorState = () => {
     setError(true);

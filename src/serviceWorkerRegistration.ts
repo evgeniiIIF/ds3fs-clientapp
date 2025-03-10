@@ -1,6 +1,8 @@
 // This optional code is used to register a service worker.
 // register() is not called by default.
 
+import { keyCloakService } from "./auth/keyCloak.service";
+
 // This lets the app load faster on subsequent visits in production, and gives
 // it offline capabilities. However, it also means that developers (and users)
 // will only see deployed updates on subsequent visits to a page, after all the
@@ -25,6 +27,22 @@ type Config = {
   onUpdate?: (registration: ServiceWorkerRegistration) => void;
 };
 
+const handleServiceWorkerMessage = async (event: MessageEvent) => {
+  if (event.data.type === "refreshToken") {
+    try {
+      // Обновляем токен через keyCloakService
+      await keyCloakService.checkAuth();
+      const newToken = keyCloakService.token;
+
+      // Отправляем обновленный токен обратно в сервис-воркер
+      event.ports[0].postMessage(newToken);
+    } catch (error) {
+      console.error("Ошибка при обновлении токена:", error);
+      event.ports[0].postMessage(null);
+    }
+  }
+};
+
 export function register(config?: Config) {
   if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
     // The URL constructor is available in all browsers that support SW.
@@ -35,6 +53,11 @@ export function register(config?: Config) {
       // serve assets; see https://github.com/facebook/create-react-app/issues/2374
       return;
     }
+
+    navigator.serviceWorker.addEventListener(
+      "message",
+      handleServiceWorkerMessage
+    );
 
     window.addEventListener("load", () => {
       const swUrl = `${process.env.PUBLIC_URL}/service-worker.js`;

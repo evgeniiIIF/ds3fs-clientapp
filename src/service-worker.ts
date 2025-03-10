@@ -11,17 +11,19 @@
 // service worker, and the Workbox build step will be skipped.
 
 import { clientsClaim } from "workbox-core";
-// import { ExpirationPlugin } from "workbox-expiration";
+import { ExpirationPlugin } from "workbox-expiration";
 import { precacheAndRoute } from "workbox-precaching";
 import { registerRoute } from "workbox-routing";
 import {
   StaleWhileRevalidate,
-  // CacheFirst,
+  CacheFirst,
   NetworkOnly,
+  // NetworkOnly,
   // NetworkFirst,
 } from "workbox-strategies";
-import { BackgroundSyncPlugin } from "workbox-background-sync";
+// import { BackgroundSyncPlugin } from "workbox-background-sync";
 // import { CacheableResponsePlugin } from "workbox-cacheable-response";
+import { Queue } from "workbox-background-sync";
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -37,18 +39,9 @@ precacheAndRoute(self.__WB_MANIFEST);
 // https://developers.google.com/web/fundamentals/architecture/app-shell
 
 // В этом примере, если POST-запрос на /posts проваливается из-за отсутствия интернета, он будет добавлен в очередь postsQueue и будет пытаться повторно отправиться в течение 24 часов. Если запрос не будет успешно отправлен в течение этого времени, он будет удален из очереди.
-const bgSyncPlugin = new BackgroundSyncPlugin("myQueueName", {
-  maxRetentionTime: 24 * 60, // Попытка выполнения повторного запроса будет выполнена в течение 24 часов (в минутах)
-});
-
-// Регистрируем маршрут для обработки POST-запросов на /posts
-registerRoute(
-  ({ url }) => url.pathname === "/posts",
-  new NetworkOnly({
-    plugins: [bgSyncPlugin], // Используем плагин для фоновой синхронизации
-  }),
-  "POST" // Обрабатываем только POST-запросы
-);
+// const bgSyncPlugin = new BackgroundSyncPlugin("myQueueName", {
+//   maxRetentionTime: 24 * 60, // Попытка выполнения повторного запроса будет выполнена в течение 24 часов (в минутах)
+// });
 
 // skipWaiting заставляет новый сервис-воркер пропустить состояние ожидания и сразу же стать активным.
 self.addEventListener("message", (event) => {
@@ -67,7 +60,6 @@ registerRoute(
   })
 );
 
-
 // Регистрация маршрута для кэширования GET-запросов к /api/v1/objects/listObjects/{id}
 // Регистрируем маршрут для кэширования данных с конкретного API-эндпоинта
 registerRoute(
@@ -84,16 +76,130 @@ registerRoute(
 );
 
 registerRoute(
-  ({ url }) =>
-    url.pathname.toLowerCase().startsWith("/api/v1/objects/createfolder/") &&
-    url.searchParams.has("name"),
-  new NetworkOnly({
-    plugins: [bgSyncPlugin],
-  }),
-  "POST"
+  ({ url }) => url.pathname.startsWith("/api/app/userSettings"),
+  new StaleWhileRevalidate({
+    cacheName: "user-settings-cache",
+    plugins: [
+      new ExpirationPlugin({
+        maxEntries: 100,
+        maxAgeSeconds: 24 * 60 * 60, // 24 часа
+      }),
+    ],
+  })
+);
+// Кэширование для /api/v1/Objects/FileInfo/{bucket}
+registerRoute(
+  ({ url }) => url.pathname.startsWith("/api/v1/objects/fileInfo/"),
+  new StaleWhileRevalidate({
+    cacheName: "file-info-cache",
+    plugins: [
+      new ExpirationPlugin({
+        maxEntries: 100,
+        maxAgeSeconds: 24 * 60 * 60, // 24 часа
+      }),
+    ],
+  })
+);
+
+// Кэширование для /api/v1/Objects/Download/{bucket}
+registerRoute(
+  ({ url }) => url.pathname.startsWith("/api/v1/objects/download/"),
+  new CacheFirst({
+    cacheName: "images-cache",
+    plugins: [
+      new ExpirationPlugin({
+        maxEntries: 100,
+        maxAgeSeconds: 7 * 24 * 60 * 60,
+      }),
+    ],
+  })
 );
 
 // // Логирование запросов для отладки
 // self.addEventListener("fetch", (event) => {
 //   console.log("Обрабатывается запрос:", event.request.url);
 // });
+const queue = new Queue("myQueueName", {
+  maxRetentionTime: 24 * 60, // Максимальное время хранения запросов (в минутах)
+});
+
+// Кастомный плагин для обработки запросов с обновлением токена
+const tokenRefreshPlugin = {
+  fetchDidFail: async ({ request }: { request: Request }): Promise<void> => {
+    // Добавляем запрос в очередь, если он не удался
+    await queue.pushRequest({ request });
+  },
+};
+
+// Регистрируем маршрут с использованием кастомного плагина
+registerRoute(
+  ({ url }) =>
+    url.pathname.toLowerCase().startsWith("/api/v1/objects/createfolder/") &&
+    url.searchParams.has("name"),
+  new NetworkOnly({
+    plugins: [tokenRefreshPlugin],
+  }),
+  "POST"
+);
+
+// Регистрируем событие синхронизации
+self.addEventListener("sync", (event: any) => {
+  console.log("sync", event);
+
+  if (event.tag === "workbox-background-sync:myQueueName") {
+    event.waitUntil(
+      (async () => {
+        try {
+          // Получаем все запросы из очереди
+          const entries = await queue.getAll();
+
+          for (const entry of entries) {
+            try {
+              // Обновляем токен перед повторной отправкой запроса
+              const newToken = await sendMessageToClient({
+                type: "refreshToken",
+              });
+
+              console.log("nweTok", newToken);
+
+              if (newToken) {
+                // Клонируем запрос и обновляем заголовок Authorization
+                const newRequest = new Request(entry.request, {
+                  headers: {
+                    ...entry.request.headers,
+                    Authorization: `Bearer ${newToken}`,
+                  },
+                });
+
+                // Повторяем запрос с обновленным токеном
+                const response = await fetch(newRequest);
+                if (response.ok) {
+                  // Удаляем запрос из очереди, если он успешно отправлен
+                  await queue.shiftRequest();
+                }
+              }
+            } catch (error) {
+              console.error("Ошибка при повторной отправке запроса:", error);
+            }
+          }
+        } catch (error) {
+          console.error("Ошибка при обработке очереди:", error);
+        }
+      })()
+    );
+  }
+});
+
+// Функция для отправки сообщений клиенту
+const sendMessageToClient = async (message: any): Promise<string | null> => {
+  const clients = await self.clients.matchAll({ type: "window" });
+  for (const client of clients) {
+    const response = await new Promise((resolve) => {
+      const channel = new MessageChannel();
+      channel.port1.onmessage = (event) => resolve(event.data);
+      client.postMessage(message, [channel.port2]);
+    });
+    return response as string;
+  }
+  return null;
+};
