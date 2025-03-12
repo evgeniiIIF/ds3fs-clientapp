@@ -62,7 +62,6 @@
     :nth-child(2) {
       flex: 1 1 280px;
       display: flex;
-      justify-content: end;
       min-width: 180px;
     }
 
@@ -118,11 +117,11 @@
       height: 28px;
       border-radius: 3px;
       top: 6px;
-      background-color: #00426947;
+      background-color: var(--control-column-separate);
     }
     &:hover{
       .bucket-objects-control-row__edge__line{
-        background-color: #24D6FF;
+        background-color: var(--ui-color-icon-2);
         width: 3px;
         &:after{
           content: "";
@@ -132,7 +131,7 @@
           height: 100vh;
           border-radius: 3px;
           top: 30px;
-          border-left: 1px dashed #24D6FF;
+          border-left: 1px dashed var(--ui-color-icon-2);
         }
       }
     }
