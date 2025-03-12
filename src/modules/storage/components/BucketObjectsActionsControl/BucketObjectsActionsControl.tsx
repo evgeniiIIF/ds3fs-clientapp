@@ -46,7 +46,6 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   useEffect(() => {
     setIsSearchPanelOpen(currentState.hasStateType(StateType.Search));
     const isExploreInvisible = currentState.hasStateType(StateType.FileView) && currentState.hasStateParam("FileVerisons");
-    setRefreshDisabled(isExploreInvisible);
     setCreateDisabled(isExploreInvisible);
     setUploadDisabled(isExploreInvisible);
   }, [currentState]);  

@@ -93,8 +93,11 @@ class ObjectsExplorerService {
     }
   }
 
-  public async handelSetSelectedFileVersion(file: BucketFileInfo) {
-    this.getFileVersion(file);
+  public async refreshFileVersion() {
+    const actualFile = this.selectedSingleFile.get();
+    if (actualFile?.fileInfo) {
+      this.getFileVersion(actualFile.fileInfo);
+    }
   }
 
   public handelShowFileVersion(state: boolean) {
