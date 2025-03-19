@@ -1,5 +1,11 @@
 {
   "language": "English",
+  "languages":{
+    "russian": "Russian",
+    "english": "English",
+    "kazakh": "Kazakh",
+    "uighur": "Uighur"
+  },
   "buttons": {
     "delete": "Delete",
     "update": "Update",

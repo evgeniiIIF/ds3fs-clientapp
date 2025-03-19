@@ -1,0 +1,22 @@
+.language-select {
+  &__popover {
+    background-color: var(--color-bg-default);;
+    width: 240px;
+    box-shadow: var(--shadow-layer);
+    border: var(--control-border-width) solid var(--color-control-bg-border-default);
+    border-radius: var(--control-radius);
+    padding: 8px 0;
+  }
+
+  &__container {
+    position: relative;
+  }
+
+  &__icon {
+    color: var(--button-color);
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translate(0, -50%)
+  }
+}

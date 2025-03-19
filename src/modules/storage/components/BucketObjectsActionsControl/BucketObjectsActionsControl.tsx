@@ -18,6 +18,7 @@ import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
 import { Modal } from "@consta/uikit/Modal";
 import { IconClose } from "@consta/icons/IconClose";
 import { IconHamburger } from "@consta/icons/IconHamburger";
+import { LanguageSelect } from "../LanguageSelect/LanguageSelect";
 
 export interface IBucketObjectsActionsControlProps {
   selectedBucketObjectsCount: number;
@@ -176,6 +177,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
           toggleSearch={toggleSearchHandle}
           onSearch={onSearch}
         />
+        <LanguageSelect />
         <SettingsMenu />
       </div>
     </>
