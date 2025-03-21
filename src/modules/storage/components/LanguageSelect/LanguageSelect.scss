@@ -1,7 +1,7 @@
 .language-select {
   &__popover {
     background-color: var(--color-bg-default);;
-    width: 240px;
+    min-width: 200px;
     box-shadow: var(--shadow-layer);
     border: var(--control-border-width) solid var(--color-control-bg-border-default);
     border-radius: var(--control-radius);
@@ -13,10 +13,13 @@
   }
 
   &__icon {
-    color: var(--button-color);
+    color: var(--ui-color-icon-5);
     position: absolute;
     left: 10px;
     top: 50%;
     transform: translate(0, -50%)
+  }
+  &__button {
+    width: 100%;
   }
 }

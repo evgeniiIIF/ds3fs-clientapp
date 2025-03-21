@@ -1,9 +1,9 @@
 import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
-import ruNs1 from "./locales/ru/storageNs.json";
-import enNs1 from "./locales/en/storageNs.json";
-import kkNs1 from "./locales/kk/storageNs.json";
-import ugNs1 from "./locales/ug/storageNs.json";
+import ruNs from "./locales/ru/storageNs.json";
+import enNs from "./locales/en/storageNs.json";
+import kkNs from "./locales/kk/storageNs.json";
+import ugNs from "./locales/ug/storageNs.json";
 
 export enum languageEnum {
   ru = "ru",
@@ -25,16 +25,16 @@ const currentLanguage = savedLanguage ? savedLanguage :
 
 const resources = {
   ru: {
-    storageNs: ruNs1,
+    storageNs: ruNs,
   },
   en: {
-    storageNs: enNs1,
+    storageNs: enNs,
   },
   kk: {
-    storageNs: kkNs1,
+    storageNs: kkNs,
   },
   ug: {
-    storageNs: ugNs1,
+    storageNs: ugNs,
   },
 };
 

@@ -66,14 +66,13 @@ export const LanguageSelect = () => {
               anchorRef={ref}
               equalAnchorWidth={true}
               className="language-select__popover"
-              style={{ width: "200px" }}
             >
               {languageItems.map(item => {
                 return (
                   <div key={item.id} className="language-select__container">
                     {item.id === currentLanguage?.id && <IconCheck size="s" className="language-select__icon"/>}
                     <Button 
-                      style={{ width: "100%" }}
+                      className="language-select__button"
                       label={item.label}
                       view="clear"
                       onClick={() => handleClickLanguage(item)}
