@@ -14,10 +14,8 @@ export enum languageEnum {
 }
 
 export const defaultNS = "storageNs";
-const findSupportedLanguage = (lang: string | undefined): languageEnum | undefined => {
-  if (lang) {
-    return Object.values(languageEnum).find(item => item === lang as languageEnum);
-  }
+const findSupportedLanguage = (lang: string): languageEnum | undefined => {
+  return Object.values(languageEnum).find(item => item === lang as languageEnum);
 };
 
 const getInitialLanguage = (): languageEnum => {

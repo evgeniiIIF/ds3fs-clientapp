@@ -5,8 +5,8 @@ export class LocalStorageService {
     localStorage.setItem("language", language);
   }
 
-  public getLanguage() {
-    return localStorage.getItem("language");
+  public getLanguage(): languageEnum  {
+    return localStorage.getItem("language") as languageEnum;
   }
 }
 
