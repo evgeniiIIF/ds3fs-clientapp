@@ -4,7 +4,6 @@ import { IconWorldStroked } from "@consta/icons/IconWorldStroked";
 import { IconCheck } from "@consta/icons/IconCheck";
 import { useTranslation } from "react-i18next";
 import { TFunction } from "i18next";
-import { localStorageService } from "@share/services";
 import { UIPopover } from "@UIKit";
 import "./LanguageSelect.scss";
 import { languageEnum } from "../../../../i18n/i18n";
@@ -41,11 +40,6 @@ export const LanguageSelect = () => {
   const languageItems = getlanguageItems(t);
   const ref = useRef<HTMLButtonElement>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  const handleClickLanguage = (language: languageEnum) => {
-    i18n.changeLanguage(language);
-    localStorageService.setLanguage(language);
-  };
   
   return (
     <div className="language-select">
@@ -78,7 +72,7 @@ export const LanguageSelect = () => {
                       className="language-select__button"
                       label={item.label}
                       view="clear"
-                      onClick={() => handleClickLanguage(item.id)}
+                      onClick={() => i18n.changeLanguage(item.id)}
                     />
                   </div>
                 )

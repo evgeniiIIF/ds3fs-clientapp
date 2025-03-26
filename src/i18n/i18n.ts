@@ -1,28 +1,30 @@
 import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
-import { localStorageService } from "@share/services";
+import LanguageDetector from "i18next-browser-languagedetector";
 import ruNs from "./locales/ru/storageNs.json";
 import enNs from "./locales/en/storageNs.json";
 import kkNs from "./locales/kk/storageNs.json";
 import ugNs from "./locales/ug/storageNs.json";
 
 export enum languageEnum {
-  ru = "ru-RU",
-  en = "en-EN",
-  kk = "kk-KK",
-  ug = "ug-UG",
+  ru = "ru",
+  en = "en",
+  kk = "kk",
+  ug = "ug",
 }
 
 export const defaultNS = "storageNs";
-const findSupportedLanguage = (lang: string): languageEnum | undefined => {
-  return Object.values(languageEnum).find(item => item === lang as languageEnum);
-};
 
-const getInitialLanguage = (): languageEnum => {
-  const browserLanguage = navigator.language;
-  const savedLanguage =  localStorageService.getLanguage();
-  const defaultLanguage = languageEnum.ru;
-  return findSupportedLanguage(savedLanguage ?? browserLanguage) ?? defaultLanguage;
+const supportedLngs = Object.values(languageEnum) as string[]
+const defaultLngs = languageEnum.ru as string
+
+const normalizeLanguage = (lang: string | undefined): string => {
+  if (!lang) return defaultLngs;
+
+  // нужно чтобы языки с локалью (en-US, en-GB и т.д.) считались как анлгийский (en)
+  const normalized = lang.toLowerCase().split("-")[0];
+
+  return supportedLngs.includes(normalized) ? normalized : defaultLngs;
 };
 
 const resources = {
@@ -40,14 +42,25 @@ const resources = {
   },
 };
 
-i18next.use(initReactI18next).init({
-  lng: getInitialLanguage(),
-  debug: process.env.NODE_ENV === "development",
-  resources,
-  defaultNS,
-  interpolation: {
-    escapeValue: false,
-  },
-});
+i18next
+  .use(LanguageDetector)
+  .use(initReactI18next)
+  .init({
+    fallbackLng: defaultLngs,
+    supportedLngs,
+    resources,
+    debug: process.env.NODE_ENV === "development",
+    defaultNS,
+    load: "languageOnly",
+    interpolation: {
+      escapeValue: false,
+    },
+    detection: {
+      order: ["localStorage", "navigator"],
+      // при изменении языка при помощи i18n.changeLanguage(lang), библиотека сама сохраняет язык в сторе
+      caches: ["localStorage"],
+      convertDetectedLanguage: normalizeLanguage,
+    },
+  });
 
 export default i18next;
