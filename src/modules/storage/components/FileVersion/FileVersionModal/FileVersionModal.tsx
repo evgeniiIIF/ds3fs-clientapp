@@ -48,7 +48,6 @@ export const FileVersionsModal: React.FC<FileVersionsModalProps> = ({
 			<div className="modal-ui__footer">
 				<UIButton
 					label={t("buttons.close")}
-					iconLeft={IconClose}
 					onClick={onClose}
 					view="ghost"
 					customVariant="gray"
