@@ -189,7 +189,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
       if (sortProps.direction === "Asc") {
         setSortProps({ column: column, direction: "Desc" });
       } else if (sortProps.direction === "Desc") {
-        setSortProps(defaultSortProps); // нужно решить как сортировать по умолчанию или по имени вопрос станет актуальным с появлением сохранения сортировки
+        setSortProps({ column: column, direction: "Asc" });
       }
     } else {
       setSortProps({ column: column, direction: "Asc" });
