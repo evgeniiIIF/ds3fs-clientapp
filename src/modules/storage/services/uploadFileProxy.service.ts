@@ -1,7 +1,7 @@
 import { ProxyBase } from "@core/api";
 import { BucketFileModel, UploadFile, UploadFileState } from "@storage/models";
 
-export enum UplaodFileWarningEnum {
+export enum UploadFileWarningEnum {
   None = 0,
   FileEdited = 1,
 }
@@ -9,7 +9,7 @@ export enum UplaodFileWarningEnum {
 export interface PutObjectPayloadResult {
   payload: BucketFileModel;
   sessionDate: string;
-  warning: UplaodFileWarningEnum;
+  warning: UploadFileWarningEnum;
 }
 
 interface PutObjectResponseModel {
