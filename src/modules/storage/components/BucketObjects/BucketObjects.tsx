@@ -359,6 +359,9 @@ export const BucketObjects: FC = () => {
         return;
       }
 
+      uploadFileService.loadBucketObjects = async () => {
+        await loadBucketObjects(bucketName, prefix, true);
+      };
       uploadFileService.setUploadingPanelState(true);
       uploadFileService.uploadFiles(
         bucketName,
@@ -371,6 +374,7 @@ export const BucketObjects: FC = () => {
   };
 
   const fileUploaded = (file: BucketTreeFile) => {
+    refresh();
     if (!file) {
       return;
     }
