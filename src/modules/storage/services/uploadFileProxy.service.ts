@@ -3,7 +3,7 @@ import { BucketFileModel, UploadFile, UploadFileState } from "@storage/models";
 
 export enum UploadFileWarningEnum {
   None = 0,
-  FileEdited = 1,
+  FileModified = 1,
 }
 
 export interface PutObjectPayloadResult {
