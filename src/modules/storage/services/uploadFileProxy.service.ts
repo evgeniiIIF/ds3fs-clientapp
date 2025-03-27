@@ -1,10 +1,21 @@
 import { ProxyBase } from "@core/api";
 import { BucketFileModel, UploadFile, UploadFileState } from "@storage/models";
 
+export enum UplaodFileWarningEnum {
+  None = 0,
+  FileEdited = 1,
+}
+
+export interface PutObjectPayloadResult {
+  payload: BucketFileModel;
+  sessionDate: string;
+  warning: UplaodFileWarningEnum;
+}
+
 interface PutObjectResponseModel {
   isSuccess: boolean;
   error: string;
-  payload: BucketFileModel;
+  payloadResult: PutObjectPayloadResult;
 }
 
 export class UploadFileProxyService extends ProxyBase {
@@ -32,7 +43,7 @@ export class UploadFileProxyService extends ProxyBase {
             const result: PutObjectResponseModel = JSON.parse(xhr.responseText);
             resolve(result);
           } else {
-            resolve({ isSuccess: false, error: "error", payload: {} as BucketFileModel });
+            resolve({ isSuccess: false, error: "error", payloadResult: {} as PutObjectPayloadResult });
           }
         });
 
@@ -49,7 +60,7 @@ export class UploadFileProxyService extends ProxyBase {
       });
       if (result.isSuccess) {
         uploadFile.state = UploadFileState.Success;
-        successFunc(uploadFile, result.payload);
+        successFunc(uploadFile, result.payloadResult.payload);
       } else {
         if (uploadFile.state === UploadFileState.Progress) {
           uploadFile.state = UploadFileState.Error;

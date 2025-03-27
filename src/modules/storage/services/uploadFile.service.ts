@@ -10,7 +10,6 @@ export class UploadFileService {
   public showUploadingPanel = new Observable<boolean>(false);
 
   public uploadDataEvent = new Observable<UploadEvent>({ file: undefined });
-  public loadBucketObjects: (() => Promise<void>) | undefined = undefined;
 
   private checkUploadFilesQueueInterval?: NodeJS.Timeout | undefined;
   private readonly maxUploads: number = 3;
@@ -37,7 +36,6 @@ export class UploadFileService {
       //
       this.runInterval((file: BucketFileModel) => {
         this.uploadDataEvent.set({ file });
-        if (this.loadBucketObjects) this.loadBucketObjects();
       }, () => { });
     }
   }
