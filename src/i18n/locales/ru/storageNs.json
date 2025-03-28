@@ -21,7 +21,8 @@
     "toChange": "Изменить",
     "replace": "Заменить",
     "notUpload": "Не загружать",
-    "search": "Поиск"
+    "search": "Поиск",
+    "find": "Найти"
   },
   "iconButtons": {
     "clearAll": "Очистить все завершенные",

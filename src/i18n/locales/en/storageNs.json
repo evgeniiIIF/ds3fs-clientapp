@@ -21,7 +21,8 @@
     "toChange": "To change",
     "replace": "Replace",
     "notUpload": "Not upload",
-    "Search": "Search"
+    "search": "Search",
+    "find": "Find"
   },
   "iconButtons": {
     "clearAll": "Clear all completed",

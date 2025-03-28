@@ -348,7 +348,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
         <Button
           iconLeft={IconSearchStroked}
           iconSize="s"
-          label={t("buttons.search")}
+          label={t("buttons.find")}
           type="submit"
           view="primary"
           size="s"
