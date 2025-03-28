@@ -80,12 +80,12 @@ export const SearchPanel: React.FC<Props> = ({
               />
             )}
             <Button 
-              className={`search-panel__filter-btn ${searchObjectModel.hasFilter() ? "indicator" : ""}`}
+              className={`search-panel__filter-btn ${searchObjectModel.hasFilter() ? "indicator" : ""} ${isOpenFilterPanel ? "filter-open" : ""}`}
               iconRight={IconFilter}
               onClick={() => setIsOpenFilterPanel(!isOpenFilterPanel)}
               size="s"
               onlyIcon
-              view="ghost"
+              view="clear"
               form="round"
             />
           </div>
