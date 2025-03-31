@@ -75,4 +75,15 @@
       }
     }
   }
+  &__filter-btn{
+    .icons--Icon{
+      transform: rotate(-90deg);
+    }
+    &.indicator{
+      background-color: var(--ui-color-control-bg-2);
+    }
+    &.filter-open{
+      background-color: var(--ui-color-bg-1-selected);
+    }
+  }
 }

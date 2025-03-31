@@ -1,4 +1,3 @@
-import { IconClear } from "@consta/icons/IconClear";
 import { IconClose } from "@consta/icons/IconClose";
 import { IconFilter } from "@consta/icons/IconFilter";
 import { IconSearchStroked } from "@consta/icons/IconSearchStroked";
@@ -74,19 +73,19 @@ export const SearchPanel: React.FC<Props> = ({
                 onlyIcon
                 label={t("texts.clearField")}
                 view="clear"
-                iconRight={IconClear}
+                iconRight={IconClose}
                 size="xs"
                 form="round"
                 onClick={onClear}
               />
             )}
             <Button 
-              className={`search-panel__filter-btn ${searchObjectModel.hasFilter() ? "indicator" : ""}`}
+              className={`search-panel__filter-btn ${searchObjectModel.hasFilter() ? "indicator" : ""} ${isOpenFilterPanel ? "filter-open" : ""}`}
               iconRight={IconFilter}
               onClick={() => setIsOpenFilterPanel(!isOpenFilterPanel)}
               size="s"
               onlyIcon
-              view="ghost"
+              view="clear"
               form="round"
             />
           </div>
