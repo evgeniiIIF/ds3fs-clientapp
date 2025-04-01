@@ -106,7 +106,7 @@ export const BucketObjects: FC = () => {
   const [searchResults, setSearchResults] = useState<ISearchResults>({ files: [], folders: [] });
   const [isChangingDataSource, setIsChangingDataSource] = useState<boolean>(false);
   const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
-  const [isBucketTreeLoading, setIsBucketTreeLoading] = useState<boolean>(false)
+  const [isBucketTreeInit, setIsBucketTreeInit] = useState<boolean>(false)
   const showFileVersions = useObservable<boolean>(objectsExplorerService.showFileVersion);
   const [prefix, setPrefix] = useState<string>(selectedFolder?.prefix ?? "");
 
@@ -123,9 +123,9 @@ export const BucketObjects: FC = () => {
 
   useEffect(() => {
     (async () => {
-      setIsBucketTreeLoading(true)
+      setIsBucketTreeInit(true)
       await loadBucketObjects(bucketName, "")
-        .finally(() => setIsBucketTreeLoading(false));
+        .finally(() => setIsBucketTreeInit(false));
       setRootInit(true);
     })();
 
@@ -591,7 +591,7 @@ export const BucketObjects: FC = () => {
             treeCaption={bucketName}
             bucketTree={bucketTree}
             selectedFolder={selectedFolder}
-            isBucketTreeLoading={isBucketTreeLoading}
+            isBucketTreeInit={isBucketTreeInit}
             onFolderClick={handleTreeFolderClick}
             toggleShowMd={toggleShowMd}
           />
