@@ -5,16 +5,17 @@ import { IconDataNull } from "@consta/icons/IconDataNull";
 import { Link } from "react-router";
 import { Text } from "@consta/uikit/Text";
 import { Loader } from "@consta/uikit/Loader";
+import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
+import { UIButton } from "@UIKit";
 import logoWhiteSrc from "../../../../assets/images/logo-white-text.png";
 import logoSrc from "../../../../assets/images/logo.png";
 import "./BucketObjectsTreeControl.scss";
-import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
-import { UIButton } from "@UIKit";
 
 export interface IBucketObjectsTreeControlProps {
   treeCaption: string;
   bucketTree: BucketTree;
   selectedFolder: BucketTreeFolder | null;
+  isBucketTreeLoading: boolean;
   onFolderClick(folder: BucketTreeFolder | null): void;
   toggleShowMd: (state: boolean) => void;
 }
@@ -23,6 +24,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   treeCaption,
   bucketTree,
   selectedFolder,
+  isBucketTreeLoading,
   onFolderClick,
   toggleShowMd,
 }) => {
@@ -32,7 +34,6 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
 
   const folders = bucketTree.folders ?? [];
 
-  const [isInit, setIsInit] = useState<boolean>(false);
   const [isReload, setIsReload] = useState<boolean>(false);
 
   const rootClick = () => {
@@ -42,7 +43,6 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
 
   useEffect(() => {
     setIsReload(false);
-    setIsInit(true);
   }, [bucketTree]);
 
   return (
@@ -79,7 +79,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
         </div>
       </div>
       <div className="bucket-objects-tree__items js-scroll-container">
-        {!bucketTree.folders.length || isReload ? (
+        {isBucketTreeLoading || isReload  ? (
           <div className="bucket-objects-tree__items-loader">
             <Loader />
           </div>
@@ -96,7 +96,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
             );
           })
         )}
-        {!isReload && folders.length === 0 && !isInit && (
+        {!isBucketTreeLoading && folders.length === 0 && (
           <div className="bucket-objects-tree__items-loader">Папок нет</div>
         )}
       </div>
