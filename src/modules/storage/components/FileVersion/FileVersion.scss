@@ -45,6 +45,7 @@
       }
       &__text{
         flex-shrink: 0;
+        padding: 0 10px;
         &__title{
           display: inline-block;
           font-size: 14px;
@@ -98,6 +99,7 @@
         align-items: center;
         justify-content: center;
         color: var(--ui-color-icon-1);
+        width: 28px;
         margin-right: 8px;
         flex-shrink: 0;
         &__line{
