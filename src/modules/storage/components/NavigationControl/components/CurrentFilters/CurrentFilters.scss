@@ -33,6 +33,7 @@
 
   &__group {
     display: flex;
+    flex-flow: wrap;
     gap: 10px;
     align-items: center;
     .current-filters__date, .current-filters__file-size  {
