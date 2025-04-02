@@ -93,6 +93,17 @@
       flex-wrap: nowrap;
       padding: 16px 24px 16px 20px;
       position: relative;
+      &:has(.file-version__list__item__column__title__mark){
+        &:before{
+          content: "";
+          position: absolute;
+          bottom: 0;
+          right: 24px;
+          width: calc(100% - 80px);
+          height: 1px;
+          background-color: var(--ui-color-bg-border-1);
+        }
+      }
       &__icon{
         display: flex;
         flex-direction: column;
