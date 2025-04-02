@@ -54,6 +54,10 @@
     flex-shrink: 1;
     background-color: var(--ui-color-bg-1);
     overflow: auto;
+    .doc-viewer{
+      min-height: 300px;
+      height: calc(100vh - 160px);
+    }
     &__text{
       padding: 5px 30px 20px 30px;
       display: inline-block;
