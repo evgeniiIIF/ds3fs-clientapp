@@ -42,16 +42,16 @@ const sizeTypes: SizeTypes[] = [
     id: FileSizeType.Bytes,
   },
   {
-    label: fileSizeTypeNames[FileSizeType.KiB],
-    id: FileSizeType.KiB,
+    label: fileSizeTypeNames[FileSizeType.KB],
+    id: FileSizeType.KB,
   },
   {
-    label: fileSizeTypeNames[FileSizeType.MiB],
-    id: FileSizeType.MiB,
+    label: fileSizeTypeNames[FileSizeType.MB],
+    id: FileSizeType.MB,
   },
   {
-    label: fileSizeTypeNames[FileSizeType.GiB],
-    id: FileSizeType.GiB,
+    label: fileSizeTypeNames[FileSizeType.GB],
+    id: FileSizeType.GB,
   },
 ];
 
