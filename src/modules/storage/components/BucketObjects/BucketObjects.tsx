@@ -106,6 +106,7 @@ export const BucketObjects: FC = () => {
   const [searchResults, setSearchResults] = useState<ISearchResults>({ files: [], folders: [] });
   const [isChangingDataSource, setIsChangingDataSource] = useState<boolean>(false);
   const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
+  const [isBucketTreeInitialized, setIsBucketTreeInitialized] = useState<boolean>(false)
   const showFileVersions = useObservable<boolean>(objectsExplorerService.showFileVersion);
   const [prefix, setPrefix] = useState<string>(selectedFolder?.prefix ?? "");
 
@@ -122,7 +123,8 @@ export const BucketObjects: FC = () => {
 
   useEffect(() => {
     (async () => {
-      await loadBucketObjects(bucketName, "");
+      await loadBucketObjects(bucketName, "")
+        .finally(() => setIsBucketTreeInitialized(true));
       setRootInit(true);
     })();
 
@@ -588,6 +590,7 @@ export const BucketObjects: FC = () => {
             treeCaption={bucketName}
             bucketTree={bucketTree}
             selectedFolder={selectedFolder}
+            isBucketTreeInitialized={isBucketTreeInitialized}
             onFolderClick={handleTreeFolderClick}
             toggleShowMd={toggleShowMd}
           />
@@ -621,7 +624,7 @@ export const BucketObjects: FC = () => {
               onSearch={handleSearch}
             />
           </div>
-          <div className={`bucket-control__objects ${isDragged ? 'drag-area' : ''}`}
+          <div className={`bucket-control__objects ${isDragged ? "drag-area" : ""}`}
                onDragEnter={(e) => onDragEnter(e)}
           >
             <div className="bucket-control__objects__drop-zone"
