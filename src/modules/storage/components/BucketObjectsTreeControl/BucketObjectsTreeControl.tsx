@@ -15,7 +15,7 @@ export interface IBucketObjectsTreeControlProps {
   treeCaption: string;
   bucketTree: BucketTree;
   selectedFolder: BucketTreeFolder | null;
-  isBucketTreeInit: boolean;
+  isBucketTreeInitialized: boolean;
   onFolderClick(folder: BucketTreeFolder | null): void;
   toggleShowMd: (state: boolean) => void;
 }
@@ -24,7 +24,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   treeCaption,
   bucketTree,
   selectedFolder,
-  isBucketTreeInit,
+  isBucketTreeInitialized,
   onFolderClick,
   toggleShowMd,
 }) => {
@@ -79,7 +79,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
         </div>
       </div>
       <div className="bucket-objects-tree__items js-scroll-container">
-        {isBucketTreeInit || isReload  ? (
+        {!isBucketTreeInitialized || isReload  ? (
           <div className="bucket-objects-tree__items-loader">
             <Loader />
           </div>
@@ -96,7 +96,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
             );
           })
         )}
-        {!isBucketTreeInit && folders.length === 0 && (
+        {isBucketTreeInitialized && folders.length === 0 && (
           <div className="bucket-objects-tree__items-loader">Папок нет</div>
         )}
       </div>
