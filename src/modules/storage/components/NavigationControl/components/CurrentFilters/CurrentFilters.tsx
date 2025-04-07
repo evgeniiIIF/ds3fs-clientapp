@@ -91,7 +91,7 @@ export const CurrentFilters: FC<ICurrentFiltersProps> = ({ onSearch }) => {
                   <ChipsItem 
                     key={"fileSizeStart"}
                     className="current-filters__file-size"
-                    label={`${t("search.fromValue")} ${fileSizeStart} ${fileSizeTypeNames[fileSizeType]}`}
+                    label={`${t("search.fromValue")} ${fileSizeStart} ${t(`search.${fileSizeTypeNames[fileSizeType]}` as unknown as TemplateStringsArray)}`}
                     iconRight={IconClose}
                     onRightIconClick={handleDeleteFileSizeStart}
                     size="xs"
@@ -102,7 +102,7 @@ export const CurrentFilters: FC<ICurrentFiltersProps> = ({ onSearch }) => {
                   <ChipsItem 
                   key={"fileSizeEnd"}
                   className="current-filters__file-size"
-                  label={`${t("search.beforeValue")} ${fileSizeEnd} ${fileSizeTypeNames[fileSizeType]}`}
+                  label={`${t("search.beforeValue")} ${fileSizeEnd} ${t(`search.${fileSizeTypeNames[fileSizeType]}` as unknown as TemplateStringsArray)}`}
                   iconRight={IconClose}
                   onRightIconClick={handleDeleteFileSizeEnd}
                   size="xs"
