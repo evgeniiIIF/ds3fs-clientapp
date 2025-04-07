@@ -3,6 +3,7 @@ import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { Text } from "@consta/uikit/Text";
 import { BucketTreeFile, BucketTreeFolder, IBucketObjectsSource } from "@storage/models";
 import { getPathNameByFilePrefix } from "@share/helpers/fileNames.helper";
+import { comparePrefixes, compareValues } from "@storage/helper";
 import { UICheckbox, UILoader } from "@UIKit";
 import { IconSelectOpen } from "@consta/icons/IconSelectOpen";
 import { IconSelect } from "@consta/icons/IconSelect";
@@ -104,47 +105,20 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   const handleFileSelectionChanged = (data: IFileStateData[]) => {
     onFileSelectionChanged(data);
   };
-  const checkAB = (checkA: string | number | Date, checkB: string | number | Date, direction: string) => {
-    const valA = direction === "Asc" ? checkA : checkB;
-    const valB = direction === "Asc" ? checkB : checkA;
-    const getFirstNumber = (input: string) => {
-      const match = input.match(/^(\d+)/);
-      return match ? parseInt(match[1], 10) : input;
-    }
-    if (typeof valA === "string" && typeof valB === "string") {
-      if (getFirstNumber(valA) < getFirstNumber(valB)) {
-        return -1
-      } else if (getFirstNumber(valA) > getFirstNumber(valB)) {
-        return 1
-      } else {
-        if (valA < valB) {
-          return -1
-        } else if (valA > valB) {
-          return 1
-        }
-        return 0
-      }
-    }
-    if (valA < valB) {
-      return -1
-    } else if (valA > valB) {
-      return 1
-    }
-    return 0
-  }
+
   const getFileSort = (a: BucketTreeFile, b: BucketTreeFile) => {
     switch (sortProps.column) {
       case "name":
-        return checkAB(a.name, b.name, sortProps.direction);
+        return compareValues(a.name, b.name, sortProps.direction);
       case "size":
-        return checkAB(a.size, b.size, sortProps.direction);
+        return compareValues(a.size, b.size, sortProps.direction);
       case "prefix":
         if (showFileLocation) {
-          return checkAB(a.prefix, b.prefix, sortProps.direction);
+          return comparePrefixes(a.prefix, b.prefix, sortProps.direction);
         }
-        return checkAB(a.name, b.name, "Asc");
+        return compareValues(a.name, b.name, "Asc");
       case "date":
-        return checkAB(a.lastModifiedDate, b.lastModifiedDate, sortProps.direction);
+        return compareValues(a.lastModifiedDate, b.lastModifiedDate, sortProps.direction);
       default:
         return 0
     }
@@ -152,15 +126,15 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   const getFolderSort = (a: BucketTreeFolder, b: BucketTreeFolder) => {
     switch (sortProps.column) {
       case "name":
-        return checkAB(a.name, b.name, sortProps.direction);
+        return compareValues(a.name, b.name, sortProps.direction);
       case "prefix":
         if (showFileLocation) {
-          return checkAB(a.prefix, b.prefix, sortProps.direction);
+          return comparePrefixes(a.prefix, b.prefix, sortProps.direction);
         }
-        return checkAB(a.name, b.name, "Asc");
+        return compareValues(a.name, b.name, "Asc");
       case "date":
       case "size":
-        return checkAB(a.name, b.name, "Asc");
+        return compareValues(a.name, b.name, "Asc");
       default:
         return 0
     }
@@ -244,7 +218,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   }
   const handleMouseDown = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>, index: number) => {
     if (ev.target) {
-      ev.currentTarget.classList.add('dragged');
+      ev.currentTarget.classList.add("dragged");
       const parentWidth = ev.currentTarget.closest(".col-to-resize")?.clientWidth; // запоминаем ширину колонки
       const allColl = ev.currentTarget.closest(".col-to-resize")?.parentNode?.children;
       if (index > 1) {
@@ -255,7 +229,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
           }
         }
       }
-      setDragColumn({startPos: ev.nativeEvent.screenX, startWidth: parentWidth ? parentWidth : 0, index: index}); // записываем стартовые параметры
+      setDragColumn({ startPos: ev.nativeEvent.screenX, startWidth: parentWidth ? parentWidth : 0, index: index }); // записываем стартовые параметры
     }
   }
 
@@ -266,7 +240,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     }
   }
   const handleMouseUp = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>) => {
-    ev.currentTarget.classList.remove('dragged');
+    ev.currentTarget.classList.remove("dragged");
     setDragColumn(undefined)
   }
   const draggableEdge = (index: number) => {
