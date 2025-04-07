@@ -27,26 +27,31 @@ export const compareValues  = (valueA: string | number | Date, valueB: string | 
   return 0
 }
 
-export const comparePrefixes  = (prefixA: string, prefixB: string, direction: string) => {
-    // пустой символ ("") добавляется в начало массива, чтобы иммитировать prefixName корневой папки 
-    // у "" (U+0000) наивысший приоритет среди символом, поэтому при сортировке он будет всегда вверху, или всегда внизу
-    // так же удаляю префикс файла, чтобы он не влиял на сортировку
-    const partsA = [""].concat(prefixA.split("/").slice(0, -1));
-    const partsB = [""].concat(prefixB.split("/").slice(0, -1));
+const normalizePrefixParts = (prefix: string) => {
+  // пустой символ ("") добавляется в начало массива, чтобы имитировать prefixName корневой папки.
+  // у "" (U+0000) наивысший приоритет среди символов, поэтому при сортировке он будет всегда вверху, или всегда внизу
+  // так же удаляю префикс файла, чтобы он не влиял на сортировку
+  // Пример: "папка1/папка2/папка3/файл" => ["", "папка1", "папка2", "папка3"]
+  return [""].concat(prefix.split("/").slice(0, -1));
+}
 
-    for (let i = 0; i < Math.max(partsA.length, partsB.length); i++) {
-      const partA = partsA[i] || "";
-      const partB = partsB[i] || "";
+export const comparePrefixes = (prefixA: string, prefixB: string, direction: string) => {
+  const partsA = normalizePrefixParts(prefixA);
+  const partsB = normalizePrefixParts(prefixB);
 
-      const comparison = partA.localeCompare(partB, undefined, {
-        numeric: true,
-        sensitivity: "base",
-      });
+  for (let i = 0; i < Math.max(partsA.length, partsB.length); i++) {
+    const partA = partsA[i];
+    const partB = partsB[i];
 
-      if (comparison !== 0) {
-        return direction === "Desc" ? comparison : -comparison;
-      }
+    const comparison = partA.localeCompare(partB, undefined, {
+      numeric: true,
+      sensitivity: "base",
+    });
+
+    if (comparison !== 0) {
+      return direction === "Desc" ? comparison : -comparison;
     }
+  }
 
-    return 0;
+  return 0;
 }
