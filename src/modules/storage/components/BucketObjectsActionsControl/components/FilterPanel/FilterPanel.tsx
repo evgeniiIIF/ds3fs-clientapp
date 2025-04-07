@@ -66,9 +66,10 @@ export const FilterPanel: FC<FilterPanelProps> = ({
   const [extensionValue, setExtensionValue] = useState<string>("");
   const [tagDuplicateError, setTagDuplicateError] = useState<boolean>(false);
   const [extensionDuplicateError, setExtensionDuplicateError] = useState<boolean>(false);
-  const [selectedSizeType, setSelectedSizeType] = useState<SizeTypes | undefined>(
-    sizeTypes.find(item => item.id === searchObject.fileSizeType)
-  );
+  const [selectedSizeType, setSelectedSizeType] = useState<SizeTypes | undefined>(() => {
+    const foundSizeType = sizeTypes.find(item => item.id === searchObject.fileSizeType);
+    return foundSizeType ? { ...foundSizeType, label: t(`search.${foundSizeType.label}` as unknown as TemplateStringsArray) } : undefined;
+  });
 
   const changeField = <K extends keyof SearchObjectModel>(value: {[key: string]: SearchObjectModel[K] | null}) => {
     setSearchObject(searchObject.update(value));
@@ -229,10 +230,11 @@ export const FilterPanel: FC<FilterPanelProps> = ({
                 withClearButton
               />
               <Select
-                items={sizeTypes}
+                items={sizeTypes.map(value => ({...value, label: t(`search.${value.label}` as unknown as TemplateStringsArray) as string }))}
                 value={selectedSizeType}
                 onChange={(value) => handleSelectSizeType(value)}
                 dropdownClassName="select-dropdown"
+                renderValue={(value) => <>{value.item.label}</>}
               />
             </div>
           </div>

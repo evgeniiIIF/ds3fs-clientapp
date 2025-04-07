@@ -80,7 +80,7 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
           <div className="file-info-control__item-value">
             <UIText {...secondaryTextProps}>
               {getFileSizeDisplayFormat(fileInfo.size)}
-              {fileInfo.size >= 1024 && ' (' + fileInfo.size + ' B)'}
+              {fileInfo.size >= 1024 && ` (${fileInfo.size} ${t('search.B')})`}
             </UIText>
           </div>
         </li>
