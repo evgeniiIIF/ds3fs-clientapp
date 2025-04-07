@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@capacitor-community/electron": "^5.0.1",
+    "@capacitor/cli": "^7.2.0",
+    "@capacitor/core": "^7.2.0",
     "@consta/icons": "^1.1.0",
     "@consta/uikit": "^5.13.0",
     "@craco/craco": "^7.1.0",
