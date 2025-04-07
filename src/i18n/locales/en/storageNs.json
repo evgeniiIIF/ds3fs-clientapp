@@ -31,7 +31,7 @@
     "search": "Search"
   },
   "search": {
-    "breadcrumbs": "Search results: \"{{searchString}}\"",
+    "breadcrumbs": "Search results: <strong>\"{{searchString}}\"</strong>",
     "emptySearchResult": "Empty",
     "B": "Bytes",
     "KiB": "Kibibytes",
@@ -47,7 +47,7 @@
     "extensionDuplicate": "The file type has already been added",
     "filters": "Filters",
     "filterSearchResult": "Search results by filters",
-    "searchResultWithFilters": "Search results for \"{{searchString}}\" with filter refinement"
+    "searchResultWithFilters": "Search results for <strong>\"{{searchString}}\"</strong> with filter refinement"
   },
   "headers": {
     "title": "Title",
