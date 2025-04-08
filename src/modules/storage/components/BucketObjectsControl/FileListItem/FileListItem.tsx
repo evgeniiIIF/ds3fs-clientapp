@@ -2,12 +2,9 @@ import { FC, MouseEvent, useEffect, useRef, useState } from "react";
 import { IconColoredPDFModelling } from "@consta/icons/IconColoredPDFModelling";
 import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { IconPhoto } from "@consta/icons/IconPhoto";
-import { IconVolumeUp } from "@consta/icons/IconVolumeUp";
-import {
-  getDateDisplayFormat,
-  getFileSizeDisplayFormat,
-} from "@storage/helper";
+import { IconVolumeUp } from "@consta/icons/IconVolumeUp";;
 import { BucketTreeFile } from "@storage/models";
+import { getDateDisplayFormat, getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
 import { primaryTextProps } from "@share/textProps";
 import { UICheckbox, UIText } from "@UIKit";
 import { getPathNameByFilePrefix } from "@share/helpers/fileNames.helper";

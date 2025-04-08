@@ -3,7 +3,7 @@ import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { useObservable } from "@share/hooks";
 import { downloadService, ExplorerFileContent, objectsExplorerService } from "@storage/services";
 import { BucketFileInfo } from "@storage/models";
-import { getDateDisplayFormat, getFileSizeDisplayFormat } from "@storage/helper";
+import { getDateDisplayFormat, getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
 import { UIButton, UILoader } from "@UIKit";
 import { IconEye } from "@consta/icons/IconEye";
 import { IconDownload } from "@consta/icons/IconDownload";

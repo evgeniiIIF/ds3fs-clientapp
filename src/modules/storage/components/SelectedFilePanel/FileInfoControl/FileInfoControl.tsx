@@ -1,11 +1,7 @@
 import { IconClose } from "@consta/icons/IconClose";
 import { FileActionsControl } from "@storage/components";
-import {
-  getDateDisplayFormat,
-  getFileSizeDisplayFormat,
-  getValueOrDashDisplayFormat,
-} from "@storage/helper";
 import { BucketFileInfo } from "@storage/models";
+import { getDateDisplayFormat, getFileSizeDisplayFormat, getValueOrDashDisplayFormat } from "@storage/helper/ui.helper";
 import {
   primaryTextProps,
   secondaryH3TextProps,
