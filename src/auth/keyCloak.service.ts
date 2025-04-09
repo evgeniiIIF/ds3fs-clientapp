@@ -22,6 +22,7 @@ class KeyCloakService {
     const keycloakSettings = { ...settingsService.keyCloakData };
 
     let authHost = keycloakSettings.url;
+    
     if (authHost.substring(authHost.length - 1, authHost.length) !== "/") {
       authHost = `${authHost}/`;
     }

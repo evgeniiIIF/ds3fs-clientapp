@@ -33,7 +33,8 @@
     "lint:styles": "stylelint '**/*.{css,scss}'",
     "lint:js": "eslint . --fix",
     "format": "prettier --write \"**/*.{ts,tsx,css,scss}\"",
-    "format:check": "prettier --check \"**/*.{ts,tsx,css,scss}\""
+    "format:check": "prettier --check \"**/*.{ts,tsx,css,scss}\"",
+    "cap:start": "npx cap sync @capacitor-community/electron && npx cap open @capacitor-community/electron"
   },
   "lint-staged": {
     "**/*.{js,jsx,ts,tsx}": "eslint --fix",

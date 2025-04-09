@@ -6,6 +6,7 @@ import { settingsService } from "@share/services/settings.service";
 import { useObservable } from "@share/hooks/observable.hook";
 import { authService } from "../../auth/auth.service";
 import { UserSettings } from "../../auth/model/userSettings";
+import { BASE_URL } from "@core/api";
 
 export interface ISettingsProviderProps {
   children: React.ReactNode;
@@ -17,7 +18,9 @@ export const SettingsProvider: FC<ISettingsProviderProps> = ({ children }) => {
 
   const userSettings = useObservable<UserSettings | null>(authService.userSettings);
   const loadSettingsFailed = useObservable<boolean>(authService.loadSettingsFailed);
-
+  const isElectron = navigator.userAgent.toLowerCase().includes('electron');
+  console.log('const isElectron = ' + isElectron, "BASE_URL" + BASE_URL );
+  
   const setErrorState = () => {
     setError(true);
   };
