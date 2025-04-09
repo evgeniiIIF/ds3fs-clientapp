@@ -40,8 +40,8 @@ export const comparePrefixes = (prefixA: string, prefixB: string, direction: str
   const partsB = normalizePrefixParts(prefixB);
 
   for (let i = 0; i < Math.max(partsA.length, partsB.length); i++) {
-    const partA = partsA[i];
-    const partB = partsB[i];
+    const partA = partsA[i] || "";
+    const partB = partsB[i] || "";
 
     const comparison = partA.localeCompare(partB, undefined, {
       numeric: true,
