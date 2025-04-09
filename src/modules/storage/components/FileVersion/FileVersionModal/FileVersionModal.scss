@@ -66,6 +66,9 @@
       line-height: 21px;
       color: var(--ui-color-typo-2);
     }
+    .file-version__list {
+      height: calc(100vh - 237px);
+    }
   }
   &__footer{
     width: 100%;
