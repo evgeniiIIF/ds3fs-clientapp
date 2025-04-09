@@ -123,7 +123,7 @@ export function runControlAction(action: ControlAction) {
       break;
     }
     case ControlAction.FileDeleted: {
-      service.changeStateWith(prevState?.stateType ?? StateType.Explore);
+      service.changeStateWith(state.parent?.stateType ?? StateType.Explore);
       break;
     }
     default:

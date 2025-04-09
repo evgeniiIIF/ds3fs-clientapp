@@ -1,5 +1,3 @@
-import { primaryTextProps, secondaryTextProps } from "@share/textProps";
-import { UIText } from "@UIKit";
 import { FC, useEffect, useState } from "react";
 import { IconArrowRight } from "@consta/icons/IconArrowRight";
 import { IconHome } from "@consta/icons/IconHome";
@@ -51,7 +49,7 @@ export const FoldersBreadcrumbs: FC<IFoldersBreadcrumbsProps> = ({
         <div key={i} style={{ display: "flex", flexDirection: "row" }}>
           {i !== 0 && separator}
           <div className="breadcrumb-folders__item" onClick={() => onFolderClick(t.prefix)}>
-            <UIText {...primaryTextProps}>{t.name}</UIText>
+            <Text size="s" view="primary">{t.name}</Text>
           </div>
         </div>
       ))}
@@ -60,7 +58,7 @@ export const FoldersBreadcrumbs: FC<IFoldersBreadcrumbsProps> = ({
           {folders.length > 0 && separator}
           <div className={`breadcrumb-folders__file-item ${filePropertyPart ? "file-item-clicable" : ""}`}
             onClick={() => fileClickHandle()}>
-            <UIText {...secondaryTextProps}>{selectedFileName}</UIText>
+            <Text size="s">{selectedFileName}</Text>            
           </div>
           {filePropertyPart && separator}
           {filePropertyPart && <Text size="s" view="primary">{filePropertyPart}</Text>}
