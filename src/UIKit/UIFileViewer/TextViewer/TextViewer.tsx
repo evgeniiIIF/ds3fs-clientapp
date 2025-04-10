@@ -1,17 +1,20 @@
 import React, {  useEffect, useState } from "react";
 import { UILoader } from "@UIKit";
 import { mediaProxyService } from "@storage/services/mediaProxy.service";
+import { BucketFileInfo } from "@storage/models";
 import { ViewerActionPanel } from "../ViewerActionPanel/ViewerActionPanel";
 import "./TextViewer.scss";
 
 interface TextViewerProps {
   previewUrl: string;
+  fileInfo: BucketFileInfo;
   openFullscreen: () => void;
   closeFullscreen?: () => void;
 }
 
 export const TextViewer: React.FC<TextViewerProps> = ({
   previewUrl,
+  fileInfo,
   openFullscreen,
   closeFullscreen,
 }) => {
@@ -44,6 +47,7 @@ export const TextViewer: React.FC<TextViewerProps> = ({
         closeFullscreen={closeFullscreen}
         loading={loading}
         loadError={loadError}
+        fileName={fileInfo.name}
       />
     <div className="text-viewer">
       {loading && (

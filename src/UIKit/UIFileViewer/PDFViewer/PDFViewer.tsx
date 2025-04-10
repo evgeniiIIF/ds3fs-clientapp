@@ -5,6 +5,7 @@ import "react-pdf/dist/esm/Page/TextLayer.css";
 import React, { useCallback, useRef, useState } from "react";
 import { ListItem, Virtuoso, VirtuosoHandle } from "react-virtuoso";
 import { PageCallback } from "react-pdf/dist/cjs/shared/types";
+import { BucketFileInfo } from "@storage/models";
 import { UILoader } from "../../UILoader/UILoader";
 import { PDFPreview } from "../PDFPreview/PDFPreview";
 import { ViewerActionPanel } from "../ViewerActionPanel/ViewerActionPanel";
@@ -13,6 +14,7 @@ pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.js";
 
 interface PDFViewerProps {
   previewUrl: string;
+  fileInfo: BucketFileInfo;
   openFullscreen: () => void;
   closeFullscreen?: () => void;
 }
@@ -23,6 +25,7 @@ const verticalPageIndentation = 20;
 
 export const PDFViewer: React.FC<PDFViewerProps> = ({
   previewUrl,
+  fileInfo,
   openFullscreen,
   closeFullscreen
 }) => {
@@ -134,6 +137,7 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
         handlePreviewOpen={handlePreviewOpen}
         loading={loading}
         loadError={loadError}
+        fileName={fileInfo.name}
       />
       <div style={{ height: "100%", display: "grid", gridTemplateColumns: `${previewOpen ? "175px 1fr" : "1fr"}` }}>
         <PDFPreview
