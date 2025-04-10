@@ -54,6 +54,10 @@
     flex-shrink: 1;
     background-color: var(--ui-color-bg-1);
     overflow: auto;
+    .doc-viewer{
+      min-height: 300px;
+      height: calc(100vh - 160px);
+    }
     &__text{
       padding: 5px 30px 20px 30px;
       display: inline-block;
@@ -61,6 +65,9 @@
       font-weight: 400;
       line-height: 21px;
       color: var(--ui-color-typo-2);
+    }
+    .file-version__list {
+      height: calc(100vh - 237px);
     }
   }
   &__footer{

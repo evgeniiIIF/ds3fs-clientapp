@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 import { FC, useState, useCallback, useEffect, useMemo, DragEvent } from "react";
-import { useLocation, useNavigate, Link, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { SnackBar } from "@consta/uikit/SnackBar";
 import {
   BucketFileModel,
@@ -47,9 +47,9 @@ import { SearchObjectModel, searchService } from "@storage/services/search.servi
 import { useTranslation } from "react-i18next";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
-import "./BucketObjects.scss";
 import { NavigationControl } from "../NavigationControl/NavigationControl";
-import logoSrc from "@assets/images/logo-md.png";
+import { SmallHeaderLogo } from "../Layout/SmallHeaderLogo";
+import "./BucketObjects.scss";
 
 interface ISearchResults {
   files: BucketTreeFile[];
@@ -92,7 +92,7 @@ export const BucketObjects: FC = () => {
       folders: [],
     };
   };
-  
+
   const [bucketTree, setBucketTree] = useState<BucketTree>(initTree());
   const [selectedFolder, setSelectedFolder] = useState<BucketTreeFolder | null>(null);
   const [selectedFolders, setSelectedFolders] = useState<BucketTreeFolder[]>([]);
@@ -108,16 +108,15 @@ export const BucketObjects: FC = () => {
   const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
   const showFileVersions = useObservable<boolean>(objectsExplorerService.showFileVersion);
   const [prefix, setPrefix] = useState<string>(selectedFolder?.prefix ?? "");
-
   const [isRootInit, setRootInit] = useState<boolean>(false);
 
   const viewFileVersion = currentState.stateType === StateType.FileView && currentState.hasStateParam("FileVerisons");
 
   useEffect(() => {
     const newPrefix = selectedFolder?.prefix ?? "";
-    if (newPrefix === prefix) { return; }
-
-    setPrefix(newPrefix);
+    if (newPrefix !== prefix) {
+      setPrefix(newPrefix);
+    }
   }, [selectedFolder]);
 
   useEffect(() => {
@@ -130,7 +129,7 @@ export const BucketObjects: FC = () => {
 
     if (query) {
       handleSearch(searchObject.update({ searchString: query }));
-    } 
+    }
   }, []);
 
   useEffect(() => {
@@ -192,7 +191,7 @@ export const BucketObjects: FC = () => {
 
     try {
       setIsRequestRunning(true);
-      const objects = await bucketObjectsLoaderService.listObjects2(bucketId, prefix);
+      const objects = await bucketObjectsLoaderService.listObjects(bucketId, prefix);
       const folders = objects.folders.map(t => createBucketTreeFolder(t as BucketFolderModel));
       const files = objects.files.map(t => createBucketTreeFile(t as BucketFileModel));
       updateTreeWithObjects(folders, files);
@@ -259,7 +258,7 @@ export const BucketObjects: FC = () => {
     runControlAction(ControlAction.FolderClick);
     clearSearchResult();
 
-    const folderIsChanged = folderPrefix !== selectedFolder?.prefix;
+    const folderIsChanged = folderPrefix !== (selectedFolder?.prefix ?? "");
     if (folderIsChanged) {
       let treeFolder = findTreeFolder(bucketTree, folderPrefix);
       if (!treeFolder) {
@@ -560,6 +559,10 @@ export const BucketObjects: FC = () => {
 
   const [isDragged, setIsDragged] = useState<boolean>(false);
   const onDragEnter = (e: DragEvent) => {
+    if (currentState.stateType !== StateType.Explore) {
+      return;
+    }
+
     e.preventDefault();
     setIsDragged(true);
   }
@@ -588,19 +591,14 @@ export const BucketObjects: FC = () => {
             treeCaption={bucketName}
             bucketTree={bucketTree}
             selectedFolder={selectedFolder}
+            isBucketTreeInitialized={isRootInit}
             onFolderClick={handleTreeFolderClick}
             toggleShowMd={toggleShowMd}
           />
         </div>
         <div className="bucket-page__controls bucket-control">
           <div className="bucket-control__buttons">
-            <Link to="/" className="bucket-control__buttons__logo">
-              <img
-                className="bucket-control__buttons__logo__icon"
-                src={logoSrc}
-                alt="logo"
-              />
-            </Link>
+            <SmallHeaderLogo />
             <BucketObjectsActionsControl
               onCreateFolder={() => setIsOpenCreateFolderDialog(true)}
               onDelete={() => setIsOpenDeleteObjectsDialog(true)}
@@ -614,21 +612,21 @@ export const BucketObjects: FC = () => {
             ></BucketObjectsActionsControl>
           </div>
           <div className="bucket-control__navigation">
-            <NavigationControl 
+            <NavigationControl
               selectedFolder={selectedFolder}
               selectedFileName={selectedSingleFile ? getFileNameByPrefix(selectedSingleFile.fullName) : ""}
               onFolderClick={handleBreadcrumsFolderClick}
               onSearch={handleSearch}
             />
           </div>
-          <div className={`bucket-control__objects ${isDragged ? 'drag-area' : ''}`}
-               onDragEnter={(e) => onDragEnter(e)}
+          <div className={`bucket-control__objects ${isDragged ? "drag-area" : ""}`}
+            onDragEnter={(e) => onDragEnter(e)}
           >
             <div className="bucket-control__objects__drop-zone"
-                 onDragLeave={(e) => onDragLive(e)}
-                 onDragEnd={(e) => onDragLive(e)}
-                 onDragOver={(e) => onDragOver(e)}
-                 onDrop={(e) => onDrop(e)}
+              onDragLeave={(e) => onDragLive(e)}
+              onDragEnd={(e) => onDragLive(e)}
+              onDragOver={(e) => onDragOver(e)}
+              onDrop={(e) => onDrop(e)}
             ></div>
             <BucketObjectsExplorerControl
               selectedFolders={selectedFolders}

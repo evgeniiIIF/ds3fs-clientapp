@@ -45,6 +45,7 @@
       }
       &__text{
         flex-shrink: 0;
+        padding: 0 10px;
         &__title{
           display: inline-block;
           font-size: 14px;
@@ -74,7 +75,7 @@
   }
   &__list{
     width: 100%;
-    height: 1px;
+    height: 100%;
     flex-grow: 1;
     position: relative;
     display: flex;
@@ -92,12 +93,24 @@
       flex-wrap: nowrap;
       padding: 16px 24px 16px 20px;
       position: relative;
+      &:has(.file-version__list__item__column__title__mark){
+        &:before{
+          content: "";
+          position: absolute;
+          bottom: 0;
+          right: 24px;
+          width: calc(100% - 80px);
+          height: 1px;
+          background-color: var(--ui-color-bg-border-1);
+        }
+      }
       &__icon{
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         color: var(--ui-color-icon-1);
+        width: 28px;
         margin-right: 8px;
         flex-shrink: 0;
         &__line{
@@ -174,6 +187,9 @@
         flex-shrink: 0;
         padding-left: 16px;
         gap: 8px;
+        .ui-button{
+          padding: 0 16px;
+        }
         @media screen and (max-width: 460px){
           .ui-button:not(.mod-not-compact){
             padding: 0 10px;

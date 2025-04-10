@@ -67,7 +67,7 @@ deploy_clientapp:
   script:
     - chmod og= $ID_RSA
     - apk update && apk add openssh-client
-   # - sudo apt install gnupg2 pass  #��������� �� ����� ���� ���� ������ � ��������� ������
+   # - sudo apt install gnupg2 pass  #Выполнить на хосте если есть ошибки с хранением ключей
     - ssh -i $ID_RSA -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "echo $CI_REGISTRY_PASSWORD | docker login --username $CI_REGISTRY_USER --password-stdin $CI_REGISTRY"
     - ssh -i $ID_RSA -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker pull $TAG_LATEST_CLIENTAPP"
     - ssh -i $ID_RSA -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker container rm -f $CLIENTAPP_CONTAINER_NAME || true"
@@ -75,6 +75,26 @@ deploy_clientapp:
   environment:
     name: Development
     url: http://djemsolutions.com:11758/
+  only:
+    refs:
+      - develop
+
+deploy_clientapp_djem_fs:
+  image: alpine:latest
+  stage: deploy
+  tags:
+    - deployment
+  script:
+    - chmod og= $ID_RSA
+    - apk update && apk add openssh-client
+   # - sudo apt install gnupg2 pass  #Выполнить на хосте если есть ошибки с хранением ключей
+    - ssh -i $ID_RSA -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "echo $CI_REGISTRY_PASSWORD | docker login --username $CI_REGISTRY_USER --password-stdin $CI_REGISTRY"
+    - ssh -i $ID_RSA -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker pull $TAG_LATEST_CLIENTAPP"
+    - ssh -i $ID_RSA -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker container rm -f djem-fs-clientapp || true"
+    - ssh -i $ID_RSA -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "cd Deployment/ && docker compose -f compose.dev_djem.yaml --env-file dev.env up -d djem-fs-clientapp"
+  environment:
+    name: Development-djem-fs
+    url: http://djemsolutions.com:11760/
   only:
     refs:
       - develop

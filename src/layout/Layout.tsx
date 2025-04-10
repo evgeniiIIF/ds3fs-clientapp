@@ -4,9 +4,8 @@ import { Outlet } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useUserSettings } from "@storage/hooks/useUserSettings";
 import { IconExit } from "@consta/icons/IconExit";
-import logoSrc from "../assets/images/logo.png";
+import { HeaderLogo } from "@storage/components/Layout/HeaderLogo";
 import "./Layout.scss";
-import logoWhiteSrc from "@assets/images/logo-white-text.png";
 
 type LayoutProps = object;
 
@@ -22,17 +21,8 @@ export const Layout: FC<LayoutProps> = () => {
   return (
     <>
       <header className="header">
-        <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
-          <img
-            className="header__logo def-logo"
-            src={logoSrc}
-            alt="logo"
-          />
-          <img
-            className="header__logo white-logo"
-            src={logoWhiteSrc}
-            alt="logo"
-          />
+        <div>
+          <HeaderLogo></HeaderLogo>
         </div>
         <div className="spacer"></div>
         <div className="layout-user-name">{userSettings?.userName ?? ""}</div>

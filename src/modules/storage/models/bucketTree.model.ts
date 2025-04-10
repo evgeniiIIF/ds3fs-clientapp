@@ -72,14 +72,7 @@ export function findParentFolder(
   return null;
 }
 
-export function findTreeFolder(
-  tree: BucketTreeFolder,
-  folderPrefix: string
-): BucketTreeFolder | null {
-  if (!folderPrefix) {
-    return null;
-  }
-
+export function findTreeFolder(tree: BucketTreeFolder, folderPrefix: string): BucketTreeFolder | null {
   const folders = tree.folders ?? [];
   const exist = folders.find((t) => t.prefix === folderPrefix);
   if (exist) {
