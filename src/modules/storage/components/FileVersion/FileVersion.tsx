@@ -119,7 +119,7 @@ export const FileVersion: React.FC = () => {
                         <UIButton
                           label={t("fileVersion.download")}
                           iconLeft={IconDownload}
-                          onClick={() => handleDownloadClick(selectedFileVersion.bucket, selectedFileVersion.fullName, item.versionId)}
+                          onClick={() => handleDownloadClick(selectedFileVersion.bucket, selectedFileVersion.name, item.versionId)}
                           view="ghost"
                           customVariant="gray"
                         />
