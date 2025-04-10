@@ -11,3 +11,11 @@
 .settings-menu {
   position: relative;
 }
+
+.settings-context-menu {
+  & .ListItem_disabled {
+    background-color: var(--color-bg-default);
+    color: var(--color-typo-primary);
+  }
+}
+
