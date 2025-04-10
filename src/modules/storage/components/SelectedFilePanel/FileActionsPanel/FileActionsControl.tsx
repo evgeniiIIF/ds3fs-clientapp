@@ -41,7 +41,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
 
   const isLoadingDownloadFile = useObservable<boolean>(downloadService.isLoadingDownloadFile);
   const handleDownloadClick = async () => {
-    await downloadService.downloadFile(fileInfo.bucket, fileInfo.fullName);
+    await downloadService.downloadFile(fileInfo.bucket, fileInfo.name);
   };
   const showFileVersionModal = useObservable<boolean>(objectsExplorerService.showFileVersionModal);
 

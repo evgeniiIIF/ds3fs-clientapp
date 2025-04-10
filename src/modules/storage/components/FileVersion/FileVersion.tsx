@@ -14,6 +14,8 @@ import { ChangeFileVersion } from "@storage/components";
 import { FileViewModal } from "../../../../UIKit/UIModal/FileViewModal/FileViewModal";
 
 export const FileVersion: React.FC = () => {
+  const { t } = useTranslation();
+
   const [changeVersionDialog, setChangeVersionDialog] = useState<{index: number, id: string} | undefined>(undefined);
   const file = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
   const selectedFileVersion = file?.fileInfo;
@@ -24,19 +26,23 @@ export const FileVersion: React.FC = () => {
   const handleShowFile = (version: string) => {
     setShowFileVersion(version);
   };
+
   const handleCloseShowFile = () => {
     setShowFileVersion("");
   };
+
   const handleShowVersions = (state: boolean) => {
     objectsExplorerService.handelShowFileVersion(state);
   };
-  const handleDownloadClick = async (bucket: string, fileName: string, fileVersion?: string) => {
+
+  const handleDownloadClick = async (bucket: string, fileName: string, fileVersion: string) => {
     await downloadService.downloadFile(bucket, fileName, fileVersion);
   };
-  const { t } = useTranslation();
+
   const countVersionText = (num: number) => {
     let text = t("fileVersion.single_version");
     const lastNum = (num) % 10;
+  
     if (lastNum) {
       if (lastNum === 1) {
         text = t("fileVersion.single_version");
@@ -46,27 +52,32 @@ export const FileVersion: React.FC = () => {
         text = t("fileVersion.many_versions");
       }
     }
+  
     return `${num} ${text}`;
   };
+
   const handleChangeVersion = (versions: number, versionId: string) => {
     setChangeVersionDialog({ index: versions, id: versionId });
   };
+
   const handleCloseChangeDialog = (isSuccessRevert: boolean) => {
     if (isSuccessRevert && selectedFileVersion) {
       objectsExplorerService.selectSingleFile(selectedFileVersion.bucket, selectedFileVersion.fullName);
       objectsExplorerService.getFileVersion(selectedFileVersion);
     }
+  
     setChangeVersionDialog(undefined);
   };
 
   return (
     <>
-      {isLoadingVersion ?
+      {isLoadingVersion ? (
         <div className="file-version__loading">
           <UILoader />
-        </div> :
+        </div>
+      ) : (
         <>
-          {selectedFileVersion && currentFileVersion ?
+          {(selectedFileVersion && currentFileVersion) && (
             <>
               <div className="file-version">
                 <div className="file-version__header">
@@ -93,10 +104,10 @@ export const FileVersion: React.FC = () => {
                       </div>
                       <div className="file-version__list__item__column column-first">
                   <span className="file-version__list__item__column__title">
-                    Версия {currentFileVersion.length - i}
-                    {selectedFileVersion.versionId === item.versionId
-                      ? <span className="file-version__list__item__column__title__mark">{t("fileVersion.current_version")}</span>
-                      : ""}
+                    {`${t("fileVersion.version")} ${currentFileVersion.length - i}`}
+                    {selectedFileVersion.versionId === item.versionId && (
+                      <span className="file-version__list__item__column__title__mark">{t("fileVersion.current_version")}</span>
+                    )}
                   </span>
                         <span className="file-version__list__item__column__user">{item.userName ? item.userName : "-"}</span>
                       </div>
@@ -119,7 +130,7 @@ export const FileVersion: React.FC = () => {
                         <UIButton
                           label={t("fileVersion.download")}
                           iconLeft={IconDownload}
-                          onClick={() => handleDownloadClick(selectedFileVersion.bucket, selectedFileVersion.fullName, item.versionId)}
+                          onClick={() => handleDownloadClick(selectedFileVersion.bucket, selectedFileVersion.name, item.versionId)}
                           view="ghost"
                           customVariant="gray"
                         />
@@ -140,11 +151,9 @@ export const FileVersion: React.FC = () => {
               <FileViewModal onClose={handleCloseShowFile} file={selectedFileVersion} version={showFileVersion}/>
               <ChangeFileVersion onClose={handleCloseChangeDialog} file={selectedFileVersion} changeVersionId={changeVersionDialog}/>
             </>
-            :
-            <></>
-          }
-        </>}
-
+          )}
+        </>
+      )}
     </>
   );
 };

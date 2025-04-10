@@ -122,6 +122,7 @@
     "single_version": "version",
     "two-five_versions": "version",
     "many_versions": "versions",
+    "version": "Version",
     "current_version": "current version",
     "size": "Size",
     "date_modified": "Date modified",
