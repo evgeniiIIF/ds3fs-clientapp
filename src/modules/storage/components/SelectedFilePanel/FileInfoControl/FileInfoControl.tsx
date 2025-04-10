@@ -115,20 +115,20 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
             </UIText>
           </div>
         </li>
-        {!!tags && tagsKeys.length > 0 && (
           <li className="file-info-control__item">
             <div className="file-info-control__item-name">
               <UIText {...primaryTextProps}>{t("headers.tags")}</UIText>
             </div>
-            <div className="file-info-control__tag-list">
-              {tagsKeys.map((t) => (
-                <div key={t} className="file-info-control__tag-list__tag">
-                  {t}
-                </div>
-              ))}
-            </div>
+            {!!tags && tagsKeys.length > 0 ? (
+              <div className="file-info-control__tag-list">
+                {tagsKeys.map((t) => (
+                  <div key={t} className="file-info-control__tag-list__tag">
+                    {t}
+                  </div>
+                ))}
+              </div>
+            ) : ' - '}
           </li>
-        )}
       </ul>
       <button className="file-info-control__close" onClick={handleClose}>
         <IconClose view="primary" size="s" />
