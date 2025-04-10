@@ -149,9 +149,9 @@ export const SettingsMenu: FC = () => {
         disabled: true,
         groupId: 3,
       };
-      setMenuItems([
+      setMenuItems((prevState) => [
         userNameMenuItem,
-        ...menuItems.filter(item => item.type !== MenuItemType.User)
+        ...prevState.filter(item => item.type !== MenuItemType.User)
       ]);
     }
   }, [userSettings]);
