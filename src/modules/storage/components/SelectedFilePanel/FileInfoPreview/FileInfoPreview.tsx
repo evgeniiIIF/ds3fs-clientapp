@@ -5,8 +5,8 @@ import { PreviewProviderFactory } from "@storage/providers/PreviewProviderFactor
 import { FileViewer, UILoader, UIText } from "@UIKit";
 import { Dispatch, FC, SetStateAction, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import "./FileInfoPreview.scss";
 import { getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
+import "./FileInfoPreview.scss";
 
 export interface FileInfoPreviewProps {
   fileInfo: BucketFileInfo;
