@@ -28,15 +28,13 @@ export const SearchBreadcrumbs: FC<ISearchBreadcrumbsProps> = ({ onReturnClick }
   return (
     <>
       <div className="search-breadcrumbs__return" onClick={() => onReturnClick()}>
-        <IconHome view="primary" size="xs" />
+        <IconHome view="primary" size="s" />
       </div>
       <div className="search-breadcrumbs__search-result">
         <div className="search-breadcrumbs__separator">
           <IconArrowRight view="primary" size="xs" />
         </div>
-        <div className="search-breadcrumbs__search-text">
-          <Text size="s" view="primary"><Trans i18nKey={getTextBreadcrumbs()} values={{searchString}} /></Text>
-        </div>
+        <Text size="s" view="primary"><Trans i18nKey={getTextBreadcrumbs()} values={{ searchString }} /></Text>
       </div>
     </>
   );
