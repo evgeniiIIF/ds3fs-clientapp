@@ -1,13 +1,12 @@
 import { BucketFileInfo } from "@storage/models";
 import { Observable } from "@share/hooks";
 import { storageService } from "./storage.service";
-import { UITheme } from "@share/services";
 
 export interface ExplorerFileContent {
   fullName: string;
   fileInfo?: BucketFileInfo;
 }
-export enum UiFileVersionMod {
+export enum UiFileVersionMode {
   Page = "page",
   Modal = "modal",
   Mod = "fileVersionMod",
@@ -110,11 +109,11 @@ class ObjectsExplorerService {
     this.showFileVersion.set(state);
   }
   public getVersionMod(): boolean {
-    const stringValue = localStorage.getItem(UiFileVersionMod.Mod);
-    return stringValue === UiFileVersionMod.Modal;
+    const stringValue = localStorage.getItem(UiFileVersionMode.Mod);
+    return stringValue === UiFileVersionMode.Modal;
   }
   public toggleShowFileVersionModal() {
-    localStorage.setItem(UiFileVersionMod.Mod, !this.showFileVersionModal.get() ? UiFileVersionMod.Modal : UiFileVersionMod.Page);
+    localStorage.setItem(UiFileVersionMode.Mod, !this.showFileVersionModal.get() ? UiFileVersionMode.Modal : UiFileVersionMode.Page);
     this.showFileVersionModal.set(!this.showFileVersionModal.get());
     this.showFileVersion.set(false);
   }
