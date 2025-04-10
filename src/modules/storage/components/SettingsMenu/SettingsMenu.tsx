@@ -169,7 +169,7 @@ export const SettingsMenu: FC = () => {
         onClick={() => setIsMenuOpen(!isMenuOpen)}
       />
       <ContextMenu
-        className={'settings-context-menu'}
+        className={"settings-context-menu"}
         isOpen={isMenuOpen}
         items={menuItems}
         getItemLabel={(item) => item.label}
