@@ -1,0 +1,45 @@
+<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M14.9732 29.2927C22.8817 29.2927 29.2927 22.8817 29.2927 14.9732C29.2927 7.06471 22.8817 0.653625 14.9732 0.653625C7.06471 0.653625 0.653625 7.06471 0.653625 14.9732C0.653625 22.8817 7.06471 29.2927 14.9732 29.2927Z" fill="white"/>
+<mask id="mask0_2469_678" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="23" height="15">
+<path d="M14.9732 14.9732C19.7195 12.1039 22.1329 9.26146 22.1329 6.39218C22.1329 3.52291 19.7195 0.68045 14.9732 0.68045C7.08936 0.68045 0.68042 7.08939 0.68042 14.9732H14.9732Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_2469_678)">
+<path d="M0.68042 0.68045H29.2927V29.2927H0.68042V0.68045Z" fill="url(#paint0_radial_2469_678)"/>
+</g>
+<mask id="mask1_2469_678" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="14" width="15" height="16">
+<path d="M0.68042 14.9732C0.68042 22.8838 7.08936 29.2927 15 29.2927C9.95863 28.9978 7.8402 26.4235 7.8402 23.581C7.8402 20.7385 10.2536 17.8693 15 15L0.68042 14.9732Z" fill="white"/>
+</mask>
+<g mask="url(#mask1_2469_678)">
+<path d="M29.2927 0.68045H0.68042V29.2927H29.2927V0.68045Z" fill="url(#paint1_radial_2469_678)"/>
+</g>
+<mask id="mask2_2469_678" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="14" y="0" width="16" height="15">
+<path d="M29.2928 14.9732C29.2928 7.06256 22.8838 0.653625 14.9732 0.653625C20.0145 0.948598 22.133 3.5229 22.133 6.36536C22.133 9.20782 19.7196 12.0771 14.9732 14.9464L29.2928 14.9732Z" fill="white"/>
+</mask>
+<g mask="url(#mask2_2469_678)">
+<path d="M29.2928 0.68045H0.680481V29.2927H29.2928V0.68045Z" fill="url(#paint2_radial_2469_678)"/>
+</g>
+<mask id="mask3_2469_678" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="7" y="14" width="23" height="16">
+<path d="M14.9732 14.9732C10.2268 17.8425 7.81342 20.6849 7.81342 23.5542C7.81342 26.4235 10.2268 29.2659 14.9732 29.2659C22.8838 29.2659 29.2927 22.857 29.2927 14.9464H14.9732V14.9732Z" fill="white"/>
+</mask>
+<g mask="url(#mask3_2469_678)">
+<path d="M29.2928 0.68045H0.680481V29.2927H29.2928V0.68045Z" fill="url(#paint3_radial_2469_678)"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_2469_678" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(14.3847 15.092) rotate(-114.154) scale(15.3116 15.6522)">
+<stop offset="0.293" stop-color="#24D6FF"/>
+<stop offset="0.8379" stop-color="#24D6FF" stop-opacity="0.5"/>
+</radialGradient>
+<radialGradient id="paint1_radial_2469_678" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(14.9806 14.9825) scale(14.1793)">
+<stop offset="0.0875113" stop-color="#37EE50"/>
+<stop offset="0.9905" stop-color="#37EE50" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="paint2_radial_2469_678" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(14.9807 14.9826) scale(14.1914)">
+<stop offset="0.2735" stop-color="#A0EDFF"/>
+<stop offset="0.9919" stop-color="#A0EDFF" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="paint3_radial_2469_678" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(11.0491 9.02813) rotate(68.4688) scale(22.5159 23.0703)">
+<stop stop-color="#00D900"/>
+<stop offset="0.8557" stop-color="#00D900" stop-opacity="0.5"/>
+</radialGradient>
+</defs>
+</svg>

@@ -2,13 +2,11 @@ import { FC, useEffect, useState } from "react";
 import { BucketObjectsTreeNode } from "@storage/components";
 import { BucketTree, BucketTreeFolder } from "@storage/models";
 import { IconDataNull } from "@consta/icons/IconDataNull";
-import { Link } from "react-router";
 import { Text } from "@consta/uikit/Text";
 import { Loader } from "@consta/uikit/Loader";
 import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
 import { UIButton } from "@UIKit";
-import logoWhiteSrc from "../../../../assets/images/logo-white-text.png";
-import logoSrc from "../../../../assets/images/logo.png";
+import { HeaderLogo } from "../Layout/HeaderLogo";
 import "./BucketObjectsTreeControl.scss";
 
 export interface IBucketObjectsTreeControlProps {
@@ -48,18 +46,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   return (
     <div className="bucket-objects-tree">
       <div className="bucket-objects-tree__top">
-        <Link to="/" className="bucket-objects-tree__top-logo">
-          <img
-            className="bucket-objects-tree__top-logo-img bucket-objects-tree__top-logo-img--default"
-            src={logoSrc}
-            alt="logo"
-          />
-          <img
-            className="bucket-objects-tree__top-logo-img bucket-objects-tree__top-logo-img--white"
-            src={logoWhiteSrc}
-            alt="logo"
-          />
-        </Link>
+        <HeaderLogo />
         <UIButton
           iconLeft={IconPanelLeft}
           onClick={() => toggleShowMd(false)}
@@ -79,7 +66,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
         </div>
       </div>
       <div className="bucket-objects-tree__items js-scroll-container">
-        {!isBucketTreeInitialized || isReload  ? (
+        {!isBucketTreeInitialized || isReload ? (
           <div className="bucket-objects-tree__items-loader">
             <Loader />
           </div>
@@ -96,7 +83,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
             );
           })
         )}
-        {isBucketTreeInitialized && folders.length === 0 && (
+        {isBucketTreeInitialized && folders.length === 0 && !isReload && (
           <div className="bucket-objects-tree__items-loader">Папок нет</div>
         )}
       </div>

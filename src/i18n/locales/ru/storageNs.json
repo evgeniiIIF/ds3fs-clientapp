@@ -37,7 +37,7 @@
     "search": "Поиск"
   },
   "search": {
-    "breadcrumbs": "Результаты поиска \"{{searchString}}\"",
+    "breadcrumbs": "Результаты поиска \"<strong>{{searchString}}</strong>\"",
     "emptySearchResult": "Поиск не дал результатов",
     "B": "Байты",
     "KiB": "Килобайты",
@@ -53,7 +53,7 @@
     "extensionDuplicate": "Тип файла уже добавлен",
     "filters": "Фильтры",
     "filterSearchResult": "Результаты поиска по фильтрам",
-    "searchResultWithFilters": "Результаты поиска \"{{searchString}}\" с уточнением по фильтрам"
+    "searchResultWithFilters": "Результаты поиска \"<strong>{{searchString}}</strong>\" с уточнением по фильтрам"
   },
   "headers": {
     "title": "Название",
