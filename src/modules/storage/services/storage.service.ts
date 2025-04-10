@@ -1,4 +1,4 @@
-import { ProxyBase } from "@core/api";
+import { ProxyBase, ResponseResult } from "@core/api";
 import { keyCloakService } from "@core/auth";
 import { dateConverting } from "@share/helpers";
 import { BucketContainer, BucketFileInfo } from "@storage/models";
@@ -42,19 +42,20 @@ export class StorageService extends ProxyBase {
     return result;
   }
 
-  async getFileInfo(bucket: string, fileFullName: string): Promise<BucketFileInfo> {
+  async getFileInfo(bucket: string, fileFullName: string): Promise<ResponseResult<BucketFileInfo>> {
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions();
     const response = await fetch(
       this.createUrl(`objects/fileInfo/${bucket}?name=${fileFullName}`),
       options
-    )
-      .then(async res => this.processResponse(res));
+    ).then(async res => this.processResponse(res));
 
-    const file: BucketFileInfo = await response.json();
-    file.bucket = bucket;
-    return file;
+    const result = await this.getResponseData<BucketFileInfo>(response);
+    if (result.data) {
+      result.data.bucket = bucket;
+    }
+    return result;
   }
 
   async downloadFile(bucketId: string, fileFullName: string, versionId?: string) {
