@@ -18,6 +18,23 @@
     display: flex;
     gap: 30px;
     justify-content: center;
+    &.left {
+      gap: 20px;
+      justify-content: flex-start;
+    }
+    &.right {
+      gap: 20px;
+      justify-content: flex-end;
+    }
+  }
+
+  &__file-name {
+    font-family: Inter;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 150%;
+    vertical-align: middle;
+    color: var(--ui-color-typo-2);
   }
 
   &__pages {

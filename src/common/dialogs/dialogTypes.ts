@@ -1,3 +1,5 @@
+import { BucketFileInfo } from "@storage/models";
+
 export interface IDialogPropsBase<T = undefined> {
   resolve: (value?: T | PromiseLike<T>) => void;
 }
@@ -9,4 +11,5 @@ export type ISessionExpiredDialogProps = IDialogPropsBase<SessionExpiredDialogRe
 export interface IDocFullscreenDialogProps extends IDialogPropsBase {
   previewUrl: string;
   mimeType: string;
+  fileInfo: BucketFileInfo;
 };
