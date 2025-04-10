@@ -1,6 +1,5 @@
 export * from "./BucketObjects/BucketObjects";
 export * from "./BucketObjectsTreeControl";
-export * from "./BucketsNavigationControl";
 export * from "./Dialogs";
 export * from "./BucketObjectsActionsControl/components/FilesUploadButton";
 export * from "./FilesUploaderPanel/FilesUploaderPanel";

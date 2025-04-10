@@ -114,9 +114,9 @@ export const BucketObjects: FC = () => {
 
   useEffect(() => {
     const newPrefix = selectedFolder?.prefix ?? "";
-    if (newPrefix === prefix) { return; }
-
-    setPrefix(newPrefix);
+    if (newPrefix !== prefix) {
+      setPrefix(newPrefix);
+    }
   }, [selectedFolder]);
 
   useEffect(() => {
@@ -258,7 +258,7 @@ export const BucketObjects: FC = () => {
     runControlAction(ControlAction.FolderClick);
     clearSearchResult();
 
-    const folderIsChanged = folderPrefix !== selectedFolder?.prefix;
+    const folderIsChanged = folderPrefix !== (selectedFolder?.prefix ?? "");
     if (folderIsChanged) {
       let treeFolder = findTreeFolder(bucketTree, folderPrefix);
       if (!treeFolder) {

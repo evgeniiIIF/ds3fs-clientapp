@@ -95,7 +95,7 @@ export interface INavigationState {
 export function runControlAction(action: ControlAction) {
   const service = exploreStateService;
   const state = service.currentState.get();
-  const prevState = state.prevState;
+  // const prevState = state.prevState;
 
   switch (action) {
     case ControlAction.RunSearch: {
