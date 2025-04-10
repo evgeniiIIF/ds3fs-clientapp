@@ -21,5 +21,11 @@
   }
   &__button {
     width: 100%;
+
+    &:focus {
+      box-shadow: none !important;
+      transition: none !important;
+      animation: none !important;
+    }
   }
 }
