@@ -25,6 +25,12 @@
     white-space: nowrap;
     gap: 5px;
     align-items: center;
+    font-family: Inter;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 150%;
+    color: var(--ui-color-typo-2);
+
     &__input {
       height: 24px;
       .TextField-InputContainer {
@@ -47,7 +53,7 @@
 
   &__scale {
     display: flex;
-    gap: 10px;
+    gap: 6px;
     white-space: nowrap;
     &__input {
       width: 50px;
@@ -66,5 +72,11 @@
         }
       }
     }
+  }
+}
+
+.doc-fullscreen-dialog {
+  .doc-viewer, .viewer-action-panel {
+    border-radius: 0;
   }
 }
