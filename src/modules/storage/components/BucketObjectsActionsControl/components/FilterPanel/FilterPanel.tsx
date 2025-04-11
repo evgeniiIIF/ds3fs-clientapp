@@ -133,8 +133,8 @@ export const FilterPanel: FC<FilterPanelProps> = ({
 
   const resetForm = () => {
     setSearchObject(new SearchObjectModel());
-    setExtensionValue("")
-    setTagValue("")
+    setExtensionValue("");
+    setTagValue("");
   };
 
   const handleInputKeyDown = (
