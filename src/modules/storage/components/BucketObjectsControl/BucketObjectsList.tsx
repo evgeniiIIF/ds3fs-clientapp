@@ -12,6 +12,9 @@ import { FileListItem } from "./FileListItem/FileListItem";
 import { ObjectLocationTemplate } from "./ObjectLocationTemplate/ObjectLocationTemplate";
 import { IFileStateData } from "./model";
 import "./BucketObjectsList.scss";
+import { useObservable } from "@share/hooks";
+import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
+import { StateType } from "@storage/states/model";
 
 export interface IBucketObjectsListProps {
   selectedFolders: BucketTreeFolder[];
@@ -60,13 +63,15 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     return (
       <div onClick={() => folderClick(item)} className="item-folder bucket-objects-control-row ">
         <div className="col-to-resize" style={{ display: "flex", alignItems: "center", gap: "9px", whiteSpace: "nowrap", cursor: "pointer", overflow: "hidden" }}>
-          <div className="item-folder__checkbox">
-            <UICheckbox
-              checked={isChecked}
-              onChange={(e) => handleFolderSelectionClick(item, e.target.checked)}
-              onClick={(e) => e.stopPropagation()}
-            />
-          </div>
+          {showSelectBox &&
+            <div className="item-folder__checkbox">
+              <UICheckbox
+                checked={isChecked}
+                onChange={(e) => handleFolderSelectionClick(item, e.target.checked)}
+                onClick={(e) => e.stopPropagation()}
+              />
+            </div>
+          }
           <div className="item-folder__icon">
             <IconFolderClosed size="s" view="ghost" />
           </div>
@@ -94,6 +99,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
         selectionChanged={(value: boolean) => handleFileSelectionChanged([{ file, value }])}
         isSelected={isChecked}
         isSingleSelectedFile={isSingleSelectedFile}
+        showSelectBox={showSelectBox}
       />
     );
   };
@@ -146,6 +152,16 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   const files = dataSource?.files ?? [];
   const [sortedFiles, setSortedFiles] = useState<BucketTreeFile[]>(files.sort(getFileSort));
   const [sortedFolder, setSortedFolder] = useState<BucketTreeFolder[]>(folders.sort(getFolderSort));
+  const currentState = useObservable<NavigationState>(exploreStateService.currentState);
+  const [showSelectBox, setShowSelectBox] = useState<boolean>(true);
+
+  useEffect(() => {
+    if (currentState.stateType === StateType.Search) {
+      setShowSelectBox(false);
+    } else {
+      setShowSelectBox(true);
+    }
+  }, [currentState])
 
   useEffect(() => {
     if (dataSource && dataSource.files) {
@@ -261,7 +277,9 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
       <div className="bucket-objects-control__headers">
         <div className="bucket-objects-control-row">
           <div className="bucket-objects-control__checkbox-header col-to-resize">
-            <UICheckbox checked={allSelected} onChange={(e) => handleSelectionAll(e.target.checked)} />
+            {showSelectBox &&
+              <UICheckbox checked={allSelected} onChange={(e) => handleSelectionAll(e.target.checked)} />
+            }
             <div className="sort-wrap" onClick={() => handleSortToggle("name")}>
               {sortBtn("name")}
               {headerText(t("headers.title"), "check-box-header-text")}

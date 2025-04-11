@@ -20,6 +20,7 @@ export interface IFileListItemProps {
   onClick(): void;
   onLocationClick(location: string): void;
   selectionChanged(value: boolean): void;
+  showSelectBox: boolean;
 }
 
 export const FileListItem: FC<IFileListItemProps> = ({
@@ -29,7 +30,8 @@ export const FileListItem: FC<IFileListItemProps> = ({
   isSelected,
   isSingleSelectedFile,
   onLocationClick,
-  showFileLocation = false
+  showFileLocation = false,
+  showSelectBox
 }) => {
   const [isChecked, setIsChecked] = useState<boolean>(false);
 
@@ -80,13 +82,15 @@ export const FileListItem: FC<IFileListItemProps> = ({
       onClick={onClick}
     >
       <div className="item-file__first col-to-resize">
-        <div className="item-file__checkbox">
-          <UICheckbox
-            checked={isChecked}
-            onChange={handleSelectionClick}
-            onClick={(e) => preventClick(e)}
-          />
-        </div>
+        {showSelectBox &&
+          <div className="item-file__checkbox">
+            <UICheckbox
+              checked={isChecked}
+              onChange={handleSelectionClick}
+              onClick={(e) => preventClick(e)}
+            />
+          </div>
+        }
         <div className="item-file__icon">{getFileIcon(file.format)}</div>
         <div className="item-file__name">
           <div className="item-file__name--source" ref={sourceRef}>
