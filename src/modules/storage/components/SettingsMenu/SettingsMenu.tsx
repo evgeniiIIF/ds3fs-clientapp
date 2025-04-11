@@ -32,6 +32,7 @@ interface ISwitch {
 interface IMenuItem {
   label: string,
   type: MenuItemType,
+  disabled: boolean,
   groupId: number,
   switch?: ISwitch,
   onClick?: () => void,
@@ -69,6 +70,7 @@ export const SettingsMenu: FC = () => {
         return { 
           ...menuItems[index],
           leftSide: leftSide,
+          disabled: true,
           switch: { value: !value, onChange: onChange },
         };
       }
@@ -83,6 +85,7 @@ export const SettingsMenu: FC = () => {
       label: t("texts.darkTheme"),
       type: MenuItemType.Theme,
       groupId: 1,
+      disabled: true,
       switch: {
         value: settingsService.getTheme() === UITheme.Dark,
         onChange: toggleTheme,
@@ -92,6 +95,7 @@ export const SettingsMenu: FC = () => {
       label: t("texts.modalSwitch"),
       type: MenuItemType.VersionView,
       groupId: 1,
+      disabled: true,
       switch: {
         value: showFileVersionModal,
         onChange: toggleVersionModalView,
@@ -101,6 +105,7 @@ export const SettingsMenu: FC = () => {
       label: t("texts.logout"),
       type: MenuItemType.Logout,
       groupId: 2,
+      disabled: false,
       onClick: logout,
     }
   ];
@@ -141,11 +146,12 @@ export const SettingsMenu: FC = () => {
       const userNameMenuItem = {
         label: userSettings.userName,
         type: MenuItemType.User,
+        disabled: true,
         groupId: 3,
       };
-      setMenuItems([
+      setMenuItems((prevState) => [
         userNameMenuItem,
-        ...menuItems.filter(item => item.type !== MenuItemType.User)
+        ...prevState.filter(item => item.type !== MenuItemType.User)
       ]);
     }
   }, [userSettings]);
@@ -163,6 +169,7 @@ export const SettingsMenu: FC = () => {
         onClick={() => setIsMenuOpen(!isMenuOpen)}
       />
       <ContextMenu
+        className={"settings-menu__panel"}
         isOpen={isMenuOpen}
         items={menuItems}
         getItemLabel={(item) => item.label}

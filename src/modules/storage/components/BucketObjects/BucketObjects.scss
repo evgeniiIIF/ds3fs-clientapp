@@ -13,12 +13,6 @@
   flex-direction: column;
   height: 100%;
 
-  &__navigation {
-    height: 44px;
-    display: flex;
-    align-items: center;
-  }
-
   &__items {
     display: flex;
     gap: 10px;

@@ -1,6 +1,7 @@
 /* eslint-disable react/no-deprecated */
 import { createElement, FC } from "react";
 import ReactDOM from "react-dom/client";
+import { BucketFileInfo } from "@storage/models";
 import { IDialogPropsBase, IDocFullscreenDialogProps, ISessionExpiredDialogProps, SessionExpiredDialogResult } from "./dialogTypes";
 import { SessionExpiredDialog } from "./sessionExpiredDialog/SessionExpiredDialog";
 import { DocFullscreenDialog } from "./docFullscreenDialog/DocFullscreenDialog";
@@ -50,7 +51,8 @@ export class DialogsService {
 
   public static async showDocFullscreenDialog(
     previewUrl: string,
-    mimeType: string
+    mimeType: string,
+    fileInfo: BucketFileInfo,
   ) {
     const dialogId = "documentsFullscreenDialog";
     const data = await DialogsService.open<IDocFullscreenDialogProps>(
@@ -58,7 +60,8 @@ export class DialogsService {
       DocFullscreenDialog,
       { 
         previewUrl: previewUrl,
-        mimeType: mimeType
+        mimeType: mimeType,
+        fileInfo: fileInfo,
        }
     );
     DialogsService.close(dialogId);

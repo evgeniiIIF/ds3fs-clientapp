@@ -40,7 +40,7 @@ export const FoldersBreadcrumbs: FC<IFoldersBreadcrumbsProps> = ({
   return (
     <>
       <div className="breadcrumb-folders__home" onClick={() => onFolderClick("")}>
-        <IconHome view="primary" size="xs" />
+        <IconHome view="primary" size="s" />
       </div>
       <div style={{ display: "flex", flexDirection: "row" }}>
         {separator}

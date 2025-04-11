@@ -15,6 +15,7 @@ interface ViewerActionPanelProps {
   scale: number;
   loading: boolean;
   loadError: boolean;
+  fileName: string;
   visiblePage?: number;
   setVisiblePage?: (value: number) => void;
   numPages?: number;
@@ -25,6 +26,7 @@ interface ViewerActionPanelProps {
 export const ViewerActionPanel: FC<ViewerActionPanelProps> = ({
   loading,
   loadError,
+  fileName,
   visiblePage,
   setVisiblePage,
   numPages,
@@ -36,6 +38,8 @@ export const ViewerActionPanel: FC<ViewerActionPanelProps> = ({
 }) => {
   const [scaleValue, setScaleValue] = useState<number>(Math.round(scale * 100));
   const [visiblePageValue, setVisiblePageValue] = useState<number | undefined>(visiblePage);
+
+  const isFullscreen = !!closeFullscreen
 
   const handleSetVisiblePage = () => {
     if (visiblePageValue  && numPages  && setVisiblePage && visiblePage !== visiblePageValue) {
@@ -71,20 +75,22 @@ export const ViewerActionPanel: FC<ViewerActionPanelProps> = ({
     <div className="viewer-action-panel">
       {(!loading && !loadError) && (
         <>
-          <div className="viewer-action-panel__container">
+          <div className="viewer-action-panel__container left">
             {handlePreviewOpen && (
-            <Button
-              view="clear"
-              size="xs"
-              iconSize="s"
-              onlyIcon
-              iconLeft={IconHamburger}
-              onClick={handlePreviewOpen}
-            />
+              <Button
+                view="clear"
+                size="xs"
+                iconSize="s"
+                onlyIcon
+                iconLeft={IconHamburger}
+                onClick={handlePreviewOpen}
+              />
             )}
-
+            {isFullscreen && (
+              <span className="viewer-action-panel__file-name">{fileName}</span>
+            )}
           </div>
-          <div className="viewer-action-panel__container">
+          <div className="viewer-action-panel__container center">
             {(numPages && visiblePageValue) && (
               <div className="viewer-action-panel__pages">
                 <TextField 
@@ -147,7 +153,7 @@ export const ViewerActionPanel: FC<ViewerActionPanelProps> = ({
               />   
             </div>
           </div>
-          <div className="viewer-action-panel__container">
+          <div className="viewer-action-panel__container right">
             {closeFullscreen ? (
               <Button
                 view="clear"
