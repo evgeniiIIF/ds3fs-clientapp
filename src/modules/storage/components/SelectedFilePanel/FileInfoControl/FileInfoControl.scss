@@ -12,6 +12,7 @@
     margin: 0;
     .Text{
       word-break: break-word;
+      color: var(--color-typo-normal);
     }
   }
 
@@ -41,6 +42,12 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+    &-name{
+      .Text{
+        color: var(--color-typo-normal);
+        opacity: 0.6;
+      }
+    }
   }
 
   /* .file-info-control__item-value */
@@ -48,6 +55,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
     word-break: break-word;
+    .Text{
+      color: var(--color-typo-normal);
+    }
   }
 
   /* .file-info-control__close */
