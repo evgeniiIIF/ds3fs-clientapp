@@ -5,6 +5,7 @@ import { BucketFileInfo } from "@storage/models";
 import { IDialogPropsBase, IDocFullscreenDialogProps, ISessionExpiredDialogProps, SessionExpiredDialogResult } from "./dialogTypes";
 import { SessionExpiredDialog } from "./sessionExpiredDialog/SessionExpiredDialog";
 import { DocFullscreenDialog } from "./docFullscreenDialog/DocFullscreenDialog";
+import { settingsService } from "@share/services";
 
 export class DialogsService {
   private static close(dialogId: string) {
@@ -27,9 +28,10 @@ export class DialogsService {
 
       const component = (createElement(Component, props));
       const wrapper = document.createElement("div");
+      const isDark = settingsService.isDark;
 
       wrapper.setAttribute("id", dialogId);
-      wrapper.className = "Theme Theme_color_UIDefault Theme_control_UI Theme_font_UI Theme_size_UI Theme_space_UI Theme_shadow_UI Sidebar Sidebar_position_right"
+      wrapper.className = `Theme ${isDark ? "Theme_color_UIDark" : "Theme_color_UIDefault"} Theme_control_UI Theme_font_UI Theme_size_UI Theme_space_UI Theme_shadow_UI Sidebar Sidebar_position_right`
       document.body.appendChild(wrapper);
       ReactDOM.render(component, wrapper);
     });
