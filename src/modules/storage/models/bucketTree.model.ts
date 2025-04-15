@@ -1,3 +1,4 @@
+import { compareValues, SortDirection } from "@storage/helper/comparison.helper";
 import { BucketFileModel, BucketFolderModel } from "./bucketObject.model";
 
 export interface IBucketObjectsSource {
@@ -46,6 +47,14 @@ export function mergeFolders(
     return exist ? exist : t;
   });
   return result;
+}
+
+export function addFolderWithSort(
+  folders: BucketTreeFolder[],
+  newFolder: BucketTreeFolder
+) {
+  const sortedArray = [...folders, newFolder].sort((a, b) => compareValues(a.name, b.name, SortDirection.Asc));
+  return sortedArray;
 }
 
 export function findParentFolder(

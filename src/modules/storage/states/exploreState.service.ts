@@ -5,6 +5,11 @@ class ExploreStateService {
   public currentState = new Observable<NavigationState>(
     new NavigationState(StateType.Explore, undefined, [], undefined)
   );
+
+  public clear() {
+    this.currentState.set(new NavigationState(StateType.Explore, undefined, [], undefined));
+  }
+
   public deviceSize = new Observable<DeviceSize>(DeviceSize.XL);
 
   public async watchDeviceSize(size: number) {
@@ -52,6 +57,7 @@ class ExploreStateService {
       this.currentState.set(navState);
     }
   }
+
   public addChildState(type: StateType, params: StateParams[] = []) {
     this.changeStateWith(type, params, true);
   }
@@ -132,5 +138,4 @@ export function runControlAction(action: ControlAction) {
   }
 }
 
-export const exploreStateService: ExploreStateService =
-  new ExploreStateService();
+export const exploreStateService: ExploreStateService = new ExploreStateService();

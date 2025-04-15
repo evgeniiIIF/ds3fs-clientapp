@@ -4,6 +4,10 @@
   /* .progress-bar__text */
   &__text {
     margin-bottom: 4px;
+    .Text{
+      opacity: 0.6;
+      color: var(--color-typo-normal);
+    }
   }
 
   /* .progress-bar__line */
