@@ -1,17 +1,13 @@
 {
   "appId": "com.yourdoamnin.yourapp",
+  "productName": "DS3FS Client",
+  "copyright": "Copyright © 2023 Djem Solutions",
   "directories": {
-    "buildResources": "resources"
+    "buildResources": "resources",
+    "output": "dist"
   },
-  "files": [
-    "assets/**/*",
-    "build/**/*",
-    "capacitor.config.*",
-    "app/**/*"
-  ],
-  "publish": {
-    "provider": "github"
-  },
+  "files": ["assets/**/*", "build/**/*", "capacitor.config.*", "app/**/*"],
+  "publish": null,
   "nsis": {
     "allowElevation": true,
     "oneClick": false,
@@ -20,6 +16,14 @@
   "win": {
     "target": "nsis",
     "icon": "assets/appIcon.ico"
+  },
+  "linux": {
+    "target": ["deb"],
+    "icon": "assets/appIcon.png",
+    "category": "Utility",
+    "maintainer": "Djem Solutions <support@djemsolutions.com>",
+    "synopsis": "DS3FS Client",
+    "description": "Official client application for DS3FS system"
   },
   "mac": {
     "category": "your.app.category.type",

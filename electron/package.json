@@ -1,14 +1,15 @@
 {
   "name": "ds3fs-clientapp",
   "version": "1.0.0",
-  "description": "An Amazing Capacitor App",
+  "description": "DS3FS Client Application",
+  "homepage": "https://yourdomain.com/ds3fs-clientapp",
   "author": {
-    "name": "",
-    "email": ""
+    "name": "djem",
+    "email": "djemsolution@gmail.com"
   },
   "repository": {
     "type": "git",
-    "url": ""
+    "url": "https://gitlab.com/djem-solutions/misc/ds3fs-tools-2/ds3fs-clientapp.git"
   },
   "license": "MIT",
   "main": "build/src/index.js",
