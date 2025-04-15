@@ -243,7 +243,7 @@ export const BucketObjects: FC = () => {
 
   useEffect(() => {
     (async () => {
-      if (isRootInit) {
+      if (isRootInit.current) {
         await loadBucketObjects(bucketName, prefix);
       }
     })();
