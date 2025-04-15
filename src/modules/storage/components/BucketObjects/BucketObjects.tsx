@@ -2,7 +2,7 @@
 import { FC, useState, useCallback, useEffect, useMemo, DragEvent, useRef } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { SnackBar } from "@consta/uikit/SnackBar";
-import {  
+import {
   BucketFileModel,
   BucketFolderModel,
   BucketTree,
@@ -148,7 +148,7 @@ export const BucketObjects: FC = () => {
         handleAnyFolderSelection(queryPrefix);
       }
     })();
-  }, [isRootInit]);
+  }, [isRootInit.current]);
 
   const toggleSearchOpen = () => {
     clearSearchResult();
@@ -166,8 +166,8 @@ export const BucketObjects: FC = () => {
     ? { ...searchResults }
     : (selectedFolder ? selectedFolder : bucketTree);
 
-  const updateTreeWithObjects = (folders: BucketTreeFolder[], files: BucketTreeFile[], selectedFolderPrefix: string) => {
-    if (!selectedFolderPrefix) {
+  const updateTreeWithObjects = useCallback((folders: BucketTreeFolder[], files: BucketTreeFile[]) => {
+    if (!selectedFolder) {
       setBucketTree((prev: BucketTree) => {
         const lBucketTree: BucketTree = {
           ...prev,
@@ -177,18 +177,15 @@ export const BucketObjects: FC = () => {
         return lBucketTree;
       });
     } else {
-      setBucketTree((prev: BucketTree) => {          
-        const treeFolder = findTreeFolder(prev, selectedFolderPrefix);
-        if (treeFolder) {
-          treeFolder.folders = [
-            ...mergeFolders(treeFolder.folders, folders),
-          ];
-          treeFolder.files = [...files];
-        }
+      setBucketTree((prev: BucketTree) => {
+        selectedFolder.folders = [
+          ...mergeFolders(selectedFolder.folders, folders),
+        ];
+        selectedFolder.files = [...files];
         return { ...prev };
       });
     }
-  }
+  }, [selectedFolder]);
 
   const loadBucketObjects = useCallback(async (bucketId: string, prefix: string, checkExitRequest: boolean = false) => {
     if (isRequestRunning.current && checkExitRequest) {
@@ -200,13 +197,13 @@ export const BucketObjects: FC = () => {
       const objects = await bucketObjectsLoaderService.listObjects(bucketId, prefix);
       const folders = objects.folders.map(t => createBucketTreeFolder(t as BucketFolderModel));
       const files = objects.files.map(t => createBucketTreeFile(t as BucketFileModel));
-      updateTreeWithObjects(folders, files, prefix);
+      updateTreeWithObjects(folders, files);
     } catch (err) {
       console.error("Error in list objects", err);
     } finally {
       setIsRequestRunning(false);
     }
-  }, []);
+  }, [updateTreeWithObjects]);
 
   const handleSearch = async (searchObject: SearchObjectModel) => {
     try {
@@ -308,7 +305,7 @@ export const BucketObjects: FC = () => {
     }
   };
 
-  const actualizeQueryString = (prefix: string) => {
+  const actualizeQueryString = useCallback((prefix: string) => {
     if (!isRootInit.current) {
       return;
     }
@@ -318,11 +315,11 @@ export const BucketObjects: FC = () => {
     } else {
       navigate("?");
     }
-  }
+  }, []);
 
   useEffect(() => {
     actualizeQueryString(prefix);
-  }, [prefix, actualizeQueryString]);  
+  }, [prefix, actualizeQueryString]);
 
   const handleSingleFileClick = (fileFullName: string) => {
     runControlAction(ControlAction.SelectFile);
@@ -491,8 +488,7 @@ export const BucketObjects: FC = () => {
         };
         updateTreeWithObjects(
           [...addFolderWithSort(parentFolder.folders, createdFolder)],
-          [...parentFolder.files],
-          parentFolder.prefix
+          [...parentFolder.files]
         );
         handleTreeFolderClick(createdFolder);
       }
