@@ -47,7 +47,7 @@
       height: 21px;
       font-size: 14px;
       padding: 0 10px;
-      color: var(--color-typo-primary);
+      color: var(--ui-color-typo-4);
       svg {
         width: 16px;
         height: 16px;
@@ -56,5 +56,8 @@
         }
       }
     }
+  }
+  &__extension, &__tags{
+    background-color: var(--ui-color-bg-5);
   }
 }

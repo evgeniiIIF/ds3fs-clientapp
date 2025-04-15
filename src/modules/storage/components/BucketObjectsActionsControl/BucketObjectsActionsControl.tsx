@@ -29,7 +29,6 @@ export interface IBucketObjectsActionsControlProps {
   onCreateFolder: () => void;
   uploadFiles: (files: FileList) => void;
   toggleShowSideBar: (value: boolean) => void;
-  currentSize: string;
 }
 
 export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> = ({
@@ -41,7 +40,6 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   onCreateFolder,
   uploadFiles,
   toggleShowSideBar,
-  currentSize
 }) => {
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   useEffect(() => {
@@ -49,7 +47,9 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
     const isExploreInvisible = currentState.hasStateType(StateType.FileView) && currentState.hasStateParam("FileVerisons");
     setCreateDisabled(isExploreInvisible);
     setUploadDisabled(isExploreInvisible);
-  }, [currentState]);  
+  }, [currentState]);
+
+  const currentSize = useObservable<DeviceSize>(exploreStateService.deviceSize);
 
   const [createDisabled, setCreateDisabled] = useState<boolean>(false);
   const [uploadDisabled, setUploadDisabled] = useState<boolean>(false);
