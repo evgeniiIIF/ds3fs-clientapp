@@ -1,30 +1,39 @@
-export const compareValues  = (valueA: string | number | Date, valueB: string | number | Date, direction: "Asc" | "Desc") => {
-  const valA = direction === "Asc" ? valueA : valueB;
-  const valB = direction === "Asc" ? valueB : valueA;
-  const getFirstNumber = (input: string) => {
-    const match = input.match(/^(\d+)/);
-    return match ? parseInt(match[1], 10) : input;
-  }
-  if (typeof valA === "string" && typeof valB === "string") {
-    if (getFirstNumber(valA) < getFirstNumber(valB)) {
-      return -1
-    } else if (getFirstNumber(valA) > getFirstNumber(valB)) {
-      return 1
-    } else {
-      if (valA < valB) {
-        return -1
-      } else if (valA > valB) {
-        return 1
-      }
-      return 0
-    }
-  }
+export enum SortDirection {
+  Asc,
+  Desc
+}
+
+export const compareValues = (valueA: string | number | Date, valueB: string | number | Date, direction: SortDirection) => {
+  const valA = direction === SortDirection.Asc ? valueA : valueB;
+  const valB = direction === SortDirection.Asc ? valueB : valueA;
+
+  // const getFirstNumber = (input: string) => {
+  //   const match = input.match(/^(\d+)/);
+  //   return match ? parseInt(match[1], 10) : input;
+  // }
+
+  // if (typeof valA === "string" && typeof valB === "string") {
+  //   if (getFirstNumber(valA) < getFirstNumber(valB)) {
+  //     return -1;
+  //   } else if (getFirstNumber(valA) > getFirstNumber(valB)) {
+  //     return 1;
+  //   } else {
+  //     if (valA < valB) {
+  //       return -1;
+  //     } else if (valA > valB) {
+  //       return 1;
+  //     }
+  //     return 0;
+  //   }
+  // }
+
   if (valA < valB) {
-    return -1
+    return -1;
   } else if (valA > valB) {
-    return 1
+    return 1;
   }
-  return 0
+
+  return 0;
 }
 
 const normalizePrefixParts = (prefix: string) => {
@@ -35,7 +44,7 @@ const normalizePrefixParts = (prefix: string) => {
   return [""].concat(prefix.split("/").slice(0, -1));
 }
 
-export const comparePrefixes = (prefixA: string, prefixB: string, direction: string) => {
+export const comparePrefixes = (prefixA: string, prefixB: string, direction: SortDirection) => {
   const partsA = normalizePrefixParts(prefixA);
   const partsB = normalizePrefixParts(prefixB);
 
@@ -49,7 +58,7 @@ export const comparePrefixes = (prefixA: string, prefixB: string, direction: str
     });
 
     if (comparison !== 0) {
-      return direction === "Desc" ? comparison : -comparison;
+      return direction === SortDirection.Desc ? comparison : -comparison;
     }
   }
 
