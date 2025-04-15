@@ -31,6 +31,9 @@
     border: none;
     background: transparent;
     cursor: pointer;
+    .icons--Icon{
+      color: var(--ui-color-icon-upload-close);
+    }
   }
   
   &__duplicate {
