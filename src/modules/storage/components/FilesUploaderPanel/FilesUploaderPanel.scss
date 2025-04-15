@@ -50,14 +50,15 @@
       font-size: 14px;
       line-height: 21px;
       margin-bottom: 4px;
-      color: var(--ui-color-typo-2);
+      color: var(--color-typo-normal);
     }
 
     &__text {
       display: block;
       font-size: 12px;
       line-height: 18px;
-      color: var(--ui-color-typo-1);
+      color: var(--color-typo-normal);
+      opacity: 0.6;
       margin-bottom: 10px;
     }
     &__container {
