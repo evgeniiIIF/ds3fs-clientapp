@@ -101,21 +101,17 @@ export const BucketObjects: FC = () => {
   const showFileVersions = useObservable<boolean>(objectsExplorerService.showFileVersion);
   const [prefix, setPrefix] = useState<string>(selectedFolder?.prefix ?? "");
   const [isRootInit, setIsRootInit] = useState<boolean>(false);
-  const isRequestRunning = useRef<boolean>(false);
+  const isRootInitRef = useRef<boolean>(false);
+  const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
 
   const viewFileVersion = currentState.stateType === StateType.FileView && currentState.hasStateParam("FileVerisons");
-
-  const setIsRequestRunning = (value: boolean) => {
-    isRequestRunning.current = value;
-  }
-
   /*
   "Конструктор". Запускаем загрузку папки бакета с содержимым.
   */
   useEffect(() => {
     (async () => {
       await loadBucketObjects(bucketName, "");
-      setIsRootInit(true);
+      rootInitCompleted();
     })();
 
     return () => {
@@ -123,11 +119,14 @@ export const BucketObjects: FC = () => {
     }
   }, []);
 
+  const rootInitCompleted = () => {
+    isRootInitRef.current = true;
+    setIsRootInit(true);
+  }
+
   useEffect(() => {
-    const newPrefix = selectedFolder?.prefix ?? "";
-    if (newPrefix !== prefix) {
-      setPrefix(newPrefix);
-    }
+    const newPrefix = selectedFolder?.prefix ?? "";    
+    setPrefix(newPrefix);    
   }, [selectedFolder]);
 
   useEffect(() => {
@@ -187,7 +186,7 @@ export const BucketObjects: FC = () => {
   }, [selectedFolder]);
 
   const loadBucketObjects = useCallback(async (bucketId: string, prefix: string, checkExitRequest: boolean = false) => {
-    if (isRequestRunning.current && checkExitRequest) {
+    if (isRequestRunning && checkExitRequest) {
       return;
     }
 
@@ -203,7 +202,7 @@ export const BucketObjects: FC = () => {
     } finally {
       setIsRequestRunning(false);
     }
-  }, [updateTreeWithObjects]);
+  }, [updateTreeWithObjects, isRequestRunning]);
 
   const handleSearch = async (searchObject: SearchObjectModel) => {
     try {
@@ -242,10 +241,12 @@ export const BucketObjects: FC = () => {
   }, [prefix]);
 
   useEffect(() => {
+    if (!isRootInitRef.current) {
+      return;
+    }
+
     (async () => {
-      if (isRootInit) {
-        await loadBucketObjects(bucketName, prefix);
-      }
+      await loadBucketObjects(bucketName, prefix);
     })();
   }, [bucketName, prefix]);
 
@@ -638,7 +639,7 @@ export const BucketObjects: FC = () => {
               singleSelectedFile={selectedSingleFile ? selectedSingleFile.fullName : ""}
               onFileSelectionChanged={handleFileSelectionChanged}
               dataSource={objectsDataSource}
-              isLoading={isRequestRunning.current || isChangingDataSource || !isRootInit}
+              isLoading={isRequestRunning || isChangingDataSource || !isRootInit}
               onFolderClick={handleTreeFolderClick}
               onSelectSingleFile={handleSingleFileClick}
               onLocationClick={handleLocationClick}
