@@ -100,7 +100,7 @@ export const BucketObjects: FC = () => {
   const [isChangingDataSource, setIsChangingDataSource] = useState<boolean>(false);
   const showFileVersions = useObservable<boolean>(objectsExplorerService.showFileVersion);
   const [prefix, setPrefix] = useState<string>(selectedFolder?.prefix ?? "");
-  const isRootInit = useRef<boolean>(false);
+  const [isRootInit, setIsRootInit] = useState<boolean>(false);
   const isRequestRunning = useRef<boolean>(false);
 
   const viewFileVersion = currentState.stateType === StateType.FileView && currentState.hasStateParam("FileVerisons");
@@ -108,6 +108,20 @@ export const BucketObjects: FC = () => {
   const setIsRequestRunning = (value: boolean) => {
     isRequestRunning.current = value;
   }
+
+  /*
+  "Конструктор". Запускаем загрузку папки бакета с содержимым.
+  */
+  useEffect(() => {
+    (async () => {
+      await loadBucketObjects(bucketName, "");
+      setIsRootInit(true);
+    })();
+
+    return () => {
+      exploreStateService.clear();
+    }
+  }, []);
 
   useEffect(() => {
     const newPrefix = selectedFolder?.prefix ?? "";
@@ -117,25 +131,15 @@ export const BucketObjects: FC = () => {
   }, [selectedFolder]);
 
   useEffect(() => {
-    (async () => {
-      await loadBucketObjects(bucketName, "");
-      isRootInit.current = true;
-    })();
-
-    const query = searchParams.get("search") || "";
-
-    if (query) {
-      handleSearch(searchObject.update({ searchString: query }));
+    if (!isRootInit) {
+      return;
     }
 
-    return () => {
-      exploreStateService.clear();
-    }
-  }, []);
-
-  useEffect(() => {
     (async () => {
-      if (isRootInit.current) {
+      const query = searchParams.get("search") || "";
+      if (query) {
+        handleSearch(searchObject.update({ searchString: query }));
+      } else {
         const queryPrefix = new URLSearchParams(location.search).get("prefix");
         if (!queryPrefix || queryPrefix === prefix) {
           return;
@@ -143,7 +147,7 @@ export const BucketObjects: FC = () => {
         handleAnyFolderSelection(queryPrefix);
       }
     })();
-  }, [isRootInit.current]);
+  }, [isRootInit]);
 
   const toggleSearchOpen = () => {
     clearSearchResult();
@@ -239,7 +243,7 @@ export const BucketObjects: FC = () => {
 
   useEffect(() => {
     (async () => {
-      if (isRootInit.current) {
+      if (isRootInit) {
         await loadBucketObjects(bucketName, prefix);
       }
     })();
@@ -302,10 +306,6 @@ export const BucketObjects: FC = () => {
   };
 
   const actualizeQueryString = useCallback((prefix: string) => {
-    if (!isRootInit.current) {
-      return;
-    }
-
     if (prefix) {
       navigate(`?prefix=${prefix}`);
     } else {
@@ -314,8 +314,10 @@ export const BucketObjects: FC = () => {
   }, []);
 
   useEffect(() => {
-    actualizeQueryString(prefix);
-  }, [prefix, actualizeQueryString]);
+    if (isRootInit) {
+      actualizeQueryString(prefix);
+    }
+  }, [prefix, actualizeQueryString, isRootInit]);
 
   const handleSingleFileClick = (fileFullName: string) => {
     runControlAction(ControlAction.SelectFile);
@@ -586,7 +588,7 @@ export const BucketObjects: FC = () => {
   const handleSetAllSelected = useCallback((value: boolean) => {
     setAllSelected(value);
   }, [])
-
+  
   return (
     <div className="bucket-page">
       <SplitPanel isShowMd={isShowMd} toggleShowMd={toggleShowMd}>
@@ -595,7 +597,7 @@ export const BucketObjects: FC = () => {
             treeCaption={bucketName}
             bucketTree={bucketTree}
             selectedFolder={selectedFolder}
-            isBucketTreeInitialized={isRootInit.current}
+            isBucketTreeInitialized={isRootInit}
             onFolderClick={handleTreeFolderClick}
             toggleShowMd={toggleShowMd}
           />
@@ -636,7 +638,7 @@ export const BucketObjects: FC = () => {
               singleSelectedFile={selectedSingleFile ? selectedSingleFile.fullName : ""}
               onFileSelectionChanged={handleFileSelectionChanged}
               dataSource={objectsDataSource}
-              isLoading={isRequestRunning.current || isChangingDataSource}
+              isLoading={isRequestRunning.current || isChangingDataSource || !isRootInit}
               onFolderClick={handleTreeFolderClick}
               onSelectSingleFile={handleSingleFileClick}
               onLocationClick={handleLocationClick}
