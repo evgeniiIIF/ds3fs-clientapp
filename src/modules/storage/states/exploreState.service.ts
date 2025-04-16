@@ -1,16 +1,22 @@
 import { Observable } from "@share/hooks";
+import { uploadFileService } from "@storage/services";
 import { ControlAction, DeviceSize, StateParams, StateType } from "./model";
 
 class ExploreStateService {
-  public currentState = new Observable<NavigationState>(
-    new NavigationState(StateType.Explore, undefined, [], undefined)
-  );
+  public currentState = new Observable<NavigationState>(new NavigationState(StateType.Explore, undefined, [], undefined));
+  public bucketIsVersioning = new Observable<boolean | undefined>(undefined);
+  public deviceSize = new Observable<DeviceSize>(DeviceSize.XL);
 
   public clear() {
     this.currentState.set(new NavigationState(StateType.Explore, undefined, [], undefined));
+    this.bucketIsVersioning.set(undefined);
+    this.deviceSize.set(DeviceSize.XL);
   }
 
-  public deviceSize = new Observable<DeviceSize>(DeviceSize.XL);
+  public setBucketVersioning(value: boolean | undefined) {    
+    this.bucketIsVersioning.set(value);
+    uploadFileService.setBucketVersioning(value);
+  }  
 
   public async watchDeviceSize(size: number) {
     if (size <= 375) {

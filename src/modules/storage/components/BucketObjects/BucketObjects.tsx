@@ -14,6 +14,7 @@ import {
   IBucketObjectsSource,
   mergeFolders,
   addFolderWithSort,
+  findFileTreePlacement,
 } from "@storage/models";
 import { useObservable } from "@share/hooks";
 import {
@@ -65,15 +66,9 @@ export const BucketObjects: FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const currentState = useObservable<NavigationState>(
-    exploreStateService.currentState
-  );
-  const uploadDataEvent = useObservable<UploadEvent>(
-    uploadFileService.uploadDataEvent
-  );
-  const searchObject = useObservable<SearchObjectModel>(
-    searchService.searchObject
-  );
+  const currentState = useObservable<NavigationState>(exploreStateService.currentState);
+  const uploadDataEvent = useObservable<UploadEvent>(uploadFileService.uploadDataEvent);
+  const searchObject = useObservable<SearchObjectModel>(searchService.searchObject);
 
   const initTree = (): BucketTree => {
     return {
@@ -194,9 +189,10 @@ export const BucketObjects: FC = () => {
 
     try {
       setIsRequestRunning(true);
-      const objects = await bucketObjectsLoaderService.listObjects(bucketId, prefix);
-      const folders = objects.folders.map(t => createBucketTreeFolder(t as BucketFolderModel));
-      const files = objects.files.map(t => createBucketTreeFile(t as BucketFileModel));
+      const container = await bucketObjectsLoaderService.listObjects(bucketId, prefix);
+      const folders = container.folders.map(t => createBucketTreeFolder(t as BucketFolderModel));
+      const files = container.files.map(t => createBucketTreeFile(t as BucketFileModel));
+      exploreStateService.setBucketVersioning(container.isVersioning);
       updateTreeWithObjects(folders, files);
     } catch (err) {
       console.error("Error in list objects", err);
@@ -377,9 +373,10 @@ export const BucketObjects: FC = () => {
       return;
     }
 
+    const fileFolderPrefix = getPathNameByFilePrefix(file.prefix);
+
     setSelectedFolder((prev: BucketTreeFolder | null) => {
-      const prefix = getPathNameByFilePrefix(file.prefix);
-      if (!prev || prev.prefix !== prefix) {
+      if (!prev || prev.prefix !== fileFolderPrefix) {
         return prev;
       }
       const result = {
@@ -389,7 +386,7 @@ export const BucketObjects: FC = () => {
       return result;
     });
     setBucketTree((prev: BucketTree) => {
-      const folder = findTreeFolder(bucketTree, prefix);
+      const folder = findFileTreePlacement(bucketTree, fileFolderPrefix);
       if (folder) {
         folder.files = [...folder.files, file];
       }
