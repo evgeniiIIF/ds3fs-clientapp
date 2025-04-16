@@ -40,6 +40,7 @@ export abstract class BucketObjectModel {
 export class BucketContainer {
   public folders!: BucketFolderModel[];
   public files!: BucketFileModel[];
+  public isVersioning!: boolean;
 }
 
 export class BucketFileModel extends BucketObjectModel implements FileDataInfo {

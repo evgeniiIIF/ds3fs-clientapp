@@ -81,11 +81,15 @@ export function findParentFolder(
   return null;
 }
 
-export function findTreeFolder(tree: BucketTreeFolder, folderPrefix: string): BucketTreeFolder | null {
-  if (tree.prefix === folderPrefix) {
-    return tree
+export function findFileTreePlacement(rootFolder: BucketTreeFolder, fileFolderPrefix: string) : BucketTreeFolder | null {
+  if (!fileFolderPrefix) {
+    return rootFolder;
+  } else {
+    return findTreeFolder(rootFolder, fileFolderPrefix);
   }
+}
 
+export function findTreeFolder(tree: BucketTreeFolder, folderPrefix: string): BucketTreeFolder | null {
   const folders = tree.folders ?? [];
   const exist = folders.find((t) => t.prefix === folderPrefix);
   if (exist) {

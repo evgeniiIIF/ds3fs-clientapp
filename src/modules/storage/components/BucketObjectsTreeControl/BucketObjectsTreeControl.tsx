@@ -6,6 +6,8 @@ import { Text } from "@consta/uikit/Text";
 import { Loader } from "@consta/uikit/Loader";
 import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
 import { UIButton } from "@UIKit";
+import { exploreStateService } from "@storage/states/exploreState.service";
+import { useObservable } from "@share/hooks";
 import { HeaderLogo } from "../Layout/HeaderLogo";
 import "./BucketObjectsTreeControl.scss";
 
@@ -43,6 +45,8 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
     setIsReload(false);
   }, [bucketTree]);
 
+  const bucketIsVersioning = useObservable<boolean | undefined>(exploreStateService.bucketIsVersioning);
+
   return (
     <div className="bucket-objects-tree">
       <div className="bucket-objects-tree__top">
@@ -58,6 +62,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
           <div className="bucket-objects-tree__top-control">
             <IconDataNull size="s" view="ghost" />
             <Text view="primary" size="s" weight="regular">{treeCaption}</Text>
+            {bucketIsVersioning && <Text size="xs" view="primary" style={{ opacity: "0.5" }}>(v)</Text>}
           </div>
           <div className="bucket-objects-tree__top-control">
             {/* <Text view="primary" size="s" weight="regular">Все</Text>

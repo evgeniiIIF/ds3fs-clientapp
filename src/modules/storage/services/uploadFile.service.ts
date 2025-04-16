@@ -10,6 +10,12 @@ export class UploadFileService {
   public showUploadingPanel = new Observable<boolean>(false);
 
   public uploadDataEvent = new Observable<UploadEvent>({ file: undefined });
+  
+  //  ToDo: убрать этот признак в UploadFile
+  public setBucketVersioning(value: boolean | undefined) {
+    this.bucketIsVersioning = value;
+  }
+  private bucketIsVersioning: boolean | undefined = undefined;
 
   private checkUploadFilesQueueInterval?: NodeJS.Timeout | undefined;
   private readonly maxUploads: number = 3;
@@ -163,7 +169,7 @@ export class UploadFileService {
       changeUploadFile(uploadFile);
     };
     
-    if (!uploadFile.hasUploadConfirmation) {
+    if (!uploadFile.hasUploadConfirmation && !this.bucketIsVersioning) {
       const result = await storageService.checkFileExists(uploadFile.bucketName, uploadFile.objectKey);
       if (!result.isSuccess) {
         uploadFile.state = UploadFileState.Error;
