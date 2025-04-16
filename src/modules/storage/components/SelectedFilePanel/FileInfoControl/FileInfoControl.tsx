@@ -41,8 +41,7 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
   };
 
   const contentType = fileInfo.metadata["Content-Type"];
-  const tags = fileInfo.tags;
-  const tagsKeys = Object.keys(tags);
+  const tagsKeys = Object.keys(fileInfo.tags);
 
   const { t } = useTranslation();
 
@@ -119,7 +118,7 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
             <div className="file-info-control__item-name">
               <UIText {...primaryTextProps}>{t("headers.tags")}</UIText>
             </div>
-            {!!tags && tagsKeys.length > 0 ? (
+            {tagsKeys.length > 0 ? (
               <div className="file-info-control__tag-list">
                 {tagsKeys.map((t) => (
                   <div key={t} className="file-info-control__tag-list__tag">
