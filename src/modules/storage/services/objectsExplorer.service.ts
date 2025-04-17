@@ -8,13 +8,18 @@ export interface ExplorerFileContent {
   fileInfo?: BucketFileInfo;
   error: string;
 }
+export enum UiFileVersionMode {
+  Page = "page",
+  Modal = "modal",
+}
+const versionModeKey = "fileVersionMod"
 
 class ObjectsExplorerService {
   public selectedSingleFile = new Observable<ExplorerFileContent | undefined>(undefined);
   public fileIsLoading = new Observable<boolean>(false);
   public showFileVersion = new Observable<boolean>(false);
   public isLoadingVersion = new Observable<boolean>(false);
-  public showFileVersionModal = new Observable<boolean>(false);
+  public showFileVersionModal = new Observable<boolean>(this.getVersionMod());
   public currentFileVersion = new Observable<BucketFileInfo[] | undefined>(undefined);
 
   public async selectSingleFile(bucket: string, fullFileName: string) {
@@ -123,7 +128,12 @@ class ObjectsExplorerService {
   public handelShowFileVersion(state: boolean) {
     this.showFileVersion.set(state);
   }
+  public getVersionMod(): boolean {
+    const stringValue = localStorage.getItem(versionModeKey);
+    return stringValue === UiFileVersionMode.Modal;
+  }
   public toggleShowFileVersionModal() {
+    localStorage.setItem(versionModeKey, this.showFileVersionModal.get() ? UiFileVersionMode.Page : UiFileVersionMode.Modal);
     this.showFileVersionModal.set(!this.showFileVersionModal.get());
     this.showFileVersion.set(false);
   }
