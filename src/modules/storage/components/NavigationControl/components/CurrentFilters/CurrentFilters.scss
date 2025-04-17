@@ -4,7 +4,7 @@
   align-items: flex-start;
   padding: 10px 12px;
   gap: 30px;
-  background: var(--ui-color-bg-1);
+  background: var(--ui-color-bg-6);
   border-radius: 5px;
   margin-bottom: 10px;
 
@@ -40,7 +40,7 @@
       &.ChipsItem {
         padding: 0;
         background: none;
-        color: var(--ui-color-typo-2);
+        color: var(--color-typo-normal);
       }
     }
     .ChipsItem {
