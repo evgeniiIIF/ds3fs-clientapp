@@ -9,8 +9,8 @@ export interface ExplorerFileContent {
 export enum UiFileVersionMode {
   Page = "page",
   Modal = "modal",
-  Mod = "fileVersionMod",
 }
+const versionModeKey = "fileVersionMod"
 
 class ObjectsExplorerService {
   public selectedSingleFile = new Observable<ExplorerFileContent | undefined>(undefined);
@@ -109,11 +109,11 @@ class ObjectsExplorerService {
     this.showFileVersion.set(state);
   }
   public getVersionMod(): boolean {
-    const stringValue = localStorage.getItem(UiFileVersionMode.Mod);
+    const stringValue = localStorage.getItem(versionModeKey);
     return stringValue === UiFileVersionMode.Modal;
   }
   public toggleShowFileVersionModal() {
-    localStorage.setItem(UiFileVersionMode.Mod, !this.showFileVersionModal.get() ? UiFileVersionMode.Modal : UiFileVersionMode.Page);
+    localStorage.setItem(versionModeKey, this.showFileVersionModal.get() ? UiFileVersionMode.Page : UiFileVersionMode.Modal);
     this.showFileVersionModal.set(!this.showFileVersionModal.get());
     this.showFileVersion.set(false);
   }
