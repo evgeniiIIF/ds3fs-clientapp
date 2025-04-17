@@ -1,15 +1,10 @@
 import { IconClose } from "@consta/icons/IconClose";
+import { Text } from "@consta/uikit/Text";
 import { FileActionsControl } from "@storage/components";
 import { BucketFileInfo } from "@storage/models";
 import { getDateDisplayFormat, getFileSizeDisplayFormat, getValueOrDashDisplayFormat } from "@storage/helper/ui.helper";
-import {
-  primaryTextProps,
-  secondaryH3TextProps,
-  secondaryTextProps,
-  smallTextProps,
-} from "@share/textProps";
 import { UIText } from "@UIKit";
-import { Dispatch, FC, SetStateAction } from "react";
+import { Dispatch, FC, ReactElement, SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import "./FileInfoControl.scss";
 
@@ -40,17 +35,36 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
     onClose();
   };
 
+  const cssRootName = "file-info-control";
+  const cn = (el: string = "") => {
+    if (!el) {
+      return cssRootName;
+    }
+    return `${cssRootName}__${el}`;
+  }
+
   const contentType = fileInfo.metadata["Content-Type"];
   const tagsKeys = Object.keys(fileInfo.tags);
 
   const { t } = useTranslation();
 
-  return (
-    <div className="file-info-control">
-      <div className="file-info-control__title" onClick={onRefresh}>
-        <UIText {...secondaryH3TextProps}>{fileInfo.name}</UIText>
+  const createListElement = (caption: string, value: string): ReactElement<HTMLLIElement> => {
+    return <li className={cn("item")}>
+      <div className={cn("item-name")}>
+        <Text view="primary" size="xs" lineHeight="m">{caption}</Text>
       </div>
-      <div className="file-info-control__actions">
+      <div className={cn("item-value")} title={value}>
+        <Text view="secondary" size="s" lineHeight="m">{value}</Text>
+      </div>
+    </li>
+  }
+
+  return (
+    <div className={cn()}>
+      <div className={cn("title")} onClick={onRefresh}>
+        <UIText view="secondary" size="l" lineHeight="m">{fileInfo.name}</UIText>
+      </div>
+      <div className={cn("actions")}>
         <FileActionsControl
           fileInfo={fileInfo}
           onFileDelete={onFileDelete}
@@ -59,77 +73,32 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
           openEditTagsDialog={openEditTagsDialog}
         ></FileActionsControl>
       </div>
-      <ul className="file-info-control__info">
-        <li className="file-info-control__item">
-          <div className="file-info-control__item-name">
-            <UIText {...smallTextProps}>{t("headers.format")}</UIText>
+      <ul className={cn("info")}>
+
+        {createListElement(t("headers.format"), contentType)}
+        {createListElement(t("headers.size"), getFileSizeDisplayFormat(fileInfo.size))}
+        {createListElement(t("headers.uploadedBy"), getValueOrDashDisplayFormat(fileInfo.userName))}
+        {createListElement(t("headers.dateModified"), getDateDisplayFormat(fileInfo.lastModifiedDate))}
+        {createListElement(t("headers.uploadDate"), getDateDisplayFormat(fileInfo.createDate))}
+
+        <li className={cn("item")}>
+          <div className={cn("item-name")}>
+            <Text view="primary" size="xs">{t("headers.tags")}</Text>
           </div>
-          <div className="file-info-control__item-value" title={contentType}>
-            <UIText {...secondaryTextProps}>{contentType}</UIText>
-          </div>
-        </li>
-        <li className="file-info-control__item">
-          <div className="file-info-control__item-name">
-            <UIText {...smallTextProps}>{t("headers.size")}</UIText>
-          </div>
-          <div className="file-info-control__item-value">
-            <UIText {...secondaryTextProps}>
-              {getFileSizeDisplayFormat(fileInfo.size)}
-            </UIText>
-          </div>
-        </li>
-        <li className="file-info-control__item">
-          <div className="file-info-control__item-name">
-            <UIText {...smallTextProps}>{t("headers.uploadedBy")}</UIText>
-          </div>
-          <div className="file-info-control__item-value">
-            <UIText {...secondaryTextProps}>
-              {getValueOrDashDisplayFormat(fileInfo.userName)}
-            </UIText>
-          </div>
-        </li>
-        <li className="file-info-control__item">
-          <div className="file-info-control__item-name">
-            <UIText {...smallTextProps}>{t("headers.dateModified")}</UIText>
-          </div>
-          <div
-            className="file-info-control__item-value"
-            style={{ textTransform: "none" }}
-          >
-            <UIText {...secondaryTextProps}>
-              {getDateDisplayFormat(fileInfo.lastModifiedDate)}
-            </UIText>
-          </div>
-        </li>
-        <li className="file-info-control__item">
-          <div className="file-info-control__item-name">
-            <UIText {...smallTextProps}>{t("headers.uploadDate")}</UIText>
-          </div>
-          <div
-            className="file-info-control__item-value"
-            style={{ textTransform: "none" }}
-          >
-            <UIText {...secondaryTextProps}>
-              {getDateDisplayFormat(fileInfo.createDate)}
-            </UIText>
-          </div>
-        </li>
-          <li className="file-info-control__item">
-            <div className="file-info-control__item-name">
-              <UIText {...primaryTextProps}>{t("headers.tags")}</UIText>
+          {tagsKeys.length > 0 ? (
+            <div className={cn("tag-list")}>
+              {tagsKeys.map((t) => (
+                <div key={t} className={cn("tag-list__tag")}>
+                  {t}
+                </div>
+              ))}
             </div>
-            {tagsKeys.length > 0 ? (
-              <div className="file-info-control__tag-list">
-                {tagsKeys.map((t) => (
-                  <div key={t} className="file-info-control__tag-list__tag">
-                    {t}
-                  </div>
-                ))}
-              </div>
-            ) : ' - '}
-          </li>
+          ) : <div className={cn("item-value")}>
+            <Text view="secondary" size="s">-</Text>
+          </div>}
+        </li>
       </ul>
-      <button className="file-info-control__close" onClick={handleClose}>
+      <button className={cn("close")} onClick={handleClose}>
         <IconClose view="primary" size="s" />
       </button>
     </div>
