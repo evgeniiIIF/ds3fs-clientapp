@@ -4,7 +4,7 @@ import {
   setupElectronDeepLinking,
 } from "@capacitor-community/electron";
 import type { MenuItemConstructorOptions } from "electron";
-import { app, MenuItem } from "electron";
+import { app,protocol, MenuItem } from "electron";
 import electronIsDev from "electron-is-dev";
 import unhandled from "electron-unhandled";
 import { autoUpdater } from "electron-updater";
@@ -15,6 +15,17 @@ import {
   setupReloadWatcher,
 } from "./setup";
 
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: "http",
+    privileges: {
+      secure: true,
+      standard: true,
+      allowServiceWorkers: true,
+      supportFetchAPI: true,
+    },
+  },
+]);
 // Graceful handling of unhandled errors.
 unhandled();
 
