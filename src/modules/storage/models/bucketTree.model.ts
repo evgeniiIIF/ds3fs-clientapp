@@ -1,3 +1,4 @@
+import { compareValues, SortDirection } from "@storage/helper/comparison.helper";
 import { BucketFileModel, BucketFolderModel } from "./bucketObject.model";
 
 export interface IBucketObjectsSource {
@@ -48,6 +49,14 @@ export function mergeFolders(
   return result;
 }
 
+export function addFolderWithSort(
+  folders: BucketTreeFolder[],
+  newFolder: BucketTreeFolder
+) {
+  const sortedArray = [...folders, newFolder].sort((a, b) => compareValues(a.name, b.name, SortDirection.Asc));
+  return sortedArray;
+}
+
 export function findParentFolder(
   tree: BucketTreeFolder,
   folderPrefix: string
@@ -72,14 +81,15 @@ export function findParentFolder(
   return null;
 }
 
-export function findTreeFolder(
-  tree: BucketTreeFolder,
-  folderPrefix: string
-): BucketTreeFolder | null {
-  if (!folderPrefix) {
-    return null;
+export function findFileTreePlacement(rootFolder: BucketTreeFolder, fileFolderPrefix: string) : BucketTreeFolder | null {
+  if (!fileFolderPrefix) {
+    return rootFolder;
+  } else {
+    return findTreeFolder(rootFolder, fileFolderPrefix);
   }
+}
 
+export function findTreeFolder(tree: BucketTreeFolder, folderPrefix: string): BucketTreeFolder | null {
   const folders = tree.folders ?? [];
   const exist = folders.find((t) => t.prefix === folderPrefix);
   if (exist) {

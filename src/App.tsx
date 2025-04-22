@@ -1,21 +1,22 @@
+import { useEffect } from "react";
 import { RouterProvider } from "react-router";
 import { router } from "./router";
+import { exploreStateService } from "./modules/storage/states/exploreState.service";
 import "./App.scss";
-import { useEffect } from "react";
-import { exploreStateService } from "@storage/states/exploreState.service";
 
 function App() {
 
-  useEffect(() => {
-    exploreStateService.watchDeviceSize(window.innerWidth);
-    const handleResize = () => {
-      if (window.innerWidth && window.innerWidth !== 0){
-        exploreStateService.watchDeviceSize(window.innerWidth);
-      }
-    };
-    window.addEventListener('resize',() => handleResize());
+  const handleResize = () => {
+    if (window.innerWidth) {
+      exploreStateService.watchDeviceSize(window.innerWidth);
+    }
+  };
+
+  useEffect(() => {    
+    window.addEventListener("resize", () => handleResize());
+    handleResize();
     return () => {
-      window.removeEventListener('resize', () => handleResize());
+      window.removeEventListener("resize", () => handleResize());
     };
   }, []);
 

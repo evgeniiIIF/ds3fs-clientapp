@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import { BucketFileModel, UploadFile, UploadFileState } from "@storage/models";
 import { storageService, uploadFileProxyService } from "@storage/services";
 import { Observable } from "@share/hooks";
@@ -89,7 +90,7 @@ export class UploadFileService {
     return true;
   }
 
-  public uploadFiles(bucketName: string, prefix: string, files: File[],
+  public uploadFiles(bucketName: string, prefix: string, files: File[], bucketIsVersioning: boolean,
     fileUploadedFunc: (file: BucketFileModel) => void,
     finishFunc: () => void
   ) {
@@ -108,7 +109,8 @@ export class UploadFileService {
         state: UploadFileState.Prepare,
         percents: 0,
         file: file,
-        hasUploadConfirmation: false
+        hasUploadConfirmation: false,
+        bucketIsVersioning: bucketIsVersioning
       };
 
       this.addUpload(uploadFile);
@@ -163,7 +165,7 @@ export class UploadFileService {
       changeUploadFile(uploadFile);
     };
     
-    if (!uploadFile.hasUploadConfirmation) {
+    if (!uploadFile.hasUploadConfirmation && !uploadFile.bucketIsVersioning) {
       const result = await storageService.checkFileExists(uploadFile.bucketName, uploadFile.objectKey);
       if (!result.isSuccess) {
         uploadFile.state = UploadFileState.Error;
@@ -190,6 +192,7 @@ export class UploadFileService {
     };
 
     fileReader.onerror = function () {
+      console.error(fileReader.error);
       fileReader.abort();
       uploadFile.state = UploadFileState.Error;
       changeUploadFile(uploadFile);

@@ -3,11 +3,8 @@ import { IconColoredPDFModelling } from "@consta/icons/IconColoredPDFModelling";
 import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { IconPhoto } from "@consta/icons/IconPhoto";
 import { IconVolumeUp } from "@consta/icons/IconVolumeUp";
-import {
-  getDateDisplayFormat,
-  getFileSizeDisplayFormat,
-} from "@storage/helper";
 import { BucketTreeFile } from "@storage/models";
+import { getDateDisplayFormat, getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
 import { primaryTextProps } from "@share/textProps";
 import { UICheckbox, UIText } from "@UIKit";
 import { getPathNameByFilePrefix } from "@share/helpers/fileNames.helper";
@@ -23,6 +20,7 @@ export interface IFileListItemProps {
   onClick(): void;
   onLocationClick(location: string): void;
   selectionChanged(value: boolean): void;
+  showSelectBox: boolean;
 }
 
 export const FileListItem: FC<IFileListItemProps> = ({
@@ -32,7 +30,8 @@ export const FileListItem: FC<IFileListItemProps> = ({
   isSelected,
   isSingleSelectedFile,
   onLocationClick,
-  showFileLocation = false
+  showFileLocation = false,
+  showSelectBox
 }) => {
   const [isChecked, setIsChecked] = useState<boolean>(false);
 
@@ -83,13 +82,15 @@ export const FileListItem: FC<IFileListItemProps> = ({
       onClick={onClick}
     >
       <div className="item-file__first col-to-resize">
-        <div className="item-file__checkbox">
-          <UICheckbox
-            checked={isChecked}
-            onChange={handleSelectionClick}
-            onClick={(e) => preventClick(e)}
-          />
-        </div>
+        {showSelectBox &&
+          <div className="item-file__checkbox">
+            <UICheckbox
+              checked={isChecked}
+              onChange={handleSelectionClick}
+              onClick={(e) => preventClick(e)}
+            />
+          </div>
+        }
         <div className="item-file__icon">{getFileIcon(file.format)}</div>
         <div className="item-file__name">
           <div className="item-file__name--source" ref={sourceRef}>

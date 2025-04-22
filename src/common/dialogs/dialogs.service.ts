@@ -1,6 +1,7 @@
 /* eslint-disable react/no-deprecated */
 import { createElement, FC } from "react";
-import ReactDOM from "react-dom";
+import ReactDOM from "react-dom/client";
+import { BucketFileInfo } from "@storage/models";
 import { IDialogPropsBase, IDocFullscreenDialogProps, ISessionExpiredDialogProps, SessionExpiredDialogResult } from "./dialogTypes";
 import { SessionExpiredDialog } from "./sessionExpiredDialog/SessionExpiredDialog";
 import { DocFullscreenDialog } from "./docFullscreenDialog/DocFullscreenDialog";
@@ -8,8 +9,9 @@ import { DocFullscreenDialog } from "./docFullscreenDialog/DocFullscreenDialog";
 export class DialogsService {
   private static close(dialogId: string) {
     const dialog = document.getElementById(dialogId);
-    if (dialog) {      
-      ReactDOM.unmountComponentAtNode(dialog);
+    const container = document.querySelector(".app");
+    if (dialog && container) {      
+      container.removeChild(dialog);
       dialog.remove();
     }
   }
@@ -28,9 +30,14 @@ export class DialogsService {
       const wrapper = document.createElement("div");
 
       wrapper.setAttribute("id", dialogId);
-      wrapper.className = "Theme Theme_color_UIDefault Theme_control_UI Theme_font_UI Theme_size_UI Theme_space_UI Theme_shadow_UI Sidebar Sidebar_position_right"
-      document.body.appendChild(wrapper);
-      ReactDOM.render(component, wrapper);
+      const container = document.querySelector(".app");
+      const root = ReactDOM.createRoot(
+        wrapper as HTMLElement //
+      );
+      if (container) {
+        container.appendChild(wrapper)
+        root.render(component);
+      }
     });
   }
 
@@ -44,7 +51,8 @@ export class DialogsService {
 
   public static async showDocFullscreenDialog(
     previewUrl: string,
-    mimeType: string
+    mimeType: string,
+    fileInfo: BucketFileInfo,
   ) {
     const dialogId = "documentsFullscreenDialog";
     const data = await DialogsService.open<IDocFullscreenDialogProps>(
@@ -52,7 +60,8 @@ export class DialogsService {
       DocFullscreenDialog,
       { 
         previewUrl: previewUrl,
-        mimeType: mimeType
+        mimeType: mimeType,
+        fileInfo: fileInfo,
        }
     );
     DialogsService.close(dialogId);

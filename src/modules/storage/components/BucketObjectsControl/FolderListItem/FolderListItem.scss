@@ -1,0 +1,28 @@
+.item-folder {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    box-shadow: 0 1px 6px 0 var(--ui-color-shadow-1);
+    border-radius: 8px;
+    background: var(--ui-color-bg-2-hover);
+    cursor: pointer;
+
+    .ui-text {
+      color: var(--ui-color-typo-1-hover);
+    }
+  }
+
+  &__checkbox {
+    display: flex;
+    align-items: center;
+  }
+
+  &__icon {
+    display: flex;
+    align-items: center;
+  }
+}

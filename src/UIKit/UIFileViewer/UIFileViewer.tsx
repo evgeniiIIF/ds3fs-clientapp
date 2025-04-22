@@ -22,7 +22,7 @@ export const FileViewer: React.FC<FileViewerProps> = ({
   switch (mimeType) {
     case "application/pdf":
     case "text/plain":
-      return <DocViewer previewUrl={previewUrl} mimeType={mimeType} />
+      return <DocViewer previewUrl={previewUrl} mimeType={mimeType} fileInfo={fileInfo} />
     case "image/jpeg":
     case "image/png":
     case "image/gif":
