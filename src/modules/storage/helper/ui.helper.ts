@@ -6,23 +6,13 @@ export const fileSizeTypeNames: transType[] = [
   "search.KB",
   "search.MB",
   "search.GB",
-  "search.TB" ,
+  "search.TB",
 ]
 
 export const getFileSizeDisplayFormat = (bytes: number): string => {
   if (isNaN(bytes) || bytes === 0) return `0 ${fileSizeTypeNames[0]}`;
-  
-  const qwe = fileSizeTypeNames;
-  console.log(qwe[0]);
-  console.log(qwe[1]);
-  console.log(qwe[2]);
-  console.log(qwe[3]);
-  console.log(qwe[4]);
-  console.log(qwe[5]);
-  console.log(qwe[6]);
-  console.log(qwe[7]);
 
-  const i = Math.floor(Math.log(bytes) / Math.log(1024));  
+  const i = Math.floor(Math.log(bytes) / Math.log(1024));
   const translatedSize = i18next.t(fileSizeTypeNames[i]);
 
   return `${parseFloat((bytes / Math.pow(1024, i)).toFixed(1))} ${translatedSize}`;
