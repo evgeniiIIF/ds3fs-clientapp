@@ -3,12 +3,13 @@ import { FC, useState, useEffect } from "react";
 import { Link } from "react-router";
 import { IconDataNull } from "@consta/icons/IconDataNull";
 import { Text } from "@consta/uikit/Text";
+import { Bucket } from "@storage/models/bucket.model";
 import "./MainPage.scss";
 
 export type IMainPageProps = object;
 
 export const MainPage: FC<IMainPageProps> = () => {
-  const [buckets, setBuckets] = useState<string[]>([]);
+  const [buckets, setBuckets] = useState<Bucket[]>([]);
 
   const getBuckets = async () => {
     const buckets = await bucketsService.getBuckets();
@@ -29,9 +30,11 @@ export const MainPage: FC<IMainPageProps> = () => {
                 <IconDataNull />
               </div>
               <div className="bucket-list__item__name">
-                <Text view="primary" size="m" weight="regular">{t}</Text>
+                <Text view="primary" size="m">{t.name}</Text>
               </div>
-              <div className="bucket-list__item__info"></div>
+              <div className="bucket-list__item__info">
+                {t.isVersioning && <Text view="primary" size="xs">ver.</Text>}
+              </div>
             </Link>
           )
         })}
