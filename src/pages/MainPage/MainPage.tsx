@@ -28,12 +28,15 @@ export const MainPage: FC<IMainPageProps> = () => {
             <Link className="bucket-list__item" to={`b/${t}`} key={i}>
               <div className="bucket-list__item__icon">
                 <IconDataNull />
+                <div className="bucket-list__item__ver">
+                  {t.isVersioning && <Text view="primary" size="xs">ver.</Text>}
+                </div>
               </div>
               <div className="bucket-list__item__name">
                 <Text view="primary" size="m">{t.name}</Text>
               </div>
               <div className="bucket-list__item__info">
-                {t.isVersioning && <Text view="primary" size="xs">ver.</Text>}
+                <Text view="primary" size="xs" lineHeight="l">{t.creationDate ? new Date(t.creationDate).toLocaleDateString() : ""}</Text>
               </div>
             </Link>
           )
