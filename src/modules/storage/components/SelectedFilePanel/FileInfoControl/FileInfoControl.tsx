@@ -60,7 +60,7 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
   }
 
   const sizeValue = getFileSizeDisplayFormat(fileInfo.size) +
-    (fileInfo.size >= 1024 ? ` (${fileInfo.size} ${t("search.B")})` : "");
+    (fileInfo.size >= 1024 ? ` (${fileInfo.size} ${t("measure.B")})` : "");
 
   return (
     <div className={cn()}>

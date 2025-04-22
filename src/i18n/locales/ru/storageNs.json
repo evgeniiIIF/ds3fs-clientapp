@@ -36,14 +36,16 @@
     "settings": "Настройки",
     "search": "Поиск"
   },
-  "search": {
-    "breadcrumbs": "Результаты поиска \"<strong>{{searchString}}</strong>\"",
-    "emptySearchResult": "Поиск не дал результатов",
+  "measure": {
     "B": "Б",
     "KB": "КБ",
     "MB": "МБ",
     "GB": "ГБ",
-    "TB": "ТБ",
+    "TB": "ТБ"
+  },  
+  "search": {
+    "breadcrumbs": "Результаты поиска \"<strong>{{searchString}}</strong>\"",
+    "emptySearchResult": "Поиск не дал результатов",
     "date": "Дата",
     "from": "От",
     "fromValue": "от",

@@ -8,12 +8,12 @@ export enum FileSizeType {
   GB = 1073741824,
 };
 
-export type transType = "search.B" | "search.KB" | "search.MB" | "search.GB" | "search.TB"
+export type transType = "measure.B" | "measure.KB" | "measure.MB" | "measure.GB" | "measure.TB"
 export const fileSizeTypeNames: Record<string, transType> = {
-  [FileSizeType.Bytes]: "search.B",
-  [FileSizeType.KB]: "search.KB",
-  [FileSizeType.MB]: "search.MB",
-  [FileSizeType.GB]: "search.GB",
+  [FileSizeType.Bytes]: "measure.B",
+  [FileSizeType.KB]: "measure.KB",
+  [FileSizeType.MB]: "measure.MB",
+  [FileSizeType.GB]: "measure.GB",
 };
 
 export class SearchObjectModel {

@@ -36,14 +36,16 @@
     "settings": "Settings",
     "search": "Search"
   },
-  "search": {
-    "breadcrumbs": "Search results: \"<strong>{{searchString}}</strong>\"",
-    "emptySearchResult": "Empty",
+  "measure": {
     "B": "B",
     "KB": "KB",
     "MB": "MB",
     "GB": "GB",
-    "TB": "TB",
+    "TB": "TB"
+  },
+  "search": {
+    "breadcrumbs": "Search results: \"<strong>{{searchString}}</strong>\"",
+    "emptySearchResult": "Empty",
     "date": "Date",
     "from": "From",
     "fromValue": "from",

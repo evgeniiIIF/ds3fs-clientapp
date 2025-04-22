@@ -2,11 +2,11 @@ import { transType } from "@storage/services/search.service";
 import i18next from "../../../i18n/i18n";
 
 export const fileSizeTypeNames: transType[] = [
-  "search.B",
-  "search.KB",
-  "search.MB",
-  "search.GB",
-  "search.TB",
+  "measure.B",
+  "measure.KB",
+  "measure.MB",
+  "measure.GB",
+  "measure.TB",
 ]
 
 export const getFileSizeDisplayFormat = (bytes: number): string => {

@@ -47,19 +47,19 @@ export const FilterPanel: FC<FilterPanelProps> = ({
     const sizeTypes: SizeTypes[] = [
       {
         id: FileSizeType.Bytes,
-        label: t("search.B"),
+        label: t("measure.B"),
       },
       {
         id: FileSizeType.KB,
-        label: t("search.KB"),
+        label: t("measure.KB"),
       },
       {
         id: FileSizeType.MB,
-        label: t("search.MB"),
+        label: t("measure.MB"),
       },
       {
         id: FileSizeType.GB,
-        label: t("search.GB"),
+        label: t("measure.GB"),
       },
     ];
 
