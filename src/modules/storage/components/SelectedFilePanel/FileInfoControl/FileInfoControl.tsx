@@ -59,6 +59,11 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
     </li>
   }
 
+  const sizeValue = getFileSizeDisplayFormat(fileInfo.size) +
+    (fileInfo.size >= 1024
+      ? ` (${new Intl.NumberFormat("ru-RU").format(fileInfo.size)} ${t("measure.B")})`
+      : "");
+
   return (
     <div className={cn()}>
       <div className={cn("title")} onClick={onRefresh}>
@@ -76,7 +81,7 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
       <ul className={cn("info")}>
 
         {createListElement(t("headers.format"), contentType)}
-        {createListElement(t("headers.size"), getFileSizeDisplayFormat(fileInfo.size))}
+        {createListElement(t("headers.size"), sizeValue)}
         {createListElement(t("headers.uploadedBy"), getValueOrDashDisplayFormat(fileInfo.userName))}
         {createListElement(t("headers.dateModified"), getDateDisplayFormat(fileInfo.lastModifiedDate))}
         {createListElement(t("headers.uploadDate"), getDateDisplayFormat(fileInfo.createDate))}

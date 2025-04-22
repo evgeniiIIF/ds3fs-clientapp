@@ -36,13 +36,16 @@
     "settings": "Настройки",
     "search": "Поиск"
   },
+  "measure": {
+    "B": "Б",
+    "KB": "КБ",
+    "MB": "МБ",
+    "GB": "ГБ",
+    "TB": "ТБ"
+  },  
   "search": {
     "breadcrumbs": "Результаты поиска \"<strong>{{searchString}}</strong>\"",
     "emptySearchResult": "Поиск не дал результатов",
-    "B": "Байты",
-    "KiB": "Килобайты",
-    "MiB": "Мегабайты",
-    "GiB": "Гигабайты",
     "date": "Дата",
     "from": "От",
     "fromValue": "от",

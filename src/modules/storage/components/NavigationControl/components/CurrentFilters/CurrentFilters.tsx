@@ -3,12 +3,12 @@ import { useObservable } from "@share/hooks";
 import { useTranslation } from "react-i18next";
 import { fileSizeTypeNames, SearchObjectModel, searchService } from "@storage/services/search.service";
 import { FC } from "react";
-import  "./CurrentFilters.scss";
 import { ReactComponent as  IconFile } from "../../../../../../assets/images/file.svg";
 import { ReactComponent as  IconBoxsize } from "../../../../../../assets/images/boxsize.svg";
 import { ReactComponent as  IconTag } from "../../../../../../assets/images/tag.svg";
 import { ReactComponent as  IconClose } from "../../../../../../assets/images/close.svg";
 import { ReactComponent as  IconCalendar } from "../../../../../../assets/images/calendar.svg";
+import  "./CurrentFilters.scss";
 
 export interface ICurrentFiltersProps {
   onSearch: (searchObject: SearchObjectModel) => void;
@@ -91,18 +91,17 @@ export const CurrentFilters: FC<ICurrentFiltersProps> = ({ onSearch }) => {
                   <ChipsItem 
                     key={"fileSizeStart"}
                     className="current-filters__file-size"
-                    label={`${t("search.fromValue")} ${fileSizeStart} ${fileSizeTypeNames[fileSizeType]}`}
+                    label={`${t("search.fromValue")} ${fileSizeStart} ${t(fileSizeTypeNames[fileSizeType])}`}
                     iconRight={IconClose}
                     onRightIconClick={handleDeleteFileSizeStart}
-                    size="xs"
-                    
+                    size="xs"                    
                   />
                 )}
                 {!!fileSizeEnd && (
                   <ChipsItem 
                   key={"fileSizeEnd"}
                   className="current-filters__file-size"
-                  label={`${t("search.beforeValue")} ${fileSizeEnd} ${fileSizeTypeNames[fileSizeType]}`}
+                  label={`${t("search.beforeValue")} ${fileSizeEnd} ${t(fileSizeTypeNames[fileSizeType])}`}
                   iconRight={IconClose}
                   onRightIconClick={handleDeleteFileSizeEnd}
                   size="xs"
