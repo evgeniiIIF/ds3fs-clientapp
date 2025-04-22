@@ -25,7 +25,7 @@ export const MainPage: FC<IMainPageProps> = () => {
       <div className="bucket-list">
         {buckets.map((t, i) => {
           return (
-            <Link className="bucket-list__item" to={`b/${t}`} key={i}>
+            <Link className="bucket-list__item" to={`b/${t.name}`} key={i}>
               <div className="bucket-list__item__icon">
                 <IconDataNull />
                 <div className="bucket-list__item__ver">
