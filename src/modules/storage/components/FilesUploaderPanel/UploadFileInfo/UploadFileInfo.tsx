@@ -1,9 +1,9 @@
 import { IconComponent } from "@consta/icons/Icon";
+import { Text } from "@consta/uikit/Text";
 import { UploadFile, UploadFileState } from "@storage/models";
-import { secondaryTextProps } from "@share/textProps";
-import { UIText } from "@UIKit";
-import { FC, useEffect, useState } from "react";
+import { FC, useEffect, useRef, useState } from "react";
 import { IconClose } from "@consta/icons/IconClose";
+import { Tooltip } from "@consta/uikit/Tooltip";
 import { IconRevert } from "@consta/icons/IconRevert";
 import { t } from "i18next";
 import { ProgressBar } from "./ProgressBar/ProgressBar";
@@ -31,6 +31,11 @@ export const UploadFileInfo: FC<IUploadFileInfoProps> = ({
 }) => {
   const [progress, setProgress] = useState<number>(0);
   const [uploadInfoItem, setUploadInfoItem] = useState<UploadInfoItem | null>(null);
+
+  const [isTooltipOpen, setIsTooltipOpen] = useState<boolean>(false);
+  const anchorRef = useRef<HTMLDivElement>(null);  
+
+  const tooltipInterval = useRef<NodeJS.Timeout | undefined>(undefined);
 
   const uploadInfoItems: { [key in UploadFileState]: UploadInfoItem } = {
     [UploadFileState.Progress]: {
@@ -73,6 +78,11 @@ export const UploadFileInfo: FC<IUploadFileInfoProps> = ({
 
   useEffect(() => {
     setUploadInfoItem(uploadInfoItems[uploadFile.state]);
+
+    return () => {
+      clearInterval(tooltipInterval.current);
+      tooltipInterval.current = undefined;
+    }
   }, [uploadFile.state]);
 
   useEffect(() => {
@@ -93,6 +103,18 @@ export const UploadFileInfo: FC<IUploadFileInfoProps> = ({
   const getIconElement = (icon: IconComponent | undefined): IconComponent | undefined => {
     return icon;
   }
+  
+  const startShowTooltip = () => {    
+    tooltipInterval.current = setTimeout(() => {
+      setIsTooltipOpen(true)
+    }, 1500);
+  }
+
+  const stopShowTooltip = () => {
+    setIsTooltipOpen(false);
+    clearInterval(tooltipInterval.current);
+    tooltipInterval.current = undefined;
+  }
 
   const Icon = getIconElement(uploadInfoItem?.icon);
 
@@ -100,7 +122,31 @@ export const UploadFileInfo: FC<IUploadFileInfoProps> = ({
     <div className="upload-file-info">
       <div className="upload-file-info__top">
         <div className="upload-file-info__caption">
-          <UIText {...secondaryTextProps}>{uploadFile.name}</UIText>
+          <Tooltip
+            placeholder={undefined}
+            onPointerEnterCapture={undefined}
+            onPointerLeaveCapture={undefined}
+            direction="downCenter"
+            spareDirection="downStartLeft"
+            isOpen={isTooltipOpen}
+            size='m'
+            anchorRef={anchorRef}
+          >
+            <div>
+              <Text size="xs" view="primary">{uploadFile.prefix}{uploadFile.name}</Text>
+              <Text size="xs" view="primary" weight="bold" style={{ paddingTop: "8px" }}>{uploadFile.bucketName}</Text>
+            </div>
+          </Tooltip>
+          <Text
+            style={{ cursor: "default" }}
+            ref={anchorRef}
+            view="secondary"
+            size="s"
+            onMouseOver={() => startShowTooltip()}
+            onMouseLeave={() => stopShowTooltip()}
+          >
+            {uploadFile.name}
+          </Text>
         </div>
         {uploadInfoItem && (
           <div className="upload-file-info__button-div">

@@ -1,5 +1,4 @@
 import { Observable } from "@share/hooks";
-import { uploadFileService } from "@storage/services";
 import { ControlAction, DeviceSize, StateParams, StateType } from "./model";
 
 class ExploreStateService {
@@ -15,7 +14,6 @@ class ExploreStateService {
 
   public setBucketVersioning(value: boolean | undefined) {    
     this.bucketIsVersioning.set(value);
-    uploadFileService.setBucketVersioning(value);
   }  
 
   public async watchDeviceSize(size: number) {

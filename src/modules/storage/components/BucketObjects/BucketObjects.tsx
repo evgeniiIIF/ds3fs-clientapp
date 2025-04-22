@@ -365,6 +365,7 @@ export const BucketObjects: FC = () => {
         bucketName,
         prefix,
         files,
+        exploreStateService.bucketIsVersioning.get() ?? false,
         fileUploaded,
         () => { }
       );

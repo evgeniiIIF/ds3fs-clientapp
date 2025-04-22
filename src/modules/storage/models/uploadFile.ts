@@ -15,6 +15,7 @@ export interface UploadFile {
   objectKey: string;
   state: UploadFileState;
   hasUploadConfirmation: boolean;
+  bucketIsVersioning:boolean;
   percents: number;
   error?: string;
   file: File;
