@@ -135,30 +135,76 @@ registerRoute(
 // self.addEventListener("fetch", (event) => {
 //   console.log("Обрабатывается запрос:", event.request.url);
 // });
-// const queue = new Queue("myQueueName", {
-//   maxRetentionTime: 24 * 60, // Максимальное время хранения запросов (в минутах)
-// });
 
-// // Кастомный плагин для обработки запросов с обновлением токена
-// const tokenRefreshPlugin = {
-//   fetchDidFail: async ({ request }: { request: Request }): Promise<void> => {
-//     // Добавляем запрос в очередь, если он не удался
-//     await queue.pushRequest({ request });
-//   },
-// };
+const queue = new Queue("myQueueName", {
+  maxRetentionTime: 24 * 60, // Максимальное время хранения запросов (в минутах)
+});
 
-// // Регистрируем маршрут с использованием кастомного плагина
-// registerRoute(
-//   ({ url }) =>
-//     url.pathname.toLowerCase().startsWith("/api/v1/objects/createfolder/") &&
-//     url.searchParams.has("name"),
-//   new NetworkOnly({
-//     plugins: [tokenRefreshPlugin],
-//   }),
-//   "POST"
-// );
+// Кастомный плагин для обработки запросов с обновлением токена
+const tokenRefreshPlugin = {
+  fetchDidFail: async ({ request }: { request: Request }): Promise<void> => {
+    // Добавляем запрос в очередь, если он не удался
+    await queue.pushRequest({ request });
+  },
+};
 
-// // Регистрируем событие синхронизации
+// Регистрируем маршрут с использованием кастомного плагина
+registerRoute(
+  ({ url }) =>
+    url.pathname.toLowerCase().startsWith("/api/v1/objects/createfolder/") &&
+    url.searchParams.has("name"),
+  new NetworkOnly({
+    plugins: [tokenRefreshPlugin],
+  }),
+  "POST"
+);
+
+self.addEventListener("message", async (event) => {
+  console.log("from worker: event", event);
+
+  if (event.data.type === "SYNC_NOW") {
+    (async () => {
+      try {
+        // Получаем все запросы из очереди
+        const entries = await queue.getAll();
+
+        for (const entry of entries) {
+          try {
+            // Обновляем токен перед повторной отправкой запроса
+            const newToken = await sendMessageToClient({
+              type: "refreshToken",
+            });
+
+            console.log("nweTok", newToken);
+
+            if (newToken) {
+              // Клонируем запрос и обновляем заголовок Authorization
+              const newRequest = new Request(entry.request, {
+                headers: {
+                  ...entry.request.headers,
+                  Authorization: `Bearer ${newToken}`,
+                },
+              });
+
+              // Повторяем запрос с обновленным токеном
+              const response = await fetch(newRequest);
+              if (response.ok) {
+                // Удаляем запрос из очереди, если он успешно отправлен
+                await queue.shiftRequest();
+              }
+            }
+          } catch (error) {
+            console.error("Ошибка при повторной отправке запроса:", error);
+          }
+        }
+      } catch (error) {
+        console.error("Ошибка при обработке очереди:", error);
+      }
+    })()
+  }
+});
+
+// Регистрируем событие синхронизации
 // self.addEventListener("sync", (event: any) => {
 //   console.log("sync", event);
 
@@ -206,100 +252,103 @@ registerRoute(
 //   }
 // });
 
-// // Функция для отправки сообщений клиенту
-// const sendMessageToClient = async (message: any): Promise<string | null> => {
-//   const clients = await self.clients.matchAll({ type: "window" });
-//   for (const client of clients) {
-//     const response = await new Promise((resolve) => {
-//       const channel = new MessageChannel();
-//       channel.port1.onmessage = (event) => resolve(event.data);
-//       client.postMessage(message, [channel.port2]);
-//     });
-//     return response as string;
-//   }
-//   return null;
-// };
-const queue = new Queue("api-queue", {
-  maxRetentionTime: 24 * 60, // 24 часа в минутах
-});
-
-// Регистрация маршрута для отложенных запросов
-registerRoute(
-  ({ url }) =>
-    url.pathname.toLowerCase().startsWith("/api/v1/objects/createfolder/") &&
-    url.searchParams.has("name"),
-  new NetworkOnly({
-    plugins: [
-      {
-        fetchDidFail: async ({ request }) => {
-          await queue.pushRequest({ request });
-          // Сообщаем основному потоку о новом запросе в очереди
-          sendMessageToClient({ type: "QUEUE_UPDATED" });
-        },
-      },
-    ],
-  }),
-  "POST"
-);
-
-// Обработчик сообщений от основного потока
-self.addEventListener("message", async (event) => {
-  console.log("from worker: event", event);
-
-  if (event.data.type === "SYNC_NOW") {
-    await processQueue();
-  }
-});
-
-// Общая функция обработки очереди
-const processQueue = async () => {
-  const entries = await queue.getAll();
-  console.log("entries", entries);
-
-  for (const entry of entries) {
-    try {
-      const newToken = await sendMessageToClient({ type: "REFRESH_TOKEN" });
-      console.log("newToken ", newToken);
-
-      if (!newToken) {
-        console.log("Не удалось обновить токен");
-        continue;
-      }
-
-      const newRequest = new Request(entry.request, {
-        headers: {
-          ...entry.request.headers,
-          Authorization: `Bearer ${newToken}`,
-        },
-      });
-      console.log("newRequest", newRequest);
-
-      const response = await fetch(newRequest);
-      console.log("response", response);
-
-      if (response.ok) {
-        console.log("shiftRequest");
-
-        await queue.shiftRequest();
-      }
-    } catch (error) {
-      console.error("Ошибка повтора запроса:", error);
-    }
-  }
-};
-
-// Функция для обмена сообщениями с клиентом
-const sendMessageToClient = async (message: any): Promise<any> => {
-  console.log("sendMessageToClient", message);
-
+// Функция для отправки сообщений клиенту
+const sendMessageToClient = async (message: any): Promise<string | null> => {
   const clients = await self.clients.matchAll({ type: "window" });
-  const channel = new MessageChannel();
-
-  return new Promise((resolve) => {
-    channel.port1.onmessage = (event) => resolve(event.data);
-
-    for (const client of clients) {
+  for (const client of clients) {
+    const response = await new Promise((resolve) => {
+      const channel = new MessageChannel();
+      channel.port1.onmessage = (event) => resolve(event.data);
       client.postMessage(message, [channel.port2]);
-    }
-  });
+    });
+    return response as string;
+  }
+  return null;
 };
+
+
+
+// const queue = new Queue("api-queue", {
+//   maxRetentionTime: 24 * 60, // 24 часа в минутах
+// });
+
+// // Регистрация маршрута для отложенных запросов
+// registerRoute(
+//   ({ url }) =>
+//     url.pathname.toLowerCase().startsWith("/api/v1/objects/createfolder/") &&
+//     url.searchParams.has("name"),
+//   new NetworkOnly({
+//     plugins: [
+//       {
+//         fetchDidFail: async ({ request }) => {
+//           await queue.pushRequest({ request });
+//           // Сообщаем основному потоку о новом запросе в очереди
+//           sendMessageToClient({ type: "QUEUE_UPDATED" });
+//         },
+//       },
+//     ],
+//   }),
+//   "POST"
+// );
+
+// // Обработчик сообщений от основного потока
+// self.addEventListener("message", async (event) => {
+//   console.log("from worker: event", event);
+
+//   if (event.data.type === "SYNC_NOW") {
+//     await processQueue();
+//   }
+// });
+
+// // Общая функция обработки очереди
+// const processQueue = async () => {
+//   const entries = await queue.getAll();
+//   console.log("entries", entries);
+
+//   for (const entry of entries) {
+//     try {
+//       const newToken = await sendMessageToClient({ type: "REFRESH_TOKEN" });
+//       console.log("newToken ", newToken);
+
+//       if (!newToken) {
+//         console.log("Не удалось обновить токен");
+//         continue;
+//       }
+
+//       const newRequest = new Request(entry.request, {
+//         headers: {
+//           ...entry.request.headers,
+//           Authorization: `Bearer ${newToken}`,
+//         },
+//       });
+//       console.log("newRequest", newRequest);
+
+//       const response = await fetch(newRequest);
+//       console.log("response", response);
+
+//       if (response.ok) {
+//         console.log("shiftRequest");
+
+//         await queue.shiftRequest();
+//       }
+//     } catch (error) {
+//       console.error("Ошибка повтора запроса:", error);
+//     }
+//   }
+// };
+
+// // Функция для обмена сообщениями с клиентом
+// const sendMessageToClient = async (message: any): Promise<any> => {
+//   console.log("sendMessageToClient", message);
+
+//   const clients = await self.clients.matchAll({ type: "window" });
+//   const channel = new MessageChannel();
+
+//   return new Promise((resolve) => {
+//     channel.port1.onmessage = (event) => resolve(event.data);
+
+//     for (const client of clients) {
+//       client.postMessage(message, [channel.port2]);
+//     }
+//   });
+// };

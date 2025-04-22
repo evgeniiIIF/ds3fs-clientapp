@@ -7,20 +7,35 @@ import { useObservable } from "@share/hooks/observable.hook";
 import { authService } from "../../auth/auth.service";
 import { UserSettings } from "../../auth/model/userSettings";
 import { BASE_URL } from "@core/api";
+import { useNetworkStatus } from "@share/hooks/useNetworkStatus";
+import { Observable } from "@share/hooks";
 
 export interface ISettingsProviderProps {
   children: React.ReactNode;
 }
 
+export const isNetworkConnectedObservable = new Observable<boolean>(true);
+
 export const SettingsProvider: FC<ISettingsProviderProps> = ({ children }) => {
   const [loaded, setLoaded] = useState<boolean>(false);
   const [error, setError] = useState<boolean>(false);
 
-  const userSettings = useObservable<UserSettings | null>(authService.userSettings);
-  const loadSettingsFailed = useObservable<boolean>(authService.loadSettingsFailed);
-  const isElectron = navigator.userAgent.toLowerCase().includes('electron');
-  console.log('const isElectron = ' + isElectron, "BASE_URL" + BASE_URL );
-  
+  const userSettings = useObservable<UserSettings | null>(
+    authService.userSettings
+  );
+  const loadSettingsFailed = useObservable<boolean>(
+    authService.loadSettingsFailed
+  );
+  const isElectron = navigator.userAgent.toLowerCase().includes("electron");
+  console.log("const isElectron = " + isElectron, "BASE_URL" + BASE_URL);
+
+  const { isNetworkConnected } = useNetworkStatus();
+  useEffect(() => {
+    console.log(isNetworkConnected);
+    
+    isNetworkConnectedObservable.set(isNetworkConnected);
+  }, [isNetworkConnected]);
+
   const setErrorState = () => {
     setError(true);
   };

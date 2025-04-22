@@ -13,11 +13,14 @@ export const initNetworkSync = () => {
   });
 
   // // Слушатель возвращения в приложение
-  // App.addListener("appStateChange", ({ isActive }) => {
-  //   if (isActive) {
-  //     sendSyncCommand();
-  //   }
-  // });
+//   App.addListener("appStateChange", ({ isActive }: { isActive: boolean }) => {
+//     console.log("appStateChange " + isActive);
+//     if (isActive) {
+//       console.log("appStateChange" + isActive);
+
+//       sendSyncCommand();
+//     }
+//   });
 };
 
 // Отправка команды сервис-воркеру
@@ -25,7 +28,7 @@ const sendSyncCommand = () => {
   console.log("ssssssyyyynnnccc");
 
   if (navigator.serviceWorker?.controller) {
-    console.log("postMessage({ type: \"SYNC_NOW\" })");
+    console.log("postMessage from network-sync.ts");
 
     navigator.serviceWorker.controller.postMessage({ type: "SYNC_NOW" });
   }
