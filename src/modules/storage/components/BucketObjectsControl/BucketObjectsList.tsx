@@ -138,7 +138,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
 
   useEffect(() => {
     setSortedFiles([...(dataSource?.files ?? [])].sort(getFileSort));
-  }, [dataSource.files, getFileSort])
+  }, [dataSource?.files, getFileSort])
 
   useEffect(() => {
     setSortedFolder([...(dataSource?.folders ?? [])].sort(getFolderSort));
@@ -245,6 +245,8 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     )
   }
 
+  const count = (dataSource?.files ?? []).length + (dataSource?.folders ?? []).length;
+
   return (
     <div className="bucket-objects-control">
       <div className="bucket-objects-control__headers">
@@ -300,7 +302,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
             );
           })}
         </ul>
-      ) : (!isLoading && (
+      ) : (!isLoading && count === 0 && (
         <div className="objects-not-found">
           <Text view="primary">{emptyFolderCaption}</Text>
         </div>
