@@ -11,6 +11,7 @@ module.exports = {
       "@core/layout": path.resolve(__dirname, "src/layout/components"),
       "@core/auth": path.resolve(__dirname, "src/auth"),
       "@core/api": path.resolve(__dirname, "src/api/proxyBase"),
+      "@nativeAppApi": path.resolve(__dirname, "src/nativeAppApi"),
     },
   },
 };

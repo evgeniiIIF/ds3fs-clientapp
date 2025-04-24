@@ -24,6 +24,7 @@ import {
 // import { BackgroundSyncPlugin } from "workbox-background-sync";
 // import { CacheableResponsePlugin } from "workbox-cacheable-response";
 import { Queue } from "workbox-background-sync";
+import { messageBridge } from "@nativeAppApi/utils/MessageBridge";
 
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<string | { url: string; revision: string }>;
@@ -200,7 +201,7 @@ self.addEventListener("message", async (event) => {
       } catch (error) {
         console.error("Ошибка при обработке очереди:", error);
       }
-    })()
+    })();
   }
 });
 
@@ -265,8 +266,6 @@ const sendMessageToClient = async (message: any): Promise<string | null> => {
   }
   return null;
 };
-
-
 
 // const queue = new Queue("api-queue", {
 //   maxRetentionTime: 24 * 60, // 24 часа в минутах
@@ -352,3 +351,24 @@ const sendMessageToClient = async (message: any): Promise<string | null> => {
 //     }
 //   });
 // };
+// const bridge = new MessageBridge("app-channel");
+const bridge = messageBridge.listen("app-channel");
+const bridge2 = messageBridge.listen("second-channel");
+
+// Подписка на сообщения от клиента
+bridge.on("FORCE_RELOAD", (message) => {
+  console.log(
+    "Service-worker FORCE_RELOAD && send CACHE_UPDATED +++++",
+    message
+  );
+  bridge.send({
+    type: "CACHE_UPDATED",
+    sender: "service-worker",
+    payload: { status: "success" },
+  });
+});
+
+bridge2.on("SYNC", () => {
+  console.log("SYNC++++");
+  bridge2.send({ type: "SYNC", sender: "service-worker" });
+});

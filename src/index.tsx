@@ -9,6 +9,7 @@ import StorageProvider from "./modules/storage/providers/StorageProvider";
 import "./i18n/i18n";
 import "./index.scss";
 import * as serviceWorkerRegistration from "./serviceWorkerRegistration";
+// import { initNetworkSync } from "network-sync";
 
 const root = ReactDOM.createRoot(
   document.getElementById("root") as HTMLElement
@@ -32,3 +33,4 @@ root.render(
 // or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
 reportWebVitals();
 serviceWorkerRegistration.register()
+// initNetworkSync();

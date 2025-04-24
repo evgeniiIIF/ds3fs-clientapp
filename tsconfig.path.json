@@ -5,10 +5,11 @@
       "@storage/*": ["./modules/storage/*"],
       "@share/*": ["./share/*"],
       "@UIKit": ["./UIKit/index.ts"],
-      "@assets/*":["./assets/*"],
+      "@assets/*": ["./assets/*"],
       "@core/layout": ["./layout/components"],
       "@core/auth": ["./auth"],
-      "@core/api": ["./api/proxyBase"]
+      "@core/api": ["./api/proxyBase"],
+      "@nativeAppApi/*": ["./nativeAppApi/*"]
     }
   }
 }

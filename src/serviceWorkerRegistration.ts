@@ -1,7 +1,6 @@
 // This optional code is used to register a service worker.
 // register() is not called by default.
 
-import { initNetworkSync } from "./network-sync";
 import { keyCloakService } from "./auth/keyCloak.service";
 
 // This lets the app load faster on subsequent visits in production, and gives
@@ -87,7 +86,6 @@ function registerValidSW(swUrl: string, config?: Config) {
   navigator.serviceWorker
     .register(swUrl)
     .then((registration) => {
-      initNetworkSync();
       registration.onupdatefound = () => {
         const installingWorker = registration.installing;
         if (installingWorker == null) {
