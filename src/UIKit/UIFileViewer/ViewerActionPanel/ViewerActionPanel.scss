@@ -19,7 +19,7 @@
     gap: 30px;
     justify-content: center;
     &.left {
-      gap: 20px;
+      gap: 10px;
       justify-content: flex-start;
     }
     &.right {
@@ -28,11 +28,26 @@
     }
   }
 
+  &__doc-name {
+    font-family: Inter;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 150%;
+    vertical-align: middle;
+    color: var(--ui-color-typo-2);
+  }
+
   &__pages {
     display: flex;
     white-space: nowrap;
     gap: 5px;
     align-items: center;
+    font-family: Inter;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 150%;
+    color: var(--ui-color-typo-2);
+
     &__input {
       height: 24px;
       .TextField-InputContainer {
@@ -55,7 +70,7 @@
 
   &__scale {
     display: flex;
-    gap: 10px;
+    gap: 6px;
     white-space: nowrap;
     &__input {
       width: 50px;
@@ -75,11 +90,10 @@
       }
     }
   }
-  &__doc-name {
-    font-family: Inter;
-    font-weight: 400;
-    font-size: 14px;
-    line-height: 150%;
-    color: var(--color-typo-secondary);
+}
+
+.doc-fullscreen-dialog {
+  .doc-viewer, .viewer-action-panel {
+    border-radius: 0;
   }
 }

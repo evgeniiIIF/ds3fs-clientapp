@@ -4,6 +4,10 @@ import { IconRevert } from "@consta/icons/IconRevert";
 import { IconTrash } from "@consta/icons/IconTrash";
 import { IconUpload } from "@consta/icons/IconUpload";
 import { IconAdd } from "@consta/icons/IconAdd";
+import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
+import { Modal } from "@consta/uikit/Modal";
+import { IconClose } from "@consta/icons/IconClose";
+import { IconHamburger } from "@consta/icons/IconHamburger";
 import { useObservable } from "@share/hooks";
 import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
 import { DeviceSize, StateType } from "@storage/states/model";
@@ -12,12 +16,9 @@ import { useUserActions } from "@storage/hooks/useUserActions";
 import { useTranslation } from "react-i18next";
 import { SearchPanel } from "./components/SearchPanel/SearchPanel";
 import { FilesUploadButton } from "./components/FilesUploadButton";
+import { LanguageSelect } from "../LanguageSelect/LanguageSelect";
 import { SettingsMenu } from "../SettingsMenu/SettingsMenu";
 import "./BucketObjectsActionsControl.scss";
-import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
-import { Modal } from "@consta/uikit/Modal";
-import { IconClose } from "@consta/icons/IconClose";
-import { IconHamburger } from "@consta/icons/IconHamburger";
 
 export interface IBucketObjectsActionsControlProps {
   selectedBucketObjectsCount: number;
@@ -28,7 +29,6 @@ export interface IBucketObjectsActionsControlProps {
   onCreateFolder: () => void;
   uploadFiles: (files: FileList) => void;
   toggleShowSideBar: (value: boolean) => void;
-  currentSize: string;
 }
 
 export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> = ({
@@ -40,18 +40,17 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   onCreateFolder,
   uploadFiles,
   toggleShowSideBar,
-  currentSize
 }) => {
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   useEffect(() => {
     setIsSearchPanelOpen(currentState.hasStateType(StateType.Search));
     const isExploreInvisible = currentState.hasStateType(StateType.FileView) && currentState.hasStateParam("FileVerisons");
-    setRefreshDisabled(isExploreInvisible);
     setCreateDisabled(isExploreInvisible);
     setUploadDisabled(isExploreInvisible);
-  }, [currentState]);  
+  }, [currentState]);
 
-  const [refreshDisabled, setRefreshDisabled] = useState<boolean>(false);
+  const currentSize = useObservable<DeviceSize>(exploreStateService.deviceSize);
+
   const [createDisabled, setCreateDisabled] = useState<boolean>(false);
   const [uploadDisabled, setUploadDisabled] = useState<boolean>(false);
   const [isSearchPanelOpen, setIsSearchPanelOpen] = useState<boolean>(false);
@@ -104,15 +103,12 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
         iconLeft={IconRevert}
         onClick={() => onRefresh()}
         view="ghost"
-        customVariant="gray"
-        disabled={refreshDisabled}
       />
       {createFolderButtonVisibility && <UIButton
         label={t("buttons.createFolder")}
         iconLeft={IconAdd}
         onClick={() => onCreateFolder()}
         view="ghost"
-        customVariant="gray"
         disabled={createDisabled}
       />}
       {uploadButtonVisibility && <UIButton
@@ -177,6 +173,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
           toggleSearch={toggleSearchHandle}
           onSearch={onSearch}
         />
+        <LanguageSelect />
         <SettingsMenu />
       </div>
     </>

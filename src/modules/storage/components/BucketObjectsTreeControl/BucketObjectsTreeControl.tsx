@@ -2,19 +2,20 @@ import { FC, useEffect, useState } from "react";
 import { BucketObjectsTreeNode } from "@storage/components";
 import { BucketTree, BucketTreeFolder } from "@storage/models";
 import { IconDataNull } from "@consta/icons/IconDataNull";
-import { Link } from "react-router";
 import { Text } from "@consta/uikit/Text";
 import { Loader } from "@consta/uikit/Loader";
-import logoWhiteSrc from "../../../../assets/images/logo-white-text.png";
-import logoSrc from "../../../../assets/images/logo.png";
-import "./BucketObjectsTreeControl.scss";
 import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
 import { UIButton } from "@UIKit";
+import { exploreStateService } from "@storage/states/exploreState.service";
+import { useObservable } from "@share/hooks";
+import { HeaderLogo } from "../Layout/HeaderLogo";
+import "./BucketObjectsTreeControl.scss";
 
 export interface IBucketObjectsTreeControlProps {
   treeCaption: string;
   bucketTree: BucketTree;
   selectedFolder: BucketTreeFolder | null;
+  isBucketTreeInitialized: boolean;
   onFolderClick(folder: BucketTreeFolder | null): void;
   toggleShowMd: (state: boolean) => void;
 }
@@ -23,6 +24,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   treeCaption,
   bucketTree,
   selectedFolder,
+  isBucketTreeInitialized,
   onFolderClick,
   toggleShowMd,
 }) => {
@@ -32,7 +34,6 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
 
   const folders = bucketTree.folders ?? [];
 
-  const [isInit, setIsInit] = useState<boolean>(false);
   const [isReload, setIsReload] = useState<boolean>(false);
 
   const rootClick = () => {
@@ -42,24 +43,14 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
 
   useEffect(() => {
     setIsReload(false);
-    setIsInit(true);
   }, [bucketTree]);
+
+  const bucketIsVersioning = useObservable<boolean | undefined>(exploreStateService.bucketIsVersioning);
 
   return (
     <div className="bucket-objects-tree">
       <div className="bucket-objects-tree__top">
-        <Link to="/" className="bucket-objects-tree__top-logo">
-          <img
-            className="bucket-objects-tree__top-logo-img bucket-objects-tree__top-logo-img--default"
-            src={logoSrc}
-            alt="logo"
-          />
-          <img
-            className="bucket-objects-tree__top-logo-img bucket-objects-tree__top-logo-img--white"
-            src={logoWhiteSrc}
-            alt="logo"
-          />
-        </Link>
+        <HeaderLogo />
         <UIButton
           iconLeft={IconPanelLeft}
           onClick={() => toggleShowMd(false)}
@@ -71,6 +62,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
           <div className="bucket-objects-tree__top-control">
             <IconDataNull size="s" view="ghost" />
             <Text view="primary" size="s" weight="regular">{treeCaption}</Text>
+            {bucketIsVersioning && <Text size="xs" view="primary" style={{ opacity: "0.5" }}>(v)</Text>}
           </div>
           <div className="bucket-objects-tree__top-control">
             {/* <Text view="primary" size="s" weight="regular">Все</Text>
@@ -79,7 +71,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
         </div>
       </div>
       <div className="bucket-objects-tree__items js-scroll-container">
-        {!bucketTree.folders.length || isReload ? (
+        {!isBucketTreeInitialized || isReload ? (
           <div className="bucket-objects-tree__items-loader">
             <Loader />
           </div>
@@ -96,7 +88,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
             );
           })
         )}
-        {!isReload && folders.length === 0 && !isInit && (
+        {isBucketTreeInitialized && folders.length === 0 && !isReload && (
           <div className="bucket-objects-tree__items-loader">Папок нет</div>
         )}
       </div>

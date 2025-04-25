@@ -1,5 +1,11 @@
 {
   "language": "English",
+  "languages":{
+    "russian": "Russian",
+    "english": "English",
+    "kazakh": "Kazakh",
+    "uighur": "Uighur"
+  },
   "buttons": {
     "delete": "Delete",
     "update": "Update",
@@ -21,7 +27,8 @@
     "toChange": "To change",
     "replace": "Replace",
     "notUpload": "Not upload",
-    "Search": "Search"
+    "search": "Search",
+    "find": "Find"
   },
   "iconButtons": {
     "clearAll": "Clear all completed",
@@ -29,13 +36,16 @@
     "settings": "Settings",
     "search": "Search"
   },
+  "measure": {
+    "B": "B",
+    "KB": "KB",
+    "MB": "MB",
+    "GB": "GB",
+    "TB": "TB"
+  },
   "search": {
-    "breadcrumbs": "Search results: \"{{searchString}}\"",
+    "breadcrumbs": "Search results: \"<strong>{{searchString}}</strong>\"",
     "emptySearchResult": "Empty",
-    "B": "Bytes",
-    "KiB": "Kibibytes",
-    "MiB": "Mebibytes",
-    "GiB": "Gibibytes",
     "date": "Date",
     "from": "From",
     "fromValue": "from",
@@ -46,7 +56,7 @@
     "extensionDuplicate": "The file type has already been added",
     "filters": "Filters",
     "filterSearchResult": "Search results by filters",
-    "searchResultWithFilters": "Search results for \"{{searchString}}\" with filter refinement"
+    "searchResultWithFilters": "Search results for \"<strong>{{searchString}}</strong>\" with filter refinement"
   },
   "headers": {
     "title": "Title",
@@ -115,6 +125,7 @@
     "single_version": "version",
     "two-five_versions": "version",
     "many_versions": "versions",
+    "version": "Version",
     "current_version": "current version",
     "size": "Size",
     "date_modified": "Date modified",

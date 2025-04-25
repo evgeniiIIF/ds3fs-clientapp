@@ -1,0 +1,18 @@
+.small-header-logo {
+  display: none;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  border-right: 1px solid var(--ui-color-bg-border-1);
+  flex-shrink: 0;
+  height: 100%;
+
+  &__icon {
+    height: 42px;
+  }
+
+  @media screen and (max-width: 970px) {
+    display: flex;
+  }
+}

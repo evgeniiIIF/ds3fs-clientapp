@@ -1,7 +1,7 @@
 import React, {  useEffect, useRef, useState } from "react";
 import { UILoader } from "@UIKit";
 import { BucketFileInfo } from "@storage/models";
-import { UplaodFileOptionsEnum, UplaodFileWarningEnum, uploadFileProxyService } from "@storage/services";
+import { UplaodFileOptionsEnum, UploadFileWarningEnum, uploadFileProxyService } from "@storage/services";
 import { mediaProxyService } from "@storage/services/mediaProxy.service";
 import "./TextViewer.scss";
 import { useObservable } from "@share/hooks";
@@ -89,7 +89,7 @@ export const TextViewer: React.FC<TextViewerProps> = ({
       const options = option
       await uploadFileProxyService.saveTextContent(text, bucket, name, versionId, sessionDate, options)
         .then(async (res) => {
-          if (res.warning === UplaodFileWarningEnum.FileEdited) {
+          if (res.warning === UploadFileWarningEnum.FileModified) {
             await DialogsService.showSaveConflictDialog(handleSave)
           }
           docViewerModel.setDocModify(false)

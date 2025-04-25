@@ -2,9 +2,9 @@
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  padding: 10px ;
+  padding: 10px 12px;
   gap: 30px;
-  background: var(--ui-color-bg-1);
+  background: var(--ui-color-bg-6);
   border-radius: 5px;
   margin-bottom: 10px;
 
@@ -33,20 +33,21 @@
 
   &__group {
     display: flex;
+    flex-flow: wrap;
     gap: 10px;
     align-items: center;
     .current-filters__date, .current-filters__file-size  {
       &.ChipsItem {
         padding: 0;
         background: none;
-        color: var(--ui-color-typo-2);
+        color: var(--color-typo-normal);
       }
     }
     .ChipsItem {
       height: 21px;
       font-size: 14px;
       padding: 0 10px;
-      color: var(--color-typo-primary);
+      color: var(--ui-color-typo-4);
       svg {
         width: 16px;
         height: 16px;
@@ -55,5 +56,8 @@
         }
       }
     }
+  }
+  &__extension, &__tags{
+    background-color: var(--ui-color-bg-5);
   }
 }

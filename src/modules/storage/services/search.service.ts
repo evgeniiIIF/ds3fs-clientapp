@@ -3,16 +3,17 @@ import { StateType } from "@storage/states/model";
 
 export enum FileSizeType {
   Bytes = 1,
-  KiB = 1024,
-  MiB = 1048576,
-  GiB = 1073741824,
+  KB = 1024,
+  MB = 1048576,
+  GB = 1073741824,
 };
 
-export const fileSizeTypeNames = {
-  [FileSizeType.Bytes]: "B",
-  [FileSizeType.KiB]: "KiB",
-  [FileSizeType.MiB]: "MiB",
-  [FileSizeType.GiB]: "GiB",
+export type transType = "measure.B" | "measure.KB" | "measure.MB" | "measure.GB" | "measure.TB"
+export const fileSizeTypeNames: Record<string, transType> = {
+  [FileSizeType.Bytes]: "measure.B",
+  [FileSizeType.KB]: "measure.KB",
+  [FileSizeType.MB]: "measure.MB",
+  [FileSizeType.GB]: "measure.GB",
 };
 
 export class SearchObjectModel {
@@ -24,7 +25,7 @@ export class SearchObjectModel {
   public tagNames: string[] = [];
   public fileSizeStart: number | null = null;
   public fileSizeEnd: number | null = null;
-  public fileSizeType: FileSizeType = FileSizeType.KiB;
+  public fileSizeType: FileSizeType = FileSizeType.KB;
   public createdDateStart: Date | undefined = undefined;
   public createdDateEnd: Date  | undefined = undefined;
 

@@ -27,6 +27,7 @@
   --ui-color-bg-border-1: #000000;
   --ui-color-bg-border-2: #363636b2;
   --control-default-bg-border: #00426947;
+  --control-column-separate: #646464;
 
   /* controls primary */
   --ui-color-control-bg-1: #08dd7a;
@@ -48,6 +49,7 @@
   --ui-color-icon-upload: #32607c;
   --control-default-typo-placeholder: #00203359;
   --ui-color-grey-line: #AFB9BE;
+  --ui-color-icon-upload-close: #FFFFFF;
 
   /* shadow */
   --ui-color-shadow-1: #00000026;

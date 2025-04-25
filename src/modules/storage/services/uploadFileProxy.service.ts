@@ -1,9 +1,9 @@
 import { ProxyBase } from "@core/api";
 import { BucketFileModel, UploadFile, UploadFileState } from "@storage/models";
 
-export enum UplaodFileWarningEnum {
+export enum UploadFileWarningEnum {
   None = 0,
-  FileEdited = 1,
+  FileModified = 1,
 }
 
 export enum UplaodFileOptionsEnum {
@@ -15,7 +15,7 @@ export enum UplaodFileOptionsEnum {
 export interface PutObjectPayloadResult {
   payload: BucketFileModel;
   sessionDate: string;
-  warning: UplaodFileWarningEnum;
+  warning: UploadFileWarningEnum;
 }
 
 export interface PutObjectResponseModel {
@@ -66,6 +66,7 @@ export class UploadFileProxyService extends ProxyBase {
       });
       if (result.isSuccess) {
         uploadFile.state = UploadFileState.Success;
+        successFunc(uploadFile, result.payloadResult.payload);
         successFunc(uploadFile, result.payloadResult.payload);
       } else {
         if (uploadFile.state === UploadFileState.Progress) {

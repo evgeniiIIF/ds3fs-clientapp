@@ -2,10 +2,19 @@ import { Observable } from "@share/hooks";
 import { ControlAction, DeviceSize, StateParams, StateType } from "./model";
 
 class ExploreStateService {
-  public currentState = new Observable<NavigationState>(
-    new NavigationState(StateType.Explore, undefined, [], undefined)
-  );
+  public currentState = new Observable<NavigationState>(new NavigationState(StateType.Explore, undefined, [], undefined));
+  public bucketIsVersioning = new Observable<boolean | undefined>(undefined);
   public deviceSize = new Observable<DeviceSize>(DeviceSize.XL);
+
+  public clear() {
+    this.currentState.set(new NavigationState(StateType.Explore, undefined, [], undefined));
+    this.bucketIsVersioning.set(undefined);
+    this.deviceSize.set(DeviceSize.XL);
+  }
+
+  public setBucketVersioning(value: boolean | undefined) {    
+    this.bucketIsVersioning.set(value);
+  }  
 
   public async watchDeviceSize(size: number) {
     if (size <= 375) {
@@ -52,6 +61,7 @@ class ExploreStateService {
       this.currentState.set(navState);
     }
   }
+
   public addChildState(type: StateType, params: StateParams[] = []) {
     this.changeStateWith(type, params, true);
   }
@@ -95,7 +105,7 @@ export interface INavigationState {
 export function runControlAction(action: ControlAction) {
   const service = exploreStateService;
   const state = service.currentState.get();
-  const prevState = state.prevState;
+  // const prevState = state.prevState;
 
   switch (action) {
     case ControlAction.RunSearch: {
@@ -123,7 +133,7 @@ export function runControlAction(action: ControlAction) {
       break;
     }
     case ControlAction.FileDeleted: {
-      service.changeStateWith(prevState?.stateType ?? StateType.Explore);
+      service.changeStateWith(state.parent?.stateType ?? StateType.Explore);
       break;
     }
     default:
@@ -132,5 +142,4 @@ export function runControlAction(action: ControlAction) {
   }
 }
 
-export const exploreStateService: ExploreStateService =
-  new ExploreStateService();
+export const exploreStateService: ExploreStateService = new ExploreStateService();

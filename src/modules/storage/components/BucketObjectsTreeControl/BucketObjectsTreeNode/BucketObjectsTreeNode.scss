@@ -38,6 +38,9 @@
     display: flex;
     transition: $transition-all;
     opacity: 0.5;
+    .icons--Icon{
+      color: var(--ui-color-grey-line);
+    }
   }
 
   &__icon {

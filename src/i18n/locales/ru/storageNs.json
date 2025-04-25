@@ -1,5 +1,11 @@
 {
   "language": "Русский",
+  "languages":{
+    "russian": "Русский",
+    "english": "Английский",
+    "kazakh": "Казахский",
+    "uighur": "Уйгурский"
+  },
   "buttons": {
     "delete": "Удалить",
     "update": "Обновить",
@@ -21,7 +27,8 @@
     "toChange": "Изменить",
     "replace": "Заменить",
     "notUpload": "Не загружать",
-    "search": "Поиск"
+    "search": "Поиск",
+    "find": "Найти"
   },
   "iconButtons": {
     "clearAll": "Очистить все завершенные",
@@ -29,13 +36,16 @@
     "settings": "Настройки",
     "search": "Поиск"
   },
+  "measure": {
+    "B": "Б",
+    "KB": "КБ",
+    "MB": "МБ",
+    "GB": "ГБ",
+    "TB": "ТБ"
+  },  
   "search": {
-    "breadcrumbs": "Результаты поиска \"{{searchString}}\"",
+    "breadcrumbs": "Результаты поиска \"<strong>{{searchString}}</strong>\"",
     "emptySearchResult": "Поиск не дал результатов",
-    "B": "Байты",
-    "KiB": "Килобайты",
-    "MiB": "Мегабайты",
-    "GiB": "Гигабайты",
     "date": "Дата",
     "from": "От",
     "fromValue": "от",
@@ -46,7 +56,7 @@
     "extensionDuplicate": "Тип файла уже добавлен",
     "filters": "Фильтры",
     "filterSearchResult": "Результаты поиска по фильтрам",
-    "searchResultWithFilters": "Результаты поиска \"{{searchString}}\" с уточнением по фильтрам"
+    "searchResultWithFilters": "Результаты поиска \"<strong>{{searchString}}</strong>\" с уточнением по фильтрам"
   },
   "headers": {
     "title": "Название",
@@ -96,7 +106,8 @@
     "folderDuplicate": "Папка с таким названием уже существует",
     "noAccess": "Нет доступа",
     "sessionExpiredText": "Сессия была завершена. Вы можете выйти из системы или попробовать автоматически перезайти.",
-    "fileDuplicateError": "Уже есть в этой папке. Заменить его загружаемым файлом?"
+    "fileDuplicateError": "Уже есть в этой папке. Заменить его загружаемым файлом?",
+    "language": "Язык"
   },
   "plurals": {
     "folders_one": "{{count}} папку",
@@ -117,6 +128,7 @@
     "single_version": "версия",
     "two-five_versions": "версии",
     "many_versions": "версий",
+    "version": "Версия",
     "current_version": "текущая версия",
     "size": "Размер",
     "date_modified": "Дата изменения",

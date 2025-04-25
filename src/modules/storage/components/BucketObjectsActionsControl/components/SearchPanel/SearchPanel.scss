@@ -2,7 +2,7 @@
   position: relative;
   display: flex;
   flex-flow: row nowrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: flex-end;
   flex-grow: 1;
   &__filter-popover {
@@ -26,7 +26,6 @@
     background-color: var(--ui-color-bg-1);
     border: 1px solid var(--control-default-bg-border);
     border-radius: 4px;
-    top: -4px;
     position: relative;
     display: flex;
     flex-flow: row nowrap;
@@ -73,6 +72,17 @@
         border-radius: 50%;
         background-color: #08DD7A;
       }
+    }
+  }
+  &__filter-btn{
+    .icons--Icon{
+      transform: rotate(-90deg);
+    }
+    &.indicator{
+      background-color: var(--ui-color-control-bg-2);
+    }
+    &.filter-open{
+      background-color: var(--ui-color-bg-1-selected);
     }
   }
 }

@@ -13,6 +13,9 @@
       margin-bottom: 12px;
       border-bottom: 1px solid #F0F0F0;
     }
+    .Text_view_secondary{
+      color: var(--color-typo-normal);
+    }
   }
 
   /* .file-uploader-panel__close */
@@ -28,6 +31,9 @@
     border: none;
     background: transparent;
     cursor: pointer;
+    .icons--Icon{
+      color: var(--ui-color-icon-upload-close);
+    }
   }
   
   &__duplicate {
@@ -44,14 +50,15 @@
       font-size: 14px;
       line-height: 21px;
       margin-bottom: 4px;
-      color: var(--ui-color-typo-2);
+      color: var(--color-typo-normal);
     }
 
     &__text {
       display: block;
       font-size: 12px;
       line-height: 18px;
-      color: var(--ui-color-typo-1);
+      color: var(--color-typo-normal);
+      opacity: 0.6;
       margin-bottom: 10px;
     }
     &__container {

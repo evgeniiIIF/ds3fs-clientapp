@@ -1,32 +1,40 @@
 import { BucketFileInfo } from "@storage/models";
 import { Observable } from "@share/hooks";
+import { ResponseResult } from "@core/api";
 import { storageService } from "./storage.service";
 
 export interface ExplorerFileContent {
   fullName: string;
   fileInfo?: BucketFileInfo;
+  error: string;
 }
+export enum UiFileVersionMode {
+  Page = "page",
+  Modal = "modal",
+}
+const versionModeKey = "fileVersionMod"
 
 class ObjectsExplorerService {
   public selectedSingleFile = new Observable<ExplorerFileContent | undefined>(undefined);
   public fileIsLoading = new Observable<boolean>(false);
   public showFileVersion = new Observable<boolean>(false);
   public isLoadingVersion = new Observable<boolean>(false);
-  public showFileVersionModal = new Observable<boolean>(false);
+  public showFileVersionModal = new Observable<boolean>(this.getVersionMod());
   public currentFileVersion = new Observable<BucketFileInfo[] | undefined>(undefined);
 
   public async selectSingleFile(bucket: string, fullFileName: string) {
     try {
       this.fileIsLoading.set(true);
+
       this.selectedSingleFile.set({
         fullName: fullFileName,
         fileInfo: undefined,
+        error: ""
       });
-      const file = await storageService.getFileInfo(bucket, fullFileName);
-      const actualFile = this.selectedSingleFile.get();
-      if (actualFile && actualFile?.fullName === fullFileName) {
-        this.updateSelectedSingleFile(actualFile.fullName, file);
-      }
+
+      const infoResult = await storageService.getFileInfo(bucket, fullFileName);
+      this.processFileInfoData(infoResult, fullFileName);
+
     } finally {
       this.fileIsLoading.set(false);
     }
@@ -42,13 +50,29 @@ class ObjectsExplorerService {
       this.fileIsLoading.set(true);
     }
 
-    const file = await storageService.getFileInfo(bucket, actualFile.fullName);
-    if (actualFile && actualFile?.fullName === file?.fullName) {
-      this.updateSelectedSingleFile(actualFile.fullName, file);
-    }
+    const infoResult = await storageService.getFileInfo(bucket, actualFile.fullName);
+    this.processFileInfoData(infoResult, actualFile.fullName);
 
     if (showIndicator) {
       this.fileIsLoading.set(false);
+    }
+  }
+
+  private processFileInfoData(infoResult: ResponseResult<BucketFileInfo>, fullName: string) {
+    const actualFile = this.selectedSingleFile.get();
+    if (!actualFile) {
+      return;
+    }
+
+    if (actualFile.fullName === fullName) {
+      this.updateSelectedSingleFile(
+        actualFile.fullName,
+        infoResult.data,
+        infoResult.success ? "" : "Ошибка получения содержимого файла");
+    }
+
+    if (!infoResult.success) {
+      //
     }
   }
 
@@ -61,13 +85,14 @@ class ObjectsExplorerService {
     const fileInfo: BucketFileInfo = actualFile.fileInfo ? actualFile.fileInfo : {} as BucketFileInfo;
     fileInfo.tags = params.tags;
 
-    this.updateSelectedSingleFile(actualFile.fullName, fileInfo);
+    this.updateSelectedSingleFile(actualFile.fullName, fileInfo, "");
   }
 
-  private updateSelectedSingleFile(fullName: string, fileInfo: BucketFileInfo) {
+  private updateSelectedSingleFile(fullName: string, fileInfo: BucketFileInfo | undefined, error: string) {
     this.selectedSingleFile.set({
       fullName,
       fileInfo,
+      error
     });
   }
 
@@ -93,14 +118,22 @@ class ObjectsExplorerService {
     }
   }
 
-  public async handelSetSelectedFileVersion(file: BucketFileInfo) {
-    this.getFileVersion(file);
+  public async refreshFileVersion() {
+    const actualFile = this.selectedSingleFile.get();
+    if (actualFile?.fileInfo) {
+      this.getFileVersion(actualFile.fileInfo);
+    }
   }
 
   public handelShowFileVersion(state: boolean) {
     this.showFileVersion.set(state);
   }
+  public getVersionMod(): boolean {
+    const stringValue = localStorage.getItem(versionModeKey);
+    return stringValue === UiFileVersionMode.Modal;
+  }
   public toggleShowFileVersionModal() {
+    localStorage.setItem(versionModeKey, this.showFileVersionModal.get() ? UiFileVersionMode.Page : UiFileVersionMode.Modal);
     this.showFileVersionModal.set(!this.showFileVersionModal.get());
     this.showFileVersion.set(false);
   }

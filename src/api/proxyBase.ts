@@ -43,15 +43,28 @@ export abstract class ProxyBase {
   protected async getResponseData<T>(
     response: Response
   ): Promise<ResponseResult<T>> {
+    if (!response || response.status === 204) {
+      return {
+        data: undefined, success: false, resultType: ResponseResultType.EmptyData
+      };
+    }
+
     if (response.ok) {
-      return { data: (await response.json()) as T, success: true };
+      return {
+        data: (await response.json()) as T, success: true, resultType: ResponseResultType.Success
+      };
     } else {
-      return { success: false, message: response.statusText, data: undefined };
+      return {
+        success: false,
+        message: response.statusText,
+        data: undefined,
+        resultType: response.status === 404 ? ResponseResultType.NotFound : ResponseResultType.Error
+      };
     }
   }
 
   protected getErrorResult<T>(error: string): ResponseResult<T> {
-    return { success: false, message: error, data: undefined };
+    return { success: false, message: error, data: undefined, resultType: ResponseResultType.Error };
   }
 
   private createSecretKeysAuthHeader(): string {
@@ -83,11 +96,19 @@ export abstract class ProxyBase {
       keyCloakService.processAccessDeniedRequest(response.status);
     }
     return response;
-  }  
+  }
 }
 
 export interface ResponseResult<T> {
   data: T | undefined;
   success: boolean;
   message?: string;
+  resultType: ResponseResultType;
+}
+
+export enum ResponseResultType {
+  Success,
+  NotFound,
+  EmptyData,
+  Error
 }

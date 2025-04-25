@@ -101,7 +101,7 @@ export const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({
         <ul className="file-uploader-panel__list">
           {uploads.map((t) => {
             return (
-              <li className="file-uploader-panel__item" key={t.id}>
+              <li className="file-uploader-panel__item" key={`${t.id}${t.prefix}${t.bucketName}`}>
                 <UploadFileInfo uploadFile={t}
                   onClean={() => handleClean(t)}
                   onAbort={() => handleAbort(t.id)}

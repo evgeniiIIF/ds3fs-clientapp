@@ -2,7 +2,6 @@ import { storageService } from "@storage/services/storage.service";
 import { Observable } from "@share/hooks";
 
 class DownloadService {
-  private useFileHandle = new Observable<boolean>(false);
   public isLoadingDownloadFile = new Observable<boolean>(false);
   private getSaveFilePicker = async (fileName: string): Promise<
     FileSystemFileHandle | undefined
@@ -19,9 +18,6 @@ class DownloadService {
   };
 
   private getFileHandle = async (fileName: string) => {
-    if (!this.useFileHandle.get()) {
-      return undefined;
-    }
     let fileHandle: FileSystemFileHandle | undefined = undefined;
     try {
       fileHandle = await this.getSaveFilePicker(fileName);
@@ -44,14 +40,20 @@ class DownloadService {
     document.body.removeChild(a);
   };
 
-  public downloadFile = async (bucketName: string, fileName: string, fileVersion?: string) => {
+  public downloadFile = async (bucketName: string, fileName: string, fullFileName: string, fileVersion?: string) => {
     this.isLoadingDownloadFile.set(true);
     const fileHandle = await this.getFileHandle(fileName);
     const response = await storageService.downloadFile(
       bucketName,
-      fileName,
+      fullFileName,
       fileVersion
     );
+
+    if (response.status === 404) {
+      this.isLoadingDownloadFile.set(false);
+      return;
+    }
+
     const blob = await response.blob();
     if (fileHandle && fileHandle.createWritable) {
       const writable = await fileHandle.createWritable();
