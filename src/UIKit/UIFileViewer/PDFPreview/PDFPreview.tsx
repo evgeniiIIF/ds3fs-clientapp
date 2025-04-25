@@ -5,14 +5,14 @@ import "react-pdf/dist/esm/Page/TextLayer.css";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ListItem, Virtuoso, VirtuosoHandle } from "react-virtuoso";
 import { DocumentCallback, PageCallback } from "react-pdf/dist/cjs/shared/types";
+import { useObservable } from "@share/hooks";
+import { DocViewerModel } from "@storage/models/docViewer.model";
 import { UILoader } from "../../UILoader/UILoader";
 
 interface PDFPreviewProps {
+  docViewerModel: DocViewerModel;
   previewUrl: string;
   visiblePage: number
-  setVisiblePage: (value: number) => void;
-  numPages: number;
-  setNumPages: React.Dispatch<React.SetStateAction<number>>;
   previewOpen: boolean;
 }
 
@@ -23,13 +23,12 @@ const verticalPageIndentation = 70;
 const pageWidth = 140;
 
 export const PDFPreview: React.FC<PDFPreviewProps> = ({
+  docViewerModel,
   previewUrl,
   visiblePage,
-  setVisiblePage,
-  numPages,
-  setNumPages,
   previewOpen
 }) => {
+  const numPages = useObservable<number>(docViewerModel.numPages);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<boolean>(false);
   const [pageHeight, setPageHeight] = useState<number>(0);
@@ -42,7 +41,7 @@ export const PDFPreview: React.FC<PDFPreviewProps> = ({
   );
 
   const onDocumentLoadSuccess = (pdf: DocumentCallback) => {
-    setNumPages(pdf.numPages);
+    docViewerModel.setNumPages(pdf.numPages);
     setLoading(false);
   };
 
@@ -63,7 +62,7 @@ export const PDFPreview: React.FC<PDFPreviewProps> = ({
         key={index}
         className="pdf-preview__page-container"
         style={{ height: pageHeight }}
-        onClick={() => setVisiblePage(pageNumber)}
+        onClick={() => docViewerModel.setVisiblePage(pageNumber)}
       >
         <Page
           inputRef={pageRef}

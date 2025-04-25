@@ -1,10 +1,27 @@
 import { ProxyBase } from "@core/api";
 import { BucketFileModel, UploadFile, UploadFileState } from "@storage/models";
 
-interface PutObjectResponseModel {
+export enum UplaodFileWarningEnum {
+  None = 0,
+  FileEdited = 1,
+}
+
+export enum UplaodFileOptionsEnum {
+  None = 0,
+  Rewrite = 1,
+  NewVersion = 2,
+}
+
+export interface PutObjectPayloadResult {
+  payload: BucketFileModel;
+  sessionDate: string;
+  warning: UplaodFileWarningEnum;
+}
+
+export interface PutObjectResponseModel {
   isSuccess: boolean;
   error: string;
-  payload: BucketFileModel;
+  payloadResult: PutObjectPayloadResult
 }
 
 export class UploadFileProxyService extends ProxyBase {
@@ -32,7 +49,7 @@ export class UploadFileProxyService extends ProxyBase {
             const result: PutObjectResponseModel = JSON.parse(xhr.responseText);
             resolve(result);
           } else {
-            resolve({ isSuccess: false, error: "error", payload: {} as BucketFileModel });
+            resolve({ isSuccess: false, error: "error", payloadResult: result.payloadResult });
           }
         });
 
@@ -49,7 +66,7 @@ export class UploadFileProxyService extends ProxyBase {
       });
       if (result.isSuccess) {
         uploadFile.state = UploadFileState.Success;
-        successFunc(uploadFile, result.payload);
+        successFunc(uploadFile, result.payloadResult.payload);
       } else {
         if (uploadFile.state === UploadFileState.Progress) {
           uploadFile.state = UploadFileState.Error;
@@ -62,6 +79,47 @@ export class UploadFileProxyService extends ProxyBase {
       uploadFile.error = (e as Error)?.message ?? "";
       errorFunc(uploadFile);
     }
+  }
+
+  
+  createSaveTextDoc(bucketId: string, fileFullName: string, versionId?: string) {
+    return this.createUrl(`Objects/PutObject/${bucketId}?name=${fileFullName}${versionId ? "&versionId=" + versionId : ""}`);
+  }
+
+  async saveTextContent(text: string, bucketId: string, fileFullName: string,  versionId: string, editDate: string, options: UplaodFileOptionsEnum) {
+    return new Promise((resolve: (result: PutObjectPayloadResult) => void, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("PUT", this.createSaveTextDoc(bucketId, fileFullName, versionId), true);
+      xhr.onload = function () {
+        if (xhr.responseText && xhr.status === 200) {
+          const result: PutObjectResponseModel = JSON.parse(xhr.responseText);
+          resolve(result.payloadResult);
+        } else {
+          reject({
+            status: xhr.status,
+            statusText: xhr.statusText
+          });
+        }
+      };
+  
+      xhr.onerror = function() {
+        reject({
+          status: xhr.status,
+          statusText: xhr.statusText
+        });
+      };
+      const authHeader = this.getHeader();
+      xhr.setRequestHeader(authHeader.header, authHeader.value);
+      const blob = new Blob([text], { type: "text/plain" });
+      const file = new File([blob], fileFullName, { type: "text/plain" });
+  
+      const formData = new FormData();
+      formData.append("File", file);
+      formData.append("EditDate", editDate);
+      formData.append("Options", options.toString());
+      xhr.send(formData);
+    })
+    
   }
 }
 

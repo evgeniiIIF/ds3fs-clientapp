@@ -6,6 +6,7 @@
       "@share/*": ["./share/*"],
       "@UIKit": ["./UIKit/index.ts"],
       "@assets/*":["./assets/*"],
+      "@common/*":["./common/*"],
       "@core/layout": ["./layout/components"],
       "@core/auth": ["./auth"],
       "@core/api": ["./api/proxyBase"]

@@ -2,7 +2,7 @@
 import { settingsService } from "@share/services";
 import Keycloak from "keycloak-js";
 import Cookies from "universal-cookie";
-import { DialogsService } from "../common/dialogs/dialogs.service";
+import { DialogsService } from "@common/dialogs/dialogs.service";
 
 const useOldPath = false;
 const cookiesTokenKey = "x-ds3fs-token";
