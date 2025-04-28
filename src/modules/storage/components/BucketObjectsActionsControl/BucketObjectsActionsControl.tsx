@@ -5,7 +5,10 @@ import { IconTrash } from "@consta/icons/IconTrash";
 import { IconUpload } from "@consta/icons/IconUpload";
 import { IconAdd } from "@consta/icons/IconAdd";
 import { useObservable } from "@share/hooks";
-import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
+import {
+  exploreStateService,
+  NavigationState,
+} from "@storage/states/exploreState.service";
 import { DeviceSize, StateType } from "@storage/states/model";
 import { SearchObjectModel } from "@storage/services/search.service";
 import { useUserActions } from "@storage/hooks/useUserActions";
@@ -31,7 +34,9 @@ export interface IBucketObjectsActionsControlProps {
   currentSize: string;
 }
 
-export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> = ({
+export const BucketObjectsActionsControl: FC<
+  IBucketObjectsActionsControlProps
+> = ({
   selectedBucketObjectsCount,
   toggleSearch,
   onSearch,
@@ -40,15 +45,19 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   onCreateFolder,
   uploadFiles,
   toggleShowSideBar,
-  currentSize
+  currentSize,
 }) => {
-  const currentState = useObservable<NavigationState>(exploreStateService.currentState);
+  const currentState = useObservable<NavigationState>(
+    exploreStateService.currentState
+  );
   useEffect(() => {
     setIsSearchPanelOpen(currentState.hasStateType(StateType.Search));
-    const isExploreInvisible = currentState.hasStateType(StateType.FileView) && currentState.hasStateParam("FileVerisons");
+    const isExploreInvisible =
+      currentState.hasStateType(StateType.FileView) &&
+      currentState.hasStateParam("FileVerisons");
     setCreateDisabled(isExploreInvisible);
     setUploadDisabled(isExploreInvisible);
-  }, [currentState]);  
+  }, [currentState]);
 
   const [refreshDisabled, setRefreshDisabled] = useState<boolean>(false);
   const [createDisabled, setCreateDisabled] = useState<boolean>(false);
@@ -56,9 +65,12 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   const [isSearchPanelOpen, setIsSearchPanelOpen] = useState<boolean>(false);
   const [openMobileMenu, setOpenMobileMenu] = useState<boolean>(false);
 
-  const [deleteButtonVisibility, setDeleteButtonVisibility] = useState<boolean>(false);
-  const [createFolderButtonVisibility, setCreateFolderButtonVisibility] = useState<boolean>(false);
-  const [uploadButtonVisibility, setUploadButtonVisibility] = useState<boolean>(false);
+  const [deleteButtonVisibility, setDeleteButtonVisibility] =
+    useState<boolean>(false);
+  const [createFolderButtonVisibility, setCreateFolderButtonVisibility] =
+    useState<boolean>(false);
+  const [uploadButtonVisibility, setUploadButtonVisibility] =
+    useState<boolean>(false);
 
   const { t } = useTranslation();
 
@@ -83,52 +95,66 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
     if (files) {
       uploadFiles(files);
     }
-  }
+  };
 
   const toggleSearchHandle = () => {
     setIsSearchPanelOpen(!isSearchPanelOpen);
     toggleSearch();
-  }
+  };
   const allDefBtn = () => {
-    return <>
-      {<UIButton
-        label={`${t("buttons.delete")} ${deleteButtonVisibility && selectedBucketObjectsCount ? ` (${selectedBucketObjectsCount})` : ""}`}
-        iconLeft={IconTrash}
-        onClick={() => onDelete()}
-        disabled={!selectedBucketObjectsCount || !deleteButtonVisibility}
-        customVariant="gray"
-      />}
-      <UIButton
-        label={t("buttons.update")}
-        iconLeft={IconRevert}
-        onClick={() => onRefresh()}
-        view="ghost"
-        customVariant="gray"
-        disabled={refreshDisabled}
-      />
-      {createFolderButtonVisibility && <UIButton
-        label={t("buttons.createFolder")}
-        iconLeft={IconAdd}
-        onClick={() => onCreateFolder()}
-        view="ghost"
-        customVariant="gray"
-        disabled={createDisabled}
-      />}
-      {uploadButtonVisibility && <UIButton
-        label={t("buttons.uploadFile")}
-        iconLeft={IconUpload}
-        onClick={() => uploadFile()}
-        customVariant="green"
-        view="primary"
-        disabled={uploadDisabled}
-      />}
-      <input hidden type="file" multiple ref={uploadRef} onChange={() => uploadFilesHandler()} />
-      <FilesUploadButton />
-    </>
-  }
+    return (
+      <>
+        {
+          <UIButton
+            label={`${t("buttons.delete")} ${deleteButtonVisibility && selectedBucketObjectsCount ? ` (${selectedBucketObjectsCount})` : ""}`}
+            iconLeft={IconTrash}
+            onClick={() => onDelete()}
+            disabled={!selectedBucketObjectsCount || !deleteButtonVisibility}
+            customVariant="gray"
+          />
+        }
+        <UIButton
+          label={t("buttons.update")}
+          iconLeft={IconRevert}
+          onClick={() => onRefresh()}
+          view="ghost"
+          customVariant="gray"
+          disabled={refreshDisabled}
+        />
+        {createFolderButtonVisibility && (
+          <UIButton
+            label={t("buttons.createFolder")}
+            iconLeft={IconAdd}
+            onClick={() => onCreateFolder()}
+            view="ghost"
+            customVariant="gray"
+            disabled={createDisabled}
+          />
+        )}
+        {uploadButtonVisibility && (
+          <UIButton
+            label={t("buttons.uploadFile")}
+            iconLeft={IconUpload}
+            onClick={() => uploadFile()}
+            customVariant="green"
+            view="primary"
+            disabled={uploadDisabled}
+          />
+        )}
+        <input
+          hidden
+          type="file"
+          multiple
+          ref={uploadRef}
+          onChange={() => uploadFilesHandler()}
+        />
+        <FilesUploadButton />
+      </>
+    );
+  };
   const toggleMobileMenu = () => {
-    setOpenMobileMenu(!openMobileMenu)
-  }
+    setOpenMobileMenu(!openMobileMenu);
+  };
 
   return (
     <>
@@ -141,7 +167,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
             customVariant="gray"
             className="button-md"
           />
-          {currentSize === DeviceSize.MD || currentSize === DeviceSize.SM ?
+          {currentSize === DeviceSize.MD || currentSize === DeviceSize.SM ? (
             <>
               <UIButton
                 iconLeft={IconHamburger}
@@ -157,17 +183,18 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
                 hasOverlay={false}
                 className="modal-ui mobil-menu"
               >
-                <button className="ui-modal__close" onClick={() => setOpenMobileMenu(false)}>
+                <button
+                  className="ui-modal__close"
+                  onClick={() => setOpenMobileMenu(false)}
+                >
                   <IconClose view="primary" size="s" />
                 </button>
                 {allDefBtn()}
               </Modal>
             </>
-            :
-            <>
-              {allDefBtn()}
-            </>
-          }
+          ) : (
+            <>{allDefBtn()}</>
+          )}
         </div>
       )}
       <div className="bucket-control__items mod-flex-grow">

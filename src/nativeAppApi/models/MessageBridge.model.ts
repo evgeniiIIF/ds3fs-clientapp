@@ -5,3 +5,8 @@ export type AppMessage = {
   payload?: any;
   sender?: "client" | "service-worker";
 };
+
+export enum MessageChannelType {
+  appChannel = "app-channel",
+  secondChannel = "second-channel"
+}

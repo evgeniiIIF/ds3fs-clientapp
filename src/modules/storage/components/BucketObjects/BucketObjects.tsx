@@ -50,6 +50,7 @@ import { createFolderByPrefix } from "@storage/models/bucketFolderViewModel";
 import { FileVersionsModal } from "@storage/components/FileVersion/FileVersionModal/FileVersionModal";
 import { ControlAction, DeviceSize, StateType } from "@storage/states/model";
 import { useBucketName } from "@storage/hooks/useBucket";
+import logoSrc from "@assets/images/logo-md.png";
 import {
   SearchObjectModel,
   searchService,
@@ -59,30 +60,14 @@ import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/Buck
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
 import "./BucketObjects.scss";
 import { NavigationControl } from "../NavigationControl/NavigationControl";
-import logoSrc from "@assets/images/logo-md.png";
-import { AppMessage } from "@nativeAppApi/models/MessageBridge.model";
-import { messageBridge } from "@nativeAppApi/utils/MessageBridge";
+import { bridge } from "@nativeAppApi/utils/MessageBridge";
 
 interface ISearchResults {
   files: BucketTreeFile[];
   folders: BucketTreeFolder[];
 }
-// const bridge = new MessageBridge("app-channel");
-const bridge = messageBridge.listen("app-channel");
 
 export const BucketObjects: FC = () => {
-  // Подписка на сообщения от клиента
-  const handleCacheUdate = (message: AppMessage) => {
-    console.log("FRONTEND  CACHE_UPDATED BucketObjects +++:", message);
-  };
-
-  useEffect(() => {
-    bridge.on("CACHE_UPDATED", handleCacheUdate);
-    bridge.on("CACHE_UPDATED", () => {
-      console.log("333333333333+++");
-    });
-  }, []);
-
   const bucketName = useBucketName();
   const { t } = useTranslation();
 
@@ -153,6 +138,17 @@ export const BucketObjects: FC = () => {
   const viewFileVersion =
     currentState.stateType === StateType.FileView &&
     currentState.hasStateParam("FileVerisons");
+
+  useEffect(() => {
+    bridge.on("FORCE_RELOAD", () => {
+      console.log("START", bucketName, selectedFolder, prefix);
+
+      // await loadBucketObjects(bucketName, prefix, true);
+
+      refresh();
+      console.log("OK", bucketName, selectedFolder, prefix);
+    });
+  }, [prefix]);
 
   useEffect(() => {
     const newPrefix = selectedFolder?.prefix ?? "";
@@ -307,6 +303,8 @@ export const BucketObjects: FC = () => {
   }, [bucketName, prefix]);
 
   const refresh = async () => {
+    console.log("refresh origin", bucketName, selectedFolder, prefix);
+
     if (viewFileVersion) {
       await objectsExplorerService.refreshFileVersion();
     } else {

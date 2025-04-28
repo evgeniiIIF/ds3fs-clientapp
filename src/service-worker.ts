@@ -24,7 +24,7 @@ import {
 // import { BackgroundSyncPlugin } from "workbox-background-sync";
 // import { CacheableResponsePlugin } from "workbox-cacheable-response";
 import { Queue } from "workbox-background-sync";
-import { messageBridge } from "@nativeAppApi/utils/MessageBridge";
+import { bridge } from "@nativeAppApi/utils/MessageBridge";
 
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<string | { url: string; revision: string }>;
@@ -352,23 +352,63 @@ const sendMessageToClient = async (message: any): Promise<string | null> => {
 //   });
 // };
 // const bridge = new MessageBridge("app-channel");
-const bridge = messageBridge.listen("app-channel");
-const bridge2 = messageBridge.listen("second-channel");
+// const bridge2 = new MessageBridge("second-channel");
+// const bridge = messageBridge.listen("app-channel");
+// const bridge2 = messageBridge.listen("second-channel");
 
 // Подписка на сообщения от клиента
-bridge.on("FORCE_RELOAD", (message) => {
-  console.log(
-    "Service-worker FORCE_RELOAD && send CACHE_UPDATED +++++",
-    message
-  );
-  bridge.send({
-    type: "CACHE_UPDATED",
-    sender: "service-worker",
-    payload: { status: "success" },
-  });
-});
+// bridge.on("FORCE_RELOAD", (message) => {
+//   console.log(
+//     "Service-worker FORCE_RELOAD && send CACHE_UPDATED +++++",
+//     message
+//   );
+//   bridge.send({
+//     type: "CACHE_UPDATED",
+//     sender: "service-worker",
+//     payload: { status: "success" },
+//   });
+// });
 
-bridge2.on("SYNC", () => {
-  console.log("SYNC++++");
-  bridge2.send({ type: "SYNC", sender: "service-worker" });
+bridge.on("SYNC", async (message) => {
+  console.log("SYNC++++", message);
+  const updateTokenBeforeRequest = async () => {
+    try {
+      // Получаем все запросы из очереди
+      const entries = await queue.getAll();
+
+      for (const entry of entries) {
+        try {
+          // Обновляем токен перед повторной отправкой запроса
+          const newToken = await sendMessageToClient({
+            type: "refreshToken",
+          });
+
+          console.log("nweTok", newToken);
+
+          if (newToken) {
+            // Клонируем запрос и обновляем заголовок Authorization
+            const newRequest = new Request(entry.request, {
+              headers: {
+                ...entry.request.headers,
+                Authorization: `Bearer ${newToken}`,
+              },
+            });
+
+            // Повторяем запрос с обновленным токеном
+            const response = await fetch(newRequest);
+            if (response.ok) {
+              // Удаляем запрос из очереди, если он успешно отправлен
+              await queue.shiftRequest();
+            }
+          }
+        } catch (error) {
+          console.error("Ошибка при повторной отправке запроса:", error);
+        }
+      }
+    } catch (error) {
+      console.error("Ошибка при обработке очереди:", error);
+    }
+  };
+  await updateTokenBeforeRequest();
+  bridge.send({ type: "FORCE_RELOAD" });
 });
