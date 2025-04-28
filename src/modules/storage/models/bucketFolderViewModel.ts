@@ -1,3 +1,5 @@
+import { BucketTreeFolder } from "./bucketTree.model";
+
 export interface IBucketFolderViewModel {
   name: string;
   prefix: string;
@@ -10,6 +12,15 @@ export function createFolderByPrefix(prefix: string): IBucketFolderViewModel {
     name,
     prefix
   }
+}
+
+export function createEmptyTreeFolderByPrefix(prefix: string): BucketTreeFolder {
+  const folder = createFolderByPrefix(prefix);
+  return {
+    ...folder,
+    files: [],
+    folders: [],
+  };
 }
 
 export function createFoldersArrayByPrefix(prefix: string): IBucketFolderViewModel[] {

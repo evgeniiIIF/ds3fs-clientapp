@@ -1,6 +1,6 @@
 import { FC } from "react";
-import "./LoadingLine.scss";
 import { IconLoading } from "@consta/icons/IconLoading";
+import "./LoadingLine.scss";
 
 interface LoadingLineProps {
   progress: number;

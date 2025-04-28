@@ -40,8 +40,10 @@ export const SettingsContextProvider: FC<SettingsContextProviderProps> = ({
 
 export const useSettings = () => {
   const context = useContext(SettingsContext);
+
   if (context === undefined) {
     throw new Error("useSettings must be used with SettingsContextProvider");
   }
+
   return context;
 };

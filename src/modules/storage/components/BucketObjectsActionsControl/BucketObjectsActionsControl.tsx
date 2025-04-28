@@ -83,12 +83,13 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
     if (files) {
       uploadFiles(files);
     }
-  }
+  };
 
   const toggleSearchHandle = () => {
     setIsSearchPanelOpen(!isSearchPanelOpen);
     toggleSearch();
-  }
+  };
+
   const allDefBtn = () => {
     return <>
       {<UIButton
@@ -121,11 +122,12 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
       />}
       <input hidden type="file" multiple ref={uploadRef} onChange={() => uploadFilesHandler()} />
       <FilesUploadButton />
-    </>
-  }
+    </>;
+  };
+
   const toggleMobileMenu = () => {
-    setOpenMobileMenu(!openMobileMenu)
-  }
+    setOpenMobileMenu(!openMobileMenu);
+  };
 
   return (
     <>

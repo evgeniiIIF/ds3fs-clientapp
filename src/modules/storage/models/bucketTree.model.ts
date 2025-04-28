@@ -90,6 +90,10 @@ export function findFileTreePlacement(rootFolder: BucketTreeFolder, fileFolderPr
 }
 
 export function findTreeFolder(tree: BucketTreeFolder, folderPrefix: string): BucketTreeFolder | null {
+  if (!folderPrefix) {
+    return tree;
+  }
+  
   const folders = tree.folders ?? [];
   const exist = folders.find((t) => t.prefix === folderPrefix);
   if (exist) {

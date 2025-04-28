@@ -3,7 +3,7 @@ import { FileActionsControl } from "@storage/components";
 import { BucketFileInfo } from "@storage/models";
 import { PreviewProviderFactory } from "@storage/providers/PreviewProviderFactory";
 import { FileViewer, UILoader, UIText } from "@UIKit";
-import { Dispatch, FC, SetStateAction, useEffect, useState } from "react";
+import { Dispatch, FC, SetStateAction, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
 import "./FileInfoPreview.scss";
@@ -33,7 +33,7 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
     setViewMode(false);
   };
 
-  const handleGetPreviewUrl = async () => {
+  const handleGetPreviewUrl = useCallback(async () => {
     const provider = PreviewProviderFactory.getProvider(fileInfo.metadata["Content-Type"]);
 
     if (provider) {
@@ -42,11 +42,11 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
       setPreviewUrl(url);
       setLoading(false);
     }
-  };
+  }, [fileInfo]);
 
   useEffect(() => {
     handleGetPreviewUrl();
-  }, [fileInfo]);
+  }, [handleGetPreviewUrl]);
 
   const { t } = useTranslation();
 

@@ -1,7 +1,7 @@
 import { IconComponent } from "@consta/icons/Icon";
 import { Text } from "@consta/uikit/Text";
 import { UploadFile, UploadFileState } from "@storage/models";
-import { FC, useEffect, useRef, useState } from "react";
+import { FC, useCallback, useEffect, useRef, useState } from "react";
 import { IconClose } from "@consta/icons/IconClose";
 import { Tooltip } from "@consta/uikit/Tooltip";
 import { IconRevert } from "@consta/icons/IconRevert";
@@ -37,53 +37,61 @@ export const UploadFileInfo: FC<IUploadFileInfoProps> = ({
 
   const tooltipInterval = useRef<NodeJS.Timeout | undefined>(undefined);
 
-  const uploadInfoItems: { [key in UploadFileState]: UploadInfoItem } = {
-    [UploadFileState.Progress]: {
-      lineClassName: "loading-line",
-      text: t("headers.loading"),
-      icon: IconClose,
-      handler: onAbort,
-    },
-    [UploadFileState.Prepare]: {
-      lineClassName: "prepare-line",
-      text: t("headers.pending"),
-      icon: IconClose,
-      handler: onAbort,
-    },
-    [UploadFileState.Success]: {
-      lineClassName: "success-line",
-      text: t("headers.loaded"),
-      icon: IconClose,
-      handler: onClean,
-    },
-    [UploadFileState.Error]: {
-      lineClassName: "error-line",
-      text: t("headers.error"),
-      icon: IconRevert,
-      handler: onRetry,
-    },
-    [UploadFileState.Cancel]: {
-      lineClassName: "error-line",
-      text: t("headers.canceled"),
-      icon: IconClose,
-      handler: onClean,
-    },
-    [UploadFileState.WaitingConfirmation]: {
-      lineClassName: "confirm-line",
-      text: "Файл существует, подтвердите загрузку",
-      icon: IconClose,
-      handler: onClean,
-    },    
-  };
+  const getUploadStateObject = useCallback((fileState: UploadFileState) => {
+    switch (fileState) {
+      case UploadFileState.Progress:
+        return {
+          lineClassName: "loading-line",
+          text: t("headers.loading"),
+          icon: IconClose,
+          handler: onAbort,
+        };
+      case UploadFileState.Success:
+        return {
+          lineClassName: "success-line",
+          text: t("headers.loaded"),
+          icon: IconClose,
+          handler: onClean,
+        };
+      case UploadFileState.Error:
+        return {
+          lineClassName: "error-line",
+          text: t("headers.error"),
+          icon: IconRevert,
+          handler: onRetry,
+        };
+      case UploadFileState.Cancel:
+        return {
+          lineClassName: "error-line",
+          text: t("headers.canceled"),
+          icon: IconClose,
+          handler: onClean,
+        };
+      case UploadFileState.WaitingConfirmation:
+        return {
+          lineClassName: "confirm-line",
+          text: "Файл существует, подтвердите загрузку",
+          icon: IconClose,
+          handler: onClean,
+        };
+      default:
+        return {
+          lineClassName: "prepare-line",
+          text: t("headers.pending"),
+          icon: IconClose,
+          handler: onAbort,
+        };
+    }
+  }, [onAbort, onClean, onRetry]);
 
   useEffect(() => {
-    setUploadInfoItem(uploadInfoItems[uploadFile.state]);
+    setUploadInfoItem(getUploadStateObject(uploadFile.state));
 
     return () => {
       clearInterval(tooltipInterval.current);
       tooltipInterval.current = undefined;
-    }
-  }, [uploadFile.state]);
+    };
+  }, [uploadFile.state, getUploadStateObject]);
 
   useEffect(() => {
     let value = 0;
@@ -102,19 +110,19 @@ export const UploadFileInfo: FC<IUploadFileInfoProps> = ({
 
   const getIconElement = (icon: IconComponent | undefined): IconComponent | undefined => {
     return icon;
-  }
+  };
   
   const startShowTooltip = () => {    
     tooltipInterval.current = setTimeout(() => {
-      setIsTooltipOpen(true)
+      setIsTooltipOpen(true);
     }, 1500);
-  }
+  };
 
   const stopShowTooltip = () => {
     setIsTooltipOpen(false);
     clearInterval(tooltipInterval.current);
     tooltipInterval.current = undefined;
-  }
+  };
 
   const Icon = getIconElement(uploadInfoItem?.icon);
 
@@ -123,7 +131,7 @@ export const UploadFileInfo: FC<IUploadFileInfoProps> = ({
       <div className="upload-file-info__top">
         <div className="upload-file-info__caption">
           <Tooltip
-            placeholder={undefined}
+            placeholder
             onPointerEnterCapture={undefined}
             onPointerLeaveCapture={undefined}
             direction="downCenter"
@@ -150,7 +158,7 @@ export const UploadFileInfo: FC<IUploadFileInfoProps> = ({
         </div>
         {uploadInfoItem && (
           <div className="upload-file-info__button-div">
-            <button className="upload-file-info__button" onClick={() => {uploadInfoItem.handler()}}>
+            <button className="upload-file-info__button" onClick={() => {uploadInfoItem.handler();}}>
               {Icon && <Icon size="s" />}
             </button>
           </div>

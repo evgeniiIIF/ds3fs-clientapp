@@ -50,11 +50,11 @@ export const FilesUploaderPanel: FC<IFilesUploaderPanelProps> = ({
 
   const confirmFileUpload = (file: UploadFile) => {
     uploadFileService.retryFileUpload(file.id, true);
-  }
+  };
 
   const cancelFileUpload = (file: UploadFile) => {
     uploadFileService.removeUpload(file);
-  }  
+  };
 
   const { t } = useTranslation();
 

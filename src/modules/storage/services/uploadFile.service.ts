@@ -35,9 +35,7 @@ export class UploadFileService {
       uploadFile.hasUploadConfirmation = hasUploadConfirmation;
       this.changeUploadFile(uploadFile);
       //
-      this.runInterval((file: BucketFileModel) => {
-        this.uploadDataEvent.set({ file });
-      }, () => { });
+      this.runInterval();
     }
   }
 
@@ -58,7 +56,7 @@ export class UploadFileService {
     }
   }
 
-  private uploadQueueFiles(fileUploadedFunc: (payload: BucketFileModel) => void): boolean {
+  private uploadQueueFiles(): boolean {
     const uploads = this.uploads.get();
 
     const waitUploads = uploads.filter(t => t.state === UploadFileState.Prepare || t.state === UploadFileState.Progress);
@@ -78,7 +76,7 @@ export class UploadFileService {
         this.uploadFileFunc(file,
           (uploadedFile: BucketFileModel) => {
             // success
-            fileUploadedFunc(uploadedFile);
+            this.uploadDataEvent.set({ file: uploadedFile });
           },
           () => {
             // error
@@ -90,10 +88,7 @@ export class UploadFileService {
     return true;
   }
 
-  public uploadFiles(bucketName: string, prefix: string, files: File[], bucketIsVersioning: boolean,
-    fileUploadedFunc: (file: BucketFileModel) => void,
-    finishFunc: () => void
-  ) {
+  public uploadFiles(bucketName: string, prefix: string, files: File[], bucketIsVersioning: boolean) {
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
 
@@ -116,19 +111,18 @@ export class UploadFileService {
       this.addUpload(uploadFile);
     }
 
-    this.runInterval(fileUploadedFunc, finishFunc);
+    this.runInterval();
   }
 
   //ToDo: не должно быть функций, так как ХЗ кто их вызывает, должен быть подписчик.
-  private runInterval = (fileUploadedFunc: (file: BucketFileModel) => void, finishFunc: () => void) => {
+  private runInterval = () => {
     if (!this.checkUploadFilesQueueInterval) {
       this.checkUploadFilesQueueInterval = setInterval(() => {
         try {
-          const result = this.uploadQueueFiles(fileUploadedFunc);
+          const result = this.uploadQueueFiles();
           if (!result) {
             clearInterval(this.checkUploadFilesQueueInterval);
             this.checkUploadFilesQueueInterval = undefined;
-            finishFunc();
           }
         } catch (e) {
           // eslint-disable-next-line no-console

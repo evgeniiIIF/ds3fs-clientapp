@@ -12,6 +12,6 @@ export const SmallHeaderLogo: FC = () => {
         alt="logo"
       />
     </Link>
-  )
-}
+  );
+};
 

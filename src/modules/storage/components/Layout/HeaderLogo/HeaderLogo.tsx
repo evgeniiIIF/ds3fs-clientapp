@@ -18,6 +18,5 @@ export const HeaderLogo: FC = () => {
         alt="logo"
       />
     </Link>
-  )
-}
-
+  );
+};

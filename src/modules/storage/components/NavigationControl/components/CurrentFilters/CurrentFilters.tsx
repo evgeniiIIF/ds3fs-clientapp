@@ -122,7 +122,7 @@ export const CurrentFilters: FC<ICurrentFiltersProps> = ({ onSearch }) => {
                       onRightIconClick={() => handleDeleteExtensionChip(item)}
                       size="xs"
                     />
-                  )
+                  );
                 })}
               </div>
             )}
@@ -139,7 +139,7 @@ export const CurrentFilters: FC<ICurrentFiltersProps> = ({ onSearch }) => {
                       onRightIconClick={() => handleDeleteTagsChip(item)}
                       size="xs"
                     />
-                  )
+                  );
                 })}
               </div>
             )}
@@ -147,5 +147,5 @@ export const CurrentFilters: FC<ICurrentFiltersProps> = ({ onSearch }) => {
         </div>
       )}
     </>
-  )
-}
+  );
+};

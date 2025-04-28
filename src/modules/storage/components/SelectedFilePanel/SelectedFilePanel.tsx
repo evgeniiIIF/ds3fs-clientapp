@@ -53,11 +53,11 @@ export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({ onFileDelete }) 
 
   const onTagsChange = (tags: Record<string, string>) => {
     objectsExplorerService.updateSelectedFileInfo({ tags: tags });
-  }
+  };
 
   const refreshFileData = async () => {
     await objectsExplorerService.refreshSelectedFile(bucketName, true);
-  }
+  };
 
   return (
     <Sidebar

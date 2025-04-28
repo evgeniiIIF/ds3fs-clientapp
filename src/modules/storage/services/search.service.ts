@@ -1,5 +1,7 @@
 import { Observable } from "@share/hooks";
+import { BucketContainer } from "@storage/models/bucketObject.model";
 import { StateType } from "@storage/states/model";
+import { storageService } from "./storage.service";
 
 export enum FileSizeType {
   Bytes = 1,
@@ -27,11 +29,11 @@ export class SearchObjectModel {
   public fileSizeEnd: number | null = null;
   public fileSizeType: FileSizeType = FileSizeType.KB;
   public createdDateStart: Date | undefined = undefined;
-  public createdDateEnd: Date  | undefined = undefined;
+  public createdDateEnd: Date | undefined = undefined;
 
   public hasFilter() {
-    return !!Object.keys(this).filter(key  => key !== "searchString" && key !== "fileSizeType").find(key => {
-      const value = this[key as  keyof SearchObjectModel];
+    return !!Object.keys(this).filter(key => key !== "searchString" && key !== "fileSizeType").find(key => {
+      const value = this[key as keyof SearchObjectModel];
       if (Array.isArray(value)) {
         return !!value.length;
       } else {
@@ -47,7 +49,7 @@ export class SearchObjectModel {
   };
 };
 
-class SearchService {
+class SearchService {  
   public searchObject = new Observable<SearchObjectModel>(new SearchObjectModel());
 
   public setSearchObject(value: SearchObjectModel) {
@@ -60,6 +62,21 @@ class SearchService {
 
   public needCleanSearchObject(value: StateType): boolean {
     return ![StateType.Search, StateType.FileView].includes(value);
+  }
+
+  public async runSearch(bucketName: string, searchObject: SearchObjectModel, searchString: string): Promise<BucketContainer> {
+    searchService.setSearchObject(searchObject);
+    
+    if (searchString) {
+      searchService.setSearchObject(this.searchObject.get().update({ searchString }));
+    }
+
+    const searchResults = await storageService.searchObjects(
+      bucketName,
+      this.searchObject.get()
+    );
+
+    return searchResults;
   }
 };
 
