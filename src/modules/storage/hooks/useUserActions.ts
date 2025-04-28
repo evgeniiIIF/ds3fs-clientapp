@@ -32,10 +32,10 @@ export function useUserActions() {
           delete: hasPolicy(bucketPolicy.folders, "DeleteObject"),
           upload: hasPolicy(bucketPolicy.folders, "PutObject"),
           tags: hasPolicy(bucketPolicy.folders, "PutObjectTagging")
-        })
+        });
       }
     }
-  }, [bucketName, userSettings])
+  }, [bucketName, userSettings]);
 
   return userActions;
 }

@@ -39,7 +39,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   const rootClick = () => {
     setIsReload(true);
     onFolderClick(null);
-  }
+  };
 
   useEffect(() => {
     setIsReload(false);

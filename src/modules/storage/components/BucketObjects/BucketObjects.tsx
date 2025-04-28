@@ -113,7 +113,7 @@ export const BucketObjects: FC = () => {
   useEffect(() => {
     return () => {
       exploreStateService.clear();
-    }
+    };
   }, []);
 
   const initStateFunc = () => {
@@ -132,7 +132,7 @@ export const BucketObjects: FC = () => {
         loadBucketObjects(queryPrefix);
       }
     }
-  }  
+  };  
 
   const initStateFuncRef = useRef(initStateFunc);
 
@@ -198,7 +198,7 @@ export const BucketObjects: FC = () => {
           folders: [
             ...mergeFolders(prev.folders, folders),
           ]
-        }
+        };
       }
       return prev;
     });
@@ -249,43 +249,12 @@ export const BucketObjects: FC = () => {
       const folders: BucketTreeFolder[] = searchResults.folders.map(createBucketTreeFolder);
 
       setSearchResults({ files, folders });
-      // setSearchParams({ search: searchObject.searchString });
     } catch (error) {
       console.error("Search failed:", error);
     } finally {
       setIsRequestRunning(false);
     }
   }, [bucketName]);
-
-  // const handleSearch = async (searchObject: SearchObjectModel) => {
-  // // const handleSearch = useCallback(async (searchString: string = "") => {
-  //   try {
-  //     // alert(searchString);
-  //     runControlAction(ControlAction.RunSearch);
-  //     setIsRequestRunning(true);
-
-  //     setSearchResults(createEmptyDataSource);
-
-  //     // console.log(searchString);
-
-  //     // if (!searchString) {
-  //     //   searchObj.update({ searchString });
-  //     // }
-  //     searchService.setSearchObject(searchObject);
-
-  //     const searchResults = await searchService.runSearch(bucketName.current, searchString);
-
-  //     const files: BucketTreeFile[] = searchResults.files.map(createBucketTreeFile);
-  //     const folders: BucketTreeFolder[] = searchResults.folders.map(createBucketTreeFolder);
-
-  //     setSearchResults({ files, folders });
-  //     // setSearchParams({ search: searchObject.searchString });
-  //   } catch (error) {
-  //     console.error("Search failed:", error);
-  //   } finally {
-  //     setIsRequestRunning(false);
-  //   }
-  // }, [bucketName]);
 
   const onDataSourceChanged = () => {
     setIsRequestRunning(false);
@@ -624,12 +593,15 @@ export const BucketObjects: FC = () => {
   const onClearError = () => {
     setLastErrorMessage(null);
   };
+
   const [isShowMd, setIsShowMd] = useState<boolean>(false);
+
   const toggleShowMd = (state: boolean) => {
     setIsShowMd(state);
-  }
+  };
 
   const [isDragged, setIsDragged] = useState<boolean>(false);
+
   const onDragEnter = (e: DragEvent) => {
     if (currentState.stateType !== StateType.Explore) {
       return;
@@ -637,11 +609,13 @@ export const BucketObjects: FC = () => {
 
     e.preventDefault();
     setIsDragged(true);
-  }
+  };
+
   const onDragLive = (e: DragEvent) => {
     e.preventDefault();
     setIsDragged(false);
-  }
+  };
+
   const onDrop = (e: DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -649,15 +623,16 @@ export const BucketObjects: FC = () => {
       uploadFiles(e.dataTransfer.files);
       setIsDragged(false);
     }
-  }
+  };
+
   const onDragOver = (e: DragEvent) => {
     e.stopPropagation();
     e.preventDefault();
-  }
+  };
 
   const handleSetAllSelected = useCallback((value: boolean) => {
     setAllSelected(value);
-  }, [])
+  }, []);
   
   return (
     <div className="bucket-page">
