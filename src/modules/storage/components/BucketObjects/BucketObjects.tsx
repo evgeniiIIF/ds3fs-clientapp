@@ -140,14 +140,16 @@ export const BucketObjects: FC = () => {
     currentState.hasStateParam("FileVerisons");
 
   useEffect(() => {
-    bridge.on("FORCE_RELOAD", () => {
-      console.log("START", bucketName, selectedFolder, prefix);
+    if (prefix) {
+      bridge.on("FORCE_RELOAD", () => {
+        console.log("START", bucketName, selectedFolder, prefix);
 
-      // await loadBucketObjects(bucketName, prefix, true);
+        // await loadBucketObjects(bucketName, prefix, true);
 
-      refresh();
-      console.log("OK", bucketName, selectedFolder, prefix);
-    });
+        refresh();
+        console.log("OK", bucketName, selectedFolder, prefix);
+      });
+    }
   }, [prefix]);
 
   useEffect(() => {
