@@ -1,3 +1,3 @@
-export * from "./CreateFolderDialog/CreateFolderDialog";
-export * from "./ConfirmDeleteObjectsDialog/ConfirmDeleteObjectsDialog";
+export * from "../../../../common/dialogs/createFolderDialog/CreateFolderDialog";
+export * from "../../../../common/dialogs/confirmDeleteObjectsDialog/ConfirmDeleteObjectsDialog";
 export * from "./ChangeVersionDialog/ChangeVersionDialog";

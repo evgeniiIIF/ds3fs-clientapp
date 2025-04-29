@@ -1,10 +1,12 @@
 /* eslint-disable react/no-deprecated */
 import { createElement, FC } from "react";
 import ReactDOM from "react-dom/client";
-import { BucketFileInfo } from "@storage/models";
-import { IDialogPropsBase, IDocFullscreenDialogProps, ISessionExpiredDialogProps, SessionExpiredDialogResult } from "./dialogTypes";
+import { BucketFileInfo, BucketTreeFolder } from "@storage/models";
+import { IConfirmDeleteObjectsDialogProps, ICreateFolderDialogProps, IDialogPropsBase, IDocFullscreenDialogProps, ISessionExpiredDialogProps, SessionExpiredDialogResult } from "./dialogTypes";
 import { SessionExpiredDialog } from "./sessionExpiredDialog/SessionExpiredDialog";
 import { DocFullscreenDialog } from "./docFullscreenDialog/DocFullscreenDialog";
+import { ConfirmDeleteObjectsDialog } from "./confirmDeleteObjectsDialog/ConfirmDeleteObjectsDialog";
+import { CreateFolderDialog } from "./createFolderDialog/CreateFolderDialog";
 
 export class DialogsService {
   private static close(dialogId: string) {
@@ -35,7 +37,7 @@ export class DialogsService {
         wrapper as HTMLElement //
       );
       if (container) {
-        container.appendChild(wrapper)
+        container.appendChild(wrapper);
         root.render(component);
       }
     });
@@ -48,7 +50,7 @@ export class DialogsService {
 
     return data;
   }
-
+  
   public static async showDocFullscreenDialog(
     previewUrl: string,
     mimeType: string,
@@ -67,5 +69,39 @@ export class DialogsService {
     DialogsService.close(dialogId);
 
     return data;
+  }
+
+  public static async showConfirmDeleteObjectsDialog(
+    onDelete: () => Promise<void>,
+    files: string[],
+    folders?: string[],
+  ) {
+    const dialogId = "confirmDeleteObjectsDialog";
+    await DialogsService.open<IConfirmDeleteObjectsDialogProps>(
+      dialogId,
+      ConfirmDeleteObjectsDialog,
+      { 
+        onDelete: onDelete,
+        folders: folders,
+        files: files,
+       }
+    );
+    DialogsService.close(dialogId);
+  }
+
+  public static async showCreateFolderDialog(
+    selectedFolder: BucketTreeFolder,
+    createFolder: (folderName: string) => void,
+  ) {
+    const dialogId = "createFolderDialog";
+    await DialogsService.open<ICreateFolderDialogProps>(
+      dialogId,
+      CreateFolderDialog,
+      { 
+        selectedFolder: selectedFolder,
+        createFolder: createFolder,
+       }
+    );
+    DialogsService.close(dialogId);
   }
 }

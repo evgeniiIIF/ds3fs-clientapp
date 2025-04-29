@@ -3,24 +3,19 @@ import {
   primaryTextProps,
   smallTextProps,
 } from "@share/textProps";
-import { UIText, UIButton, UIInput, UIModal, UIIconButton, UITooltip } from "@UIKit";
-import { FC, FormEvent, useCallback, useRef, useState } from "react";
+import { UIText, UIButton, UIInput, UIIconButton, UITooltip } from "@UIKit";
+import { FC, FormEvent, useRef, useState } from "react";
 import "./CreateFolderDialog.scss";
 import { useTranslation } from "react-i18next";
 import { textValidator, ValidationIDs } from "@share/helpers/textValidator.helper";
 import { IconQuestion } from "@consta/icons/IconQuestion";
-import { BucketTreeFolder } from "@storage/models";
-
-export interface ICreateFolderDialogProps {
-  isOpen: boolean;
-  onClose(folderName: string): void;
-  selectedFolder: BucketTreeFolder;
-}
+import { ICreateFolderDialogProps } from "../dialogTypes";
+import { ModalWindow } from "../modalWindow/ModalWindow";
 
 export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
-  isOpen,
-  onClose,
+  createFolder,
   selectedFolder,
+  resolve
 }) => {
   const [folderName, setFolderName] = useState<string>("");
   const [symbolsValiditionError, setSymbolsValiditionError] = useState<boolean>(false);
@@ -42,16 +37,11 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
     setFolderName(value);
   };
 
-  const close = useCallback(() => {
-    onClose("");
-    resetForm();
-  }, [onClose]);
-
   const create = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+    event.preventDefault();
     if (folderName) {
-      onClose(folderName);
-      resetForm();
+      createFolder(folderName);
+      resolve();
     }
   };
 
@@ -60,14 +50,14 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
   };
   
   const getParentFolder = (): string => {
-    const prefix = selectedFolder.prefix
+    const prefix = selectedFolder.prefix;
     return prefix ? prefix.slice(0, -1) : t("texts.rootFolder");
   };
 
   const { t } = useTranslation();
 
   return (
-    <UIModal isOpen={isOpen} onClose={() => close()}>
+    <ModalWindow isOpen={true} onClose={resolve}>
       <form
         className="create-folder-card"
         onSubmit={create}
@@ -129,7 +119,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
         </div>
         <div className="create-folder-card__buttons">
         <UIButton
-            onClick={close}
+            onClick={() => resolve()}
             customVariant="gray"
             label={t("iconButtons.close")}
           />
@@ -141,6 +131,6 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
           />
         </div>
       </form>
-    </UIModal>
+    </ModalWindow>
   );
 };
