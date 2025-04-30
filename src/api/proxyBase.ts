@@ -1,7 +1,9 @@
 import { keyCloakService } from "@core/auth";
 import { Buffer } from "buffer";
+// @CHANGE_1 
+// export const BASE_URL = "/api";
+export const BASE_URL = `${process.env.REACT_APP_API_BASE_URL}/api`;
 
-export const BASE_URL = "/api";
 export abstract class ProxyBase {
   protected createRequestOptions(method = "GET"): RequestInit {
     let headers: HeadersInit | undefined;
