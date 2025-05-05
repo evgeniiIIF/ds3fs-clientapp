@@ -1,9 +1,15 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
-const config: CapacitorConfig = {
+import { ElectronConfig } from "@capacitor-community/electron";
+
+
+const config: CapacitorConfig | { electron: ElectronConfig } = {
   appId: 'com.example.app',
   appName: 'ds3fs-clientapp',
-  webDir: 'build'
+  webDir: 'build',
+  electron: {
+    splashScreenImageName: 'splash.png'
+  }
 };
 
 export default config;

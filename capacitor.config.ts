@@ -8,7 +8,6 @@ const config: CapacitorConfig | { electron: ElectronConfig } = {
   appName: 'ds3fs-clientapp',
   webDir: 'build',
   electron: {
-    splashScreenImageName: 'splash.png'
   }
 };
 

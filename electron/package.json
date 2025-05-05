@@ -2,6 +2,7 @@
   "name": "ds3fs-clientapp",
   "version": "1.0.0",
   "description": "An Amazing Capacitor App",
+  "homepage": "https://yourdomain.com/ds3fs-clientapp",
   "author": {
     "name": "",
     "email": ""

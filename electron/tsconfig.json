@@ -10,6 +10,9 @@
     "esModuleInterop": true,
     "typeRoots": ["./node_modules/@types"],
     "allowJs": true,
-    "rootDir": "."
+    "rootDir": ".",
+    
+    "skipLibCheck": true,
+    "strict": false
   }
 }

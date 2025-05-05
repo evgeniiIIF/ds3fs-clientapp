@@ -22,7 +22,7 @@
   },
   "linux": {
     "target": ["deb"],
-    "icon": "assets/appIcon.png",
+    "icon": "assets/",
     "category": "Utility",
     "maintainer": "Djem Solutions <support@djemsolutions.com>",
     "synopsis": "DS3FS Client",
