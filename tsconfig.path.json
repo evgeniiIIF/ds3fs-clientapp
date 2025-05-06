@@ -8,7 +8,8 @@
       "@assets/*":["./assets/*"],
       "@core/layout": ["./layout/components"],
       "@core/auth": ["./auth"],
-      "@core/api": ["./api/proxyBase"]
+      "@core/api": ["./api/proxyBase"],
+      "@nativeApp/*": ["./nativeApp/*"]
     }
   }
 }

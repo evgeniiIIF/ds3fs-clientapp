@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { RouterProvider } from "react-router";
+import { NetworkStatusPanel } from "@nativeApp/components/NetworkStatusPanel/NetworkStatusPanel";
 import { router } from "./router";
 import { exploreStateService } from "./modules/storage/states/exploreState.service";
 import "./App.scss";
@@ -12,7 +13,7 @@ function App() {
     }
   };
 
-  useEffect(() => {    
+  useEffect(() => {
     window.addEventListener("resize", () => handleResize());
     handleResize();
     return () => {
@@ -23,6 +24,7 @@ function App() {
   return (
     <div className="app">
       <RouterProvider router={router} />
+      <NetworkStatusPanel />
     </div>
   );
 }
