@@ -83,7 +83,12 @@
   &__objects {
     flex: 1 1 auto;
     position: relative;
-    overflow-y: auto;
+    height: 100%;
+
+    &:has(.file-version__header) {
+      overflow-y: auto;
+      height: auto;
+    }
 
     &__drop-zone {
       display: none;
