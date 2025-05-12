@@ -64,19 +64,16 @@ export const LanguageSelect = () => {
           equalAnchorWidth={true}
           className="language-select__popover"
         >
-          {languageItems.map(item => {
-            return (
-              <div key={item.id} className="language-select__container">
-                {item.id === i18n.language && <IconCheck size="s" className="language-select__icon" />}
-                <Button
-                  className="language-select__button"
-                  label={item.label}
-                  view="clear"
-                  onClick={() => i18n.changeLanguage(item.id)}
-                />
-              </div>
-            );
-          })}
+          {languageItems.map(item => (
+            <Button
+              key={item.id}
+              className="language-select__button"
+              label={item.label}
+              view="clear"
+              iconLeft={item.id === i18n.language ? IconCheck : undefined}
+              onClick={() => i18n.changeLanguage(item.id)}
+            />
+          ))}
         </UIPopover>
       )}
     </div>
