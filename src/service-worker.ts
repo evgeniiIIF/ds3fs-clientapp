@@ -106,7 +106,7 @@ registerRoute(
 );
 // Кэширование для /api/v1/Objects/FileInfo/{bucket}
 registerRoute(
-  ({ url }) => url.pathname.startsWith("/api/v1/Objects/fileInfo/"),
+  ({ url }) => url.pathname.startsWith("/api/v1/objects/fileInfo/"),
   new StaleWhileRevalidate({
     cacheName: "file-info-cache",
     plugins: [

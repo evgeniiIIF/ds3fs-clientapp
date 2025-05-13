@@ -13,6 +13,7 @@ import { runControlAction } from "@storage/states/exploreState.service";
 import { ControlAction } from "@storage/states/model";
 import { useUserActions } from "@storage/hooks/useUserActions";
 import "./FileActionsControl.scss";
+import { editFileService } from "@nativeApp/services/editFile.service";
 
 export interface IFileActionsControlProps {
   fileInfo: BucketFileInfo;
@@ -34,7 +35,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
   const [tagsButtonVisibility, setTagsButtonVisibility] = useState<boolean>(false);
 
   const userActions = useUserActions();
-  useEffect(() => {  
+  useEffect(() => {
     setDeleteButtonVisibility(userActions?.delete ?? false);
     setTagsButtonVisibility(userActions?.tags ?? false);
   }, [userActions]);
@@ -53,6 +54,13 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
   };
 
   const { t } = useTranslation();
+
+  const [isLoadingEditFile, setIsLoadingEditFile] = useState<boolean>(false);
+  const handleEditFile = async () => {
+    setIsLoadingEditFile(true);
+    await editFileService.openFile(fileInfo.bucket, fileInfo.name, fileInfo.fullName);
+    setIsLoadingEditFile(false);
+  };
 
   return (
     <ul className={`file-actions-control ${viewMode ? "file-actions-control--view-mode" : ""}`}>
@@ -100,6 +108,16 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
           label={t("buttons.tags")}
           onClick={openEditTagsDialog}
           iconLeft={IconPriceLabel}
+          customVariant="gray"
+          width="full"
+        />
+      </li>}
+      {<li className="file-actions-control__item">
+        <UIButton
+          label="Редактировать"
+          onClick={() => handleEditFile()}
+          // iconLeft={IconPriceLabel}
+          loading={isLoadingEditFile}
           customVariant="gray"
           width="full"
         />

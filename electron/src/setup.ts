@@ -240,6 +240,7 @@ export function setupContentSecurityPolicy(customScheme: string): void {
       `${customScheme}://*`,
       "http://localhost:*",
       "ws://localhost:*",
+      "electron://*"
     ];
 
     // Специфичные разрешения для разных типов контента
