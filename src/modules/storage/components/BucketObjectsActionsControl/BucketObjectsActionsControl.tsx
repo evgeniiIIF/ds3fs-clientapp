@@ -19,6 +19,7 @@ import { FilesUploadButton } from "./components/FilesUploadButton";
 import { LanguageSelect } from "../LanguageSelect/LanguageSelect";
 import { SettingsMenu } from "../SettingsMenu/SettingsMenu";
 import "./BucketObjectsActionsControl.scss";
+import { globalService } from "@storage/services/globalService";
 
 export interface IBucketObjectsActionsControlProps {
   selectedBucketObjectsCount: number;
@@ -49,7 +50,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
     setUploadDisabled(isExploreInvisible);
   }, [currentState]);
 
-  const currentSize = useObservable<DeviceSize>(exploreStateService.deviceSize);
+  const currentSize = useObservable<DeviceSize>(globalService.deviceSize);
 
   const [createDisabled, setCreateDisabled] = useState<boolean>(false);
   const [uploadDisabled, setUploadDisabled] = useState<boolean>(false);

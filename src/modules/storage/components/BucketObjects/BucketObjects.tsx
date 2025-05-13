@@ -117,6 +117,7 @@ export const BucketObjects: FC = () => {
   useEffect(() => {
     return () => {
       exploreStateService.clear();
+      globalService.clear();
     };
   }, []);
 
