@@ -41,6 +41,7 @@ import {
   NavigationState,
   runControlAction
 } from "@storage/states/exploreState.service";
+import { globalService, WindowSize } from "@storage/services/globalService";
 import { createEmptyTreeFolderByPrefix, createFolderByPrefix } from "@storage/models/bucketFolderViewModel";
 import { FileVersionsModal } from "@storage/components/FileVersion/FileVersionModal/FileVersionModal";
 import { ControlAction, StateType } from "@storage/states/model";
@@ -68,6 +69,7 @@ export const BucketObjects: FC = () => {
   const initQueryState = useRef<URLSearchParams>(searchParams);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
+  const windowSize = useObservable<WindowSize>(globalService.windowSize);
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   const uploadDataEvent = useObservable<UploadEvent>(uploadFileService.uploadDataEvent);
   const searchObject = useObservable<SearchObjectModel>(searchService.searchObject);
@@ -105,6 +107,7 @@ export const BucketObjects: FC = () => {
   const [isRootInit, setIsRootInit] = useState<boolean>(false);
   const isRootInitRef = useRef<boolean>(false);
   const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
+  const [scrollHeight, setScrollHeight] = useState<number>(0);
 
   const viewFileVersion = currentState.stateType === StateType.FileView && currentState.hasStateParam("FileVerisons");
 
@@ -635,19 +638,11 @@ export const BucketObjects: FC = () => {
     setAllSelected(value);
   }, []);
 
-  const [scrollHeight, setScrollHeight] = useState<number>(0);
-
-  const windowResizeHandler = () => {
+  useEffect(() => {
     if (scrollRef.current === null) return;
     const rect = scrollRef.current.getBoundingClientRect();
     setScrollHeight(window.innerHeight - rect.top);
-  };
-
-  useEffect(() => {
-    windowResizeHandler();
-    window.addEventListener("resize", windowResizeHandler);
-    return window.removeEventListener("resize", windowResizeHandler);
-  }, []);
+  }, [windowSize.height]);
 
   return (
     <div className="bucket-page">
@@ -684,7 +679,7 @@ export const BucketObjects: FC = () => {
               onSearch={handleSearch}
             />
           </div>
-          <div className={`bucket-control__objects use-child-overflow-y-auto ${isDragged ? "drag-area" : ""}`}
+          <div className={`bucket-control__objects ${isDragged ? "drag-area" : ""}`}
             onDragEnter={(e) => onDragEnter(e)}
             ref={scrollRef}
             style={scrollHeight > 0 ? { height: `${scrollHeight}px` } : undefined}
