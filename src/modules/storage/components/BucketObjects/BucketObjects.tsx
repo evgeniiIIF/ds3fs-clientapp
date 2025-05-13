@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-import { FC, useState, useCallback, useEffect, useMemo, DragEvent, useRef } from "react";
+import { FC, useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { SnackBar } from "@consta/uikit/SnackBar";
 import {
@@ -41,7 +41,7 @@ import {
   NavigationState,
   runControlAction
 } from "@storage/states/exploreState.service";
-import { globalService, WindowSize } from "@storage/services/globalService";
+import { globalService } from "@storage/services/globalService";
 import { createEmptyTreeFolderByPrefix, createFolderByPrefix } from "@storage/models/bucketFolderViewModel";
 import { FileVersionsModal } from "@storage/components/FileVersion/FileVersionModal/FileVersionModal";
 import { ControlAction, StateType } from "@storage/states/model";
@@ -67,9 +67,7 @@ export const BucketObjects: FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const initQueryState = useRef<URLSearchParams>(searchParams);
-  const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  const windowSize = useObservable<WindowSize>(globalService.windowSize);
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   const uploadDataEvent = useObservable<UploadEvent>(uploadFileService.uploadDataEvent);
   const searchObject = useObservable<SearchObjectModel>(searchService.searchObject);
@@ -107,7 +105,6 @@ export const BucketObjects: FC = () => {
   const [isRootInit, setIsRootInit] = useState<boolean>(false);
   const isRootInitRef = useRef<boolean>(false);
   const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
-  const [scrollHeight, setScrollHeight] = useState<number>(0);
 
   const viewFileVersion = currentState.stateType === StateType.FileView && currentState.hasStateParam("FileVerisons");
 
@@ -605,45 +602,9 @@ export const BucketObjects: FC = () => {
     setIsShowMd(state);
   };
 
-  const [isDragged, setIsDragged] = useState<boolean>(false);
-
-  const onDragEnter = (e: DragEvent) => {
-    if (currentState.stateType !== StateType.Explore) {
-      return;
-    }
-
-    e.preventDefault();
-    setIsDragged(true);
-  };
-
-  const onDragLive = (e: DragEvent) => {
-    e.preventDefault();
-    setIsDragged(false);
-  };
-
-  const onDrop = (e: DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.dataTransfer) {
-      uploadFiles(e.dataTransfer.files);
-      setIsDragged(false);
-    }
-  };
-
-  const onDragOver = (e: DragEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
-  };
-
   const handleSetAllSelected = useCallback((value: boolean) => {
     setAllSelected(value);
   }, []);
-
-  useEffect(() => {
-    if (scrollRef.current === null) return;
-    const rect = scrollRef.current.getBoundingClientRect();
-    setScrollHeight(window.innerHeight - rect.top);
-  }, [windowSize.height]);
 
   return (
     <div className="bucket-page">
@@ -680,17 +641,6 @@ export const BucketObjects: FC = () => {
               onSearch={handleSearch}
             />
           </div>
-          <div className={`bucket-control__objects ${isDragged ? "drag-area" : ""}`}
-            onDragEnter={(e) => onDragEnter(e)}
-            ref={scrollRef}
-            style={scrollHeight > 0 ? { height: `${scrollHeight}px` } : undefined}
-          >
-            <div className="bucket-control__objects__drop-zone"
-              onDragLeave={(e) => onDragLive(e)}
-              onDragEnd={(e) => onDragLive(e)}
-              onDragOver={(e) => onDragOver(e)}
-              onDrop={(e) => onDrop(e)}
-            ></div>
             <BucketObjectsExplorerControl
               selectedFolders={selectedFolders}
               singleSelectedFile={selectedSingleFile ? selectedSingleFile.fullName : ""}
@@ -709,8 +659,8 @@ export const BucketObjects: FC = () => {
                   ? t("search.emptySearchResult")
                   : t("headers.empty")
               }
+              uploadFiles={uploadFiles}
             />
-          </div>
           <div className="bucket-control__selected-file">
             <SelectedFilePanel onFileDelete={() => setIsOpenDeleteSingleFileDialog(true)} />
           </div>
