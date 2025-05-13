@@ -66,6 +66,7 @@ export const BucketObjects: FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const initQueryState = useRef<URLSearchParams>(searchParams);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
 
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   const uploadDataEvent = useObservable<UploadEvent>(uploadFileService.uploadDataEvent);
@@ -104,9 +105,9 @@ export const BucketObjects: FC = () => {
   const [isRootInit, setIsRootInit] = useState<boolean>(false);
   const isRootInitRef = useRef<boolean>(false);
   const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
-  
+
   const viewFileVersion = currentState.stateType === StateType.FileView && currentState.hasStateParam("FileVerisons");
-  
+
   /*
   "Конструктор"
   */
@@ -124,15 +125,15 @@ export const BucketObjects: FC = () => {
       const queryPrefix = initQueryState.current.get("prefix");
       if (queryPrefix) {
         let treeFolder = findTreeFolder(bucketTree, queryPrefix);
-        if (!treeFolder) {            
+        if (!treeFolder) {
           treeFolder = createEmptyTreeFolderByPrefix(queryPrefix);
         }
 
-        setSelectedFolder(treeFolder);          
+        setSelectedFolder(treeFolder);
         loadBucketObjects(queryPrefix);
       }
     }
-  };  
+  };
 
   const initStateFuncRef = useRef(initStateFunc);
 
@@ -142,13 +143,13 @@ export const BucketObjects: FC = () => {
     }
 
     (async () => {
-      initStateFuncRef.current();  
-    })();  
-  }, [isRootInit]);  
+      initStateFuncRef.current();
+    })();
+  }, [isRootInit]);
 
   useEffect(() => {
-    const newPrefix = selectedFolder?.prefix ?? "";    
-    setPrefix(newPrefix);    
+    const newPrefix = selectedFolder?.prefix ?? "";
+    setPrefix(newPrefix);
   }, [selectedFolder]);
 
   const toggleSearchOpen = () => {
@@ -187,7 +188,7 @@ export const BucketObjects: FC = () => {
           treeFolder.files = [...files];
         }
         return { ...prev };
-      });    
+      });
     }
 
     setSelectedFolder((prev: BucketTreeFolder | null) => {
@@ -213,7 +214,7 @@ export const BucketObjects: FC = () => {
       const files = container.files.map(t => createBucketTreeFile(t as BucketFileModel));
       exploreStateService.setBucketVersioning(container.isVersioning);
       updateObjects(prefix, folders, files);
-      
+
     } catch (err) {
       console.error("Error in list objects", err);
     } finally {
@@ -234,7 +235,7 @@ export const BucketObjects: FC = () => {
       isRootInitRef.current = true;
       setIsRootInit(true);
     })();
-  }, [loadBucketObjects]);  
+  }, [loadBucketObjects]);
 
 
   const handleSearch = useCallback(async (searchObject: SearchObjectModel, searchString: string = "") => {
@@ -244,7 +245,7 @@ export const BucketObjects: FC = () => {
       setSearchResults(createEmptyDataSource);
 
       const searchResults = await searchService.runSearch(bucketName.current, searchObject, searchString);
-      
+
       const files: BucketTreeFile[] = searchResults.files.map(createBucketTreeFile);
       const folders: BucketTreeFolder[] = searchResults.folders.map(createBucketTreeFolder);
 
@@ -527,7 +528,7 @@ export const BucketObjects: FC = () => {
         };
         const folders = [...addFolderWithSort(parentFolder.folders, createdFolder)];
         const files = [...parentFolder.files];
-        updateObjects(folderPrefix, folders, files);        
+        updateObjects(folderPrefix, folders, files);
         handleTreeFolderClick(createdFolder);
       }
     }
@@ -633,7 +634,21 @@ export const BucketObjects: FC = () => {
   const handleSetAllSelected = useCallback((value: boolean) => {
     setAllSelected(value);
   }, []);
-  
+
+  const [scrollHeight, setScrollHeight] = useState<number>(0);
+
+  const windowResizeHandler = () => {
+    if (scrollRef.current === null) return;
+    const rect = scrollRef.current.getBoundingClientRect();
+    setScrollHeight(window.innerHeight - rect.top);
+  };
+
+  useEffect(() => {
+    windowResizeHandler();
+    window.addEventListener("resize", windowResizeHandler);
+    return window.removeEventListener("resize", windowResizeHandler);
+  }, []);
+
   return (
     <div className="bucket-page">
       <SplitPanel isShowMd={isShowMd} toggleShowMd={toggleShowMd}>
@@ -669,8 +684,10 @@ export const BucketObjects: FC = () => {
               onSearch={handleSearch}
             />
           </div>
-          <div className={`bucket-control__objects ${isDragged ? "drag-area" : ""}`}
+          <div className={`bucket-control__objects use-child-overflow-y-auto ${isDragged ? "drag-area" : ""}`}
             onDragEnter={(e) => onDragEnter(e)}
+            ref={scrollRef}
+            style={scrollHeight > 0 ? { height: `${scrollHeight}px` } : undefined}
           >
             <div className="bucket-control__objects__drop-zone"
               onDragLeave={(e) => onDragLive(e)}
