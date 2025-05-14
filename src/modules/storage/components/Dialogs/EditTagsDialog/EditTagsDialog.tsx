@@ -18,7 +18,7 @@ interface EditTagsDialogProps {
   isOpen: boolean;
   onClose: () => void;
   fileInfo: BucketFileInfo;
-  onTagsChange: (tags: Record<string,string>) => void;
+  onTagsChange: (tags: Record<string, string>) => void;
 }
 
 interface TagsItemView {
@@ -40,7 +40,7 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
   const [selectedTag, setSelectedTag] = useState<TagsItemView | null>(null);
   const [isOpenTooltip, setIsOpenTooltip] = useState<boolean>(false);
   const anchorRef = useRef<HTMLDivElement>(null);
-  
+
   const resetForm = () => {
     setTagValue("");
     setTagSymbolsValidityError(false);
@@ -102,18 +102,20 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
   };
 
   const isFormValid = () => {
-    return !!tagValue && !tagSymbolsValidityError && ! tagDuplicateError;
+    return !!tagValue && !tagSymbolsValidityError && !tagDuplicateError;
   };
 
+  const tags = Object.keys(fileInfo.tags);
+
   const tagsItemsView = useMemo<TagsItemView[]>(() => {
-    return Object.keys(fileInfo.tags).map(key => ({
+    return tags.map(key => ({
       tagValue: key
     }));
-  }, [Object.keys(fileInfo.tags)]);
+  }, [tags]);
 
   useEffect(() => {
-    setDisabledTagInput(Object.keys(fileInfo.tags).length >= 10);
-  }, [Object.keys(fileInfo.tags)]);
+    setDisabledTagInput(tags.length >= 10);
+  }, [tags]);
 
   return (
     <UIModal isOpen={isOpen} onClose={handleClose}>
@@ -142,7 +144,7 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
             <div className="edit-tags-dialog__tags-items">
               {tagsItemsView.map(item => {
                 return (
-                  <ChipsItem 
+                  <ChipsItem
                     key={item.tagValue}
                     label={item.tagValue}
                     onClick={() => handleClickTag(item)}
@@ -152,7 +154,7 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
                     active={item.tagValue === selectedTag?.tagValue}
                     interactive
                   />
-                )
+                );
               })}
             </div>
           </div>
@@ -165,73 +167,73 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
                 disabled={disabledTagInput}
                 status={tagSymbolsValidityError ? "warning" : undefined}
               />
-            </div>
-              <div className="edit-tags-dialog__input-error">
-                {tagSymbolsValidityError && (
+              <div className="edit-tags-dialog__buttons">
+                {selectedTag ?
                   <>
-                    <UIText {...primaryTextProps} view= "warning" >
-                      {t("texts.symbolsValidationError")}
-                    </UIText>
-                    <div ref={anchorRef}>
-                      <UIIconButton 
-                        iconLeft={IconQuestion}
-                        onClick={() => setIsOpenTooltip(true)}
-                        size="xs"
-                        iconSize="s"
-                      />
-                    </div>
-                    <UITooltip
-                      isOpen={isOpenTooltip}
-                      size='s'
-                      anchorRef={anchorRef}
-                      onClickOutside={() => setIsOpenTooltip(false)}
-                    >
-                      <UIText {...primaryTextProps}>
-                      {t("texts.allowedTagsСharacters")}
-                      </UIText>
-                    </UITooltip>
+                    <UIButton
+                      label={t("buttons.cancel")}
+                      onClick={handleCancelClick}
+                    />
+                    <UIButton
+                      label={t("buttons.toChange")}
+                      type="submit"
+                      disabled={!isFormValid() || selectedTag?.tagValue === tagValue}
+                      customVariant="green"
+                    />
+                  </> :
+                  <>
+                    <UIButton
+                      label={t("buttons.clear")}
+                      type="reset"
+                      disabled={!tagValue}
+                    />
+                    <UIButton
+                      label={t("buttons.add")}
+                      type="submit"
+                      disabled={!isFormValid()}
+                      customVariant="green"
+                    />
                   </>
-                )}
-                {tagDuplicateError && (
-                  <UIText {...primaryTextProps} view="warning">
-                    {t("texts.tagDuplicate")}
-                  </UIText>
-                )}
-                {disabledTagInput && (
-                  <UIText {...primaryTextProps} view="warning">
-                    {t("texts.tagsLimitReached")}
-                  </UIText>
-                )}
+                }
               </div>
-          </div>
-          <div className="edit-tags-dialog__buttons">
-            {selectedTag ?
-            <>
-              <UIButton
-                label={t("buttons.cancel")}
-                onClick={handleCancelClick}
-              />
-              <UIButton
-                label={t("buttons.toChange")}
-                type="submit"
-                disabled={!isFormValid() || selectedTag?.tagValue === tagValue}
-                customVariant="green"
-              />
-            </> :
-            <>
-              <UIButton
-                label={t("buttons.clear")}
-                type="reset"
-                disabled={!tagValue}
-              />
-              <UIButton
-                label={t("buttons.add")}
-                type="submit"
-                disabled={!isFormValid()}
-                customVariant="green"
-              />
-            </>
-          }
+            </div>
+            <div className="edit-tags-dialog__input-error">
+              {tagSymbolsValidityError && (
+                <>
+                  <UIText {...primaryTextProps} view="warning" >
+                    {t("texts.symbolsValidationError")}
+                  </UIText>
+                  <div ref={anchorRef}>
+                    <UIIconButton
+                      iconLeft={IconQuestion}
+                      onClick={() => setIsOpenTooltip(true)}
+                      size="xs"
+                      iconSize="s"
+                    />
+                  </div>
+                  <UITooltip
+                    isOpen={isOpenTooltip}
+                    size='s'
+                    anchorRef={anchorRef}
+                    onClickOutside={() => setIsOpenTooltip(false)}
+                  >
+                    <UIText {...primaryTextProps}>
+                      {t("texts.allowedTagsСharacters")}
+                    </UIText>
+                  </UITooltip>
+                </>
+              )}
+              {tagDuplicateError && (
+                <UIText {...primaryTextProps} view="warning">
+                  {t("texts.tagDuplicate")}
+                </UIText>
+              )}
+              {disabledTagInput && (
+                <UIText {...primaryTextProps} view="warning">
+                  {t("texts.tagsLimitReached")}
+                </UIText>
+              )}
+            </div>
           </div>
         </div>
         <div className="edit-tags-dialog__footer">
