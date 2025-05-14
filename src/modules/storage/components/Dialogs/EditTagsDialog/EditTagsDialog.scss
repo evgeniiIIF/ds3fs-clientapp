@@ -1,26 +1,26 @@
 .edit-tags-dialog {
-  --dialog-horizontal-padding: 32px;
+  --dialog-padding: 16px;
 
   display: flex;
   flex-direction: column;
-  padding: 24px var(--dialog-horizontal-padding);
+  padding: var(--dialog-padding);
   width: 800px;
 
   &__body {
     display: flex;
     flex-direction: column;
     gap: 20px;
-    padding-bottom: 24px;
-    margin-bottom: 24px;
+    padding-bottom: var(--dialog-padding);
+    margin-bottom: var(--dialog-padding);
     position: relative;
 
     &::before {
       content: "";
       position: absolute;
-      width: calc(100% + var(--dialog-horizontal-padding) * 2);
+      width: calc(100% + var(--dialog-padding) * 2);
       height: 1px;
       bottom: 0;
-      left: calc(var(--dialog-horizontal-padding) * -1);
+      left: calc(var(--dialog-padding) * -1);
       background-color: var(--ui-color-bg-border-1);
     }
   }
