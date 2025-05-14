@@ -7,7 +7,7 @@ import { PreviewProviderFactory } from "@storage/providers/PreviewProviderFactor
 
 interface ChangeFileVersionProps {
   onClose: (result: boolean) => void;
-  version: string;
+  version?: string;
   file: BucketFileInfo;
 }
 
@@ -28,8 +28,8 @@ export const FileViewModal: React.FC<ChangeFileVersionProps> = ({ onClose, file,
   };
 
   useEffect(() => {
-    handleGetPreviewUrl();
     if (version) {
+      handleGetPreviewUrl();
       setIsShow(true);
     } else {
       setIsShow(false);

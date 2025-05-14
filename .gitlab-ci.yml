@@ -1,5 +1,5 @@
 stages:
-#  - test
+  - review
   - publish_common
   - publish
 #  - package
@@ -14,7 +14,52 @@ variables:
   TAG_COMMIT_CLIENTAPP: $CI_REGISTRY_IMAGE/$CI_COMMIT_REF_NAME/clientapp:$CI_COMMIT_SHORT_SHA
   TAG_LATEST_COMMON: $CI_REGISTRY_IMAGE/$CI_COMMIT_REF_NAME/clientapp-common:latest
   TAG_COMMIT_COMMON: $CI_REGISTRY_IMAGE/$CI_COMMIT_REF_NAME/clientapp-common:$CI_COMMIT_SHORT_SHA
+  COMMON_CLIENTAPP_PATH_TO_DOCKERFILE_default: "DockerfileCommon"
+  COMMON_CLIENTAPP_PATH_TO_DOCKERFILE_protect: "$COMMON_CLIENTAPP_PATH_TO_DOCKERFILE"
+  COMMON_CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL: ""
+  CLIENTAPP_PATH_TO_DOCKERFILE_default: "Dockerfile"
+  CLIENTAPP_PATH_TO_DOCKERFILE_protect: "$CLIENTAPP_PATH_TO_DOCKERFILE"
+  CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL: ""
   DOCKER_TLS_CERTDIR: ""
+
+before_script:
+  - export COMMON_CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL="${COMMON_CLIENTAPP_PATH_TO_DOCKERFILE_protect:-$COMMON_CLIENTAPP_PATH_TO_DOCKERFILE_default}"
+  - export CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL="${CLIENTAPP_PATH_TO_DOCKERFILE_protect:-$CLIENTAPP_PATH_TO_DOCKERFILE_default}"
+
+########################
+# run review and tests #
+########################
+test_build_clientapp_common:
+  image: docker:latest
+  stage: review
+  tags:
+    - test
+  services:
+    - docker:dind
+  script:
+    - docker build -f "$COMMON_CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL" -t "$TAG_COMMIT_COMMON" -t "$TAG_LATEST_COMMON" .
+  only:
+    refs:
+      - merge_requests
+    changes:
+      - package.json
+      - DockerfileCommon
+      - Dockerfile
+      - .gitlab-ci.yml
+
+test_build_clientapp:
+  image: docker:latest
+  stage: review
+  tags:
+    - test
+  services:
+    - docker:dind
+  script:
+    - echo $CI_REGISTRY_PASSWORD | docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -f "$CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL" -t "$TAG_COMMIT_CLIENTAPP" -t "$TAG_LATEST_CLIENTAPP" .
+  only:
+    refs:
+      - merge_requests
 
 ###########################
 # build and stored images #
@@ -27,7 +72,7 @@ clientapp_common:
   services:
     - docker:dind
   script:
-    - docker build -f "$COMMON_CLIENTAPP_PATH_TO_DOCKERFILE" -t "$TAG_COMMIT_COMMON" -t "$TAG_LATEST_COMMON" .
+    - docker build -f "$COMMON_CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL" -t "$TAG_COMMIT_COMMON" -t "$TAG_LATEST_COMMON" .
     - echo $CI_REGISTRY_PASSWORD | docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
     - docker push "$TAG_COMMIT_COMMON"
     - docker push "$TAG_LATEST_COMMON"
@@ -49,7 +94,7 @@ clientapp:
     - docker:dind
   script:
     - echo $CI_REGISTRY_PASSWORD | docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-    - docker build -f "$CLIENTAPP_PATH_TO_DOCKERFILE" -t "$TAG_COMMIT_CLIENTAPP" -t "$TAG_LATEST_CLIENTAPP" .
+    - docker build -f "$CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL" -t "$TAG_COMMIT_CLIENTAPP" -t "$TAG_LATEST_CLIENTAPP" .
     - docker push "$TAG_COMMIT_CLIENTAPP"
     - docker push "$TAG_LATEST_CLIENTAPP"
   only:

@@ -39,13 +39,13 @@
         color: var(--ui-color-icon-1);
         margin-right: 8px;
         flex-shrink: 0;
+        margin-left: -4px;
         svg{
           display: inline-block;
         }
       }
       &__text{
         flex-shrink: 0;
-        padding: 0 10px;
         &__title{
           display: inline-block;
           font-size: 14px;
@@ -84,6 +84,7 @@
     justify-content: flex-start;
     flex-wrap: nowrap;
     overflow: auto;
+    padding-top: 8px;
     &__item{
       width: 100%;
       display: flex;
@@ -91,9 +92,13 @@
       align-items: flex-end;
       justify-content: flex-start;
       flex-wrap: nowrap;
-      padding: 8px 24px 12px 20px;
+      padding: 8px 24px 0px 16px;
       position: relative;
+      column-gap: 8px;
+
       &:has(.file-version__list__item__column__title__mark){
+        padding-bottom: 8px;
+        
         &:before{
           content: "";
           position: absolute;
@@ -111,10 +116,9 @@
         justify-content: center;
         color: var(--ui-color-icon-1);
         width: 28px;
-        margin-right: 8px;
         flex-shrink: 0;
         &__line{
-          min-height: 26px;
+          min-height: 27px;
           width: 1px;
           background-color: var(--ui-color-grey-line);
           flex-grow: 1;
@@ -137,7 +141,6 @@
         align-items: flex-start;
         justify-content: flex-start;
         flex-wrap: nowrap;
-        padding: 0 10px;
         flex-grow: 1;
         &:nth-child(2){
           min-width: 120px;
@@ -190,7 +193,8 @@
         flex-wrap: nowrap;
         flex-shrink: 0;
         padding-left: 16px;
-        gap: 8px;
+        column-gap: 8px;
+        row-gap: 8px;
         align-self: center;
         .ui-button{
           padding: 0 16px;

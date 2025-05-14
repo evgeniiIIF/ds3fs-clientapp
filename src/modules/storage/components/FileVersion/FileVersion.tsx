@@ -21,14 +21,14 @@ export const FileVersion: React.FC = () => {
   const selectedFileVersion = file?.fileInfo;
   const currentFileVersion = useObservable<BucketFileInfo[] | undefined>(objectsExplorerService.currentFileVersion);
   const isLoadingVersion = useObservable<boolean>(objectsExplorerService.isLoadingVersion);
-  const [showFileVersion, setShowFileVersion] = useState<string>("");
+  const [showFileVersion, setShowFileVersion] = useState<string | undefined>(undefined);
 
   const handleShowFile = (version: string) => {
     setShowFileVersion(version);
   };
 
   const handleCloseShowFile = () => {
-    setShowFileVersion("");
+    setShowFileVersion(undefined);
   };
 
   const handleShowVersions = (state: boolean) => {
