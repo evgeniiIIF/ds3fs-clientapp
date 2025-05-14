@@ -83,7 +83,7 @@
   &__objects {
     flex: 1 1 auto;
     position: relative;
-    overflow-y: auto;
+    height: 100%;
 
     &__drop-zone {
       display: none;
