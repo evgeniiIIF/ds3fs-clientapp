@@ -9,7 +9,6 @@ function App() {
   const handleResize = () => {
     if (window.innerWidth) {
       globalService.updateWindowSize();
-      globalService.watchDeviceSize(window.innerWidth);
     }
   };
 

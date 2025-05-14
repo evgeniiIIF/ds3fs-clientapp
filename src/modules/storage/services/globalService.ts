@@ -14,14 +14,7 @@ class GlobalService {
     this.deviceSize.set(DeviceSize.XL);
   }
 
-  public updateWindowSize() {
-    this.windowSize.set({
-      width: window.innerWidth,
-      height: window.innerHeight,
-    });
-  };
-
-  public async watchDeviceSize(size: number) {
+  private watchDeviceSize(size: number) {
     if (size <= 375) {
       this.deviceSize.set(DeviceSize.SM);
     } else if (size <= 560) {
@@ -32,6 +25,15 @@ class GlobalService {
       this.deviceSize.set(DeviceSize.XL);
     }
   }
+
+  public updateWindowSize() {
+    this.windowSize.set({
+      width: window.innerWidth,
+      height: window.innerHeight,
+    });
+
+    this.watchDeviceSize(window.innerWidth);
+  };
 }
 
 export const globalService = new GlobalService();
