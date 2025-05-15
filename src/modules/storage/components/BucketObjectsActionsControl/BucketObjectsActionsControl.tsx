@@ -114,14 +114,6 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
         view="ghost"
         disabled={createDisabled}
       />}
-      {/* {uploadButtonVisibility && <UIButton
-        label={t("buttons.uploadFile")}
-        iconLeft={IconUpload}
-        onClick={() => uploadFile()}
-        customVariant="green"
-        view="primary"
-        disabled={uploadDisabled}
-      />} */}
       {uploadButtonVisibility &&
         <UIDropdown
           disabled={uploadDisabled}
@@ -137,7 +129,6 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
               onClick: uploadFile
             },
           ]}
-          position={undefined}
         />
       }
       <input hidden type="file" multiple ref={uploadRef} onChange={() => uploadFilesHandler()} />

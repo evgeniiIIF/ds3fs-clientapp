@@ -4,11 +4,11 @@ import { UIButton } from "@UIKit";
 import { t } from "i18next";
 import { FC, useEffect, useRef, useState } from "react";
 
-interface UIDropdownType {
+type UIDropdownType = {
   disabled?: boolean;
-};
+} & Omit<ContextMenuProps, "position">;
 
-const UIDropdown: FC<UIDropdownType & ContextMenuProps> = ({ items, disabled = false }) => {
+const UIDropdown: FC<UIDropdownType> = ({ items, disabled = false }) => {
   const uploadButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const [isOpen, setIsOpen] = useState<boolean>(false);
