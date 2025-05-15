@@ -2,7 +2,7 @@ import { Button, Props } from "@consta/uikit/Button";
 import { FC, RefObject } from "react";
 import "./UIButton.scss";
 
-interface UIButtonProps extends Props {
+export interface UIButtonProps extends Props {
   customVariant?: "gray" | "green";
   className?: string;
   innerRef?: RefObject<HTMLButtonElement>;

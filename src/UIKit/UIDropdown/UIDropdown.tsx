@@ -1,14 +1,15 @@
-import { IconUpload } from "@consta/icons/IconUpload";
 import { ContextMenu, ContextMenuProps } from "@consta/uikit/ContextMenu";
-import { UIButton } from "@UIKit";
-import { t } from "i18next";
+import { UIButton, UIButtonProps } from "@UIKit";
 import { FC, useEffect, useRef, useState } from "react";
 
-type UIDropdownType = {
-  disabled?: boolean;
-} & Omit<ContextMenuProps, "position">;
+export type UIDropdownType = {
+  buttonProps: {
+    disabled?: boolean;
+  } & Omit<UIButtonProps, "onClick" | "innerRef">,
+  contextMenuProps: Omit<ContextMenuProps, "position" | "isOpen" | "anchorRef">
+};
 
-const UIDropdown: FC<UIDropdownType> = ({ items, disabled = false }) => {
+const UIDropdown: FC<UIDropdownType> = ({ buttonProps, contextMenuProps }) => {
   const uploadButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const [isOpen, setIsOpen] = useState<boolean>(false);
@@ -29,19 +30,13 @@ const UIDropdown: FC<UIDropdownType> = ({ items, disabled = false }) => {
     <>
       <UIButton
         innerRef={uploadButtonRef}
-        label={t("buttons.upload")}
-        iconLeft={IconUpload}
         onClick={() => setIsOpen(!isOpen)}
-        customVariant="green"
-        view="primary"
-        disabled={disabled}
+        {...buttonProps}
       />
       <ContextMenu
         isOpen={isOpen}
-        items={items}
-        getItemLabel={(item) => item.label}
-        getItemRightIcon={(item) => item.rightIcon}
         anchorRef={uploadButtonRef}
+        {...contextMenuProps}
       />
     </>
   );

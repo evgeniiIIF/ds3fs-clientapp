@@ -9,6 +9,7 @@ import { IconClose } from "@consta/icons/IconClose";
 import { IconHamburger } from "@consta/icons/IconHamburger";
 import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
+import { IconUpload } from "@consta/icons/IconUpload";
 import { Modal } from "@consta/uikit/Modal";
 import { useObservable } from "@share/hooks";
 import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
@@ -116,19 +117,29 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
       />}
       {uploadButtonVisibility &&
         <UIDropdown
-          disabled={uploadDisabled}
-          items={[
-            {
-              label: t("buttons.uploadFile"),
-              rightIcon: IconDocFilled,
-              onClick: uploadFile
-            },
-            {
-              label: t("buttons.uploadDir"),
-              rightIcon: IconFolderClosed,
-              onClick: uploadFile
-            },
-          ]}
+          buttonProps={{
+            label: t("buttons.upload"),
+            iconLeft: IconUpload,
+            disabled: uploadDisabled,
+            customVariant: "green",
+            view: "primary",
+          }}
+          contextMenuProps={{
+            items: [
+              {
+                label: t("buttons.uploadFile"),
+                rightIcon: IconDocFilled,
+                onClick: uploadFile
+              },
+              {
+                label: t("buttons.uploadDir"),
+                rightIcon: IconFolderClosed,
+                onClick: uploadFile
+              },
+            ],
+            getItemLabel: (item) => item.label,
+            getItemRightIcon: (item) => item.rightIcon,
+          }}
         />
       }
       <input hidden type="file" multiple ref={uploadRef} onChange={() => uploadFilesHandler()} />
