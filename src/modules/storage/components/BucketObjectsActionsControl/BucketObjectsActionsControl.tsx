@@ -1,13 +1,15 @@
 import React, { FC, useEffect, useRef, useState } from "react";
-import { UIButton } from "@UIKit";
+import { globalService } from "@storage/services/globalService";
+import { UIButton, UIDropdown } from "@UIKit";
 import { IconRevert } from "@consta/icons/IconRevert";
 import { IconTrash } from "@consta/icons/IconTrash";
-import { IconUpload } from "@consta/icons/IconUpload";
 import { IconAdd } from "@consta/icons/IconAdd";
 import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
-import { Modal } from "@consta/uikit/Modal";
 import { IconClose } from "@consta/icons/IconClose";
 import { IconHamburger } from "@consta/icons/IconHamburger";
+import { IconDocFilled } from "@consta/icons/IconDocFilled";
+import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
+import { Modal } from "@consta/uikit/Modal";
 import { useObservable } from "@share/hooks";
 import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
 import { DeviceSize, StateType } from "@storage/states/model";
@@ -19,7 +21,6 @@ import { FilesUploadButton } from "./components/FilesUploadButton";
 import { LanguageSelect } from "../LanguageSelect/LanguageSelect";
 import { SettingsMenu } from "../SettingsMenu/SettingsMenu";
 import "./BucketObjectsActionsControl.scss";
-import { globalService } from "@storage/services/globalService";
 
 export interface IBucketObjectsActionsControlProps {
   selectedBucketObjectsCount: number;
@@ -113,14 +114,32 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
         view="ghost"
         disabled={createDisabled}
       />}
-      {uploadButtonVisibility && <UIButton
+      {/* {uploadButtonVisibility && <UIButton
         label={t("buttons.uploadFile")}
         iconLeft={IconUpload}
         onClick={() => uploadFile()}
         customVariant="green"
         view="primary"
         disabled={uploadDisabled}
-      />}
+      />} */}
+      {uploadButtonVisibility &&
+        <UIDropdown
+          disabled={uploadDisabled}
+          items={[
+            {
+              label: t("buttons.uploadFile"),
+              rightIcon: IconDocFilled,
+              onClick: uploadFile
+            },
+            {
+              label: t("buttons.uploadDir"),
+              rightIcon: IconFolderClosed,
+              onClick: uploadFile
+            },
+          ]}
+          position={undefined}
+        />
+      }
       <input hidden type="file" multiple ref={uploadRef} onChange={() => uploadFilesHandler()} />
       <FilesUploadButton />
     </>;
