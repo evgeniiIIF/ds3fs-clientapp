@@ -93,7 +93,7 @@ export class UploadFileService {
       const file = files[i];
 
       const fileName = file.name;
-      const objectKey = `${prefix}${fileName}`;
+      const objectKey = `${prefix}${file.webkitRelativePath}`;
 
       const uploadFile: UploadFile = {
         id: objectKey + new Date().getTime(),
@@ -130,7 +130,7 @@ export class UploadFileService {
         }
       }, 1000);
     }
-  }
+  };
 
   private async uploadFileFunc(uploadFile: UploadFile, successFunc: (payload: BucketFileModel) => void, errorFunc: () => void) {
     const changeUploadFile = (uploadFile: UploadFile) => {
@@ -158,7 +158,7 @@ export class UploadFileService {
       uploadFile.percents = percents;
       changeUploadFile(uploadFile);
     };
-    
+
     if (!uploadFile.hasUploadConfirmation && !uploadFile.bucketIsVersioning) {
       const result = await storageService.checkFileExists(uploadFile.bucketName, uploadFile.objectKey);
       if (!result.isSuccess) {

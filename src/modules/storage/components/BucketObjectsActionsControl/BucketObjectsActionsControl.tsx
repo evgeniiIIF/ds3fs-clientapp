@@ -65,7 +65,8 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
 
   const { t } = useTranslation();
 
-  const uploadRef = useRef<HTMLInputElement | null>(null);
+  const uploadFilesRef = useRef<HTMLInputElement | null>(null);
+  const uploadDirRef = useRef<HTMLInputElement | null>(null);
 
   const userActions = useUserActions();
   useEffect(() => {
@@ -75,14 +76,28 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   }, [userActions]);
 
   const uploadFile = () => {
-    if (uploadRef.current) {
-      uploadRef.current.value = "";
-      uploadRef.current.click();
+    if (uploadFilesRef.current) {
+      uploadFilesRef.current.value = "";
+      uploadFilesRef.current.click();
     }
   };
 
   const uploadFilesHandler = () => {
-    const files = uploadRef?.current?.files;
+    const files = uploadFilesRef?.current?.files;
+    if (files) {
+      uploadFiles(files);
+    }
+  };
+
+  const uploadDir = () => {
+    if (uploadDirRef.current) {
+      uploadDirRef.current.value = "";
+      uploadDirRef.current.click();
+    }
+  };
+
+  const uploadDirHandler = () => {
+    const files = uploadDirRef?.current?.files;
     if (files) {
       uploadFiles(files);
     }
@@ -134,7 +149,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
               {
                 label: t("buttons.uploadDir"),
                 rightIcon: IconFolderClosed,
-                onClick: uploadFile
+                onClick: uploadDir
               },
             ],
             getItemLabel: (item) => item.label,
@@ -142,7 +157,18 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
           }}
         />
       }
-      <input hidden type="file" multiple ref={uploadRef} onChange={() => uploadFilesHandler()} />
+      <input hidden type="file" multiple ref={uploadFilesRef} onChange={() => uploadFilesHandler()} />
+      <input
+        hidden
+        type="file"
+        multiple
+        {...{
+          webkitdirectory: "",
+          directory: ""
+        } as React.InputHTMLAttributes<HTMLInputElement>}
+        ref={uploadDirRef}
+        onChange={() => uploadDirHandler()}
+      />
       <FilesUploadButton />
     </>;
   };
