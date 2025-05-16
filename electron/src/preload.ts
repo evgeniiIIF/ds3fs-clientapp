@@ -12,12 +12,25 @@ import { contextBridge, ipcRenderer } from "electron";
 // }
 
 contextBridge.exposeInMainWorld('electronAPI', {
-  showSaveDialog: (options: Electron.SaveDialogOptions) => 
+  showSaveDialog: (options: Electron.SaveDialogOptions) =>
     ipcRenderer.invoke('show-save-dialog', options),
-  writeFile: (path: string, data: Uint8Array) => 
-    ipcRenderer.invoke('write-file', path, data),
-  writeEditableFile: (fileName: string, data: Uint8Array) => 
-    ipcRenderer.invoke('write-editable-file',fileName, data)
+
+  writeFile: (filePath: string, data: Uint8Array) =>
+    ipcRenderer.invoke('write-file', filePath, data),
+
+  writeEditableFile: (fileName: string, data: Uint8Array) =>
+    ipcRenderer.invoke('write-editable-file', fileName, data),
+
+  generateAppDataFilePath: (bucketName: string, fullFileName: string) =>
+    ipcRenderer.invoke('generate-app-data-file-path', bucketName, fullFileName),
+
+  checkFileExists: (filePath: string) => {
+    return ipcRenderer.invoke('check-file-exists', filePath);
+  },
+
+  openPath: (filePath: string) => {
+    return ipcRenderer.invoke('open-path', filePath);
+  }
 });
 
 console.log("Custom preload scripts initialized");

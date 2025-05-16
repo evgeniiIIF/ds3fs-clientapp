@@ -8,10 +8,17 @@ interface Window {
       canceled: boolean;
       filePath: string;
     }>;
-    writeFile: (path: string, data: Uint8Array) => Promise<void>,
+    writeFile: (filePath: string, data: Uint8Array) => Promise<{
+      success: boolean;
+      error: string
+    }>,
     writeEditableFile: (fileName: string, data: Uint8Array) => Promise<void>,
     openPath: (path: string) => Promise<void>;
     getAppDataPath: () => Promise<string>;
+    generateAppDataFilePath: (bucketName: string, fullFileName: string) => Promise<{
+      filePath: string
+    }>;
+    checkFileExists: (filePath: string) => Promise<boolean>;
   };
 }
 

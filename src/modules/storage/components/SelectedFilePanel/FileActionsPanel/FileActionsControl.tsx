@@ -59,6 +59,11 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
   const handleEditFile = async () => {
     setIsLoadingEditFile(true);
     await editFileService.openFile(fileInfo.bucket, fileInfo.name, fileInfo.fullName);
+    // const { filePath } = await window.electronAPI.generateAppDataFilePath(fileInfo.bucket, fileInfo.fullName);
+    // console.log(filePath);
+    // const isExist = await window.electronAPI.checkFileExists(filePath);
+    // console.log('isExist ', isExist);
+
     setIsLoadingEditFile(false);
   };
 

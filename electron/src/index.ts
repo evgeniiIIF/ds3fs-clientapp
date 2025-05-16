@@ -5,13 +5,9 @@ import { app, MenuItem, dialog, ipcMain, shell } from 'electron';
 import electronIsDev from 'electron-is-dev';
 import unhandled from 'electron-unhandled';
 import { autoUpdater } from 'electron-updater';
-
 import { ElectronCapacitorApp, setupContentSecurityPolicy, setupReloadWatcher } from './setup';
-import { writeFile } from 'fs/promises';
-import path from 'path';
-// import { exec } from 'child_process';
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-// const { shell } = require("electron");
+import { mkdir, writeFile, access } from 'fs/promises';
+import path, { dirname } from 'path';
 
 
 // Graceful handling of unhandled errors.
@@ -78,7 +74,7 @@ ipcMain.handle('show-save-dialog', (_, options) => {
   // Формируем полный путь с именем файла
   const defaultPath = path.join(
     app.getPath('downloads'),
-    options.fileName || 'file'
+    options.fileName
   );
 
   return dialog.showSaveDialog({
@@ -94,50 +90,36 @@ ipcMain.handle('show-save-dialog', (_, options) => {
     ],
   });
 });
-ipcMain.handle('write-file', async (_, path, data) => {
-  await writeFile(path, Buffer.from(data));
-  return { success: true };
-});
 
-ipcMain.handle('write-editable-file', async (_, fileName, data) => {
+ipcMain.handle('write-file', async (_, filePath, data) => {
   try {
-    const docsPath = app.getPath('documents');
-    const filePath = path.join(docsPath, fileName);
-
-    // Сохраняем файл
-    await writeFile(filePath, Buffer.from(data), { mode: 0o777 });
-    console.log('File saved:', filePath);
-
-    // Пытаемся открыть через Electron API
-    const openResult = await shell.openPath(filePath);
-    if (openResult === '') {
-      console.log(`Opened via shell.openPath ${filePath}`, openResult === '');
-      return { success: true };
-    }
-
-    // Fallback для Linux
-    // if (process.platform === 'linux') {
-    //   return new Promise((resolve) => {
-    //     exec(`gio open "${filePath}"`, (error) => {
-    //       if (!error) {
-    //         console.log('Opened via gio');
-    //         resolve({ success: true });
-    //       } else {
-    //         console.error('GIO failed, trying xdg-open:', error);
-    //         exec(`xdg-open "${filePath}"`, (xdgError) => {
-    //           resolve({
-    //             success: !xdgError,
-    //             error: xdgError ? xdgError.message : null
-    //           });
-    //         });
-    //       }
-    //     });
-    //   });
-    // }
-
-    return { success: false, error: 'Unsupported platform' };
+    const dirPath = dirname(filePath);
+    await mkdir(dirPath, { recursive: true });
+    await writeFile(filePath, Buffer.from(data));
+    return { success: true };
   } catch (error) {
-    console.error('Error:', error);
     return { success: false, error: error.message };
   }
+});
+
+ipcMain.handle('generate-app-data-file-path', async (_, bucketName, fullFileName) => {
+  const appDataPath = app.getPath('appData');
+  const appFilesDir = path.join(appDataPath, 'YourAppName', 'files');
+  const bucketFilePath = path.join(appFilesDir, bucketName, fullFileName);
+  return { filePath: bucketFilePath };
+});
+
+ipcMain.handle('check-file-exists', async (_, filePath) => {
+  try {
+    // Проверяем только существование файла
+    await access(filePath,);
+    return true; // Файл существует
+  } catch {
+    return false; // Файл не найден
+  }
+});
+
+ipcMain.handle('open-path', async (_, filePath) => {
+  const result = await shell.openPath(filePath);
+  return result;
 });
