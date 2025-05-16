@@ -2,6 +2,7 @@
 import { BucketFileModel, UploadFile, UploadFileState } from "@storage/models";
 import { storageService, uploadFileProxyService } from "@storage/services";
 import { Observable } from "@share/hooks";
+import { joinPaths } from "@share/helpers";
 
 export declare type UploadEvent = {
   file: BucketFileModel | undefined;
@@ -89,11 +90,12 @@ export class UploadFileService {
   }
 
   public uploadFiles(bucketName: string, prefix: string, files: File[], bucketIsVersioning: boolean) {
+
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
 
       const fileName = file.name;
-      const objectKey = `${prefix}${file.webkitRelativePath}`;
+      const objectKey = joinPaths([prefix, file.webkitRelativePath.length ? file.webkitRelativePath : fileName]);
 
       const uploadFile: UploadFile = {
         id: objectKey + new Date().getTime(),
@@ -113,6 +115,40 @@ export class UploadFileService {
 
     this.runInterval();
   }
+
+  public async getAllFilesFromItems(items: DataTransferItemList) {
+    const files: File[] = [];
+
+    const traverseFileTree = async (item: FileSystemFileEntry | FileSystemDirectoryEntry, path = "") => {
+      if (item.isFile) {
+        const file = await new Promise<File>((resolve) => {
+          (item as FileSystemFileEntry).file((file: File) => {
+            Object.defineProperty(file, "webkitRelativePath", { value: item.fullPath });
+            resolve(file);
+          });
+        });
+        files.push(file);
+      } else if (item.isDirectory) {
+        const dirReader = (item as FileSystemDirectoryEntry).createReader();
+        const entries = await new Promise<FileSystemEntry[]>((resolve) => {
+          dirReader.readEntries(resolve);
+        });
+
+        for (const entry of entries) {
+          await traverseFileTree(entry as FileSystemFileEntry | FileSystemDirectoryEntry, path + item.name + "/");
+        }
+      }
+    };
+
+    for (const item of Array.from(items)) {
+      const entry = item.webkitGetAsEntry?.();
+      if (entry) {
+        await traverseFileTree(entry as FileSystemFileEntry | FileSystemDirectoryEntry);
+      }
+    }
+
+    return files;
+  };
 
   //ToDo: не должно быть функций, так как ХЗ кто их вызывает, должен быть подписчик.
   private runInterval = () => {

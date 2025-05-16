@@ -4,6 +4,7 @@ import { WindowSize, globalService } from "@storage/services/globalService";
 import { BucketTreeFolder, IBucketObjectsSource } from "@storage/models";
 import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
 import { StateType } from "@storage/states/model";
+import { uploadFileService } from "@storage/services";
 import { BucketObjectsList } from "../BucketObjectsControl/BucketObjectsList";
 import { IFileStateData } from "../BucketObjectsControl/model";
 import { FileVersion } from "../FileVersion/FileVersion";
@@ -25,7 +26,7 @@ export interface IBucketObjectsExplorerControlProps {
   setAllSelected: (value: boolean) => void;
   allSelected: boolean;
   emptyFolderCaption: string;
-  uploadFiles(fileList: FileList): void;
+  uploadFiles(files: File[]): void;
 }
 
 enum ExplorePanels {
@@ -72,11 +73,12 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
     setIsDragged(false);
   };
 
-  const onDrop = (e: DragEvent) => {
+  const onDrop = async (e: DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (e.dataTransfer) {
-      uploadFiles(e.dataTransfer.files);
+      const files = await uploadFileService.getAllFilesFromItems(e.dataTransfer.items);
+      uploadFiles(files);
       setIsDragged(false);
     }
   };
