@@ -7,8 +7,8 @@ import { UIButton, UIText } from "@UIKit";
 import { FC, useMemo, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import "./ConfirmDeleteObjectsDialog.scss";
-import { IConfirmDeleteObjectsDialogProps } from "../dialogTypes";
-import { ModalWindow } from "../modalWindow/ModalWindow";
+import { ModalWindow } from "../../../../../../common/dialogs/modalWindow/ModalWindow";
+import { IConfirmDeleteObjectsDialogProps } from "../../storageDialogTypes";
 
 export const ConfirmDeleteObjectsDialog: FC<IConfirmDeleteObjectsDialogProps> = ({
   folders,

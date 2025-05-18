@@ -9,11 +9,15 @@ import "./CreateFolderDialog.scss";
 import { useTranslation } from "react-i18next";
 import { textValidator, ValidationIDs } from "@share/helpers/textValidator.helper";
 import { IconQuestion } from "@consta/icons/IconQuestion";
-import { ICreateFolderDialogProps } from "../dialogTypes";
-import { ModalWindow } from "../modalWindow/ModalWindow";
+import { storageService } from "@storage/services/storage.service";
+import { addFolderWithSort, BucketTreeFolder } from "@storage/models";
+import { ModalWindow } from "../../../../../../common/dialogs/modalWindow/ModalWindow";
+import { ICreateFolderDialogProps } from "../../storageDialogTypes";
+
 
 export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
   createFolder,
+  bucketId,
   selectedFolder,
   resolve
 }) => {
@@ -37,10 +41,24 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
     setFolderName(value);
   };
 
-  const create = (event: FormEvent<HTMLFormElement>) => {
+  const create = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (folderName) {
-      createFolder(folderName);
+      const folderPrefix = `${selectedFolder.prefix}${folderName}/`;
+      const response = await storageService.createFolder(bucketId, folderPrefix);
+      if (response.ok) {
+        const createdFolder: BucketTreeFolder = {
+          name: folderName,
+          prefix: folderPrefix,
+          folders: [],
+          files: [],
+        };
+        const folders = [...addFolderWithSort(selectedFolder.folders, createdFolder)];
+        const files = [...selectedFolder.files];
+        // ToDo: когда BucketTree будет перенесен в сервис. сделать обновление дерева здесь, а возвращать только статус ОК/НОК
+        // Чтобы вывести snakeBar в случае ошибки
+        createFolder(folderPrefix, folders, files, createdFolder);
+      }
       resolve();
     }
   };

@@ -10,6 +10,7 @@ import { IconDownload } from "@consta/icons/IconDownload";
 import { IconRevert } from "@consta/icons/IconRevert";
 import { useTranslation } from "react-i18next";
 import { ChangeFileVersion } from "@storage/components";
+import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.service";
 import { FileViewModal } from "../../../../UIKit/UIModal/FileViewModal/FileViewModal";
 import "./FileVersion.scss";
 
@@ -67,6 +68,10 @@ export const FileVersion: React.FC = () => {
     }
 
     setChangeVersionDialog(undefined);
+  };
+
+  const handleOpenFullscreen = (previewUrl: string, mimeType: string, fileInfo: BucketFileInfo) => {
+    StorageDialogService.showDocFullscreenDialog(previewUrl, mimeType, fileInfo);
   };
 
   return (
@@ -148,7 +153,7 @@ export const FileVersion: React.FC = () => {
                   ))}
                 </div>
               </div>
-              <FileViewModal onClose={handleCloseShowFile} file={selectedFileVersion} version={showFileVersion} />
+              <FileViewModal onClose={handleCloseShowFile} file={selectedFileVersion} version={showFileVersion} openFullscreen={handleOpenFullscreen}/>
               <ChangeFileVersion onClose={handleCloseChangeDialog} file={selectedFileVersion} changeVersionId={changeVersionDialog} />
             </>
           )}

@@ -13,7 +13,6 @@ import {
   findTreeFolder,
   IBucketObjectsSource,
   mergeFolders,
-  addFolderWithSort,
   findFileTreePlacement,
 } from "@storage/models";
 import { useObservable } from "@share/hooks";
@@ -45,7 +44,7 @@ import { FileVersionsModal } from "@storage/components/FileVersion/FileVersionMo
 import { ControlAction, StateType } from "@storage/states/model";
 import { useBucketNameRef } from "@storage/hooks/useBucket";
 import { SearchObjectModel, searchService } from "@storage/services/search.service";
-import { DialogsService } from "@common/dialogs/dialogs.service";
+import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.service";
 import { useTranslation } from "react-i18next";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
@@ -503,22 +502,14 @@ export const BucketObjects: FC = () => {
     }
   };
 
-  const handleCloseCreateFolderDialog = async (name: string) => {
-    const parentFolder = selectedFolder ? selectedFolder : bucketTree;
-    const folderPrefix = `${parentFolder.prefix}${name}/`;
-    const response = await storageService.createFolder(bucketName.current, folderPrefix);
-    if (response.ok) {
-      const createdFolder = {
-        name: name,
-        prefix: folderPrefix,
-        folders: [],
-        files: [],
-      };
-      const folders = [...addFolderWithSort(parentFolder.folders, createdFolder)];
-      const files = [...parentFolder.files];
-      updateObjects(folderPrefix, folders, files);
-      handleTreeFolderClick(createdFolder);
-    }
+  const createFolder = (
+    folderPrefix: string,
+    folders: BucketTreeFolder[],
+    files: BucketTreeFile[],
+    createdFolder: BucketTreeFolder
+  ) => {
+    updateObjects(folderPrefix, folders, files);
+    handleTreeFolderClick(createdFolder);
   };
 
   useEffect(() => {
@@ -593,7 +584,7 @@ export const BucketObjects: FC = () => {
   }, []);
 
   const showDeleteObjectsDialog = () => {
-    DialogsService.showConfirmDeleteObjectsDialog(
+    StorageDialogService.showConfirmDeleteObjectsDialog(
       runDeleteObjects,
       selectedFiles.map((t) => t.name),
       selectedFolders.map((t) => t.name),
@@ -602,7 +593,7 @@ export const BucketObjects: FC = () => {
 
   const showDeleteSingleFileDialog = () => {
     if (selectedSingleFile?.fileInfo) {
-      DialogsService.showConfirmDeleteObjectsDialog(
+      StorageDialogService.showConfirmDeleteObjectsDialog(
         runDeleteSelectedFile,
         [selectedSingleFile.fileInfo.name],
       );
@@ -610,9 +601,10 @@ export const BucketObjects: FC = () => {
   };
 
   const showCreateFolderDialog = () => {
-    DialogsService.showCreateFolderDialog(
+    StorageDialogService.showCreateFolderDialog(
       selectedFolder ?? bucketTree,
-      handleCloseCreateFolderDialog
+      bucketName.current,
+      createFolder
     );
   };
   

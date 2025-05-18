@@ -9,9 +9,10 @@ interface ChangeFileVersionProps {
   onClose: (result: boolean) => void;
   version?: string;
   file: BucketFileInfo;
+  openFullscreen:  (previewUrl: string, mimeType: string, fileInfo: BucketFileInfo) => void
 }
 
-export const FileViewModal: React.FC<ChangeFileVersionProps> = ({ onClose, file, version }) => {
+export const FileViewModal: React.FC<ChangeFileVersionProps> = ({ onClose, file, openFullscreen, version }) => {
 
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
@@ -57,7 +58,7 @@ export const FileViewModal: React.FC<ChangeFileVersionProps> = ({ onClose, file,
             </button>
           </div>
           <div className="modal-ui__body">
-            <FileViewer previewUrl={previewUrl} fileInfo={file} />
+            <FileViewer previewUrl={previewUrl} fileInfo={file} openFullScreen={openFullscreen} />
           </div>
           <div className="modal-ui__footer">
           </div>

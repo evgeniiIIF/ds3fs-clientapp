@@ -7,6 +7,7 @@ import { Dispatch, FC, SetStateAction, useCallback, useEffect, useState } from "
 import { useTranslation } from "react-i18next";
 import { getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
 import "./FileInfoPreview.scss";
+import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.service";
 
 export interface FileInfoPreviewProps {
   fileInfo: BucketFileInfo;
@@ -50,6 +51,10 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
 
   const { t } = useTranslation();
 
+  const handleOpenFullscreen = (previewUrl: string, mimeType: string, fileInfo: BucketFileInfo) => {
+    StorageDialogService.showDocFullscreenDialog(previewUrl, mimeType, fileInfo);
+  };
+
   return (
     <div className="file-info-preview">
       <h3 className="file-info-preview__title">
@@ -89,7 +94,7 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
             <UILoader />
           </div>
         ) : (
-          <FileViewer previewUrl={previewUrl} fileInfo={fileInfo} />
+          <FileViewer previewUrl={previewUrl} fileInfo={fileInfo} openFullScreen={handleOpenFullscreen} />
         )}
       </div>
       <button className="file-info-preview__close" onClick={handleClose}>

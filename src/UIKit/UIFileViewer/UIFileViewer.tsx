@@ -8,10 +8,12 @@ import { DocViewer } from "./DocViewer/DocViewer";
 interface FileViewerProps {
   fileInfo: BucketFileInfo;
   previewUrl: string | null;
+  openFullScreen: (previewUrl: string, mimeType: string, fileInfo: BucketFileInfo) => void
 }
 export const FileViewer: React.FC<FileViewerProps> = ({
   fileInfo,
   previewUrl,
+  openFullScreen,
 }) => {
   const mimeType = fileInfo.metadata["Content-Type"];
 
@@ -22,7 +24,7 @@ export const FileViewer: React.FC<FileViewerProps> = ({
   switch (mimeType) {
     case "application/pdf":
     case "text/plain":
-      return <DocViewer previewUrl={previewUrl} mimeType={mimeType} fileInfo={fileInfo} />
+      return <DocViewer previewUrl={previewUrl} mimeType={mimeType} fileInfo={fileInfo} openFullscreen={openFullScreen} />;
     case "image/jpeg":
     case "image/png":
     case "image/gif":
@@ -36,7 +38,7 @@ export const FileViewer: React.FC<FileViewerProps> = ({
     // case 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
     //   return <ExcelViewer file={file} />;
     case "video/mp4":
-      return <VideoViewer fileInfo={fileInfo} />
+      return <VideoViewer fileInfo={fileInfo} />;
     default:
       return <UnknownFileTypeViewer fileInfo={fileInfo} />;
   }

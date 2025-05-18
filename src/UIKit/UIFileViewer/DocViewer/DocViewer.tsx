@@ -3,19 +3,19 @@ import React from "react";
 import { BucketFileInfo } from "@storage/models";
 import { PDFViewer } from "../PDFViewer/PDFViewer";
 import { TextViewer } from "../TextViewer/TextViewer";
-import { DialogsService } from "../../../common/dialogs/dialogs.service";
 
 interface DocViewerProps {
   previewUrl: string;
   mimeType: string;
   fileInfo: BucketFileInfo;
+  openFullscreen:  (previewUrl: string, mimeType: string, fileInfo: BucketFileInfo) => void
   closeFullscreen?: () => void;
 }
 
-export const DocViewer: React.FC<DocViewerProps> = ({ previewUrl, mimeType, fileInfo, closeFullscreen }) => {
+export const DocViewer: React.FC<DocViewerProps> = ({ previewUrl, mimeType, fileInfo, openFullscreen, closeFullscreen }) => {
 
-  const openFullscreen = () => {
-    DialogsService.showDocFullscreenDialog(previewUrl, mimeType, fileInfo);
+  const handleOpenFullscreen = () => {
+    openFullscreen(previewUrl, mimeType, fileInfo);
   };
 
   const renderView = () => {
@@ -25,19 +25,19 @@ export const DocViewer: React.FC<DocViewerProps> = ({ previewUrl, mimeType, file
           <PDFViewer
             previewUrl={previewUrl}
             fileInfo={fileInfo}
-            openFullscreen={openFullscreen}
+            openFullscreen={handleOpenFullscreen}
             closeFullscreen={closeFullscreen}
           />
-        )
+        );
       case "text/plain":
         return (
           <TextViewer 
             previewUrl={previewUrl}
             fileInfo={fileInfo}
-            openFullscreen={openFullscreen}
+            openFullscreen={handleOpenFullscreen}
             closeFullscreen={closeFullscreen}
           />
-        )
+        );
     }
   };
 
@@ -45,5 +45,5 @@ export const DocViewer: React.FC<DocViewerProps> = ({ previewUrl, mimeType, file
     <div className="doc-viewer">
       {renderView()}
     </div>
-  )
+  );
 };
