@@ -73,11 +73,11 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
         ? file.webkitRelativePath.slice(1)
         : file.webkitRelativePath;
 
-      if (path === file.name) return undefined;
+      if (path === file.name) return "";
 
       const parts = path.split("/");
       if (parts.length >= 2) return parts[parts.length - 2];
-    }).filter((path) => path !== undefined);
+    }).filter((path) => (path !== undefined) && (path !== ""));
 
     return foldersArray ?? [];
   }, [files]);
