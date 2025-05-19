@@ -1,10 +1,14 @@
-import { FC, useEffect, useRef, useState, DragEvent } from "react";
+import { FC, useEffect, useRef, useState, DragEvent, useMemo } from "react";
 import { useObservable } from "@share/hooks";
 import { WindowSize, globalService } from "@storage/services/globalService";
 import { BucketTreeFolder, IBucketObjectsSource } from "@storage/models";
 import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
 import { StateType } from "@storage/states/model";
 import { uploadFileService } from "@storage/services";
+import { UIMessage, UIText } from "@UIKit";
+import { primaryTextProps, secondaryTextProps } from "@share/textProps";
+import { Trans } from "react-i18next";
+import { t } from "i18next";
 import { BucketObjectsList } from "../BucketObjectsControl/BucketObjectsList";
 import { IFileStateData } from "../BucketObjectsControl/model";
 import { FileVersion } from "../FileVersion/FileVersion";
@@ -58,6 +62,67 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
   const [showFileLocation, setShowFileLocation] = useState<boolean>(false);
   const [isDragged, setIsDragged] = useState<boolean>(false);
   const [scrollHeight, setScrollHeight] = useState<number>(0);
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [files, setFiles] = useState<File[] | null>(null);
+
+  const folders = useMemo<string[]>(() => {
+    if (!files) return [];
+
+    const foldersArray = files.map(file => {
+      const path = file.webkitRelativePath.startsWith("/")
+        ? file.webkitRelativePath.slice(1)
+        : file.webkitRelativePath;
+
+      if (path === file.name) return undefined;
+
+      const parts = path.split("/");
+      if (parts.length >= 2) return parts[parts.length - 2];
+    }).filter((path) => path !== undefined);
+
+    return foldersArray ?? [];
+  }, [files]);
+
+  const foldersCount = folders?.length || 0;
+  const filesCount = files?.length || 0;
+  const totalCount = foldersCount || filesCount ? foldersCount + filesCount : 0;
+
+  const singleName = useMemo<string>(() => {
+    if (totalCount === 1) {
+      if (files?.length) {
+        return files[0].name;
+      }
+      if (folders?.length) {
+        return folders[0];
+      }
+    }
+    return "";
+  }, [files, folders, totalCount]);
+
+  const foldersWordAndCount = t("plurals.folders", {
+    count: foldersCount,
+  });
+  const filesWordAndCount = t("plurals.files", {
+    count: filesCount,
+  });
+
+  const getConfirmDeleteKey = () => {
+    if (totalCount === 1) {
+      return foldersCount
+        ? "plurals.confirmUploadSingleFolder"
+        : "plurals.confirmUploadSingleFile";
+    }
+    if (foldersCount && filesCount) {
+      return "plurals.confirmUploadBoth";
+    }
+    if (foldersCount) {
+      return "plurals.confirmUploadFolders";
+    }
+    if (filesCount) {
+      return "plurals.confirmUploadFiles";
+    }
+  };
+
+  const confirmDeleteKey = getConfirmDeleteKey();
 
   const onDragEnter = (e: DragEvent) => {
     if (currentState.stateType !== StateType.Explore) {
@@ -77,8 +142,7 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
     e.preventDefault();
     e.stopPropagation();
     if (e.dataTransfer) {
-      const files = await uploadFileService.getAllFilesFromItems(e.dataTransfer.items);
-      uploadFiles(files);
+      setFiles(await uploadFileService.getAllFilesFromItems(e.dataTransfer.items));
       setIsDragged(false);
     }
   };
@@ -88,8 +152,24 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
     e.preventDefault();
   };
 
+  const confirmUploadHandler = () => {
+    if (!files) return;
+    uploadFiles(files);
+    closeModalHandler();
+  };
+
+  const closeModalHandler = () => {
+    setIsModalOpen(false);
+    setFiles(null);
+  };
+
   const windowSize = useObservable<WindowSize>(globalService.windowSize);
 
+  useEffect(() => {
+    if (!files) return;
+    setIsModalOpen(true);
+    console.log(folders);
+  }, [files]);
 
   useEffect(() => {
     if (scrollRef.current === null) return;
@@ -143,6 +223,27 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
         withSelection={currentState.hasStateType(StateType.Explore)}
       />}
       {type === ExplorePanels.FileVersions && <FileVersion />}
+
+      <UIMessage
+        isOpen={isModalOpen}
+        onClose={closeModalHandler}
+        title="Подтвердите загрузку"
+        confirmButtonHandler={confirmUploadHandler}
+      >
+        {/* {`Вы хотите загрузить ${files?.length} файлов?`} */}
+        <Trans
+          i18nKey={confirmDeleteKey}
+          values={{
+            name: singleName,
+            folders: foldersWordAndCount,
+            files: filesWordAndCount,
+          }}
+          components={{
+            1: <UIText {...primaryTextProps} />,
+            2: <UIText {...secondaryTextProps} display="inline" />,
+          }}
+        />
+      </UIMessage>
     </div>
   );
 };
