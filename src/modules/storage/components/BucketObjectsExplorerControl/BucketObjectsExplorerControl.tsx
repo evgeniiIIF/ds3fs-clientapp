@@ -30,7 +30,7 @@ export interface IBucketObjectsExplorerControlProps {
   setAllSelected: (value: boolean) => void;
   allSelected: boolean;
   emptyFolderCaption: string;
-  uploadFiles(files: File[]): void;
+  uploadFiles(fileList: FileList): void;
 }
 
 enum ExplorePanels {
@@ -63,11 +63,13 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
   const [isDragged, setIsDragged] = useState<boolean>(false);
   const [scrollHeight, setScrollHeight] = useState<number>(0);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [files, setFiles] = useState<File[] | null>(null);
+  const [fileList, setFileList] = useState<FileList | null>(null);
 
   const folders = useMemo<string[]>(() => {
-    if (!files) return [];
+    if (!fileList) return [];
 
+    const files = Array.from(fileList);
+    
     const foldersArray = files
       .map(file => {
         const path = file.webkitRelativePath.startsWith("/")
@@ -89,23 +91,23 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
         const parts = folder.split("/");
         return parts[parts.length - 1];
       });
-  }, [files]);
+  }, [fileList]);
 
   const foldersCount = folders?.length || 0;
-  const filesCount = files?.length || 0;
+  const filesCount = fileList?.length || 0;
   const totalCount = foldersCount || filesCount ? foldersCount + filesCount : 0;
 
   const singleName = useMemo<string>(() => {
     if (totalCount === 1) {
-      if (files?.length) {
-        return files[0].name;
+      if (fileList?.length) {
+        return fileList[0].name;
       }
       if (folders?.length) {
         return folders[0];
       }
     }
     return "";
-  }, [files, folders, totalCount]);
+  }, [fileList, folders, totalCount]);
 
   const foldersWordAndCount = t("plurals.folders", {
     count: foldersCount,
@@ -151,7 +153,7 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
     e.preventDefault();
     e.stopPropagation();
     if (e.dataTransfer) {
-      setFiles(await uploadFileService.getAllFilesFromItems(e.dataTransfer.items));
+      setFileList(await uploadFileService.getAllFilesFromItems(e.dataTransfer.items));
       setIsDragged(false);
     }
   };
@@ -162,22 +164,22 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
   };
 
   const confirmUploadHandler = () => {
-    if (!files) return;
-    uploadFiles(files);
+    if (!fileList) return;
+    uploadFiles(fileList);
     closeModalHandler();
   };
 
   const closeModalHandler = () => {
     setIsModalOpen(false);
-    setFiles(null);
+    setFileList(null);
   };
 
   const windowSize = useObservable<WindowSize>(globalService.windowSize);
 
   useEffect(() => {
-    if (!files) return;
+    if (!fileList) return;
     setIsModalOpen(true);
-  }, [files]);
+  }, [fileList]);
 
   useEffect(() => {
     if (scrollRef.current === null) return;

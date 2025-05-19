@@ -117,7 +117,7 @@ export class UploadFileService {
   }
 
   public async getAllFilesFromItems(items: DataTransferItemList) {
-    const files: File[] = [];
+    const dataTransfer = new DataTransfer();
 
     const traverseFileTree = async (item: FileSystemFileEntry | FileSystemDirectoryEntry, path = "") => {
       if (item.isFile) {
@@ -127,7 +127,7 @@ export class UploadFileService {
             resolve(file);
           });
         });
-        files.push(file);
+        dataTransfer.items.add(file);
       } else if (item.isDirectory) {
         const dirReader = (item as FileSystemDirectoryEntry).createReader();
         const entries = await new Promise<FileSystemEntry[]>((resolve) => {
@@ -142,13 +142,12 @@ export class UploadFileService {
 
     for (const item of Array.from(items)) {
       const entry = item.webkitGetAsEntry?.();
-      console.log(entry);
       if (entry) {
         await traverseFileTree(entry as FileSystemFileEntry | FileSystemDirectoryEntry);
       }
     }
 
-    return files;
+    return dataTransfer.files;
   };
 
   //ToDo: не должно быть функций, так как ХЗ кто их вызывает, должен быть подписчик.

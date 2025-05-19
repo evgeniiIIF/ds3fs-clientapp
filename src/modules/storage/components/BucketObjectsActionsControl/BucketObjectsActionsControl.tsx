@@ -30,7 +30,7 @@ export interface IBucketObjectsActionsControlProps {
   onRefresh: () => void;
   onDelete: () => void;
   onCreateFolder: () => void;
-  uploadFiles: (files: File[]) => void;
+  uploadFiles: (files: FileList) => void;
   toggleShowSideBar: (value: boolean) => void;
 }
 
@@ -84,9 +84,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
 
   const uploadFilesHandler = () => {
     if (!uploadFilesRef?.current?.files) return;
-
-    const files = Array.from(uploadFilesRef?.current?.files);
-    uploadFiles(files);
+    uploadFiles(uploadFilesRef?.current?.files);
   };
 
   const uploadDir = () => {
@@ -98,9 +96,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
 
   const uploadDirHandler = () => {
     if (!uploadDirRef?.current?.files) return;
-
-    const files = Array.from(uploadDirRef?.current?.files);
-    uploadFiles(files);
+    uploadFiles(uploadDirRef?.current?.files);
   };
 
   const toggleSearchHandle = () => {

@@ -390,7 +390,12 @@ export const BucketObjects: FC = () => {
     }
   }, [currentState]);
 
-  const uploadFiles = (files: File[]) => {
+  const uploadFiles = (fileList: FileList) => {
+    const files: File[] = [];
+    for (let i = 0; i < fileList.length; i++) {
+      files.push(fileList[i]);
+    }
+
     if (!files.length) {
       return;
     }
