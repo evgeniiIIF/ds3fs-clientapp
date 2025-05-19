@@ -68,18 +68,27 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
   const folders = useMemo<string[]>(() => {
     if (!files) return [];
 
-    const foldersArray = files.map(file => {
-      const path = file.webkitRelativePath.startsWith("/")
-        ? file.webkitRelativePath.slice(1)
-        : file.webkitRelativePath;
+    const foldersArray = files
+      .map(file => {
+        const path = file.webkitRelativePath.startsWith("/")
+          ? file.webkitRelativePath.slice(1)
+          : file.webkitRelativePath;
 
-      if (path === file.name) return "";
+        if (path === file.name) return "";
 
-      const parts = path.split("/");
-      if (parts.length >= 2) return parts[parts.length - 2];
-    }).filter((path) => (path !== undefined) && (path !== ""));
+        const parts = path.split("/");
+        parts.pop();
 
-    return foldersArray ?? [];
+        return parts.join("/");
+      })
+      .filter((path) => (path !== undefined) && (path !== ""));
+
+    return foldersArray
+      .filter((folder, index, self) => self.indexOf(folder) === index)
+      .map(folder => {
+        const parts = folder.split("/");
+        return parts[parts.length - 1];
+      });
   }, [files]);
 
   const foldersCount = folders?.length || 0;
@@ -168,7 +177,6 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
   useEffect(() => {
     if (!files) return;
     setIsModalOpen(true);
-    console.log(folders);
   }, [files]);
 
   useEffect(() => {

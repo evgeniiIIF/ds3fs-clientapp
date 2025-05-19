@@ -142,6 +142,7 @@ export class UploadFileService {
 
     for (const item of Array.from(items)) {
       const entry = item.webkitGetAsEntry?.();
+      console.log(entry);
       if (entry) {
         await traverseFileTree(entry as FileSystemFileEntry | FileSystemDirectoryEntry);
       }
