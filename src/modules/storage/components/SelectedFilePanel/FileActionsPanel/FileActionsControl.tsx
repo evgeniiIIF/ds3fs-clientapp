@@ -1,4 +1,4 @@
-import { FC, useEffect, useState } from "react";
+import { FC, useEffect, useMemo, useState } from "react";
 import { BucketFileInfo } from "@storage/models";
 import { downloadService, objectsExplorerService } from "@storage/services";
 import { UIButton } from "@UIKit";
@@ -14,6 +14,7 @@ import { ControlAction } from "@storage/states/model";
 import { useUserActions } from "@storage/hooks/useUserActions";
 import "./FileActionsControl.scss";
 import { editFileService } from "@nativeApp/services/editFile.service";
+import { checkShowEditButton } from "./FileActionsControl.utils";
 
 export interface IFileActionsControlProps {
   fileInfo: BucketFileInfo;
@@ -59,13 +60,13 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
   const handleEditFile = async () => {
     setIsLoadingEditFile(true);
     await editFileService.openFile(fileInfo.bucket, fileInfo.name, fileInfo.fullName);
-    // const { filePath } = await window.electronAPI.generateAppDataFilePath(fileInfo.bucket, fileInfo.fullName);
-    // console.log(filePath);
-    // const isExist = await window.electronAPI.checkFileExists(filePath);
-    // console.log('isExist ', isExist);
-
     setIsLoadingEditFile(false);
   };
+
+  const isVisibleEditButton = useMemo<boolean>(() => {
+    const mimeType = fileInfo.metadata["Content-Type"];
+    return checkShowEditButton(mimeType);
+  }, [fileInfo]);
 
   return (
     <ul className={`file-actions-control ${viewMode ? "file-actions-control--view-mode" : ""}`}>
@@ -117,7 +118,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
           width="full"
         />
       </li>}
-      {<li className="file-actions-control__item">
+      {isVisibleEditButton && <li className="file-actions-control__item">
         <UIButton
           label="Редактировать"
           onClick={() => handleEditFile()}
