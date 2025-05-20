@@ -153,7 +153,7 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
     e.preventDefault();
     e.stopPropagation();
     if (e.dataTransfer) {
-      setFileList(await uploadFileService.getAllFilesFromItems(e.dataTransfer.items));
+      setFileList(await uploadFileService.getDataTransferFiles(e.dataTransfer, e.type) as FileList);
       setIsDragged(false);
     }
   };
