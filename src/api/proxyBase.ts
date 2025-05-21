@@ -2,6 +2,21 @@ import { keyCloakService } from "@core/auth";
 import { Buffer } from "buffer";
 
 export const BASE_URL = "/api";
+
+export interface ResponseResult<T> {
+  data: T | undefined;
+  success: boolean;
+  message?: string;
+  resultType: ResponseResultType;
+}
+
+export enum ResponseResultType {
+  Success,
+  NotFound,
+  EmptyData,
+  Error
+}
+
 export abstract class ProxyBase {
   protected createRequestOptions(method = "GET"): RequestInit {
     let headers: HeadersInit | undefined;
@@ -97,18 +112,4 @@ export abstract class ProxyBase {
     }
     return response;
   }
-}
-
-export interface ResponseResult<T> {
-  data: T | undefined;
-  success: boolean;
-  message?: string;
-  resultType: ResponseResultType;
-}
-
-export enum ResponseResultType {
-  Success,
-  NotFound,
-  EmptyData,
-  Error
 }

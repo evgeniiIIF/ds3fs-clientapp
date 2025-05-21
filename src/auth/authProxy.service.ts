@@ -40,7 +40,7 @@ export class AuthProxyService extends ProxyBase {
       })
       .then(data => {
         if (!data?.data) {
-          throw "Empty user settings data";
+          throw String("Empty user settings data");
         }
         return data?.data;
       })
