@@ -59,5 +59,5 @@ export const FolderListItem: FC<IFolderListItemProps> = ({
       </div>
       {showFileLocation && <ObjectLocationTemplate onClick={() => onLocationClick(location)} locationPrefix={location} />}
     </div>
-  )
+  );
 };

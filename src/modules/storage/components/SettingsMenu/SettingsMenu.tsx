@@ -14,8 +14,8 @@ import { useSettings } from "@storage/context/SettingsContext";
 import { useObservable } from "@share/hooks";
 import { IconGrouping } from "@consta/icons/IconGrouping";
 import { useUserSettings } from "@storage/hooks/useUserSettings";
-import "./SettingsMenu.scss";
 import { objectsExplorerService } from "@storage/services";
+import "./SettingsMenu.scss";
 
 enum MenuItemType {
   User,
@@ -49,7 +49,7 @@ export const SettingsMenu: FC = () => {
 
   const toggleVersionModalView = () => {
     objectsExplorerService.toggleShowFileVersionModal();
-  }
+  };
 
   const logout = async () => {
     await keyCloakService.logout();
@@ -64,9 +64,9 @@ export const SettingsMenu: FC = () => {
   const onChange = (switchItem: IMenuItem) => {
     const newItems = menuItems.map((item, index) => {
       if (switchItem.label === item.label && switchItem.switch) {
-        const { value, onChange } = switchItem.switch
-        onChange(value)
-        const leftSide = !value ? <IconMoon size="s" /> : <IconSun size="s" />
+        const { value, onChange } = switchItem.switch;
+        onChange(value);
+        const leftSide = !value ? <IconMoon size="s" /> : <IconSun size="s" />;
         return { 
           ...menuItems[index],
           leftSide: leftSide,
@@ -154,7 +154,7 @@ export const SettingsMenu: FC = () => {
         ...prevState.filter(item => item.type !== MenuItemType.User)
       ]);
     }
-  }, [userSettings]);
+  }, [userSettings, setMenuItems]);
 
   return (
     <div className="settings-menu">

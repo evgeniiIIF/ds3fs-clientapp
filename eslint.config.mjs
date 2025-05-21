@@ -53,7 +53,8 @@ export default [
       "@typescript-eslint/no-explicit-any": "warn",
       "no-console": "warn",
       "object-curly-spacing": ["error", "always"],
-      quotes: ["error", "double"],
+      quotes: ["warn", "double"],
+      semi: ["error", "always"],
       "import/no-duplicates": "error",
       "import/order": [
         "warn",

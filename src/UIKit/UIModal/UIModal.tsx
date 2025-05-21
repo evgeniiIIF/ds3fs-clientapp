@@ -3,17 +3,18 @@ import { Modal } from "@consta/uikit/Modal";
 import { FC, ReactNode } from "react";
 import "./UIModal.scss";
 
-interface UIModalProps {
+export interface UIModalProps {
   isOpen: boolean;
   children: ReactNode;
   onClose: () => void;
+  className?: string;
 }
 
-export const UIModal: FC<UIModalProps> = ({ isOpen, onClose, children }) => {
+export const UIModal: FC<UIModalProps> = ({ isOpen, onClose, children, className }) => {
   return (
     <div>
       <Modal
-        className="ui-modal"
+        className={`ui-modal ${className && className}`}
         isOpen={isOpen}
         hasOverlay
         onClickOutside={onClose}

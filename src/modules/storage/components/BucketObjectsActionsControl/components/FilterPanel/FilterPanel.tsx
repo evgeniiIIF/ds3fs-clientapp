@@ -1,12 +1,12 @@
 import { IconSearchStroked } from "@consta/icons/IconSearchStroked";
 import { IconAdd } from "@consta/icons/IconAdd";
 import { IconRevert } from "@consta/icons/IconRevert";
-import { DatePicker } from "@consta/uikit/DatePicker"
-import { Select } from "@consta/uikit/Select"
-import { UIInput, UIText } from "@UIKit"
-import { Dispatch, FC, SetStateAction, useMemo, useState } from "react"
-import { useTranslation } from "react-i18next"
-import { ChipsItem } from "@consta/uikit/Chips"
+import { DatePicker } from "@consta/uikit/DatePicker";
+import { Select } from "@consta/uikit/Select";
+import { UIInput, UIText } from "@UIKit";
+import { Dispatch, FC, SetStateAction, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { ChipsItem } from "@consta/uikit/Chips";
 import { TextField } from "@consta/uikit/TextField";
 import { primaryTextProps } from "@share/textProps";
 import { SearchObjectModel, FileSizeType } from "@storage/services/search.service";
@@ -15,7 +15,7 @@ import { ReactComponent as IconFile } from "../../../../../../assets/images/file
 import { ReactComponent as IconTag } from "../../../../../../assets/images/tag.svg";
 import { ReactComponent as IconClose } from "../../../../../../assets/images/close.svg";
 import { ReactComponent as IconCalendar } from "../../../../../../assets/images/calendar.svg";
-import "./FilterPanel.scss"
+import "./FilterPanel.scss";
 
 interface TagsItemView {
   tagValue: string;
@@ -64,7 +64,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
     ];
 
     return sizeTypes;
-  }, []);
+  }, [t]);
 
   const [tagValue, setTagValue] = useState<string>("");
   const [extensionValue, setExtensionValue] = useState<string>("");
@@ -159,7 +159,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
       searchObject.extensionFiles.push(extensionValue);
     }
     onSearch(searchObject);
-  }
+  };
 
   const tagsItemsView = useMemo<TagsItemView[]>(() => {
     const tags = searchObject.tagNames?.map(tag => ({
@@ -172,7 +172,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
     const extension = searchObject.extensionFiles?.map(extension => ({
       extensionValue: extension
     }));
-    return extension ?? []
+    return extension ?? [];
   }, [searchObject.extensionFiles]);
 
   return (
@@ -216,7 +216,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
                 min={0}
                 value={searchObject.fileSizeStart?.toString() ?? ""}
                 onChange={(value) => {
-                  changeField({ fileSizeStart: Number(value ?? undefined) })
+                  changeField({ fileSizeStart: Number(value ?? undefined) });
                 }}
                 type="number"
                 incrementButtons={false}
@@ -228,7 +228,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
                 min={0}
                 value={searchObject.fileSizeEnd?.toString() ?? ""}
                 onChange={(value) => {
-                  changeField({ fileSizeEnd: Number(value ?? undefined) })
+                  changeField({ fileSizeEnd: Number(value ?? undefined) });
                 }}
                 type="number"
                 incrementButtons={false}
@@ -319,7 +319,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
                       size="s"
                     />
                   </>
-                )
+                );
               })}
             </div>
             <div className="filter-panel__chips__group">
@@ -335,7 +335,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
                       size="s"
                     />
                   </>
-                )
+                );
               })}
             </div>
           </div>
@@ -363,5 +363,5 @@ export const FilterPanel: FC<FilterPanelProps> = ({
         />
       </div>
     </form>
-  )
-}
+  );
+};

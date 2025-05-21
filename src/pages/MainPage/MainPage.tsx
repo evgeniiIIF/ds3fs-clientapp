@@ -39,7 +39,7 @@ export const MainPage: FC<IMainPageProps> = () => {
                 <Text view="primary" size="xs" lineHeight="l">{t.creationDate ? new Date(t.creationDate).toLocaleDateString() : ""}</Text>
               </div>
             </Link>
-          )
+          );
         })}
       </div>
     </>

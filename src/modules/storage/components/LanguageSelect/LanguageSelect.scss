@@ -12,20 +12,24 @@
     position: relative;
   }
 
-  &__icon {
-    color: var(--ui-color-icon-5);
-    position: absolute;
-    left: 10px;
-    top: 50%;
-    transform: translate(0, -50%)
-  }
   &__button {
     width: 100%;
+    text-align-last: left;
+    padding-left: calc(var(--button-space) + 24px);
 
     &:focus {
       box-shadow: none !important;
       transition: none !important;
       animation: none !important;
+    }
+
+    .Button-Label {
+      flex-grow: initial;
+    }
+
+    .Button-Icon {
+      position: absolute;
+      left: var(--button-space);
     }
   }
 }

@@ -49,8 +49,8 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
     if (!showFileVersionModal) {
       runControlAction(ControlAction.ShowFileVersions);
     }
-    objectsExplorerService.getFileVersion(fileInfo)
-  }
+    objectsExplorerService.getFileVersion(fileInfo);
+  };
 
   const { t } = useTranslation();
 

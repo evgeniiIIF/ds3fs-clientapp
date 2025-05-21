@@ -41,7 +41,7 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
       return cssRootName;
     }
     return `${cssRootName}__${el}`;
-  }
+  };
 
   const contentType = fileInfo.metadata["Content-Type"];
   const tagsKeys = Object.keys(fileInfo.tags);
@@ -56,8 +56,8 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
       <div className={cn("item-value")} title={value}>
         <Text view="secondary" size="s" lineHeight="m">{value}</Text>
       </div>
-    </li>
-  }
+    </li>;
+  };
 
   const sizeValue = getFileSizeDisplayFormat(fileInfo.size) +
     (fileInfo.size >= 1024

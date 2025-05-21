@@ -1,8 +1,8 @@
 import { FC } from "react";
 import { IBucketFolderViewModel } from "@storage/models/bucketFolderViewModel";
 import { SearchObjectModel } from "@storage/services/search.service";
-import { BreadcrumbsPanelControl as  BreadcrumbsPanel } from "../BreadcrumbsPanelControl/BreadcrumbsPanelControl"
-import { CurrentFilters } from "./components/CurrentFilters/CurrentFilters"
+import { BreadcrumbsPanelControl as  BreadcrumbsPanel } from "../BreadcrumbsPanelControl/BreadcrumbsPanelControl";
+import { CurrentFilters } from "./components/CurrentFilters/CurrentFilters";
 
 export interface INavigationControlProps {
   selectedFolder: IBucketFolderViewModel | null;
@@ -27,6 +27,5 @@ export const NavigationControl: FC<INavigationControlProps> = ({
       />
       <CurrentFilters onSearch={onSearch}/>
     </>
-  )
-}
-
+  );
+};

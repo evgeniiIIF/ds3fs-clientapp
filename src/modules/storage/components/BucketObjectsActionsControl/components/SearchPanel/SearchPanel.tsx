@@ -31,7 +31,7 @@ export const SearchPanel: React.FC<Props> = ({
 
   const onClear = () => {
     handleSearchValue("");
-  }
+  };
 
   const handleSearchValue = (value: string) => {
     setSearchObject(searchObject.update({ searchString: value }));
@@ -64,7 +64,7 @@ export const SearchPanel: React.FC<Props> = ({
               onChange={(e) => handleSearchValue(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && (searchObject.hasFilter() || searchObject.searchString)) {
-                  handleOnSearch(searchObject)
+                  handleOnSearch(searchObject);
                 }
               }}
             />

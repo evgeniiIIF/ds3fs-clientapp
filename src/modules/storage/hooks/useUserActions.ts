@@ -8,6 +8,7 @@ export function useUserActions() {
   const bucketName = useBucketName();
   const userSettings = useObservable<UserSettings | null>(authService.userSettings);
   const [userActions, setUserActions] = useState<UserActions | null>(null);
+
   useEffect(() => {
     if (userSettings) {
       const wildCardPolicy = userSettings.policy.find(t => t.bucketName === "*");
@@ -31,10 +32,10 @@ export function useUserActions() {
           delete: hasPolicy(bucketPolicy.folders, "DeleteObject"),
           upload: hasPolicy(bucketPolicy.folders, "PutObject"),
           tags: hasPolicy(bucketPolicy.folders, "PutObjectTagging")
-        })
+        });
       }
     }
-  }, [userSettings])
+  }, [bucketName, userSettings]);
 
   return userActions;
 }
