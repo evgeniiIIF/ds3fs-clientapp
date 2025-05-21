@@ -125,7 +125,6 @@ export class UploadFileService {
     this.runInterval();
   }
 
-  /* test */
   async getDataTransferFiles(dt: DataTransfer, type: string) {
     if (dt.items) {
       const items = this.fromList<DataTransferItem>(dt.items)

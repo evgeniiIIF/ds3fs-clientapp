@@ -240,7 +240,6 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
         title="Подтвердите загрузку"
         confirmButtonHandler={confirmUploadHandler}
       >
-        {/* {`Вы хотите загрузить ${files?.length} файлов?`} */}
         <Trans
           i18nKey={confirmDeleteKey}
           values={{
