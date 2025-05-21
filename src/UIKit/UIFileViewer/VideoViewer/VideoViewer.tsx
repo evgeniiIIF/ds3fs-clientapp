@@ -2,7 +2,6 @@
 import { BucketFileInfo } from "@storage/models/bucketObject.model";
 import { mediaProxyService } from "@storage/services/mediaProxy.service";
 import { ChangeEvent, FC, SyntheticEvent, useEffect, useRef, useState } from "react";
-import "./VideoViewer.scss";
 import { IconVolumeUp } from "@consta/icons/IconVolumeUp";
 import { IconVolumeDown } from "@consta/icons/IconVolumeDown";
 import { IconPlay } from "@consta/icons/IconPlay";
@@ -13,6 +12,7 @@ import { IconExpand } from "@consta/icons/IconExpand";
 import playSrc from "@assets/images/play.png";
 import { Loader } from "@consta/uikit/Loader";
 import { keyCloakService } from "../../../auth/keyCloak.service";
+import "./VideoViewer.scss";
 
 interface VideoViewerProps {
   fileInfo: BucketFileInfo;
@@ -46,18 +46,22 @@ export const VideoViewer: FC<VideoViewerProps> = ({
   const [volume, setVolume] = useState<number>(1);
   const vi = videoRef?.current;
   const [minioVideoUrl, setMinioVideoUrl] = useState<string>("");
+  const sourceRef = useRef<BucketFileInfo>(fileInfo);
 
   useEffect(() => {
     keyCloakService.actualizeCookie();
 
     (async () => {
-      const link = await mediaProxyService.getVideoLinkUrl(fileInfo.bucket, fileInfo.fullName, fileInfo.versionId)
+      const link = await mediaProxyService.getVideoLinkUrl(
+        sourceRef.current.bucket,
+        sourceRef.current.fullName,
+        sourceRef.current.versionId);
       setMinioVideoUrl(link);
     })();
 
     return () => {
       keyCloakService.clearTokenFromCookie();
-    }
+    };
   }, []);
 
   const secondsToTime = (time: number) => {
@@ -87,10 +91,10 @@ export const VideoViewer: FC<VideoViewerProps> = ({
       fullTime = `${h}:${m}:${s}`;
     }
     return fullTime;
-  }
+  };
   const timeToPercent = (curr: number , all: number) => {
     return Math.round(curr / all * 100000);
-  }
+  };
 
   const handlePausePlay = () => {
     if (vi){
@@ -100,12 +104,12 @@ export const VideoViewer: FC<VideoViewerProps> = ({
         vi.play();
       }
     }
-  }
+  };
   const handleRewind = (num: number) => {
     if(vi) {
       vi.currentTime = vi.currentTime + num;
     }
-  }
+  };
   const handleFullscreen = () => {
     const imageElement = wrapRef.current as FullScreenElement | null;
     const doc = document as DocumentWithFullScreen;
@@ -139,15 +143,15 @@ export const VideoViewer: FC<VideoViewerProps> = ({
         doc.msExitFullscreen();
       }
     }
-  }
+  };
   const handleOnError = (e: SyntheticEvent<HTMLVideoElement, Event>) => {
-    console.log("error", e)
+    console.log("error", e);
     setIsLoading(false);
     setIsLoaded(false);
-  }
+  };
   const handleOnPlayPause = (e: SyntheticEvent<HTMLVideoElement, Event>, state: boolean) => {
     setIsPlay(state);
-  }
+  };
   const handleOnData = () => {
     if (vi) {
       setDuration(secondsToTime(vi.duration));
@@ -164,19 +168,19 @@ export const VideoViewer: FC<VideoViewerProps> = ({
         vi.style.width = "unset";
       }
     }
-  }
+  };
   const handleOnTimeUpdate = () => {
     if (vi) {
       setCurrTime(secondsToTime(vi.currentTime));
       setCurrTimePosition(timeToPercent(vi.currentTime, metaDuration).toString());
     }
-  }
+  };
   const handleOnChangeVolume = (e: ChangeEvent<HTMLInputElement>) => {
     setVolume(Number(e.target.value) / 100);
     if (vi) {
       vi.volume = volume;
     }
-  }
+  };
   const handleOnChangeProgress = (e: ChangeEvent<HTMLInputElement>) => {
     setCurrTimePosition(e.target.value);
     if (vi && metaDuration) {
@@ -206,7 +210,7 @@ export const VideoViewer: FC<VideoViewerProps> = ({
       clearTimeout(timer);
     }
 
-  }
+  };
 
   return (
     <>
@@ -223,7 +227,7 @@ export const VideoViewer: FC<VideoViewerProps> = ({
           <source src={minioVideoUrl} type="video/mp4"></source>
         </video>
         {isLoaded ?
-          (<div className={`video-viewer__control__wrap ${isUserActive ? 'show' : ''}`}>
+          (<div className={`video-viewer__control__wrap ${isUserActive ? "show" : ""}`}>
             <div className="video-viewer__control__progress-bar">
               <span className="video-viewer__control__progress-bar__time">{currTime}</span>
               <div className="video-viewer__control__slider">
