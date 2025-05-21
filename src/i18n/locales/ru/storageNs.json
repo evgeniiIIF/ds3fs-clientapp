@@ -10,7 +10,9 @@
     "delete": "Удалить",
     "update": "Обновить",
     "createFolder": "Создать папку",
+    "upload": "Загрузить",
     "uploadFile": "Загрузить файл",
+    "uploadDir": "Загрузить папку",
     "download": "Скачать",
     "showVersions": "Показать версии",
     "view": "Просмотр",
@@ -122,7 +124,12 @@
     "confirmDeleteSingleFile": "<1>Вы действительно хотите удалить файл <2>{{name}}</2> из хранилища ?</1>",
     "confirmDeleteFolders": "<1>Вы действительно хотите удалить <2>{{folders}}</2> из хранилища ?</1>",
     "confirmDeleteFiles": "<1>Вы действительно хотите удалить <2>{{files}}</2> из хранилища ?</1>",
-    "confirmDeleteBoth": "<1>Вы действительно хотите удалить <2>{{folders}}</2> и <2>{{files}}</2> из хранилища ?</1>"
+    "confirmDeleteBoth": "<1>Вы действительно хотите удалить <2>{{folders}}</2> и <2>{{files}}</2> из хранилища ?</1>",
+    "confirmUploadSingleFolder": "<1>Вы действительно хотите загрузить папку <2>{{name}}</2>?</1>",
+    "confirmUploadSingleFile": "<1>Вы действительно хотите загрузить файл <2>{{name}}</2>?</1>",
+    "confirmUploadFolders": "<1>Вы действительно хотите загрузить <2>{{folders}}</2>?</1>",
+    "confirmUploadFiles": "<1>Вы действительно хотите загрузить <2>{{files}}</2>?</1>",
+    "confirmUploadBoth": "<1>Вы действительно хотите загрузить <2>{{folders}}</2> и <2>{{files}}</2>?</1>"
   },
   "fileVersion": {
     "single_version": "версия",

@@ -5,7 +5,6 @@ import { router } from "./router";
 import "./App.scss";
 
 function App() {
-
   const handleResize = () => {
     if (window.innerWidth) {
       globalService.updateWindowSize();

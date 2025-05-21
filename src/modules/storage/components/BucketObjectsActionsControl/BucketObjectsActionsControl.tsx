@@ -1,13 +1,16 @@
 import React, { FC, useEffect, useRef, useState } from "react";
-import { UIButton } from "@UIKit";
+import { globalService } from "@storage/services/globalService";
+import { UIButton, UIDropdown } from "@UIKit";
 import { IconRevert } from "@consta/icons/IconRevert";
 import { IconTrash } from "@consta/icons/IconTrash";
-import { IconUpload } from "@consta/icons/IconUpload";
 import { IconAdd } from "@consta/icons/IconAdd";
 import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
-import { Modal } from "@consta/uikit/Modal";
 import { IconClose } from "@consta/icons/IconClose";
 import { IconHamburger } from "@consta/icons/IconHamburger";
+import { IconDocFilled } from "@consta/icons/IconDocFilled";
+import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
+import { IconUpload } from "@consta/icons/IconUpload";
+import { Modal } from "@consta/uikit/Modal";
 import { useObservable } from "@share/hooks";
 import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
 import { DeviceSize, StateType } from "@storage/states/model";
@@ -19,7 +22,6 @@ import { FilesUploadButton } from "./components/FilesUploadButton";
 import { LanguageSelect } from "../LanguageSelect/LanguageSelect";
 import { SettingsMenu } from "../SettingsMenu/SettingsMenu";
 import "./BucketObjectsActionsControl.scss";
-import { globalService } from "@storage/services/globalService";
 
 export interface IBucketObjectsActionsControlProps {
   selectedBucketObjectsCount: number;
@@ -63,7 +65,8 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
 
   const { t } = useTranslation();
 
-  const uploadRef = useRef<HTMLInputElement | null>(null);
+  const uploadFilesRef = useRef<HTMLInputElement | null>(null);
+  const uploadDirRef = useRef<HTMLInputElement | null>(null);
 
   const userActions = useUserActions();
   useEffect(() => {
@@ -73,17 +76,27 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   }, [userActions]);
 
   const uploadFile = () => {
-    if (uploadRef.current) {
-      uploadRef.current.value = "";
-      uploadRef.current.click();
+    if (uploadFilesRef.current) {
+      uploadFilesRef.current.value = "";
+      uploadFilesRef.current.click();
     }
   };
 
   const uploadFilesHandler = () => {
-    const files = uploadRef?.current?.files;
-    if (files) {
-      uploadFiles(files);
+    if (!uploadFilesRef?.current?.files) return;
+    uploadFiles(uploadFilesRef?.current?.files);
+  };
+
+  const uploadDir = () => {
+    if (uploadDirRef.current) {
+      uploadDirRef.current.value = "";
+      uploadDirRef.current.click();
     }
+  };
+
+  const uploadDirHandler = () => {
+    if (!uploadDirRef?.current?.files) return;
+    uploadFiles(uploadDirRef?.current?.files);
   };
 
   const toggleSearchHandle = () => {
@@ -113,15 +126,45 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
         view="ghost"
         disabled={createDisabled}
       />}
-      {uploadButtonVisibility && <UIButton
-        label={t("buttons.uploadFile")}
-        iconLeft={IconUpload}
-        onClick={() => uploadFile()}
-        customVariant="green"
-        view="primary"
-        disabled={uploadDisabled}
-      />}
-      <input hidden type="file" multiple ref={uploadRef} onChange={() => uploadFilesHandler()} />
+      {uploadButtonVisibility &&
+        <UIDropdown
+          buttonProps={{
+            label: t("buttons.upload"),
+            iconLeft: IconUpload,
+            disabled: uploadDisabled,
+            customVariant: "green",
+            view: "primary",
+          }}
+          contextMenuProps={{
+            items: [
+              {
+                label: t("buttons.uploadFile"),
+                rightIcon: IconDocFilled,
+                onClick: uploadFile
+              },
+              {
+                label: t("buttons.uploadDir"),
+                rightIcon: IconFolderClosed,
+                onClick: uploadDir
+              },
+            ],
+            getItemLabel: (item) => item.label,
+            getItemRightIcon: (item) => item.rightIcon,
+          }}
+        />
+      }
+      <input hidden type="file" multiple ref={uploadFilesRef} onChange={() => uploadFilesHandler()} />
+      <input
+        hidden
+        type="file"
+        multiple
+        {...{
+          webkitdirectory: "",
+          directory: ""
+        } as React.InputHTMLAttributes<HTMLInputElement>}
+        ref={uploadDirRef}
+        onChange={() => uploadDirHandler()}
+      />
       <FilesUploadButton />
     </>;
   };
