@@ -113,9 +113,9 @@ ipcMain.handle('check-file-exists', async (_, filePath) => {
   try {
     // Проверяем только существование файла
     await access(filePath,);
-    return true; // Файл существует
+    return true; 
   } catch {
-    return false; // Файл не найден
+    return false;
   }
 });
 
