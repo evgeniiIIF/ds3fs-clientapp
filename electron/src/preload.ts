@@ -2,35 +2,25 @@
 /* eslint-disable no-undef */
 require("./rt/electron-rt");
 import { contextBridge, ipcRenderer } from "electron";
+import { ElectronApiEvent } from "./types";
 
-// declare global {
-//   interface Window {
-//     electronAPI: {
-//       showSaveDialog: (options: Electron.SaveDialogOptions) => Promise<Electron.SaveDialogReturnValue>;
-//     };
-//   }
-// }
-
-contextBridge.exposeInMainWorld('electronAPI', {
+contextBridge.exposeInMainWorld("electronAPI", {
   showSaveDialog: (options: Electron.SaveDialogOptions) =>
-    ipcRenderer.invoke('show-save-dialog', options),
+    ipcRenderer.invoke(ElectronApiEvent.showSaveDialog, options),
 
   writeFile: (filePath: string, data: Uint8Array) =>
-    ipcRenderer.invoke('write-file', filePath, data),
-
-  writeEditableFile: (fileName: string, data: Uint8Array) =>
-    ipcRenderer.invoke('write-editable-file', fileName, data),
+    ipcRenderer.invoke(ElectronApiEvent.writeFile, filePath, data),
 
   generateAppDataFilePath: (bucketName: string, fullFileName: string) =>
-    ipcRenderer.invoke('generate-app-data-file-path', bucketName, fullFileName),
+    ipcRenderer.invoke(ElectronApiEvent.generateAppDataFilePath, bucketName, fullFileName),
 
   checkFileExists: (filePath: string) => {
-    return ipcRenderer.invoke('check-file-exists', filePath);
+    return ipcRenderer.invoke(ElectronApiEvent.checkFileExists, filePath);
   },
 
   openPath: (filePath: string) => {
-    return ipcRenderer.invoke('open-path', filePath);
-  }
+    return ipcRenderer.invoke(ElectronApiEvent.openPath, filePath);
+  },
 });
 
 console.log("Custom preload scripts initialized");

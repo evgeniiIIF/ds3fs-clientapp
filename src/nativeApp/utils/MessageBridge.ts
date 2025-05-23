@@ -1,11 +1,12 @@
 import {
   AppMessage,
+  Listener,
   MessageChannelType,
   MessageType,
 } from "@nativeApp/models/MessageBridge.model";
 
-type Listener = (message: AppMessage) => void;
 
+// Вариант 1. Один мост для всех сообщений
 export class MessageBridge {
   private channel: BroadcastChannel;
   private listeners: Map<MessageType, Listener[]> = new Map();
@@ -16,12 +17,8 @@ export class MessageBridge {
   }
 
   private handleMessage = (event: MessageEvent<AppMessage>) => {
-    // console.log("listenets ", this.listeners);
-    // console.log("chennel ", this.channel);
-
     const { type } = event.data;
     const listeners = this.listeners.get(type);
-
     listeners?.forEach((callback) => callback(event.data));
   };
 
@@ -39,14 +36,15 @@ export class MessageBridge {
   }
 
   // Очистка
-  // destroy() {
-  //   this.channel.close();
-  //   this.listeners.clear();
-  // }
+  destroy() {
+    this.channel.close();
+    this.listeners.clear();
+  }
 }
 
 export const bridge = new MessageBridge(MessageChannelType.appChannel);
-export const bridge2 = new MessageBridge(MessageChannelType.secondChannel);
+
+// Пример использования
 
 // 1. Отправить с клиента
 
@@ -63,7 +61,9 @@ export const bridge2 = new MessageBridge(MessageChannelType.secondChannel);
 // bridge.send({
 //   type: "CACHE_UPDATED",
 //   sender: "service-worker",
-//   payload: { status: "success" },
+//   payload: {
+//     data: "Data from Service Worker",
+//   },
 // });
 
 // 3. Слушать
@@ -72,78 +72,65 @@ export const bridge2 = new MessageBridge(MessageChannelType.secondChannel);
 
 
 
+// Вариант 2. Отдельный мост для каждого канала. 
+// Например канал для событий синхронизации
+// Каких то других событий приложения
 
+// export enum MessageChannelType {
+//   syncChannel = "app-channel-sync",
+//   tokenChannel = "app-channel-token"
+// }
 
+// export type ChannelMessageTypes = {
+//   [MessageChannelType.syncChannel]: "SYNC" | "CACHE_UPDATED" | "FORCE_RELOAD";
+//   [MessageChannelType.tokenChannel]: "UPDATE_TOKEN" | "TOKEN_IS_UPDATED";
+// };
 
-// ############### VARIANT 2 #################
+// export type AppMessage<T extends MessageChannelType> = {
+//   type: ChannelMessageTypes[T];
+//   payload?: any;
+//   sender?: "client" | "service-worker";
+// };
 
-// import {
-//   AppMessage,
-//   MessageType,
-// } from "@nativeAppApi/models/MessageBridge.model";
+// type Listener<T extends MessageChannelType> = (message: AppMessage<T>) => void;
 
-// type Listener = (message: AppMessage) => void;
+// export class MessageBridge<T extends MessageChannelType> {
+//   private channel: BroadcastChannel;
+//   private listeners: Map<ChannelMessageTypes[T], Listener<T>[]> = new Map();
 
-// class MessageBridge {
-//   private channels: Map<string, BroadcastChannel> = new Map();
-//   private listeners: Map<string, Map<MessageType, Listener[]>> = new Map();
-
-//   // Создание/получение канала
-//   public listen(channelName: string) {
-//     if (!this.channels.has(channelName)) {
-//       const channel = new BroadcastChannel(channelName);
-//       channel.onmessage = this.handleMessage(channelName);
-
-//       this.channels.set(channelName, channel);
-//       this.listeners.set(channelName, new Map());
-//     }
-
-//     return {
-//       on: (type: MessageType, callback: Listener) =>
-//         this.on(channelName, type, callback),
-//       send: (message: AppMessage) => this.send(channelName, message),
-//       destroy: () => this.destroyChannel(channelName),
-//     };
+//   constructor(public readonly channelType: T) {
+//     this.channel = new BroadcastChannel(channelType);
+//     this.channel.onmessage = this.handleMessage;
 //   }
 
-//   private handleMessage =
-//     (channelName: string) => (event: MessageEvent<AppMessage>) => {
-//       // console.log("listeners: ", this.listeners);
+//   private handleMessage = (event: MessageEvent<AppMessage<T>>) => {
+//     const { type } = event.data;
+//     const listeners = this.listeners.get(type);
+//     listeners?.forEach(callback => callback(event.data));
+//   };
 
-//       const { type } = event.data;
-//       const channelListeners = this.listeners.get(channelName);
-//       // console.log("channelListeners: ", channelListeners);
-
-//       channelListeners?.get(type)?.forEach((callback) => callback(event.data));
-//     };
-
-//   private on(channelName: string, type: MessageType, callback: Listener) {
-//     const channelListeners = this.listeners.get(channelName)!;
-
-//     if (!channelListeners.has(type)) {
-//       channelListeners.set(type, []);
-//     }
-
-//     channelListeners.get(type)!.push(callback);
+//   on(type: ChannelMessageTypes[T], callback: Listener<T>) {
+//     const listeners = this.listeners.get(type) || [];
+//     listeners.push(callback);
+//     this.listeners.set(type, listeners);
 //   }
 
-//   private send(channelName: string, message: AppMessage) {
-//     this.channels.get(channelName)?.postMessage(message);
+//   send(message: AppMessage<T>) {
+//     this.channel.postMessage(message);
 //   }
 
-//   private destroyChannel(channelName: string) {
-//     this.channels.get(channelName)?.close();
-//     this.channels.delete(channelName);
-//     this.listeners.delete(channelName);
-//   }
-
-//   // Полная очистка
-//   public destroy() {
-//     this.channels.forEach((ch) => ch.close());
-//     this.channels.clear();
+//   destroy() {
+//     this.channel.close();
 //     this.listeners.clear();
 //   }
 // }
 
-// export const messageBridge = new MessageBridge();
-// const bridge = messageBridge.listen("app-channel");
+// // Создание мостов с автоматическим определением типов сообщений
+// export const syncBridge = new MessageBridge(MessageChannelType.syncChannel);
+// export const tokenBridge = new MessageBridge(MessageChannelType.tokenChannel);
+
+// syncBridge.send({ type: "SYNC" });
+// syncBridge.on("SYNC", () => { });
+
+// tokenBridge.send({ type: 'UPDATE_TOKEN' });
+// tokenBridge.on("TOKEN_IS_UPDATED", () => { });

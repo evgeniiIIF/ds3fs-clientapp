@@ -10,3 +10,5 @@ export enum MessageChannelType {
   appChannel = "app-channel",
   secondChannel = "second-channel"
 }
+
+export type Listener = (message: AppMessage) => void;

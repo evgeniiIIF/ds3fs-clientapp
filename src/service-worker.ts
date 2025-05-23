@@ -12,17 +12,12 @@
 
 import { clientsClaim } from "workbox-core";
 import { ExpirationPlugin } from "workbox-expiration";
-// import { precacheAndRoute } from "workbox-precaching";
 import { registerRoute } from "workbox-routing";
 import {
   StaleWhileRevalidate,
   CacheFirst,
   NetworkOnly,
-  // NetworkOnly,
-  // NetworkFirst,
 } from "workbox-strategies";
-// import { BackgroundSyncPlugin } from "workbox-background-sync";
-// import { CacheableResponsePlugin } from "workbox-cacheable-response";
 import { Queue } from "workbox-background-sync";
 import { bridge } from "@nativeApp/utils/MessageBridge";
 
@@ -132,10 +127,6 @@ registerRoute(
   })
 );
 
-// // Логирование запросов для отладки
-// self.addEventListener("fetch", (event) => {
-//   console.log("Обрабатывается запрос:", event.request.url);
-// });
 
 const queue = new Queue("myQueueName", {
   maxRetentionTime: 24 * 60, // Максимальное время хранения запросов (в минутах)
@@ -160,114 +151,9 @@ registerRoute(
   "POST"
 );
 
-// self.addEventListener("message", async (event) => {
-//   console.log("from worker: event", event);
-
-//   if (event.data.type === "SYNC_NOW") {
-//     (async () => {
-//       try {
-//         // Получаем все запросы из очереди
-//         const entries = await queue.getAll();
-
-//         for (const entry of entries) {
-//           try {
-//             // Обновляем токен перед повторной отправкой запроса
-//             const newToken = await sendMessageToClient({
-//               type: "refreshToken",
-//             });
-
-//             console.log("nweTok", newToken);
-
-//             if (newToken) {
-//               // Клонируем запрос и обновляем заголовок Authorization
-//               const newRequest = new Request(entry.request, {
-//                 headers: {
-//                   ...entry.request.headers,
-//                   Authorization: `Bearer ${newToken}`,
-//                 },
-//               });
-
-//               // Повторяем запрос с обновленным токеном
-//               const response = await fetch(newRequest);
-//               if (response.ok) {
-//                 // Удаляем запрос из очереди, если он успешно отправлен
-//                 await queue.shiftRequest();
-//               }
-//             }
-//           } catch (error) {
-//             console.error("Ошибка при повторной отправке запроса:", error);
-//           }
-//         }
-//       } catch (error) {
-//         console.error("Ошибка при обработке очереди:", error);
-//       }
-//     })();
-//   }
-// });
-
-// Регистрируем событие синхронизации
-// self.addEventListener("sync", (event: any) => {
-//   console.log("sync", event);
-
-//   if (event.tag === "workbox-background-sync:myQueueName") {
-//     event.waitUntil(
-//       (async () => {
-//         try {
-//           // Получаем все запросы из очереди
-//           const entries = await queue.getAll();
-
-//           for (const entry of entries) {
-//             try {
-//               // Обновляем токен перед повторной отправкой запроса
-//               const newToken = await sendMessageToClient({
-//                 type: "refreshToken",
-//               });
-
-//               console.log("nweTok", newToken);
-
-//               if (newToken) {
-//                 // Клонируем запрос и обновляем заголовок Authorization
-//                 const newRequest = new Request(entry.request, {
-//                   headers: {
-//                     ...entry.request.headers,
-//                     Authorization: `Bearer ${newToken}`,
-//                   },
-//                 });
-
-//                 // Повторяем запрос с обновленным токеном
-//                 const response = await fetch(newRequest);
-//                 if (response.ok) {
-//                   // Удаляем запрос из очереди, если он успешно отправлен
-//                   await queue.shiftRequest();
-//                 }
-//               }
-//             } catch (error) {
-//               console.error("Ошибка при повторной отправке запроса:", error);
-//             }
-//           }
-//         } catch (error) {
-//           console.error("Ошибка при обработке очереди:", error);
-//         }
-//       })()
-//     );
-//   }
-// });
-
-// Функция для отправки сообщений клиенту
-const sendMessageToClient = async (message: any): Promise<string | null> => {
-  const clients = await self.clients.matchAll({ type: "window" });
-  for (const client of clients) {
-    const response = await new Promise((resolve) => {
-      const channel = new MessageChannel();
-      channel.port1.onmessage = (event) => resolve(event.data);
-      client.postMessage(message, [channel.port2]);
-    });
-    return response as string;
-  }
-  return null;
-};
-
-async function getRequestOptions(originalRequest: Request): Promise<RequestInit> {
+async function getRequestOptions(
+  originalRequest: Request
+): Promise<RequestInit> {
   const options: RequestInit = {
     method: originalRequest.method,
     headers: new Headers(originalRequest.headers), // Клонируем заголовки
@@ -280,38 +166,29 @@ async function getRequestOptions(originalRequest: Request): Promise<RequestInit>
   };
 
   // Если метод не GET, добавляем тело запроса
-  if (originalRequest.method !== 'GET') {
+  if (originalRequest.method !== "GET") {
     options.body = await originalRequest.clone().text();
   }
 
   return options;
 }
 
-
 bridge.on("SYNC", async (message) => {
-  console.log("SYNC++++", message);
   const updateTokenBeforeRequest = async () => {
     const entries = await queue.getAll();
-
-
     bridge.send({ type: "UPDATE_TOKEN" });
-
     bridge.on("TOKEN_IS_UPDATED", async (message) => {
-      console.log(message);
       const newToken = message.payload;
-
-
       if (newToken) {
         for (const entry of entries) {
           const requestOptions = await getRequestOptions(entry.request);
-
-
           const headers = new Headers(requestOptions.headers);
-          headers.set('Authorization', `Bearer ${newToken}`);
-
+          headers.set("Authorization", `Bearer ${newToken}`);
           // Создаем новый объект Request
-          const newRequest = new Request(entry.request.url, { ...requestOptions, headers });
-
+          const newRequest = new Request(entry.request.url, {
+            ...requestOptions,
+            headers,
+          });
           // Повторяем запрос с обновленным токеном
           const response = await fetch(newRequest);
           if (response.ok) {
@@ -321,9 +198,6 @@ bridge.on("SYNC", async (message) => {
         }
       }
     });
-
-
-
   };
   await updateTokenBeforeRequest();
   bridge.send({ type: "FORCE_RELOAD" });

@@ -4,10 +4,11 @@ import type { MenuItemConstructorOptions } from 'electron';
 import { app, MenuItem, dialog, ipcMain, shell } from 'electron';
 import electronIsDev from 'electron-is-dev';
 import unhandled from 'electron-unhandled';
-import { autoUpdater } from 'electron-updater';
+// import { autoUpdater } from 'electron-updater';
 import { ElectronCapacitorApp, setupContentSecurityPolicy, setupReloadWatcher } from './setup';
 import { mkdir, writeFile, access } from 'fs/promises';
 import path, { dirname } from 'path';
+import { ElectronApiEvent } from './types';
 
 
 // Graceful handling of unhandled errors.
@@ -48,7 +49,8 @@ if (electronIsDev) {
   // Initialize our app, build windows, and load content.
   await myCapacitorApp.init();
   // Check for updates if we are in a packaged app.
-  autoUpdater.checkForUpdatesAndNotify();
+  // TODO автообновление программы, P.S. не работает для Linux!
+  // autoUpdater.checkForUpdatesAndNotify();
 })();
 
 // Handle when all of our windows are close (platforms have their own expectations).
@@ -70,7 +72,7 @@ app.on('activate', async function () {
 });
 
 // Place all ipc or other electron api calls and custom functionality under this line
-ipcMain.handle('show-save-dialog', (_, options) => {
+ipcMain.handle(ElectronApiEvent.showSaveDialog, (_, options) => {
   // Формируем полный путь с именем файла
   const defaultPath = path.join(
     app.getPath('downloads'),
@@ -91,7 +93,7 @@ ipcMain.handle('show-save-dialog', (_, options) => {
   });
 });
 
-ipcMain.handle('write-file', async (_, filePath, data) => {
+ipcMain.handle(ElectronApiEvent.writeFile, async (_, filePath, data) => {
   try {
     const dirPath = dirname(filePath);
     await mkdir(dirPath, { recursive: true });
@@ -102,14 +104,14 @@ ipcMain.handle('write-file', async (_, filePath, data) => {
   }
 });
 
-ipcMain.handle('generate-app-data-file-path', async (_, bucketName, fullFileName) => {
+ipcMain.handle(ElectronApiEvent.generateAppDataFilePath, async (_, bucketName, fullFileName) => {
   const appDataPath = app.getPath('appData');
   const appFilesDir = path.join(appDataPath, 'YourAppName', 'files');
   const bucketFilePath = path.join(appFilesDir, bucketName, fullFileName);
   return { filePath: bucketFilePath };
 });
 
-ipcMain.handle('check-file-exists', async (_, filePath) => {
+ipcMain.handle(ElectronApiEvent.checkFileExists, async (_, filePath) => {
   try {
     // Проверяем только существование файла
     await access(filePath,);
@@ -119,7 +121,7 @@ ipcMain.handle('check-file-exists', async (_, filePath) => {
   }
 });
 
-ipcMain.handle('open-path', async (_, filePath) => {
+ipcMain.handle(ElectronApiEvent.openPath, async (_, filePath) => {
   const result = await shell.openPath(filePath);
   return result;
 });
