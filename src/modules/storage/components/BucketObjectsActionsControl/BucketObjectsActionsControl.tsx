@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useRef, useState } from "react";
+import React, { ChangeEvent, FC, useEffect, useRef, useState } from "react";
 import { globalService } from "@storage/services/globalService";
 import { UIButton, UIDropdown } from "@UIKit";
 import { IconRevert } from "@consta/icons/IconRevert";
@@ -17,6 +17,7 @@ import { DeviceSize, StateType } from "@storage/states/model";
 import { SearchObjectModel } from "@storage/services/search.service";
 import { useUserActions } from "@storage/hooks/useUserActions";
 import { useTranslation } from "react-i18next";
+import { uploadFileService } from "@storage/services";
 import { SearchPanel } from "./components/SearchPanel/SearchPanel";
 import { FilesUploadButton } from "./components/FilesUploadButton";
 import { LanguageSelect } from "../LanguageSelect/LanguageSelect";
@@ -69,6 +70,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   const uploadDirRef = useRef<HTMLInputElement | null>(null);
 
   const userActions = useUserActions();
+
   useEffect(() => {
     setCreateFolderButtonVisibility(userActions?.create ?? false);
     setDeleteButtonVisibility(userActions?.delete ?? false);
@@ -94,9 +96,13 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
     }
   };
 
-  const uploadDirHandler = () => {
-    if (!uploadDirRef?.current?.files) return;
-    uploadFiles(uploadDirRef?.current?.files);
+  const uploadDirHandler = async (e: ChangeEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!e.target.files) return;
+    const dataTransfer = uploadFileService.createDataTransfer(Array.from(e.target.files));
+    uploadFiles(await uploadFileService.getDataTransferFiles(dataTransfer, "drop") as FileList);
   };
 
   const toggleSearchHandle = () => {
@@ -113,12 +119,14 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
         disabled={!selectedBucketObjectsCount || !deleteButtonVisibility}
         customVariant="gray"
       />}
+
       <UIButton
         label={t("buttons.update")}
         iconLeft={IconRevert}
         onClick={() => onRefresh()}
         view="ghost"
       />
+
       {createFolderButtonVisibility && <UIButton
         label={t("buttons.createFolder")}
         iconLeft={IconAdd}
@@ -126,6 +134,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
         view="ghost"
         disabled={createDisabled}
       />}
+
       {uploadButtonVisibility &&
         <UIDropdown
           buttonProps={{
@@ -153,6 +162,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
           }}
         />
       }
+
       <input hidden type="file" multiple ref={uploadFilesRef} onChange={() => uploadFilesHandler()} />
       <input
         hidden
@@ -163,8 +173,9 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
           directory: ""
         } as React.InputHTMLAttributes<HTMLInputElement>}
         ref={uploadDirRef}
-        onChange={() => uploadDirHandler()}
+        onChange={(e) => uploadDirHandler(e)}
       />
+
       <FilesUploadButton />
     </>;
   };

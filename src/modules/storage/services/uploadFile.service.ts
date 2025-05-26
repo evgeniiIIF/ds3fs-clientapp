@@ -151,6 +151,16 @@ export class UploadFileService {
     return dataTransfer.files;
   }
 
+  createDataTransfer(files: File[]): DataTransfer {
+    const dataTransfer = new DataTransfer();
+
+    files.forEach(file => {
+      dataTransfer.items.add(file);
+    });
+
+    return dataTransfer;
+  }
+
   fromList<T>(items: DataTransferItemList | FileList | null): T[] {
     if (items === null) {
       return [];
