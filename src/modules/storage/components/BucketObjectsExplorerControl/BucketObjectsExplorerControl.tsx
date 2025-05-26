@@ -124,7 +124,7 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
     }
 
     return "";
-  }, [fileList, folders, totalCount]);
+  }, [fileList, folders, totalCount, foldersCount]);
 
   const foldersWordAndCount = t("plurals.folders", {
     count: foldersCount,
@@ -172,6 +172,8 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
   const onDrop = async (e: DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    setFileList(null);
+
     if (e.dataTransfer) {
       setFileList(await uploadFileService.getDataTransferFiles(e.dataTransfer, e.type) as FileList);
       setIsDragged(false);
@@ -191,7 +193,6 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
 
   const closeModalHandler = () => {
     setIsModalOpen(false);
-    setFileList(null);
   };
 
   const windowSize = useObservable<WindowSize>(globalService.windowSize);
