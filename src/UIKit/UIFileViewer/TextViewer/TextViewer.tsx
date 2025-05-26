@@ -34,17 +34,17 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   const [loadError, setLoadError] = useState<boolean>(false);
   const [sessionDate, setSessionDate] = useState<string>(
     new Date().toISOString().replace("Z", "+00:00")
-  )
+  );
   const editorRef = useRef<HTMLDivElement>(null);
 
   const openFullscreen = async () => {
     const returnData = await DialogsService.showDocFullscreenDialog(previewUrl, fileInfo, mimeType, textContent);
-    setTextContent(returnData.textContent)
-  }
+    setTextContent(returnData.textContent);
+  };
   useEffect(() => {
-    docViewerModel.setVisibleActionsComponents(closeFullscreen ? DocViewerType.txtEdit : DocViewerType.txt)
-    docViewerModel.setDocName(fileInfo.fullName)
-  }, [])
+    docViewerModel.setVisibleActionsComponents(closeFullscreen ? DocViewerType.txtEdit : DocViewerType.txt);
+    docViewerModel.setDocName(fileInfo.fullName);
+  }, []);
 
   const loadingTextContent = async () => {
     await mediaProxyService.getTextContent(previewUrl)
@@ -56,12 +56,12 @@ export const TextViewer: React.FC<TextViewerProps> = ({
       setLoadError(true);
       setLoading(false);
     });
-  }  
+  };  
   
   useEffect(() => {
     if (!textContent) {
       setLoading(true);
-      loadingTextContent()
+      loadingTextContent();
     }
 
   }, [previewUrl]);
@@ -76,35 +76,35 @@ export const TextViewer: React.FC<TextViewerProps> = ({
 
   const handleChange = () => {
     if (editorRef.current) {
-      docViewerModel.setDocModify(editorRef.current.innerHTML !== textContent)
+      docViewerModel.setDocModify(editorRef.current.innerHTML !== textContent);
       editorRef.current.style.height = "auto";
       editorRef.current.style.height = `${editorRef.current.scrollHeight}px`;
     }
   };
 
   const handleSave = async (option: UplaodFileOptionsEnum) => {
-    const text = editorRef.current?.innerHTML
+    const text = editorRef.current?.innerHTML;
     if (text) {
-      const { bucket, name, versionId } = fileInfo
-      const options = option
+      const { bucket, name, versionId } = fileInfo;
+      const options = option;
       await uploadFileProxyService.saveTextContent(text, bucket, name, versionId, sessionDate, options)
         .then(async (res) => {
           if (res.warning === UploadFileWarningEnum.FileModified) {
-            await DialogsService.showSaveConflictDialog(handleSave)
+            await DialogsService.showSaveConflictDialog(handleSave);
           }
-          docViewerModel.setDocModify(false)
-          setSessionDate(res.sessionDate)
-        })
+          docViewerModel.setDocModify(false);
+          setSessionDate(res.sessionDate);
+        });
     }
-  }
+  };
   const handleEditOpen = async () => {
-    openFullscreen()
-  }
+    openFullscreen();
+  };
 
   const handleClickFullscreen = async () => {
     if (closeFullscreen) {
       if (docModify) {
-        const { needCancel, hasChangesSaved } = await DialogsService.showUnsavedChangesDialog(handleSave)
+        const { needCancel, hasChangesSaved } = await DialogsService.showUnsavedChangesDialog(handleSave);
         if (needCancel) {
           closeFullscreen(hasChangesSaved ? editorRef.current?.innerHTML ?? "" : textContent);
         }

@@ -7,7 +7,7 @@ import { Button } from "@consta/uikit/Button";
 import { FC, useEffect, useState } from "react";
 import { IconExpand } from "@consta/icons/IconExpand";
 import { TextField } from "@consta/uikit/TextField";
-import { IconClose } from "@consta/icons/IconClose";
+import { IconCollapse } from "@consta/icons/IconCollapse";
 import { IconEdit } from "@consta/icons/IconEdit";
 import { IconSave } from "@consta/icons/IconSave";
 import { IconEye } from "@consta/icons/IconEye";
@@ -15,6 +15,7 @@ import { useObservable } from "@share/hooks";
 import { DocViewerModel, IVisibleActionsComponents } from "@storage/models/docViewer.model";
 import { IconDocAdd } from "@consta/icons/IconDocAdd";
 import { UplaodFileOptionsEnum } from "@storage/services";
+import { t } from "i18next";
 
 interface ViewerActionPanelProps {
   loading: boolean;
@@ -54,7 +55,7 @@ export const ViewerActionPanel: FC<ViewerActionPanelProps> = ({
       const result = visiblePageValue === 0 ? 1 : visiblePageValue > numPages ? numPages : visiblePageValue;
       docViewerModel.setVisiblePage(result);
       setVisiblePageValue(result);
-      scrollToIndex(result)
+      scrollToIndex(result);
     }
   };
   const handleScale = (value: number) => {
@@ -94,7 +95,7 @@ export const ViewerActionPanel: FC<ViewerActionPanelProps> = ({
           <div className="viewer-action-panel__container">
             {visibleActions.pages && (
               <div className="viewer-action-panel__pages">
-                <TextField 
+                <TextField
                   className="viewer-action-panel__pages__input"
                   size="xs"
                   min={1}
@@ -104,8 +105,8 @@ export const ViewerActionPanel: FC<ViewerActionPanelProps> = ({
                   onFocus={(e: React.FocusEvent<HTMLInputElement>) => e.target.select()}
                   onBlur={() => handleSetVisiblePage()}
                   onKeyDown={(e) => {
-                    if (e.key ==="Enter") {
-                      handleSetVisiblePage()
+                    if (e.key === "Enter") {
+                      handleSetVisiblePage();
                     }
                   }}
                   type="number"
@@ -126,7 +127,7 @@ export const ViewerActionPanel: FC<ViewerActionPanelProps> = ({
                   iconLeft={IconRemove}
                   disabled={scaleValue <= 25}
                 />
-                <TextField 
+                <TextField
                   className="viewer-action-panel__scale__input"
                   size="xs"
                   min={0}
@@ -136,14 +137,14 @@ export const ViewerActionPanel: FC<ViewerActionPanelProps> = ({
                   onFocus={(e: React.FocusEvent<HTMLInputElement>) => e.target.select()}
                   onBlur={() => handleSetScale()}
                   onKeyDown={(e) => {
-                    if (e.key ==="Enter") {
-                      handleSetScale()
+                    if (e.key === "Enter") {
+                      handleSetScale();
                     }
                   }}
                   type="number"
                   incrementButtons={false}
                   rightSide={"%"}
-                />       
+                />
                 <Button
                   view="clear"
                   size="xs"
@@ -152,10 +153,10 @@ export const ViewerActionPanel: FC<ViewerActionPanelProps> = ({
                   onlyIcon
                   iconLeft={IconAdd}
                   disabled={scaleValue >= 500}
-                />   
+                />
               </div>
             )}
-            
+
           </div>
           <div className="viewer-action-panel__container right">
             {(handleSave && isEdit) && (
@@ -167,6 +168,7 @@ export const ViewerActionPanel: FC<ViewerActionPanelProps> = ({
                 iconLeft={IconSave}
                 onClick={() => handleSave(UplaodFileOptionsEnum.None)}
                 disabled={!docModify}
+                title={t("buttons.save")}
               />
             )}
             {(handleSave && isEdit) && (
@@ -178,6 +180,7 @@ export const ViewerActionPanel: FC<ViewerActionPanelProps> = ({
                 iconLeft={IconDocAdd}
                 onClick={() => handleSave(UplaodFileOptionsEnum.NewVersion)}
                 disabled={!docModify}
+                title={t("buttons.saveNewVersion")}
               />
             )}
             {visibleActions.edit && (
@@ -188,6 +191,7 @@ export const ViewerActionPanel: FC<ViewerActionPanelProps> = ({
                 onClick={handleEditOpen}
                 onlyIcon
                 iconLeft={isEdit ? IconEye : IconEdit}
+                title={t("buttons.toChange")}
               />
             )}
             {visibleActions.fullscreen && (
@@ -197,12 +201,13 @@ export const ViewerActionPanel: FC<ViewerActionPanelProps> = ({
                 iconSize="s"
                 onClick={() => clickFullscreen()}
                 onlyIcon
-                iconLeft={isFullscreen ? IconClose : IconExpand}
-              /> 
+                iconLeft={isFullscreen ? IconCollapse : IconExpand}
+                title={t(isFullscreen ? "buttons.collapse" : "buttons.expand")}
+              />
             )}
           </div>
         </>
       )}
     </div>
-  )
-}
+  );
+};

@@ -119,7 +119,7 @@ export class UploadFileProxyService extends ProxyBase {
       formData.append("EditDate", editDate);
       formData.append("Options", options.toString());
       xhr.send(formData);
-    })
+    });
     
   }
 }
