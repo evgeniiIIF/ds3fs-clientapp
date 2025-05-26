@@ -4,7 +4,7 @@ import { WindowSize, globalService } from "@storage/services/globalService";
 import { BucketTreeFolder, IBucketObjectsSource } from "@storage/models";
 import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
 import { StateType } from "@storage/states/model";
-import { uploadFileService } from "@storage/services";
+import { FileWithPath, uploadFileService } from "@storage/services";
 import { UIMessage, UIText } from "@UIKit";
 import { primaryTextProps, secondaryTextProps } from "@share/textProps";
 import { Trans } from "react-i18next";
@@ -68,13 +68,25 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
   const folders = useMemo<string[]>(() => {
     if (!fileList) return [];
 
-    const files = Array.from(fileList);
-    
+    const files = Array.from(fileList) as FileWithPath[];
+
+    const getFilePath = (file: FileWithPath) => {
+      const path = file?.path === undefined ? file.webkitRelativePath : file.path;
+
+      if (path?.startsWith("./")) {
+        return path.replace("./", "");
+      }
+
+      if (path?.startsWith("/")) {
+        return path.slice(1);
+      }
+
+      return path;
+    };
+
     const foldersArray = files
       .map(file => {
-        const path = file.webkitRelativePath.startsWith("/")
-          ? file.webkitRelativePath.slice(1)
-          : file.webkitRelativePath;
+        const path = getFilePath(file);
 
         if (path === file.name) return "";
 
@@ -106,8 +118,13 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
         return folders[0];
       }
     }
+
+    if (foldersCount === 1) {
+      return folders[0];
+    }
+
     return "";
-  }, [fileList, folders, totalCount]);
+  }, [fileList, folders, totalCount, foldersCount]);
 
   const foldersWordAndCount = t("plurals.folders", {
     count: foldersCount,
@@ -116,13 +133,16 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
     count: filesCount,
   });
 
-  const getConfirmDeleteKey = () => {
+  const getConfirmUploadKey = () => {
     if (totalCount === 1) {
       return foldersCount
         ? "plurals.confirmUploadSingleFolder"
         : "plurals.confirmUploadSingleFile";
     }
     if (foldersCount && filesCount) {
+      if (foldersCount === 1 && filesCount === 1) return "plurals.confirmUploadSingleFileFromSingleDir";
+      if (foldersCount === 1) return "plurals.confirmUploadFilesFromSingleDir";
+
       return "plurals.confirmUploadBoth";
     }
     if (foldersCount) {
@@ -133,7 +153,7 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
     }
   };
 
-  const confirmDeleteKey = getConfirmDeleteKey();
+  const confirmUploadKey = getConfirmUploadKey();
 
   const onDragEnter = (e: DragEvent) => {
     if (currentState.stateType !== StateType.Explore) {
@@ -152,6 +172,8 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
   const onDrop = async (e: DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    setFileList(null);
+
     if (e.dataTransfer) {
       setFileList(await uploadFileService.getDataTransferFiles(e.dataTransfer, e.type) as FileList);
       setIsDragged(false);
@@ -171,7 +193,6 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
 
   const closeModalHandler = () => {
     setIsModalOpen(false);
-    setFileList(null);
   };
 
   const windowSize = useObservable<WindowSize>(globalService.windowSize);
@@ -241,9 +262,11 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
         confirmButtonHandler={confirmUploadHandler}
       >
         <Trans
-          i18nKey={confirmDeleteKey}
+          i18nKey={confirmUploadKey}
           values={{
             name: singleName,
+            singleFile: fileList?.length === 1 ? fileList[0].name : "",
+            singleFolder: folders.length === 1 ? folders[0] : "",
             folders: foldersWordAndCount,
             files: filesWordAndCount,
           }}
