@@ -1,3 +1,11 @@
+.Theme_size_UI .Loader_size_s {
+  --loader-dot-size: 4px;
+}
+
+.Theme_size_UI .Loader_size_m {
+  --loader-dot-size: 8px;
+}
+
 .Theme_size_UI {
   /* Размер текста */
   --size-text-2xs: 10px;
