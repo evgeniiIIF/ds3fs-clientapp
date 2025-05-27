@@ -183,28 +183,24 @@ export const ViewerActionPanel: FC<ViewerActionPanelProps> = ({
                 title={t("buttons.saveNewVersion")}
               />
             )}
-            {visibleActions.edit && (
-              <Button
-                view="clear"
-                size="xs"
-                iconSize="s"
-                onClick={handleEditOpen}
-                onlyIcon
-                iconLeft={isEdit ? IconEye : IconEdit}
-                title={t("buttons.toChange")}
-              />
-            )}
-            {visibleActions.fullscreen && (
-              <Button
-                view="clear"
-                size="xs"
-                iconSize="s"
-                onClick={() => clickFullscreen()}
-                onlyIcon
-                iconLeft={isFullscreen ? IconCollapse : IconExpand}
-                title={t(isFullscreen ? "buttons.collapse" : "buttons.expand")}
-              />
-            )}
+            <Button
+              view="clear"
+              size="xs"
+              iconSize="s"
+              onClick={handleEditOpen}
+              onlyIcon
+              iconLeft={isEdit ? IconEye : IconEdit}
+              title={t("buttons.toChange")}
+            />
+            <Button
+              view="clear"
+              size="xs"
+              iconSize="s"
+              onClick={() => clickFullscreen()}
+              onlyIcon
+              iconLeft={isFullscreen ? IconCollapse : IconExpand}
+              title={t(isFullscreen ? "buttons.collapse" : "buttons.expand")}
+            />
           </div>
         </>
       )}

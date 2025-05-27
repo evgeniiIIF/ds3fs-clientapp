@@ -1,8 +1,9 @@
 /* eslint-disable react/no-deprecated */
-import { createElement, FC } from "react";
+import { createElement, Dispatch, FC, SetStateAction } from "react";
 import ReactDOM from "react-dom/client";
 import { BucketFileInfo } from "@storage/models";
 import { UplaodFileOptionsEnum } from "@storage/services";
+import { DocViewerModel } from "@storage/models/docViewer.model";
 import { DocFullscreenDialogReturn, IDialogPropsBase, IDocFullscreenDialogProps, ISaveConflictDialogProps, ISessionExpiredDialogProps, IUnsavedChangesDialogProps, SessionExpiredDialogResult, UnsavedChangesDialogReturn } from "./dialogTypes";
 import { SessionExpiredDialog } from "./sessionExpiredDialog/SessionExpiredDialog";
 import { DocFullscreenDialog } from "./docFullscreenDialog/DocFullscreenDialog";
@@ -13,7 +14,7 @@ export class DialogsService {
   private static close(dialogId: string) {
     const dialog = document.getElementById(dialogId);
     const container = document.querySelector(".app");
-    if (dialog && container) {      
+    if (dialog && container) {
       container.removeChild(dialog);
       dialog.remove();
     }
@@ -35,10 +36,10 @@ export class DialogsService {
       wrapper.setAttribute("id", dialogId);
       const container = document.querySelector(".app");
       const root = ReactDOM.createRoot(
-        wrapper as HTMLElement //
+        wrapper as HTMLElement
       );
       if (container) {
-        container.appendChild(wrapper)
+        container.appendChild(wrapper);
         root.render(component);
       }
     });
@@ -56,7 +57,12 @@ export class DialogsService {
     previewUrl: string,
     fileInfo: BucketFileInfo,
     mimeType: string,
-    textContent?: string
+    docViewerModel: DocViewerModel,
+    scale: number,
+    isEdit: boolean,
+    docModify: boolean,
+    content: string | undefined,
+    setContent: Dispatch<SetStateAction<string | undefined>>,
   ): Promise<DocFullscreenDialogReturn> {
     const dialogId = "documentsFullscreenDialog";
     const data = await DialogsService.open<
@@ -65,12 +71,17 @@ export class DialogsService {
     >(
       dialogId,
       DocFullscreenDialog,
-      { 
-        previewUrl: previewUrl,
-        fileInfo: fileInfo,
-        mimeType: mimeType,
-        textContent: textContent
-       }
+      {
+        previewUrl,
+        fileInfo,
+        mimeType,
+        docViewerModel,
+        scale,
+        isEdit,
+        docModify,
+        content,
+        setContent,
+      }
     );
     DialogsService.close(dialogId);
 

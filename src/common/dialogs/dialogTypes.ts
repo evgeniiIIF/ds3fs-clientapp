@@ -1,5 +1,7 @@
 import { BucketFileInfo } from "@storage/models";
+import { DocViewerModel } from "@storage/models/docViewer.model";
 import { UplaodFileOptionsEnum } from "@storage/services";
+import { Dispatch, SetStateAction } from "react";
 
 export interface IDialogPropsBase<T = undefined> {
   resolve: (value?: T | PromiseLike<T>) => void;
@@ -13,7 +15,12 @@ export interface IDocFullscreenDialogProps extends IDialogPropsBase<DocFullscree
   previewUrl: string;
   fileInfo: BucketFileInfo;
   mimeType: string;
-  textContent: string | undefined
+  docViewerModel: DocViewerModel;
+  scale: number;
+  isEdit: boolean;
+  docModify: boolean;
+  content?: string;
+  setContent: Dispatch<SetStateAction<string | undefined>>;
 };
 
 export type DocFullscreenDialogReturn = {

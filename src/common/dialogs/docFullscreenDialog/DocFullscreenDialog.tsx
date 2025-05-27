@@ -1,12 +1,24 @@
-import { FC } from "react"
-import "./DocFullscreenDialog.scss"
+import { FC } from "react";
+import "./DocFullscreenDialog.scss";
 import { PDFViewer, TextViewer } from "@UIKit";
-import { IDocFullscreenDialogProps } from "../dialogTypes"
+import { IDocFullscreenDialogProps } from "../dialogTypes";
 
-export const DocFullscreenDialog: FC<IDocFullscreenDialogProps> = ({ previewUrl, fileInfo, mimeType, textContent, resolve }) => {
+export const DocFullscreenDialog: FC<IDocFullscreenDialogProps> = ({
+  previewUrl,
+  fileInfo,
+  mimeType,
+  docViewerModel,
+  scale,
+  isEdit,
+  docModify,
+  content,
+  setContent,
+  resolve,
+}) => {
   const handleCloseTextViewer = (text: string) => {
-    resolve({ textContent: text })
-  }
+    resolve({ textContent: text });
+  };
+
   const renderView = () => {
     switch (mimeType) {
       case "application/pdf":
@@ -16,18 +28,29 @@ export const DocFullscreenDialog: FC<IDocFullscreenDialogProps> = ({ previewUrl,
             fileInfo={fileInfo}
             mimeType={mimeType}
             closeFullscreen={resolve}
+            docViewerModel={docViewerModel}
+            scale={scale}
+            isEdit={isEdit}
+            docModify={docModify}
+            content={content}
+            setContent={setContent}
           />
-        )
+        );
       case "text/plain":
         return (
-          <TextViewer 
+          <TextViewer
             previewUrl={previewUrl}
             fileInfo={fileInfo}
             mimeType={mimeType}
-            initialTextContent={textContent}
             closeFullscreen={handleCloseTextViewer}
+            docViewerModel={docViewerModel}
+            scale={scale}
+            isEdit={isEdit}
+            docModify={docModify}
+            content={content}
+            setContent={setContent}
           />
-        )
+        );
     }
   };
 
@@ -35,5 +58,5 @@ export const DocFullscreenDialog: FC<IDocFullscreenDialogProps> = ({ previewUrl,
     <div className="doc-fullscreen-dialog">
       {renderView()}
     </div>
-  )
-}
+  );
+};

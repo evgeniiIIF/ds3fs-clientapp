@@ -1,10 +1,9 @@
-import React, {  useEffect, useRef, useState } from "react";
+import React, { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
 import { UILoader } from "@UIKit";
 import { BucketFileInfo } from "@storage/models";
 import { UplaodFileOptionsEnum, UploadFileWarningEnum, uploadFileProxyService } from "@storage/services";
 import { mediaProxyService } from "@storage/services/mediaProxy.service";
 import "./TextViewer.scss";
-import { useObservable } from "@share/hooks";
 import { DialogsService } from "@common/dialogs/dialogs.service";
 import { DocViewerModel, DocViewerType } from "@storage/models/docViewer.model";
 import { ViewerActionPanel } from "../ViewerActionPanel/ViewerActionPanel";
@@ -13,6 +12,12 @@ interface TextViewerProps {
   previewUrl: string;
   fileInfo: BucketFileInfo;
   mimeType: string;
+  docViewerModel: DocViewerModel;
+  scale: number;
+  isEdit: boolean;
+  docModify: boolean;
+  content?: string;
+  setContent: Dispatch<SetStateAction<string | undefined>>;
   initialTextContent?: string
   closeFullscreen?: (text: string) => void;
 }
@@ -21,16 +26,15 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   previewUrl,
   fileInfo,
   mimeType,
-  initialTextContent,
+  docViewerModel,
+  scale,
+  isEdit,
+  docModify,
+  content,
+  setContent,
   closeFullscreen,
 }) => {
-  const [docViewerModel] = useState<DocViewerModel>(new DocViewerModel());
-  const scale = useObservable<number>(docViewerModel.scale);
-  const isEdit = useObservable<boolean>(docViewerModel.isEdit);
-  const docModify = useObservable<boolean>(docViewerModel.docModify);
-
   const [loading, setLoading] = useState<boolean>(false);
-  const [textContent, setTextContent] = useState(initialTextContent ?? "");
   const [loadError, setLoadError] = useState<boolean>(false);
   const [sessionDate, setSessionDate] = useState<string>(
     new Date().toISOString().replace("Z", "+00:00")
@@ -38,9 +42,19 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   const editorRef = useRef<HTMLDivElement>(null);
 
   const openFullscreen = async () => {
-    const returnData = await DialogsService.showDocFullscreenDialog(previewUrl, fileInfo, mimeType, textContent);
-    setTextContent(returnData.textContent);
+    await DialogsService.showDocFullscreenDialog(
+      previewUrl,
+      fileInfo,
+      mimeType,
+      docViewerModel,
+      scale,
+      isEdit,
+      docModify,
+      content,
+      setContent
+    );
   };
+
   useEffect(() => {
     docViewerModel.setVisibleActionsComponents(closeFullscreen ? DocViewerType.txtEdit : DocViewerType.txt);
     docViewerModel.setDocName(fileInfo.fullName);
@@ -48,18 +62,18 @@ export const TextViewer: React.FC<TextViewerProps> = ({
 
   const loadingTextContent = async () => {
     await mediaProxyService.getTextContent(previewUrl)
-    .then((data) => {
-      setTextContent(data);
-      setLoading(false);
-    })
-    .catch(() => {
-      setLoadError(true);
-      setLoading(false);
-    });
-  };  
-  
+      .then((data) => {
+        setContent(data);
+        setLoading(false);
+      })
+      .catch(() => {
+        setLoadError(true);
+        setLoading(false);
+      });
+  };
+
   useEffect(() => {
-    if (!textContent) {
+    if (!content) {
       setLoading(true);
       loadingTextContent();
     }
@@ -67,18 +81,19 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   }, [previewUrl]);
 
   useEffect(() => {
-    if (editorRef.current) {
-      editorRef.current.innerHTML = textContent;
+    if (editorRef.current && content) {
+      editorRef.current.innerHTML = content;
       editorRef.current.style.height = "auto";
       editorRef.current.style.height = `${editorRef.current.scrollHeight}px`;
     }
-  }, [textContent, editorRef, isEdit]);
+  }, [content, editorRef, isEdit]);
 
   const handleChange = () => {
     if (editorRef.current) {
-      docViewerModel.setDocModify(editorRef.current.innerHTML !== textContent);
+      docViewerModel.setDocModify(editorRef.current.innerHTML !== content);
       editorRef.current.style.height = "auto";
       editorRef.current.style.height = `${editorRef.current.scrollHeight}px`;
+      setContent(editorRef.current.innerHTML);
     }
   };
 
@@ -97,16 +112,16 @@ export const TextViewer: React.FC<TextViewerProps> = ({
         });
     }
   };
-  const handleEditOpen = async () => {
-    openFullscreen();
+  const handleIsEdit = async () => {
+    docViewerModel.setIsEdit(!isEdit);
   };
 
   const handleClickFullscreen = async () => {
     if (closeFullscreen) {
       if (docModify) {
         const { needCancel, hasChangesSaved } = await DialogsService.showUnsavedChangesDialog(handleSave);
-        if (needCancel) {
-          closeFullscreen(hasChangesSaved ? editorRef.current?.innerHTML ?? "" : textContent);
+        if (needCancel && content) {
+          closeFullscreen(hasChangesSaved ? editorRef.current?.innerHTML ?? "" : content);
         }
       } else {
         closeFullscreen(editorRef.current?.innerHTML ?? "");
@@ -118,13 +133,13 @@ export const TextViewer: React.FC<TextViewerProps> = ({
 
   return (
     <div className="doc-container">
-      <ViewerActionPanel 
+      <ViewerActionPanel
         docViewerModel={docViewerModel}
         clickFullscreen={handleClickFullscreen}
         loading={loading}
         loadError={loadError}
         handleSave={handleSave}
-        handleEditOpen={handleEditOpen}
+        handleEditOpen={handleIsEdit}
       />
       <div className="text-viewer">
         {loading && (
@@ -151,10 +166,10 @@ export const TextViewer: React.FC<TextViewerProps> = ({
                 }}
               />
             ) : (
-              <pre className="text-viewer__text" style={{ width: `calc(100% * ${scale})`, transform: `scale(${scale})`, cursor: "default" }}>{textContent}</pre>
+              <pre className="text-viewer__text" style={{ width: `calc(100% * ${scale})`, transform: `scale(${scale})`, cursor: "default" }}>{content}</pre>
             )}
           </>
-        ))}  
+        ))}
       </div>
     </div>
   );

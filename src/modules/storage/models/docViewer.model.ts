@@ -20,7 +20,7 @@ const initialVisibleActionsComponents: IVisibleActionsComponents = {
   preview: false,
   docName: false,
   fullscreen: false
-}
+};
 
 export enum DocViewerType {
   pdf = "pdf",
@@ -39,7 +39,7 @@ export class DocViewerModel {
   public isFullscreen = new Observable<boolean>(false);
 
 
-  public visibleActions = new Observable<IVisibleActionsComponents>(initialVisibleActionsComponents)
+  public visibleActions = new Observable<IVisibleActionsComponents>(initialVisibleActionsComponents);
 
   public setVisibleActionsComponents = (type: DocViewerType) => {
     switch(type) {
@@ -50,10 +50,10 @@ export class DocViewerModel {
           pages: true,
           preview: true,
           fullscreen: true
-        })
+        });
         break;
       case DocViewerType.pdfFullscreen:
-        this.setIsFullscreen(true)
+        this.setIsFullscreen(true);
         this.visibleActions.set({
           ...initialVisibleActionsComponents,
           scale: true,
@@ -61,18 +61,18 @@ export class DocViewerModel {
           preview: true,
           docName: true,
           fullscreen: true
-        })
+        });
         break;
       case DocViewerType.txt:
         this.visibleActions.set({
           ...initialVisibleActionsComponents,
           edit: true,
           scale: true,
-        })
+        });
         break;
       case DocViewerType.txtEdit:
-        this.setIsFullscreen(true)
-        this.setIsEdit(true)
+        this.setIsFullscreen(true);
+        this.setIsEdit(true);
         this.visibleActions.set({
           ...initialVisibleActionsComponents,
           scale: true,
@@ -80,36 +80,36 @@ export class DocViewerModel {
           saveNewVersion: true,
           docName: true,
           fullscreen: true
-        })
+        });
         break;
     }
-  }
+  };
 
   public setIsEdit = (value: boolean) => {
-    this.isEdit.set(value)
-  }
+    this.isEdit.set(value);
+  };
 
   public setScale = (value: number) => {
-    this.scale.set(value)
-  }
+    this.scale.set(value);
+  };
 
   public setNumPages = (value: number) => {
-    this.numPages.set(value)
-  }
+    this.numPages.set(value);
+  };
 
   public setVisiblePage = (value: number) => {
-    this.visiblePage.set(value)
-  }
+    this.visiblePage.set(value);
+  };
 
   public setDocModify = (value: boolean) => {
-    this.docModify.set(value)
-  }
+    this.docModify.set(value);
+  };
 
   public setDocName = (value: string) => {
-    this.docName.set(value)
-  }
+    this.docName.set(value);
+  };
 
   public setIsFullscreen = (value: boolean) => {
-    this.isFullscreen.set(value)
-  }
+    this.isFullscreen.set(value);
+  };
 };
