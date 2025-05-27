@@ -17,6 +17,7 @@ import {
   StaleWhileRevalidate,
   CacheFirst,
   NetworkOnly,
+  NetworkFirst,
 } from "workbox-strategies";
 import { Queue } from "workbox-background-sync";
 import { bridge } from "@nativeApp/utils/MessageBridge";
@@ -127,7 +128,6 @@ registerRoute(
   })
 );
 
-
 const queue = new Queue("myQueueName", {
   maxRetentionTime: 24 * 60, // Максимальное время хранения запросов (в минутах)
 });
@@ -150,6 +150,25 @@ registerRoute(
   }),
   "POST"
 );
+
+// Попытка кэшировать POST запросы
+// registerRoute(
+//   ({ url, request }) =>
+//     request.method === "POST" &&
+//     url.pathname.toLowerCase().startsWith("/api/v1/objects/createfolder"),
+//   new NetworkFirst({
+//     cacheName: "post-cache",
+//     plugins: [
+//       {
+//         cacheKeyWillBeUsed: async ({ request }) => {
+//           const body = await request.clone().text();
+//           return `POST_${request.url}_${body}`;
+//         },
+//       },
+//     ],
+//   }),
+//   "POST"
+// );
 
 async function getRequestOptions(
   originalRequest: Request
