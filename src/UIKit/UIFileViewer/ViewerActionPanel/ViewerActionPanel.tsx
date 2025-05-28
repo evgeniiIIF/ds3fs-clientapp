@@ -183,15 +183,17 @@ export const ViewerActionPanel: FC<ViewerActionPanelProps> = ({
                 title={t("buttons.saveNewVersion")}
               />
             )}
-            <Button
-              view="clear"
-              size="xs"
-              iconSize="s"
-              onClick={handleEditOpen}
-              onlyIcon
-              iconLeft={isEdit ? IconEye : IconEdit}
-              title={t("buttons.toChange")}
-            />
+            {visibleActions.edit && (
+              <Button
+                view="clear"
+                size="xs"
+                iconSize="s"
+                onClick={handleEditOpen}
+                onlyIcon
+                iconLeft={isEdit ? IconEye : IconEdit}
+                title={t("buttons.toChange")}
+              />
+            )}
             <Button
               view="clear"
               size="xs"
