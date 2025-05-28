@@ -52,11 +52,6 @@ export const TextViewer: React.FC<TextViewerProps> = ({
     );
   };
 
-  useEffect(() => {
-    docViewerModel.setVisibleActionsComponents(DocViewerType.txt);
-    docViewerModel.setDocName(fileInfo.fullName);
-  }, [isEdit, docViewerModel, fileInfo.fullName]);
-
   const loadingTextContent = useCallback(async () => {
     await mediaProxyService.getTextContent(previewUrl)
       .then((data) => {
@@ -70,21 +65,6 @@ export const TextViewer: React.FC<TextViewerProps> = ({
       });
   }, [previewUrl, setContent, docViewerModel]);
 
-  useEffect(() => {
-    if (!content) {
-      setLoading(true);
-      loadingTextContent();
-    }
-  }, [previewUrl, loadingTextContent, content]);
-
-  useEffect(() => {
-    if (editorRef.current && content && editorRef.current.innerHTML !== content && isEdit) {
-      editorRef.current.innerHTML = content;
-      editorRef.current.style.height = "auto";
-      editorRef.current.style.height = `${editorRef.current.scrollHeight}px`;
-    }
-  }, [content, editorRef, isEdit]);
-
   const handleChange = () => {
     if (editorRef.current) {
       docViewerModel.setDocModify(editorRef.current.innerHTML !== content);
@@ -94,7 +74,7 @@ export const TextViewer: React.FC<TextViewerProps> = ({
     }
   };
 
-  const handleSave = async (option: UplaodFileOptionsEnum) => {
+  const handleSave = useCallback(async (option: UplaodFileOptionsEnum) => {
     if (editorRef.current && content) {
       const { bucket, fullName, versionId } = fileInfo;
       const options = option;
@@ -112,7 +92,8 @@ export const TextViewer: React.FC<TextViewerProps> = ({
           setSessionDate(res.sessionDate);
         });
     }
-  };
+  }, [content, docViewerModel, fileInfo, sessionDate]);
+
   const handleIsEdit = async () => {
     if (isEdit) {
       if (docModify) {
@@ -137,6 +118,45 @@ export const TextViewer: React.FC<TextViewerProps> = ({
       openFullscreen();
     }
   };
+
+  useEffect(() => {
+    docViewerModel.setVisibleActionsComponents(DocViewerType.txt);
+    docViewerModel.setDocName(fileInfo.fullName);
+  }, [isEdit, docViewerModel, fileInfo.fullName]);
+
+  useEffect(() => {
+    if (!content) {
+      setLoading(true);
+      loadingTextContent();
+    }
+  }, [previewUrl, loadingTextContent, content]);
+
+  useEffect(() => {
+    if (editorRef.current && content && editorRef.current.innerHTML !== content && isEdit) {
+      editorRef.current.innerHTML = content;
+      editorRef.current.style.height = "auto";
+      editorRef.current.style.height = `${editorRef.current.scrollHeight}px`;
+    }
+  }, [content, editorRef, isEdit]);
+
+  useEffect(() => {
+    const keyDownHandler = (e: KeyboardEvent) => {
+      if (e.ctrlKey === true && e.code === "KeyS") {
+        e.preventDefault();
+        handleSave(UplaodFileOptionsEnum.None);
+      }
+    };
+
+    if (isEdit) {
+      window.addEventListener("keydown", keyDownHandler);
+    } else {
+      window.removeEventListener("keydown", keyDownHandler);
+    }
+
+    return () => {
+      window.removeEventListener("keydown", keyDownHandler);
+    };
+  }, [isEdit, handleSave]);
 
   return (
     <div className="doc-container">
