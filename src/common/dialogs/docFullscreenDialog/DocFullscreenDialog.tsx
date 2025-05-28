@@ -8,9 +8,6 @@ export const DocFullscreenDialog: FC<IDocFullscreenDialogProps> = ({
   fileInfo,
   mimeType,
   docViewerModel,
-  scale,
-  isEdit,
-  docModify,
   content,
   setContent,
   resolve,
@@ -29,9 +26,6 @@ export const DocFullscreenDialog: FC<IDocFullscreenDialogProps> = ({
             mimeType={mimeType}
             closeFullscreen={resolve}
             docViewerModel={docViewerModel}
-            scale={scale}
-            isEdit={isEdit}
-            docModify={docModify}
             content={content}
             setContent={setContent}
           />
@@ -44,9 +38,6 @@ export const DocFullscreenDialog: FC<IDocFullscreenDialogProps> = ({
             mimeType={mimeType}
             closeFullscreen={handleCloseTextViewer}
             docViewerModel={docViewerModel}
-            scale={scale}
-            isEdit={isEdit}
-            docModify={docModify}
             content={content}
             setContent={setContent}
           />

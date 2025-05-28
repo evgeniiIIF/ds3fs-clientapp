@@ -20,9 +20,6 @@ interface PDFViewerProps {
   fileInfo: BucketFileInfo;
   mimeType: string;
   docViewerModel: DocViewerModel;
-  scale: number;
-  isEdit: boolean;
-  docModify: boolean;
   content?: string;
   setContent: Dispatch<SetStateAction<string | undefined>>;
   closeFullscreen?: () => void;
@@ -36,15 +33,13 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
   fileInfo,
   mimeType,
   docViewerModel,
-  scale,
-  isEdit,
-  docModify,
   content,
   setContent,
   closeFullscreen,
 }) => {
   const visiblePage = useObservable<number>(docViewerModel.visiblePage);
   const numPages = useObservable<number>(docViewerModel.numPages);
+  const scale = useObservable(docViewerModel.scale);
 
   const [loading, setLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<boolean>(false);
@@ -66,9 +61,6 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
       fileInfo,
       mimeType,
       docViewerModel,
-      scale,
-      isEdit,
-      docModify,
       content,
       setContent
     );

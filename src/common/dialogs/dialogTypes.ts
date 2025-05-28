@@ -16,9 +16,6 @@ export interface IDocFullscreenDialogProps extends IDialogPropsBase<DocFullscree
   fileInfo: BucketFileInfo;
   mimeType: string;
   docViewerModel: DocViewerModel;
-  scale: number;
-  isEdit: boolean;
-  docModify: boolean;
   content?: string;
   setContent: Dispatch<SetStateAction<string | undefined>>;
 };

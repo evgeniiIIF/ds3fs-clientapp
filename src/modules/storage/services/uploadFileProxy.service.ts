@@ -13,7 +13,7 @@ export enum UplaodFileOptionsEnum {
 }
 
 export interface PutObjectPayloadResult {
-  payload: BucketFileModel;
+  payload: (BucketFileModel & {versionId: string});
   sessionDate: string;
   warning: UploadFileWarningEnum;
 }
@@ -82,12 +82,12 @@ export class UploadFileProxyService extends ProxyBase {
     }
   }
 
-  
+
   createSaveTextDoc(bucketId: string, fileFullName: string, versionId?: string) {
     return this.createUrl(`Objects/PutObject/${bucketId}?name=${fileFullName}${versionId ? "&versionId=" + versionId : ""}`);
   }
 
-  async saveTextContent(text: string, bucketId: string, fileFullName: string,  versionId: string, editDate: string, options: UplaodFileOptionsEnum) {
+  async saveTextContent(text: string, bucketId: string, fileFullName: string, versionId: string, editDate: string, options: UplaodFileOptionsEnum) {
     return new Promise((resolve: (result: PutObjectPayloadResult) => void, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open("PUT", this.createSaveTextDoc(bucketId, fileFullName, versionId), true);
@@ -102,8 +102,8 @@ export class UploadFileProxyService extends ProxyBase {
           });
         }
       };
-  
-      xhr.onerror = function() {
+
+      xhr.onerror = function () {
         reject({
           status: xhr.status,
           statusText: xhr.statusText
@@ -113,14 +113,14 @@ export class UploadFileProxyService extends ProxyBase {
       xhr.setRequestHeader(authHeader.header, authHeader.value);
       const blob = new Blob([text], { type: "text/plain" });
       const file = new File([blob], fileFullName, { type: "text/plain" });
-  
+
       const formData = new FormData();
       formData.append("File", file);
       formData.append("EditDate", editDate);
       formData.append("Options", options.toString());
       xhr.send(formData);
     });
-    
+
   }
 }
 

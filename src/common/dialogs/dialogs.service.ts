@@ -58,13 +58,12 @@ export class DialogsService {
     fileInfo: BucketFileInfo,
     mimeType: string,
     docViewerModel: DocViewerModel,
-    scale: number,
-    isEdit: boolean,
-    docModify: boolean,
     content: string | undefined,
     setContent: Dispatch<SetStateAction<string | undefined>>,
   ): Promise<DocFullscreenDialogReturn> {
     const dialogId = "documentsFullscreenDialog";
+
+    docViewerModel.isFullscreen.set(true);
     const data = await DialogsService.open<
       IDocFullscreenDialogProps,
       DocFullscreenDialogReturn
@@ -76,14 +75,12 @@ export class DialogsService {
         fileInfo,
         mimeType,
         docViewerModel,
-        scale,
-        isEdit,
-        docModify,
         content,
         setContent,
       }
     );
     DialogsService.close(dialogId);
+    docViewerModel.isFullscreen.set(false);
 
     return data;
   }

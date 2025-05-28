@@ -38,7 +38,6 @@ export class DocViewerModel {
   public docName = new Observable<string>("");
   public isFullscreen = new Observable<boolean>(false);
 
-
   public visibleActions = new Observable<IVisibleActionsComponents>(initialVisibleActionsComponents);
 
   public setVisibleActionsComponents = (type: DocViewerType) => {
@@ -68,6 +67,7 @@ export class DocViewerModel {
           ...initialVisibleActionsComponents,
           edit: true,
           scale: true,
+          docName: true,
         });
         break;
       case DocViewerType.txtEdit:

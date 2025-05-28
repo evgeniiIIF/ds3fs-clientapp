@@ -1,7 +1,6 @@
 import { FC, useState } from "react";
 import { BucketFileInfo } from "@storage/models";
 import { UnknownFileTypeViewer, ImageViewer, PDFViewer } from "@UIKit";
-import { useObservable } from "@share/hooks";
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { VideoViewer } from "./VideoViewer/VideoViewer";
 import "./UIFileViewer.scss";
@@ -18,9 +17,6 @@ export const FileViewer: FC<FileViewerProps> = ({
   const mimeType = fileInfo.metadata["Content-Type"];
 
   const [docViewerModel] = useState<DocViewerModel>(new DocViewerModel());
-  const scale = useObservable<number>(docViewerModel.scale);
-  const isEdit = useObservable<boolean>(docViewerModel.isEdit);
-  const docModify = useObservable<boolean>(docViewerModel.docModify);
   const [content, setContent] = useState<string | undefined>(undefined);
 
   if (!previewUrl) {
@@ -35,9 +31,6 @@ export const FileViewer: FC<FileViewerProps> = ({
           fileInfo={fileInfo}
           mimeType={mimeType}
           docViewerModel={docViewerModel}
-          scale={scale}
-          isEdit={isEdit}
-          docModify={docModify}
           content={content}
           setContent={setContent}
         />
@@ -49,9 +42,6 @@ export const FileViewer: FC<FileViewerProps> = ({
           fileInfo={fileInfo}
           mimeType={mimeType}
           docViewerModel={docViewerModel}
-          scale={scale}
-          isEdit={isEdit}
-          docModify={docModify}
           content={content}
           setContent={setContent}
         />

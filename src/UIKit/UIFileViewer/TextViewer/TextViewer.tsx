@@ -6,6 +6,7 @@ import { mediaProxyService } from "@storage/services/mediaProxy.service";
 import "./TextViewer.scss";
 import { DialogsService } from "@common/dialogs/dialogs.service";
 import { DocViewerModel, DocViewerType } from "@storage/models/docViewer.model";
+import { useObservable } from "@share/hooks";
 import { ViewerActionPanel } from "../ViewerActionPanel/ViewerActionPanel";
 
 interface TextViewerProps {
@@ -13,9 +14,6 @@ interface TextViewerProps {
   fileInfo: BucketFileInfo;
   mimeType: string;
   docViewerModel: DocViewerModel;
-  scale: number;
-  isEdit: boolean;
-  docModify: boolean;
   content?: string;
   setContent: Dispatch<SetStateAction<string | undefined>>;
   initialTextContent?: string
@@ -27,13 +25,14 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   fileInfo,
   mimeType,
   docViewerModel,
-  scale,
-  isEdit,
-  docModify,
   content,
   setContent,
   closeFullscreen,
 }) => {
+  const scale = useObservable(docViewerModel.scale);
+  const isEdit = useObservable(docViewerModel.isEdit);
+  const docModify = useObservable(docViewerModel.docModify);
+
   const [loading, setLoading] = useState<boolean>(false);
   const [loadError, setLoadError] = useState<boolean>(false);
   const [sessionDate, setSessionDate] = useState<string>(
@@ -47,18 +46,15 @@ export const TextViewer: React.FC<TextViewerProps> = ({
       fileInfo,
       mimeType,
       docViewerModel,
-      scale,
-      isEdit,
-      docModify,
       content,
       setContent
     );
   };
 
   useEffect(() => {
-    docViewerModel.setVisibleActionsComponents(closeFullscreen ? DocViewerType.txtEdit : DocViewerType.txt);
+    docViewerModel.setVisibleActionsComponents(DocViewerType.txt);
     docViewerModel.setDocName(fileInfo.fullName);
-  }, []);
+  }, [isEdit]);
 
   const loadingTextContent = async () => {
     await mediaProxyService.getTextContent(previewUrl)
@@ -86,7 +82,7 @@ export const TextViewer: React.FC<TextViewerProps> = ({
       editorRef.current.style.height = "auto";
       editorRef.current.style.height = `${editorRef.current.scrollHeight}px`;
     }
-  }, [content, editorRef, isEdit]);
+  }, [editorRef, isEdit]);
 
   const handleChange = () => {
     if (editorRef.current) {
@@ -98,34 +94,54 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   };
 
   const handleSave = async (option: UplaodFileOptionsEnum) => {
-    const text = editorRef.current?.innerHTML;
-    if (text) {
+    if (editorRef.current && content) {
       const { bucket, name, versionId } = fileInfo;
       const options = option;
-      await uploadFileProxyService.saveTextContent(text, bucket, name, versionId, sessionDate, options)
+
+      setLoading(true);
+      await uploadFileProxyService.saveTextContent(content, bucket, name, versionId, sessionDate, options)
         .then(async (res) => {
           if (res.warning === UploadFileWarningEnum.FileModified) {
             await DialogsService.showSaveConflictDialog(handleSave);
           }
+          docViewerModel.setIsEdit(false);
           docViewerModel.setDocModify(false);
           setSessionDate(res.sessionDate);
+          loadingTextContent();
         });
     }
   };
   const handleIsEdit = async () => {
-    docViewerModel.setIsEdit(!isEdit);
+    if (isEdit) {
+      // if (docModify) {
+      // handleSave(UplaodFileOptionsEnum.None);
+      // console.log({ isEdit, docModify });
+      // const { needCancel } = await DialogsService.showUnsavedChangesDialog(handleSave);
+      // if (needCancel) {
+      //   /**
+      //    * TODO: Отменить изменения файла
+      //    */
+      // }
+      // } else {
+      //   docViewerModel.setIsEdit(false);
+      // }
+      docViewerModel.setIsEdit(false);
+    } else {
+      docViewerModel.setIsEdit(true);
+    }
   };
 
   const handleClickFullscreen = async () => {
     if (closeFullscreen) {
-      if (docModify) {
-        const { needCancel, hasChangesSaved } = await DialogsService.showUnsavedChangesDialog(handleSave);
-        if (needCancel && content) {
-          closeFullscreen(hasChangesSaved ? editorRef.current?.innerHTML ?? "" : content);
-        }
-      } else {
-        closeFullscreen(editorRef.current?.innerHTML ?? "");
-      }
+      closeFullscreen(content ?? "");
+      // if (docModify) {
+      //   const { needCancel, hasChangesSaved } = await DialogsService.showUnsavedChangesDialog(handleSave);
+      //   if (needCancel && content) {
+      //     closeFullscreen(hasChangesSaved ? editorRef.current?.innerHTML ?? "" : content);
+      //   }
+      // } else {
+      //   closeFullscreen(editorRef.current?.innerHTML ?? "");
+      // }
     } else {
       openFullscreen();
     }
