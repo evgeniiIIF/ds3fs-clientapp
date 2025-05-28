@@ -95,11 +95,12 @@ export const TextViewer: React.FC<TextViewerProps> = ({
 
   const handleSave = async (option: UplaodFileOptionsEnum) => {
     if (editorRef.current && content) {
-      const { bucket, name, versionId } = fileInfo;
+      console.log(fileInfo);
+      const { bucket, fullName, versionId } = fileInfo;
       const options = option;
 
       setLoading(true);
-      await uploadFileProxyService.saveTextContent(content, bucket, name, versionId, sessionDate, options)
+      await uploadFileProxyService.saveTextContent(content, bucket, fullName, versionId, sessionDate, options)
         .then(async (res) => {
           if (res.warning === UploadFileWarningEnum.FileModified) {
             await DialogsService.showSaveConflictDialog(handleSave);
