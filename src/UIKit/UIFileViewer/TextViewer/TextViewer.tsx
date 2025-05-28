@@ -77,12 +77,12 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   }, [previewUrl]);
 
   useEffect(() => {
-    if (editorRef.current && content) {
+    if (editorRef.current && content && editorRef.current.innerHTML != content && isEdit) {
       editorRef.current.innerHTML = content;
       editorRef.current.style.height = "auto";
       editorRef.current.style.height = `${editorRef.current.scrollHeight}px`;
     }
-  }, [editorRef, isEdit]);
+  }, [content, editorRef, isEdit]);
 
   const handleChange = () => {
     if (editorRef.current) {
@@ -95,7 +95,6 @@ export const TextViewer: React.FC<TextViewerProps> = ({
 
   const handleSave = async (option: UplaodFileOptionsEnum) => {
     if (editorRef.current && content) {
-      console.log(fileInfo);
       const { bucket, fullName, versionId } = fileInfo;
       const options = option;
 
@@ -105,28 +104,23 @@ export const TextViewer: React.FC<TextViewerProps> = ({
           if (res.warning === UploadFileWarningEnum.FileModified) {
             await DialogsService.showSaveConflictDialog(handleSave);
           }
+          setLoading(false);
           docViewerModel.setIsEdit(false);
           docViewerModel.setDocModify(false);
           setSessionDate(res.sessionDate);
-          loadingTextContent();
         });
     }
   };
   const handleIsEdit = async () => {
     if (isEdit) {
-      // if (docModify) {
-      // handleSave(UplaodFileOptionsEnum.None);
-      // console.log({ isEdit, docModify });
-      // const { needCancel } = await DialogsService.showUnsavedChangesDialog(handleSave);
-      // if (needCancel) {
-      //   /**
-      //    * TODO: Отменить изменения файла
-      //    */
-      // }
-      // } else {
-      //   docViewerModel.setIsEdit(false);
-      // }
-      docViewerModel.setIsEdit(false);
+      if (docModify) {
+        const { needCancel } = await DialogsService.showUnsavedChangesDialog(handleSave);
+        if (needCancel) {
+          loadingTextContent();
+        }
+      } else {
+        docViewerModel.setIsEdit(false);
+      }
     } else {
       docViewerModel.setIsEdit(true);
     }
