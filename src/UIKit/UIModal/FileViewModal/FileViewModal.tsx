@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { IconClose } from "@consta/icons/IconClose";
 import { Modal } from "@consta/uikit/Modal";
 import { FileViewer, UILoader } from "@UIKit";
@@ -17,7 +17,7 @@ export const FileViewModal: React.FC<ChangeFileVersionProps> = ({ onClose, file,
   const [loading, setLoading] = useState<boolean>(false);
   const [isShow, setIsShow] = useState<boolean>(false);
 
-  const handleGetPreviewUrl = async () => {
+  const handleGetPreviewUrl = useCallback(async () => {
     const provider = PreviewProviderFactory.getProvider(file.metadata["Content-Type"]);
     if (provider) {
       setLoading(true);
@@ -25,7 +25,7 @@ export const FileViewModal: React.FC<ChangeFileVersionProps> = ({ onClose, file,
       setPreviewUrl(url);
       setLoading(false);
     }
-  };
+  }, [file, version]);
 
   useEffect(() => {
     if (version) {
@@ -34,7 +34,7 @@ export const FileViewModal: React.FC<ChangeFileVersionProps> = ({ onClose, file,
     } else {
       setIsShow(false);
     }
-  }, [version]);
+  }, [version, handleGetPreviewUrl]);
 
   return (
     <Modal

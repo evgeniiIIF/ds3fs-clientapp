@@ -1,4 +1,4 @@
-import React, { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
+import React, { Dispatch, SetStateAction, useCallback, useEffect, useRef, useState } from "react";
 import { UILoader } from "@UIKit";
 import { BucketFileInfo } from "@storage/models";
 import { UplaodFileOptionsEnum, UploadFileWarningEnum, uploadFileProxyService } from "@storage/services";
@@ -32,6 +32,7 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   const scale = useObservable(docViewerModel.scale);
   const isEdit = useObservable(docViewerModel.isEdit);
   const docModify = useObservable(docViewerModel.docModify);
+  const initialContent = useObservable(docViewerModel.initialContent);
 
   const [loading, setLoading] = useState<boolean>(false);
   const [loadError, setLoadError] = useState<boolean>(false);
@@ -54,11 +55,12 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   useEffect(() => {
     docViewerModel.setVisibleActionsComponents(DocViewerType.txt);
     docViewerModel.setDocName(fileInfo.fullName);
-  }, [isEdit]);
+  }, [isEdit, docViewerModel, fileInfo.fullName]);
 
-  const loadingTextContent = async () => {
+  const loadingTextContent = useCallback(async () => {
     await mediaProxyService.getTextContent(previewUrl)
       .then((data) => {
+        docViewerModel.setInitialContent(data);
         setContent(data);
         setLoading(false);
       })
@@ -66,18 +68,17 @@ export const TextViewer: React.FC<TextViewerProps> = ({
         setLoadError(true);
         setLoading(false);
       });
-  };
+  }, [previewUrl, setContent, docViewerModel]);
 
   useEffect(() => {
     if (!content) {
       setLoading(true);
       loadingTextContent();
     }
-
-  }, [previewUrl]);
+  }, [previewUrl, loadingTextContent, content]);
 
   useEffect(() => {
-    if (editorRef.current && content && editorRef.current.innerHTML != content && isEdit) {
+    if (editorRef.current && content && editorRef.current.innerHTML !== content && isEdit) {
       editorRef.current.innerHTML = content;
       editorRef.current.style.height = "auto";
       editorRef.current.style.height = `${editorRef.current.scrollHeight}px`;
@@ -107,6 +108,7 @@ export const TextViewer: React.FC<TextViewerProps> = ({
           setLoading(false);
           docViewerModel.setIsEdit(false);
           docViewerModel.setDocModify(false);
+          docViewerModel.setInitialContent(content);
           setSessionDate(res.sessionDate);
         });
     }
@@ -116,7 +118,7 @@ export const TextViewer: React.FC<TextViewerProps> = ({
       if (docModify) {
         const { needCancel } = await DialogsService.showUnsavedChangesDialog(handleSave);
         if (needCancel) {
-          await loadingTextContent();
+          setContent(initialContent);
         }
         docViewerModel.setIsEdit(false);
         docViewerModel.setDocModify(false);
@@ -131,14 +133,6 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   const handleClickFullscreen = async () => {
     if (closeFullscreen) {
       closeFullscreen(content ?? "");
-      // if (docModify) {
-      //   const { needCancel, hasChangesSaved } = await DialogsService.showUnsavedChangesDialog(handleSave);
-      //   if (needCancel && content) {
-      //     closeFullscreen(hasChangesSaved ? editorRef.current?.innerHTML ?? "" : content);
-      //   }
-      // } else {
-      //   closeFullscreen(editorRef.current?.innerHTML ?? "");
-      // }
     } else {
       openFullscreen();
     }

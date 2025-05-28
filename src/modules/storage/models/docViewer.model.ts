@@ -36,12 +36,13 @@ export class DocViewerModel {
   public visiblePage = new Observable<number>(1);
   public docModify = new Observable<boolean>(false);
   public docName = new Observable<string>("");
+  public initialContent = new Observable<string | undefined>(undefined);
   public isFullscreen = new Observable<boolean>(false);
 
   public visibleActions = new Observable<IVisibleActionsComponents>(initialVisibleActionsComponents);
 
   public setVisibleActionsComponents = (type: DocViewerType) => {
-    switch(type) {
+    switch (type) {
       case DocViewerType.pdf:
         this.visibleActions.set({
           ...initialVisibleActionsComponents,
@@ -111,5 +112,9 @@ export class DocViewerModel {
 
   public setIsFullscreen = (value: boolean) => {
     this.isFullscreen.set(value);
+  };
+
+  public setInitialContent = (value: string | undefined) => {
+    this.initialContent.set(value);
   };
 };
