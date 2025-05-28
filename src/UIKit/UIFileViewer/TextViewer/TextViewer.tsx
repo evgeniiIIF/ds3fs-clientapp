@@ -116,8 +116,10 @@ export const TextViewer: React.FC<TextViewerProps> = ({
       if (docModify) {
         const { needCancel } = await DialogsService.showUnsavedChangesDialog(handleSave);
         if (needCancel) {
-          loadingTextContent();
+          await loadingTextContent();
         }
+        docViewerModel.setIsEdit(false);
+        docViewerModel.setDocModify(false);
       } else {
         docViewerModel.setIsEdit(false);
       }
