@@ -134,7 +134,6 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   useEffect(() => {
     if (editorRef.current && content && editorRef.current.innerHTML !== content && isEdit) {
       editorRef.current.innerHTML = content;
-      editorRef.current.style.height = "auto";
       editorRef.current.style.height = `${editorRef.current.scrollHeight}px`;
     }
   }, [content, editorRef, isEdit]);
