@@ -609,7 +609,9 @@ export const BucketObjects: FC = () => {
     if (result.isError) {
       setLastErrorMessage({
         key: `${result.folderName}createFolder`,
-        message: `Папка «${result.folderName}» не создана `,
+        message: t("texts.createFolderError", {
+						folderName: result.folderName,
+					}),
         status: "alert",
       });
     }

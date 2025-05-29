@@ -107,7 +107,8 @@
     "noAccess": "Нет доступа",
     "sessionExpiredText": "Сессия была завершена. Вы можете выйти из системы или попробовать автоматически перезайти.",
     "fileDuplicateError": "Уже есть в этой папке. Заменить его загружаемым файлом?",
-    "language": "Язык"
+    "language": "Язык",
+    "createFolderError": "Папка «{{folderName}}» не создана"
   },
   "plurals": {
     "folders_one": "{{count}} папку",
