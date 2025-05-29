@@ -1,7 +1,7 @@
 import { DialogsService } from "@common/dialogs/dialogs.service";
 import { BucketFileInfo, BucketTreeFile, BucketTreeFolder } from "@storage/models";
 import { ConfirmDeleteObjectsDialog, CreateFolderDialog } from "@storage/components";
-import { IConfirmDeleteObjectsDialogProps, ICreateFolderDialogProps, IDocFullscreenDialogProps } from "./storageDialogTypes";
+import { IConfirmDeleteObjectsDialogProps, ICreateFolderDialogProps, ICreateFolderDialogResult, IDocFullscreenDialogProps } from "./storageDialogTypes";
 import { DocFullscreenDialog } from "./components/docFullscreenDialog/DocFullscreenDialog";
 
 export class StorageDialogService extends DialogsService {
@@ -52,9 +52,9 @@ export class StorageDialogService extends DialogsService {
       files: BucketTreeFile[],
       createdFolder: BucketTreeFolder
     ) => void,
-  ) {
+  ): Promise<ICreateFolderDialogResult> {
     const dialogId = "createFolderDialog";
-    await this.open<ICreateFolderDialogProps>(
+    const data = await this.open<ICreateFolderDialogProps, ICreateFolderDialogResult>(
       dialogId,
       CreateFolderDialog,
       { 
@@ -64,5 +64,6 @@ export class StorageDialogService extends DialogsService {
        }
     );
     this.close(dialogId);
+    return data;
   }
 }

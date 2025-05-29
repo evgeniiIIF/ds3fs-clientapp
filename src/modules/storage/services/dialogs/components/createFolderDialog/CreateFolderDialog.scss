@@ -31,6 +31,15 @@
     }
   }
 
+  &__loader {
+    width: 163px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-control-bg-ghost);
+    border-radius: 99rem;
+  }
+
   &__input {
     &__error {
       display: flex;

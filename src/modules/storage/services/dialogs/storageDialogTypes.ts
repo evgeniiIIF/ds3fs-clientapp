@@ -13,7 +13,12 @@ export interface IConfirmDeleteObjectsDialogProps extends IDialogPropsBase {
   folders?: string[];
 };
 
-export interface ICreateFolderDialogProps extends IDialogPropsBase {
+export interface ICreateFolderDialogResult {
+  folderName: string;
+  isError: boolean;
+};
+
+export interface ICreateFolderDialogProps extends IDialogPropsBase<ICreateFolderDialogResult> {
   selectedFolder: BucketTreeFolder;
   bucketId: string;
   createFolder(folderPrefix: string, folders: BucketTreeFolder[], files: BucketTreeFile[], createdFolder: BucketTreeFolder): void;

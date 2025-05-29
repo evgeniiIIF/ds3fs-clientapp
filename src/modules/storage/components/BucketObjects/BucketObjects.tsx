@@ -600,12 +600,19 @@ export const BucketObjects: FC = () => {
     }
   };
 
-  const showCreateFolderDialog = () => {
-    StorageDialogService.showCreateFolderDialog(
+  const showCreateFolderDialog = async () => {
+    const result = await StorageDialogService.showCreateFolderDialog(
       selectedFolder ?? bucketTree,
       bucketName.current,
       createFolder
     );
+    if (result.isError) {
+      setLastErrorMessage({
+        key: `${result.folderName}createFolder`,
+        message: `Папка «${result.folderName}» не создана `,
+        status: "alert",
+      });
+    }
   };
   
   return (

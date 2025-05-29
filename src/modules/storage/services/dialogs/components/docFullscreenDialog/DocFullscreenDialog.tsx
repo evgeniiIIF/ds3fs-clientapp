@@ -1,5 +1,4 @@
 import { FC } from "react";
-// import { DocViewer } from "UIKit/UIFileViewer/DocViewer/DocViewer"
 import "./DocFullscreenDialog.scss";
 import { IDocFullscreenDialogProps } from "../../storageDialogTypes";
 import { DocViewer } from "../../../../../../UIKit/UIFileViewer/DocViewer/DocViewer";
