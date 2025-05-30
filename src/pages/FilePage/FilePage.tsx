@@ -2,7 +2,7 @@ import { useParams } from "react-router";
 import { useCallback, useEffect, useState } from "react";
 import { downloadService, storageService } from "@storage/services";
 import { BucketFileInfo } from "@storage/models";
-import { FileViewer, UIButton, UILoader } from "@UIKit";
+import { FileViewer, UIButton, UILoader, UIText } from "@UIKit";
 import { PreviewProviderFactory } from "@storage/providers/PreviewProviderFactory";
 import "./FilePage.scss";
 import { SettingsMenu, LanguageSelect } from "@storage/components";
@@ -73,13 +73,16 @@ export const FilePage = () => {
         <LanguageSelect />
         <SettingsMenu />
       </header>
-      <div className="filepage__wrap">
+      <div className="filepage__container">
         {(loading || !file)
           ? <UILoader />
           :
-          <div className="filepage__container">
-            <FileViewer fileInfo={file} previewUrl={previewUrl} />
-          </div>
+          <>
+            <div className="filepage__viewer">
+              <FileViewer fileInfo={file} previewUrl={previewUrl} />
+            </div>
+            <UIText view="secondary" size="l" lineHeight="m" align="center">{file.name}</UIText>
+          </>
         }
       </div>
     </div>
