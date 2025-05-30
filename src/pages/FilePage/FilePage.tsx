@@ -9,6 +9,9 @@ import { SettingsMenu, LanguageSelect } from "@storage/components";
 import { HeaderLogo } from "@storage/components/Layout/HeaderLogo";
 import { t } from "i18next";
 import { IconDownload } from "@consta/icons/IconDownload";
+import { useObservable } from "@share/hooks";
+import { globalService } from "@storage/services/globalService";
+import { DeviceSize } from "@storage/states/model";
 
 export const FilePage = () => {
   const location = useParams();
@@ -16,6 +19,7 @@ export const FilePage = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [file, setFile] = useState<BucketFileInfo | undefined>(undefined);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const deviceSize = useObservable(globalService.deviceSize);
 
   const handleGetPreviewUrl = useCallback(async () => {
     if (!file) {
@@ -71,6 +75,7 @@ export const FilePage = () => {
           iconLeft={IconDownload}
           customVariant="green"
           onClick={handleDownloadClick}
+          onlyIcon={deviceSize === DeviceSize.SM}
         />}
         <LanguageSelect />
         <SettingsMenu />
