@@ -30,7 +30,9 @@
     "replace": "Заменить",
     "notUpload": "Не загружать",
     "search": "Поиск",
-    "find": "Найти"
+    "find": "Найти",
+    "copyLink": "Скопировать ссылку",
+    "copyLinkSuccess": "Ссылка скопирована"
   },
   "iconButtons": {
     "clearAll": "Очистить все завершенные",
