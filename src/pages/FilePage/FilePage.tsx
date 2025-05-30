@@ -75,15 +75,21 @@ export const FilePage = () => {
         <LanguageSelect />
         <SettingsMenu />
       </header>
-      <div className={`filepage__container ${loading && "loading"}`}>
-        {(loading || !file)
+      <div className={`filepage__container ${(loading || !file) && "loading"}`}>
+        {(loading)
           ? <UILoader />
           :
           <>
-            <div className="filepage__viewer">
-              <FileViewer fileInfo={file} previewUrl={previewUrl} />
-            </div>
-            <UIText view="secondary" size="l" lineHeight="m" align="center">{file.name}</UIText>
+            {file ?
+              <>
+                <div className="filepage__viewer">
+                  <FileViewer fileInfo={file} previewUrl={previewUrl} />
+                </div>
+                <UIText view="secondary" size="l" lineHeight="m" align="center">{file.name}</UIText>
+              </>
+              :
+              <UIText view="secondary" size="l" lineHeight="m" align="center">{t("texts.fileNotFound")}</UIText>
+            }
           </>
         }
       </div>

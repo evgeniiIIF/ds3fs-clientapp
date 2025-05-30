@@ -9,7 +9,7 @@
   &__header {
     display: flex;
     align-items: center;
-    padding: 0 var(--instant);
+    padding-right: var(--instant);
     column-gap: var(--instant);
 
     &-logo {
