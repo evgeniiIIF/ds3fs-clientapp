@@ -63,7 +63,9 @@ export const FilePage = () => {
   return (
     <div className="filepage">
       <header className="filepage__header">
-        <HeaderLogo />
+        <div className="filepage__header-logo">
+          <HeaderLogo />
+        </div>
         {file && <UIButton
           label={t("buttons.download")}
           iconLeft={IconDownload}

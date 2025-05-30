@@ -11,6 +11,10 @@
     align-items: center;
     padding: 0 var(--instant);
     column-gap: var(--instant);
+
+    &-logo {
+      margin-right: auto;
+    }
   }
 
   &__container {
