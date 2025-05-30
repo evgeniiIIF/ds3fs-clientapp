@@ -64,16 +64,16 @@ export const FilePage = () => {
     <div className="filepage">
       <header className="filepage__header">
         <HeaderLogo />
-        <UIButton
+        {file && <UIButton
           label={t("buttons.download")}
           iconLeft={IconDownload}
           customVariant="green"
           onClick={handleDownloadClick}
-        />
+        />}
         <LanguageSelect />
         <SettingsMenu />
       </header>
-      <div className="filepage__container">
+      <div className={`filepage__container ${loading && "loading"}`}>
         {(loading || !file)
           ? <UILoader />
           :

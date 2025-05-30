@@ -24,6 +24,11 @@
     padding-bottom: calc(var(--instant) * 3);
     max-height: calc(100% - var(--instant) * 3);
     margin: 0 auto;
+
+    &.loading {
+      align-items: center;
+      justify-content: center;
+    }
   }
 
   &__viewer {
