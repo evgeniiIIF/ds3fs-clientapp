@@ -8,3 +8,4 @@ export * from "./SettingsMenu";
 export * from "./BucketObjectsActionsControl/components/SearchPanel/SearchPanel";
 export * from "./FileVersion/FileVersion";
 export * from "./BreadcrumbsPanelControl/BreadcrumbsPanelControl";
+export * from "./LanguageSelect/LanguageSelect";

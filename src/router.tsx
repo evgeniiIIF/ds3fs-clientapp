@@ -1,7 +1,6 @@
 import { createBrowserRouter } from "react-router";
 import { Layout } from "./layout/Layout";
-import { BucketFilesPage } from "./pages/BucketFilesPage/BucketFilesPage";
-import { MainPage } from "./pages/MainPage/MainPage";
+import { BucketFilesPage, MainPage, FilePage } from "./pages";
 
 export const router = createBrowserRouter([
   {
@@ -21,6 +20,10 @@ export const router = createBrowserRouter([
   {
     path: "b/:bucketId/*",
     element: <BucketFilesPage />,
+  },
+  {
+    path: "f/:bucketId/*",
+    element: <FilePage />,
   },
   {
     path: "*",

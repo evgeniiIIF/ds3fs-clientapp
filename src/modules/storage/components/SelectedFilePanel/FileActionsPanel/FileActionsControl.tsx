@@ -6,6 +6,7 @@ import { IconDownload } from "@consta/icons/IconDownload";
 import { IconTrash } from "@consta/icons/IconTrash";
 import { IconEye } from "@consta/icons/IconEye";
 import { IconTree } from "@consta/icons/IconTree";
+import { IconCopy } from "@consta/icons/IconCopy";
 import { IconPriceLabel } from "@consta/icons/IconPriceLabel";
 import { useTranslation } from "react-i18next";
 import { useObservable } from "@share/hooks";
@@ -13,6 +14,7 @@ import { runControlAction } from "@storage/states/exploreState.service";
 import { ControlAction } from "@storage/states/model";
 import { useUserActions } from "@storage/hooks/useUserActions";
 import "./FileActionsControl.scss";
+import { joinPaths } from "@share/helpers";
 
 export interface IFileActionsControlProps {
   fileInfo: BucketFileInfo;
@@ -32,9 +34,10 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
 
   const [deleteButtonVisibility, setDeleteButtonVisibility] = useState<boolean>(false);
   const [tagsButtonVisibility, setTagsButtonVisibility] = useState<boolean>(false);
+  const [isCopyLink, setIsCopyLink] = useState<boolean>(false);
 
   const userActions = useUserActions();
-  useEffect(() => {  
+  useEffect(() => {
     setDeleteButtonVisibility(userActions?.delete ?? false);
     setTagsButtonVisibility(userActions?.tags ?? false);
   }, [userActions]);
@@ -50,6 +53,20 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
       runControlAction(ControlAction.ShowFileVersions);
     }
     objectsExplorerService.getFileVersion(fileInfo);
+  };
+
+  const copyLinkHandler = () => {
+    const { bucket, fullName } = fileInfo;
+    const url = new URL(joinPaths([window.location.origin, "f", bucket, fullName], true));
+
+    navigator.clipboard.writeText(url.toString())
+      .then(() => {
+        setIsCopyLink(true);
+
+        setTimeout(() => {
+          setIsCopyLink(false);
+        }, 2000);
+      });
   };
 
   const { t } = useTranslation();
@@ -104,6 +121,15 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
           width="full"
         />
       </li>}
+      <li className="file-actions-control__item">
+        <UIButton
+          label={t(isCopyLink ? "buttons.copyLinkSuccess" : "buttons.copyLink")}
+          onClick={copyLinkHandler}
+          iconLeft={IconCopy}
+          view={isCopyLink ? "primary" : "ghost"}
+          width="full"
+        />
+      </li>
     </ul>
   );
 };

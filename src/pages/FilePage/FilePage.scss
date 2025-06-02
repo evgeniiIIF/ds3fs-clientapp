@@ -1,0 +1,41 @@
+.filepage {
+  --instant: 8px;
+
+  display: flex;
+  flex-direction: column;
+  row-gap: calc(var(--instant) * 2);
+  height: 100vh;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    padding-right: var(--instant);
+    column-gap: var(--instant);
+
+    &-logo {
+      margin-right: auto;
+    }
+  }
+
+  &__container {
+    display: flex;
+    flex-direction: column;
+    row-gap: calc(var(--instant) * 2);
+    max-width: 992px;
+    width: 100%;
+    height: 100%;
+    padding: 0 calc(var(--instant) * 2);
+    padding-bottom: calc(var(--instant) * 3);
+    max-height: calc(100% - var(--instant) * 3);
+    margin: 0 auto;
+
+    &.loading {
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  &__viewer {
+    height: 100%;
+  }
+}

@@ -34,7 +34,9 @@
     "save": "Сохранить",
     "saveNewVersion": "Сохранить в новой версии",
     "expand": "Развернуть",
-    "collapse": "Свернуть"
+    "collapse": "Свернуть",
+    "copyLink": "Скопировать ссылку",
+    "copyLinkSuccess": "Ссылка скопирована"
   },
   "iconButtons": {
     "clearAll": "Очистить все завершенные",
@@ -94,6 +96,7 @@
     "rootFolder": "Корневая папка",
     "initError": "Ошибка инициализации приложения",
     "noDownloadInfo": "Нет информации о загрузках",
+    "fileNotFound": "Файл не найден",
     "clearField": "Очистить поле",
     "darkTheme": "Темная тема",
     "logout": "Выйти",
@@ -133,7 +136,9 @@
     "confirmUploadSingleFile": "<1>Вы действительно хотите загрузить файл <2>{{name}}</2>?</1>",
     "confirmUploadFolders": "<1>Вы действительно хотите загрузить <2>{{folders}}</2>?</1>",
     "confirmUploadFiles": "<1>Вы действительно хотите загрузить <2>{{files}}</2>?</1>",
-    "confirmUploadBoth": "<1>Вы действительно хотите загрузить <2>{{folders}}</2> и <2>{{files}}</2>?</1>"
+    "confirmUploadBoth": "<1>Вы действительно хотите загрузить <2>{{folders}}</2> и <2>{{files}}</2>?</1>",
+    "confirmUploadFilesFromSingleDir": "<1>Вы действительно хотите загрузить <2>{{files}}</2> из папки <2>{{singleFolder}}</2>?</1>",
+    "confirmUploadSingleFileFromSingleDir": "<1>Вы действительно хотите загрузить <2>{{singleFile}}</2> из папки <2>{{singleFolder}}</2>?</1>"
   },
   "fileVersion": {
     "single_version": "версия",
