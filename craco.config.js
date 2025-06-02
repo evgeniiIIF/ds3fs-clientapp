@@ -8,6 +8,7 @@ module.exports = {
       "@share": path.resolve(__dirname, "src/share"),
       "@UIKit": path.resolve(__dirname, "src/UIKit/index.ts"),
       "@assets": path.resolve(__dirname, "src/assets"),
+      "@common": path.resolve(__dirname, "src/common"),
       "@core/layout": path.resolve(__dirname, "src/layout/components"),
       "@core/auth": path.resolve(__dirname, "src/auth"),
       "@core/api": path.resolve(__dirname, "src/api/proxyBase"),

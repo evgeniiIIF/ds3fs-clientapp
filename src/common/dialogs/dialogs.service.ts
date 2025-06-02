@@ -1,16 +1,20 @@
 /* eslint-disable react/no-deprecated */
-import { createElement, FC } from "react";
+import { createElement, Dispatch, FC, SetStateAction } from "react";
 import ReactDOM from "react-dom/client";
 import { BucketFileInfo } from "@storage/models";
-import { IDialogPropsBase, IDocFullscreenDialogProps, ISessionExpiredDialogProps, SessionExpiredDialogResult } from "./dialogTypes";
+import { UplaodFileOptionsEnum } from "@storage/services";
+import { DocViewerModel } from "@storage/models/docViewer.model";
+import { DocFullscreenDialogReturn, IDialogPropsBase, IDocFullscreenDialogProps, ISaveConflictDialogProps, ISessionExpiredDialogProps, IUnsavedChangesDialogProps, SessionExpiredDialogResult, UnsavedChangesDialogReturn } from "./dialogTypes";
 import { SessionExpiredDialog } from "./sessionExpiredDialog/SessionExpiredDialog";
 import { DocFullscreenDialog } from "./docFullscreenDialog/DocFullscreenDialog";
+import { UnsavedChangesDialog } from "./unsavedChangesDialog/UnsavedChangesDialog";
+import { ShowSaveConflictDialog } from "./showSaveConflictDialog/ShowSaveConflictDialog";
 
 export class DialogsService {
   private static close(dialogId: string) {
     const dialog = document.getElementById(dialogId);
     const container = document.querySelector(".app");
-    if (dialog && container) {      
+    if (dialog && container) {
       container.removeChild(dialog);
       dialog.remove();
     }
@@ -32,10 +36,10 @@ export class DialogsService {
       wrapper.setAttribute("id", dialogId);
       const container = document.querySelector(".app");
       const root = ReactDOM.createRoot(
-        wrapper as HTMLElement //
+        wrapper as HTMLElement
       );
       if (container) {
-        container.appendChild(wrapper)
+        container.appendChild(wrapper);
         root.render(component);
       }
     });
@@ -51,18 +55,61 @@ export class DialogsService {
 
   public static async showDocFullscreenDialog(
     previewUrl: string,
-    mimeType: string,
     fileInfo: BucketFileInfo,
-  ) {
+    mimeType: string,
+    docViewerModel: DocViewerModel,
+    content: string | undefined,
+    setContent: Dispatch<SetStateAction<string | undefined>>,
+  ): Promise<DocFullscreenDialogReturn> {
     const dialogId = "documentsFullscreenDialog";
-    const data = await DialogsService.open<IDocFullscreenDialogProps>(
+
+    docViewerModel.isFullscreen.set(true);
+    const data = await DialogsService.open<
+      IDocFullscreenDialogProps,
+      DocFullscreenDialogReturn
+    >(
       dialogId,
       DocFullscreenDialog,
-      { 
-        previewUrl: previewUrl,
-        mimeType: mimeType,
-        fileInfo: fileInfo,
-       }
+      {
+        previewUrl,
+        fileInfo,
+        mimeType,
+        docViewerModel,
+        content,
+        setContent,
+      }
+    );
+    DialogsService.close(dialogId);
+    docViewerModel.isFullscreen.set(false);
+
+    return data;
+  }
+
+  public static async showUnsavedChangesDialog(
+    handleSave: (option: UplaodFileOptionsEnum) => void
+  ): Promise<UnsavedChangesDialogReturn> {
+    const dialogId = "unsavedChangesDialog";
+    const data = await DialogsService.open<
+      IUnsavedChangesDialogProps,
+      UnsavedChangesDialogReturn
+    >(
+      dialogId,
+      UnsavedChangesDialog,
+      { onSave: handleSave }
+    );
+    DialogsService.close(dialogId);
+
+    return data;
+  }
+
+  public static async showSaveConflictDialog(
+    handleSave: (option: UplaodFileOptionsEnum) => void
+  ) {
+    const dialogId = "saveConflictDialog";
+    const data = await DialogsService.open<ISaveConflictDialogProps>(
+      dialogId,
+      ShowSaveConflictDialog,
+      { onSave: handleSave }
     );
     DialogsService.close(dialogId);
 

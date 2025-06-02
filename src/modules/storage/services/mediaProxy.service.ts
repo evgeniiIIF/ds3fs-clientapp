@@ -22,8 +22,11 @@ export class MediaProxyService extends ProxyBase {
   async getTextContent(previewUrl: string) {
     const text = await fetch(previewUrl)
       .then((res) => this.processResponse(res))
-      .then(res => res.text());
-    return text
+      .then(res => {
+        const result = res.text();
+        return result;
+      });
+    return text;
   }
 }
 

@@ -18,17 +18,19 @@
     display: flex;
     gap: 30px;
     justify-content: center;
+
     &.left {
       gap: 10px;
       justify-content: flex-start;
     }
+
     &.right {
       gap: 20px;
       justify-content: flex-end;
     }
   }
 
-  &__file-name {
+  &__doc-name {
     font-family: Inter;
     font-weight: 400;
     font-size: 14px;
@@ -50,19 +52,23 @@
 
     &__input {
       height: 24px;
+
       .TextField-InputContainer {
         padding: 0;
+
         .TextField-Input {
           color: var(--ui-color-typo-2);
           min-width: 30px;
           width: 30px;
           text-align: center;
         }
+
         .TextField-Side_position_right {
           margin: 0;
         }
       }
     }
+
     .Text {
       color: var(--ui-color-typo-2);
     }
@@ -72,18 +78,22 @@
     display: flex;
     gap: 6px;
     white-space: nowrap;
+
     &__input {
       width: 50px;
       height: 24px;
+
       .TextField-InputContainer {
         justify-content: center;
         padding: 0;
+
         .TextField-Input {
           color: var(--ui-color-typo-2);
           min-width: 30px;
           width: 30px;
           text-align: center;
         }
+
         .TextField-Side_position_right {
           margin: 0 5px 0 0;
         }
@@ -93,7 +103,15 @@
 }
 
 .doc-fullscreen-dialog {
-  .doc-viewer, .viewer-action-panel {
+
+  .doc-viewer,
+  .viewer-action-panel {
     border-radius: 0;
+
+    button {
+      &:disabled {
+        opacity: 0.5;
+      }
+    }
   }
 }
