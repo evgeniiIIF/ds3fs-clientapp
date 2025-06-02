@@ -30,7 +30,9 @@
     "replace": "Заменить",
     "notUpload": "Не загружать",
     "search": "Поиск",
-    "find": "Найти"
+    "find": "Найти",
+    "copyLink": "Скопировать ссылку",
+    "copyLinkSuccess": "Ссылка скопирована"
   },
   "iconButtons": {
     "clearAll": "Очистить все завершенные",
@@ -90,6 +92,7 @@
     "rootFolder": "Корневая папка",
     "initError": "Ошибка инициализации приложения",
     "noDownloadInfo": "Нет информации о загрузках",
+    "fileNotFound": "Файл не найден",
     "clearField": "Очистить поле",
     "darkTheme": "Темная тема",
     "logout": "Выйти",
