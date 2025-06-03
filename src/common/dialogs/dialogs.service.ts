@@ -2,9 +2,10 @@
 import { createElement, FC } from "react";
 import ReactDOM from "react-dom/client";
 import { BucketFileInfo } from "@storage/models";
-import { IDialogPropsBase, IDocFullscreenDialogProps, ISessionExpiredDialogProps, SessionExpiredDialogResult } from "./dialogTypes";
+import { IDialogPropsBase, IDocFullscreenDialogProps, IFolderPermissionDialogProps, ISessionExpiredDialogProps, SessionExpiredDialogResult } from "./dialogTypes";
 import { SessionExpiredDialog } from "./sessionExpiredDialog/SessionExpiredDialog";
 import { DocFullscreenDialog } from "./docFullscreenDialog/DocFullscreenDialog";
+import { FolderPermissionDialog } from "./folderPermissionDialog/FolderPermissionDialog";
 
 export class DialogsService {
   private static close(dialogId: string) {
@@ -35,7 +36,7 @@ export class DialogsService {
         wrapper as HTMLElement //
       );
       if (container) {
-        container.appendChild(wrapper)
+        container.appendChild(wrapper);
         root.render(component);
       }
     });
@@ -63,6 +64,18 @@ export class DialogsService {
         mimeType: mimeType,
         fileInfo: fileInfo,
        }
+    );
+    DialogsService.close(dialogId);
+
+    return data;
+  }
+
+  public static async showFolderPermissionDialog() {
+    const dialogId = "folderPermissionDialog";
+    const data = await DialogsService.open<IFolderPermissionDialogProps>( 
+      dialogId,
+      FolderPermissionDialog,
+      { test: true }
     );
     DialogsService.close(dialogId);
 

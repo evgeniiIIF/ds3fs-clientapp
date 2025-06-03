@@ -13,3 +13,6 @@ export interface IDocFullscreenDialogProps extends IDialogPropsBase {
   mimeType: string;
   fileInfo: BucketFileInfo;
 };
+export interface IFolderPermissionDialogProps extends IDialogPropsBase {
+  test: boolean
+}

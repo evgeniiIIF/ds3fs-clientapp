@@ -1,6 +1,6 @@
 import React, { ChangeEvent, FC, useEffect, useRef, useState } from "react";
 import { globalService } from "@storage/services/globalService";
-import { UIButton, UIDropdown } from "@UIKit";
+import { UIButton, UIDropdown, UIIconButton } from "@UIKit";
 import { IconRevert } from "@consta/icons/IconRevert";
 import { IconTrash } from "@consta/icons/IconTrash";
 import { IconAdd } from "@consta/icons/IconAdd";
@@ -11,6 +11,7 @@ import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { IconUpload } from "@consta/icons/IconUpload";
 import { Modal } from "@consta/uikit/Modal";
+import { IconLock } from "@consta/icons/IconLock";
 import { useObservable } from "@share/hooks";
 import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
 import { DeviceSize, StateType } from "@storage/states/model";
@@ -23,6 +24,7 @@ import { FilesUploadButton } from "./components/FilesUploadButton";
 import { LanguageSelect } from "../LanguageSelect/LanguageSelect";
 import { SettingsMenu } from "../SettingsMenu/SettingsMenu";
 import "./BucketObjectsActionsControl.scss";
+import { DialogsService } from "../../../../common/dialogs/dialogs.service";
 
 export interface IBucketObjectsActionsControlProps {
   selectedBucketObjectsCount: number;
@@ -110,6 +112,10 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
     toggleSearch();
   };
 
+  const handleOpenPolicyDialog = () => {
+    DialogsService.showFolderPermissionDialog();
+  };
+
   const allDefBtn = () => {
     return <>
       {<UIButton
@@ -177,6 +183,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
       />
 
       <FilesUploadButton />
+      <UIIconButton iconLeft={IconLock} onClick={() => handleOpenPolicyDialog()} />
     </>;
   };
 
