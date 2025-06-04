@@ -3,7 +3,7 @@ import { BucketFileInfo, BucketTreeFile, BucketTreeFolder } from "@storage/model
 import { ConfirmDeleteObjectsDialog, CreateFolderDialog } from "@storage/components";
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { Dispatch, SetStateAction } from "react";
-import { IConfirmDeleteObjectsDialogProps, ICreateFolderDialogProps, IDocFullscreenDialogProps, ISaveConflictDialogProps, IUnsavedChangesDialogProps, UnsavedChangesDialogReturn } from "./storageDialogTypes";
+import { IConfirmDeleteObjectsDialogProps, ICreateFolderDialogProps, ICreateFolderDialogResult, IDocFullscreenDialogProps, ISaveConflictDialogProps, IUnsavedChangesDialogProps, UnsavedChangesDialogReturn } from "./storageDialogTypes";
 import { DocFullscreenDialog } from "./components/docFullscreenDialog/DocFullscreenDialog";
 import { UplaodFileOptionsEnum } from "../uploadFileProxy.service";
 import { ShowSaveConflictDialog } from "./components/showSaveConflictDialog/ShowSaveConflictDialog";
@@ -68,9 +68,9 @@ export class StorageDialogService extends DialogsService {
       files: BucketTreeFile[],
       createdFolder: BucketTreeFolder
     ) => void,
-  ) {
+  ): Promise<ICreateFolderDialogResult> {
     const dialogId = "createFolderDialog";
-    await this.open<ICreateFolderDialogProps>(
+    const data = await this.open<ICreateFolderDialogProps, ICreateFolderDialogResult>(
       dialogId,
       CreateFolderDialog,
       { 
@@ -80,8 +80,8 @@ export class StorageDialogService extends DialogsService {
        }
     );
     this.close(dialogId);
+    return data;
   }
-
 
   public static async showUnsavedChangesDialog(
     handleSave: (option: UplaodFileOptionsEnum) => void

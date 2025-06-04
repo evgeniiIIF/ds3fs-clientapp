@@ -3,7 +3,7 @@ import {
   primaryTextProps,
   smallTextProps,
 } from "@share/textProps";
-import { UIText, UIButton, UIInput, UIIconButton, UITooltip } from "@UIKit";
+import { UIText, UIButton, UIInput, UIIconButton, UITooltip, UILoader } from "@UIKit";
 import { FC, FormEvent, useRef, useState } from "react";
 import "./CreateFolderDialog.scss";
 import { useTranslation } from "react-i18next";
@@ -25,6 +25,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
   const [symbolsValiditionError, setSymbolsValiditionError] = useState<boolean>(false);
   const [duplicateFolderError, setDuplicateFolderError] = useState<boolean>(false);
   const [isOpenTooltip, setIsOpenTooltip] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const anchorRef = useRef<HTMLDivElement>(null);
 
   const resetForm = () => {
@@ -45,21 +46,28 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
     event.preventDefault();
     if (folderName) {
       const folderPrefix = `${selectedFolder.prefix}${folderName}/`;
-      const response = await storageService.createFolder(bucketId, folderPrefix);
-      if (response.ok) {
-        const createdFolder: BucketTreeFolder = {
-          name: folderName,
-          prefix: folderPrefix,
-          folders: [],
-          files: [],
-        };
-        const folders = [...addFolderWithSort(selectedFolder.folders, createdFolder)];
-        const files = [...selectedFolder.files];
-        // ToDo: когда BucketTree будет перенесен в сервис. сделать обновление дерева здесь, а возвращать только статус ОК/НОК
-        // Чтобы вывести snakeBar в случае ошибки
-        createFolder(folderPrefix, folders, files, createdFolder);
-      }
-      resolve();
+      setIsLoading(true);
+      await storageService.createFolder(bucketId, folderPrefix)
+        .then(res => {
+          if (res.ok) {
+            const createdFolder: BucketTreeFolder = {
+              name: folderName,
+              prefix: folderPrefix,
+              folders: [],
+              files: [],
+            };
+            const folders = [...addFolderWithSort(selectedFolder.folders, createdFolder)];
+            const files = [...selectedFolder.files];
+            createFolder(folderPrefix, folders, files, createdFolder);
+            resolve({ folderName: folderName, isError: false });
+          } else {
+            Promise.reject();
+          }
+        })
+        .catch(() => {
+          resolve({ folderName: folderName, isError: true });
+        })
+        .finally(() => setIsLoading(false));
     }
   };
 
@@ -136,17 +144,23 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
           </div>
         </div>
         <div className="create-folder-card__buttons">
-        <UIButton
+          <UIButton
             onClick={() => resolve()}
             customVariant="gray"
             label={t("iconButtons.close")}
           />
-          <UIButton
-            disabled={isFormValid()}
-            customVariant="green"
-            label={t("buttons.create")}
-            type="submit"
-          />
+          {!isLoading ? (
+            <UIButton
+              disabled={isFormValid()}
+              customVariant="green"
+              label={t("buttons.create")}
+              type="submit"
+            />
+          ) : (
+            <div className="create-folder-card__loader">
+              <UILoader />
+            </div>
+          )}
         </div>
       </form>
     </ModalWindow>

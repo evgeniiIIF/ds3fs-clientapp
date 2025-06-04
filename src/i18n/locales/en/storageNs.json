@@ -108,7 +108,8 @@
     "folderDuplicate": "A folder with that name already exists",
     "noAccess": "No access",
     "sessionExpiredText": "The session has most likely been completed. You can log out or try to resume the session",
-    "fileDuplicateError": "It's already in this folder. Replace it with an uploaded file?"
+    "fileDuplicateError": "It's already in this folder. Replace it with an uploaded file?",
+    "createFolderError": "The «{{folderName}}» folder has not been created"
   },
   "plurals": {
     "singleFolder": "folder",
