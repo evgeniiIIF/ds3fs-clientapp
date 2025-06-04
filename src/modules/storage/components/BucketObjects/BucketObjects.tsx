@@ -385,24 +385,22 @@ export const BucketObjects: FC = () => {
   }, [currentState]);
 
   const uploadFiles = (fileList: FileList) => {
-    if (fileList) {
-      const files: File[] = [];
-      for (let i = 0; i < fileList.length; i++) {
-        files.push(fileList[i]);
-      }
-
-      if (!files.length) {
-        return;
-      }
-
-      uploadFileService.setUploadingPanelState(true);
-      uploadFileService.uploadFiles(
-        bucketName.current,
-        prefix,
-        files,
-        exploreStateService.bucketIsVersioning.get() ?? false
-      );
+    const files: File[] = [];
+    for (let i = 0; i < fileList.length; i++) {
+      files.push(fileList[i]);
     }
+
+    if (!files.length) {
+      return;
+    }
+
+    uploadFileService.setUploadingPanelState(true);
+    uploadFileService.uploadFiles(
+      bucketName.current,
+      prefix,
+      files,
+      exploreStateService.bucketIsVersioning.get() ?? false
+    );
   };
 
   const fileUploaded = (file: BucketTreeFile) => {
@@ -643,26 +641,26 @@ export const BucketObjects: FC = () => {
               onSearch={handleSearch}
             />
           </div>
-            <BucketObjectsExplorerControl
-              selectedFolders={selectedFolders}
-              singleSelectedFile={selectedSingleFile ? selectedSingleFile.fullName : ""}
-              onFileSelectionChanged={handleFileSelectionChanged}
-              dataSource={objectsDataSource}
-              isLoading={isRequestRunning || isChangingDataSource || !isRootInit}
-              onFolderClick={handleTreeFolderClick}
-              onSelectSingleFile={handleSingleFileClick}
-              onLocationClick={handleLocationClick}
-              handleFolderSelectionClick={handleFolderSelectionClick}
-              selectAllFolders={selectAllFolders}
-              allSelected={allSelected}
-              setAllSelected={handleSetAllSelected}
-              emptyFolderCaption={
-                currentState.hasStateType(StateType.Search)
-                  ? t("search.emptySearchResult")
-                  : t("headers.empty")
-              }
-              uploadFiles={uploadFiles}
-            />
+          <BucketObjectsExplorerControl
+            selectedFolders={selectedFolders}
+            singleSelectedFile={selectedSingleFile ? selectedSingleFile.fullName : ""}
+            onFileSelectionChanged={handleFileSelectionChanged}
+            dataSource={objectsDataSource}
+            isLoading={isRequestRunning || isChangingDataSource || !isRootInit}
+            onFolderClick={handleTreeFolderClick}
+            onSelectSingleFile={handleSingleFileClick}
+            onLocationClick={handleLocationClick}
+            handleFolderSelectionClick={handleFolderSelectionClick}
+            selectAllFolders={selectAllFolders}
+            allSelected={allSelected}
+            setAllSelected={handleSetAllSelected}
+            emptyFolderCaption={
+              currentState.hasStateType(StateType.Search)
+                ? t("search.emptySearchResult")
+                : t("headers.empty")
+            }
+            uploadFiles={uploadFiles}
+          />
           <div className="bucket-control__selected-file">
             <SelectedFilePanel onFileDelete={showDeleteSingleFileDialog} />
           </div>

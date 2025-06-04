@@ -3,29 +3,6 @@ import { Observable } from "@share/hooks";
 
 class DownloadService {
   public isLoadingDownloadFile = new Observable<boolean>(false);
-  private getSaveFilePicker = async (fileName: string): Promise<
-    FileSystemFileHandle | undefined
-  > => {
-    if (window.showSaveFilePicker) {
-      const currFileName = fileName;
-      const opts = {
-        suggestedName: currFileName,
-      };
-      return await window.showSaveFilePicker(opts);
-    } else {
-      return undefined;
-    }
-  };
-
-  private getFileHandle = async (fileName: string) => {
-    let fileHandle: FileSystemFileHandle | undefined = undefined;
-    try {
-      fileHandle = await this.getSaveFilePicker(fileName);
-    } catch {
-      /* empty */
-    }
-    return fileHandle;
-  };
 
   private createDownloadElement = (blob: Blob | undefined, fileName: string) => {
     if (!blob) return;
@@ -42,7 +19,6 @@ class DownloadService {
 
   public downloadFile = async (bucketName: string, fileName: string, fullFileName: string, fileVersion?: string) => {
     this.isLoadingDownloadFile.set(true);
-    const fileHandle = await this.getFileHandle(fileName);
     const response = await storageService.downloadFile(
       bucketName,
       fullFileName,
@@ -55,14 +31,10 @@ class DownloadService {
     }
 
     const blob = await response.blob();
-    if (fileHandle && fileHandle.createWritable) {
-      const writable = await fileHandle.createWritable();
-      await writable.write(blob);
-      await writable.close();
-    } else {
-      if (!blob) return;
-      this.createDownloadElement(blob, fileName);
-    }
+
+    if (!blob) return;
+    this.createDownloadElement(blob, fileName);
+
     this.isLoadingDownloadFile.set(false);
   };
 }

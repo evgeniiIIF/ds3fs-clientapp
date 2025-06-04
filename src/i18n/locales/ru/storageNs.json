@@ -10,7 +10,9 @@
     "delete": "Удалить",
     "update": "Обновить",
     "createFolder": "Создать папку",
+    "upload": "Загрузить",
     "uploadFile": "Загрузить файл",
+    "uploadDir": "Загрузить папку",
     "download": "Скачать",
     "showVersions": "Показать версии",
     "view": "Просмотр",
@@ -28,7 +30,13 @@
     "replace": "Заменить",
     "notUpload": "Не загружать",
     "search": "Поиск",
-    "find": "Найти"
+    "find": "Найти",
+    "save": "Сохранить",
+    "saveNewVersion": "Сохранить в новой версии",
+    "expand": "Развернуть",
+    "collapse": "Свернуть",
+    "copyLink": "Скопировать ссылку",
+    "copyLinkSuccess": "Ссылка скопирована"
   },
   "iconButtons": {
     "clearAll": "Очистить все завершенные",
@@ -88,6 +96,7 @@
     "rootFolder": "Корневая папка",
     "initError": "Ошибка инициализации приложения",
     "noDownloadInfo": "Нет информации о загрузках",
+    "fileNotFound": "Файл не найден",
     "clearField": "Очистить поле",
     "darkTheme": "Темная тема",
     "logout": "Выйти",
@@ -122,7 +131,14 @@
     "confirmDeleteSingleFile": "<1>Вы действительно хотите удалить файл <2>{{name}}</2> из хранилища ?</1>",
     "confirmDeleteFolders": "<1>Вы действительно хотите удалить <2>{{folders}}</2> из хранилища ?</1>",
     "confirmDeleteFiles": "<1>Вы действительно хотите удалить <2>{{files}}</2> из хранилища ?</1>",
-    "confirmDeleteBoth": "<1>Вы действительно хотите удалить <2>{{folders}}</2> и <2>{{files}}</2> из хранилища ?</1>"
+    "confirmDeleteBoth": "<1>Вы действительно хотите удалить <2>{{folders}}</2> и <2>{{files}}</2> из хранилища ?</1>",
+    "confirmUploadSingleFolder": "<1>Вы действительно хотите загрузить папку <2>{{name}}</2>?</1>",
+    "confirmUploadSingleFile": "<1>Вы действительно хотите загрузить файл <2>{{name}}</2>?</1>",
+    "confirmUploadFolders": "<1>Вы действительно хотите загрузить <2>{{folders}}</2>?</1>",
+    "confirmUploadFiles": "<1>Вы действительно хотите загрузить <2>{{files}}</2>?</1>",
+    "confirmUploadBoth": "<1>Вы действительно хотите загрузить <2>{{folders}}</2> и <2>{{files}}</2>?</1>",
+    "confirmUploadFilesFromSingleDir": "<1>Вы действительно хотите загрузить <2>{{files}}</2> из папки <2>{{singleFolder}}</2>?</1>",
+    "confirmUploadSingleFileFromSingleDir": "<1>Вы действительно хотите загрузить <2>{{singleFile}}</2> из папки <2>{{singleFolder}}</2>?</1>"
   },
   "fileVersion": {
     "single_version": "версия",

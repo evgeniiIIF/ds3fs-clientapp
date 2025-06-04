@@ -1,29 +1,45 @@
 import { DialogsService } from "@common/dialogs/dialogs.service";
 import { BucketFileInfo, BucketTreeFile, BucketTreeFolder } from "@storage/models";
 import { ConfirmDeleteObjectsDialog, CreateFolderDialog } from "@storage/components";
-import { IConfirmDeleteObjectsDialogProps, ICreateFolderDialogProps, IDocFullscreenDialogProps } from "./storageDialogTypes";
+import { DocViewerModel } from "@storage/models/docViewer.model";
+import { Dispatch, SetStateAction } from "react";
+import { IConfirmDeleteObjectsDialogProps, ICreateFolderDialogProps, IDocFullscreenDialogProps, ISaveConflictDialogProps, IUnsavedChangesDialogProps, UnsavedChangesDialogReturn } from "./storageDialogTypes";
 import { DocFullscreenDialog } from "./components/docFullscreenDialog/DocFullscreenDialog";
+import { UplaodFileOptionsEnum } from "../uploadFileProxy.service";
+import { ShowSaveConflictDialog } from "./components/showSaveConflictDialog/ShowSaveConflictDialog";
+import { UnsavedChangesDialog } from "./components/unsavedChangesDialog/UnsavedChangesDialog";
+
 
 export class StorageDialogService extends DialogsService {
   public static async showDocFullscreenDialog(
     previewUrl: string,
-    mimeType: string,
     fileInfo: BucketFileInfo,
-  ) {
+    mimeType: string,
+    docViewerModel: DocViewerModel,
+    content: string | undefined,
+    setContent: Dispatch<SetStateAction<string | undefined>>,
+  ): Promise<void> {
     const dialogId = "documentsFullscreenDialog";
-    const data = await this.open<IDocFullscreenDialogProps>(
+
+    docViewerModel.isFullscreen.set(true);
+    await DialogsService.open<
+      IDocFullscreenDialogProps
+    >(
       dialogId,
       DocFullscreenDialog,
-      { 
-        previewUrl: previewUrl,
-        mimeType: mimeType,
-        fileInfo: fileInfo,
-       }
+      {
+        previewUrl,
+        fileInfo,
+        mimeType,
+        docViewerModel,
+        content,
+        setContent,
+      }
     );
-    this.close(dialogId);
-
-    return data;
+    DialogsService.close(dialogId);
+    docViewerModel.isFullscreen.set(false);
   }
+
 
   public static async showConfirmDeleteObjectsDialog(
     onDelete: () => Promise<void>,
@@ -64,5 +80,37 @@ export class StorageDialogService extends DialogsService {
        }
     );
     this.close(dialogId);
+  }
+
+
+  public static async showUnsavedChangesDialog(
+    handleSave: (option: UplaodFileOptionsEnum) => void
+  ): Promise<UnsavedChangesDialogReturn> {
+    const dialogId = "unsavedChangesDialog";
+    const data = await DialogsService.open<
+      IUnsavedChangesDialogProps,
+      UnsavedChangesDialogReturn
+    >(
+      dialogId,
+      UnsavedChangesDialog,
+      { onSave: handleSave }
+    );
+    DialogsService.close(dialogId);
+
+    return data;
+  }
+
+  public static async showSaveConflictDialog(
+    handleSave: (option: UplaodFileOptionsEnum) => void
+  ) {
+    const dialogId = "saveConflictDialog";
+    const data = await DialogsService.open<ISaveConflictDialogProps>(
+      dialogId,
+      ShowSaveConflictDialog,
+      { onSave: handleSave }
+    );
+    DialogsService.close(dialogId);
+
+    return data;
   }
 }

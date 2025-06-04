@@ -13,3 +13,16 @@ export function getPathNameByFilePrefix(filePrefix: string) {
     return "";
   }
 }
+
+export function joinPaths(paths: string[], isRemoveLastSlah: boolean = false): string {
+  return paths
+    .map((path, i) => {
+      if (i === paths.length - 1 && !isRemoveLastSlah) {
+        return path.replace(/^\/+/g, "");
+      }
+
+      return path.replace(/^\/+|\/+$/g, "");
+    })
+    .filter(part => part !== "")
+    .join("/");
+}

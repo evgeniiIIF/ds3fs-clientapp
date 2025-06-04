@@ -1,14 +1,26 @@
+.doc-container {
+  height: 100%;
+  border: 1px solid var(--ui-color-bg-border-1);
+  border-radius: 8px;
+  background-color: var(--ui-color-bg-2);
+  display: flex;
+  flex-direction: column;
+}
+
 .text-viewer {
   height: 100%;
   overflow: auto;
   position: relative;
-  padding: 10px;
-
+  padding: 5px;
   &__text {
     width: 100%;
     transform-origin: top left;
     text-wrap: wrap;
-    color: var(--ui-color-typo-2);
+    font-size: 14px;
+    font-weight: 400;
+    font-family: inter;
+    padding: 10px;
+    color: var(--color-typo-secondary);
   }
 
   &__loader, &__error {

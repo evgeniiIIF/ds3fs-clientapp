@@ -1,30 +1,75 @@
+import { Dispatch, FC, SetStateAction, useState } from "react";
 import { BucketFileInfo } from "@storage/models";
-import { UnknownFileTypeViewer, ImageViewer } from "@UIKit";
-import * as React from "react";
+import { UnknownFileTypeViewer, ImageViewer, PDFViewer } from "@UIKit";
+import { DocViewerModel } from "@storage/models/docViewer.model";
+import { UplaodFileOptionsEnum } from "@storage/services";
 import { VideoViewer } from "./VideoViewer/VideoViewer";
 import "./UIFileViewer.scss";
-import { DocViewer } from "./DocViewer/DocViewer";
+import { TextViewer } from "./TextViewer/TextViewer";
 
 interface FileViewerProps {
   fileInfo: BucketFileInfo;
   previewUrl: string | null;
-  openFullScreen: (previewUrl: string, mimeType: string, fileInfo: BucketFileInfo) => void
+  showDocFullscreenDialog: (
+    previewUrl: string,
+    fileInfo: BucketFileInfo,
+    mimeType: string,
+    docViewerModel: DocViewerModel,
+    content: string | undefined,
+    setContent: Dispatch<SetStateAction<string | undefined>>
+  ) => Promise<void>;
+  showSaveConflictDialog: (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>) => Promise<void>;
+  showUnsavedChangesDialog: (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>) => Promise<boolean>;
 }
-export const FileViewer: React.FC<FileViewerProps> = ({
+export const FileViewer: FC<FileViewerProps> = ({
   fileInfo,
   previewUrl,
-  openFullScreen,
+  showDocFullscreenDialog,
+  showSaveConflictDialog,
+  showUnsavedChangesDialog
 }) => {
   const mimeType = fileInfo.metadata["Content-Type"];
+
+  const [docViewerModel] = useState<DocViewerModel>(new DocViewerModel());
+  const [content, setContent] = useState<string | undefined>(undefined);
 
   if (!previewUrl) {
     return <UnknownFileTypeViewer fileInfo={fileInfo} />;
   }
 
+  const openFullscreen = async () => {
+    await showDocFullscreenDialog(
+      previewUrl,
+      fileInfo,
+      mimeType,
+      docViewerModel,
+      content,
+      setContent
+    );
+  };
+
   switch (mimeType) {
     case "application/pdf":
+      return (
+        <PDFViewer
+          previewUrl={previewUrl}
+          openFullscreen={openFullscreen}
+          docViewerModel={docViewerModel}
+        />
+      );
     case "text/plain":
-      return <DocViewer previewUrl={previewUrl} mimeType={mimeType} fileInfo={fileInfo} openFullscreen={openFullScreen} />;
+      return (
+        <TextViewer
+          previewUrl={previewUrl}
+          fileInfo={fileInfo}
+          showSaveConflictDialog={showSaveConflictDialog}
+          showUnsavedChangesDialog={showUnsavedChangesDialog}
+          openFullscreen={openFullscreen}
+          docViewerModel={docViewerModel}
+          content={content}
+          setContent={setContent}
+        />
+      );
     case "image/jpeg":
     case "image/png":
     case "image/gif":

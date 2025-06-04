@@ -2,10 +2,11 @@ import "./PDFViewer.scss";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/esm/Page/AnnotationLayer.css";
 import "react-pdf/dist/esm/Page/TextLayer.css";
+import { useObservable } from "@share/hooks";
+import { DocViewerModel, DocViewerType } from "@storage/models/docViewer.model";
 import React, { useCallback, useRef, useState } from "react";
 import { ListItem, Virtuoso, VirtuosoHandle } from "react-virtuoso";
 import { PageCallback } from "react-pdf/dist/cjs/shared/types";
-import { BucketFileInfo } from "@storage/models";
 import { UILoader } from "../../UILoader/UILoader";
 import { PDFPreview } from "../PDFPreview/PDFPreview";
 import { ViewerActionPanel } from "../ViewerActionPanel/ViewerActionPanel";
@@ -14,27 +15,27 @@ pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.js";
 
 interface PDFViewerProps {
   previewUrl: string;
-  fileInfo: BucketFileInfo;
-  openFullscreen: () => void;
+  docViewerModel: DocViewerModel;
+  openFullscreen: () => Promise<void>
   closeFullscreen?: () => void;
 }
 
 // нужен чтобы задать верную высоту страницы. если принудительно не задавать высоту,
 //  то при прокрутке возникает баг скролла (прыжок через несколько  страниц)
 const verticalPageIndentation = 20;
-
 export const PDFViewer: React.FC<PDFViewerProps> = ({
   previewUrl,
-  fileInfo,
+  docViewerModel,
   openFullscreen,
-  closeFullscreen
+  closeFullscreen,
 }) => {
+  const visiblePage = useObservable<number>(docViewerModel.visiblePage);
+  const numPages = useObservable<number>(docViewerModel.numPages);
+  const scale = useObservable(docViewerModel.scale);
+
   const [loading, setLoading] = useState<boolean>(true);
-  const [loadError, setLoadError] = useState<boolean>(false)
+  const [loadError, setLoadError] = useState<boolean>(false);
   const [pageHeight, setPageHeight] = useState<number>(0);
-  const [scale, setScale] = useState<number>(1);
-  const [numPages, setNumPages] = useState<number>(0);
-  const [visiblePage, setVisiblePage] = useState<number>(1);
   const [previewOpen, setPreviewOpen] = useState<boolean>(false);
   const virtuosoRef = useRef<VirtuosoHandle>(null);
   const scrollTopRef = useRef<number>(0);
@@ -61,8 +62,12 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
   };
 
   const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
-    setNumPages(numPages);
+    docViewerModel.setNumPages(numPages);
     setLoading(false);
+    docViewerModel.setVisibleActionsComponents(closeFullscreen ? DocViewerType.pdfFullscreen : DocViewerType.pdf);
+    setTimeout(() => {
+      scrollToIndex(visiblePage);
+    }, 100);
   };
 
   const onDocumentLoadError = () => {
@@ -115,37 +120,38 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
     });
     if (item) {
       newIndex = item.index;
-      setVisiblePage(newIndex + 1);
+      docViewerModel.setVisiblePage(newIndex + 1);
     }
   };
 
-  const handleSetVisiblePage = (value: number) => {
-    setVisiblePage(value);
+  const scrollToIndex = (value: number) => {
     virtuosoRef.current?.scrollToIndex(value - 1);
   };
 
+  const handleClickFullscreen = () => {
+    if (closeFullscreen) {
+      docViewerModel.setVisibleActionsComponents(DocViewerType.pdf);
+      closeFullscreen();
+    } else {
+      openFullscreen();
+    }
+  };
+
   return (
-    <>
-      <ViewerActionPanel 
-        visiblePage={visiblePage}
-        setVisiblePage={handleSetVisiblePage}
-        numPages={numPages}
-        setScale={setScale}
-        scale={scale}
-        openFullscreen={openFullscreen}
-        closeFullscreen={closeFullscreen}
+    <div className="doc-container">
+      <ViewerActionPanel
+        docViewerModel={docViewerModel}
+        scrollToIndex={scrollToIndex}
+        clickFullscreen={handleClickFullscreen}
         handlePreviewOpen={handlePreviewOpen}
         loading={loading}
         loadError={loadError}
-        fileName={fileInfo.name}
       />
       <div style={{ height: "100%", display: "grid", gridTemplateColumns: `${previewOpen ? "175px 1fr" : "1fr"}` }}>
         <PDFPreview
+          docViewerModel={docViewerModel}
           previewUrl={previewUrl}
           visiblePage={visiblePage}
-          setVisiblePage={handleSetVisiblePage}
-          numPages={numPages}
-          setNumPages={setNumPages}
           previewOpen={previewOpen}
         />
         <div className="pdf-viewer" >
@@ -178,6 +184,6 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
           </Document>
         </div>
       </div>
-    </>
+    </div>
   );
 };

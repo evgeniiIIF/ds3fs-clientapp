@@ -7,7 +7,7 @@ export abstract class DialogsService {
   protected static close(dialogId: string) {
     const dialog = document.getElementById(dialogId);
     const container = document.querySelector(".app");
-    if (dialog && container) {      
+    if (dialog && container) {
       container.removeChild(dialog);
       dialog.remove();
     }
@@ -29,7 +29,7 @@ export abstract class DialogsService {
       wrapper.setAttribute("id", dialogId);
       const container = document.querySelector(".app");
       const root = ReactDOM.createRoot(
-        wrapper as HTMLElement //
+        wrapper as HTMLElement
       );
       if (container) {
         container.appendChild(wrapper);
