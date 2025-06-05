@@ -48,6 +48,8 @@ import { ControlAction, StateType } from "@storage/states/model";
 import { useBucketNameRef } from "@storage/hooks/useBucket";
 import { SearchObjectModel, searchService } from "@storage/services/search.service";
 import { useTranslation } from "react-i18next";
+import { useAppDispatch } from "@storage/slices/store";
+import { loadBucketObjects as loadBucketObjectsAction } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
 import { NavigationControl } from "../NavigationControl/NavigationControl";
@@ -65,6 +67,24 @@ export const BucketObjects: FC = () => {
 
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+
+
+
+  /* NEW VERSION */
+  const dispatch = useAppDispatch();
+  // const { bucketObjects } = useAppSelector(state => state);
+  const prefixRedux = searchParams.get("prefix");
+
+  useEffect(() => {
+    dispatch(loadBucketObjectsAction({
+      storageService,
+      bucketId: bucketName.current,
+      prefix: prefixRedux ?? "",
+    }));
+  }, [dispatch, prefixRedux]);
+  /* !NEW VERSION */
+
+
 
   const initQueryState = useRef<URLSearchParams>(searchParams);
 

@@ -1,9 +1,11 @@
 import { combineSlices, configureStore } from "@reduxjs/toolkit";
 import { useDispatch, useSelector, useStore } from "react-redux";
 import { bucketSlice } from "./buckets/bucket-slice";
+import { bucketObjectsSlice } from "./bucketObjects/bucketObjects-slice";
 
 const reducer = combineSlices(
-  bucketSlice
+  bucketSlice,
+  bucketObjectsSlice,
 );
 
 export const store = configureStore({

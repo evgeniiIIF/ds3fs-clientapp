@@ -1,6 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { Bucket } from "@storage/models/bucket.model";
-import { loadBuckets, setBuckets } from "./bucket-action";
+import { loadBuckets } from "./bucket-action";
 
 interface BucketSlice {
   items: Bucket[];
@@ -18,9 +18,6 @@ export const bucketSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(setBuckets, (state, action) => {
-        state.items = action.payload;
-      })
       .addCase(loadBuckets.pending, (state) => {
         state.loading = true;
       })
