@@ -136,8 +136,8 @@
     "confirmUploadSingleFile": "<1>Вы действительно хотите загрузить файл <2>{{name}}</2>?</1>",
     "confirmUploadFolders": "<1>Вы действительно хотите загрузить <2>{{folders}}</2>?</1>",
     "confirmUploadFiles": "<1>Вы действительно хотите загрузить <2>{{files}}</2>?</1>",
-    "confirmUploadBoth": "<1>Вы действительно хотите загрузить <2>{{folders}}</2> и <2>{{files}}</2>?</1>",
-    "confirmUploadFilesFromSingleDir": "<1>Вы действительно хотите загрузить <2>{{files}}</2> из папки <2>{{singleFolder}}</2>?</1>",
+    "confirmUploadBoth": "<1>Вы действительно хотите загрузить <2>{{folders}}</2> (<2>{{files}}</2>)?</1>",
+    "confirmUploadFilesFromSingleDir": "<1>Вы действительно хотите загрузить папку <2>{{singleFolder}}</2> (<2>{{files}}</2>)?</1>",
     "confirmUploadSingleFileFromSingleDir": "<1>Вы действительно хотите загрузить <2>{{singleFile}}</2> из папки <2>{{singleFolder}}</2>?</1>"
   },
   "fileVersion": {
