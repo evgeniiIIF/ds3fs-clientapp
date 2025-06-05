@@ -1,9 +1,10 @@
 import React, { ChangeEvent, FC, useEffect, useRef, useState } from "react";
 import { globalService } from "@storage/services/globalService";
-import { UIButton, UIDropdown } from "@UIKit";
+import { UIButton, UIDropdown, UIIconButton } from "@UIKit";
 import { IconRevert } from "@consta/icons/IconRevert";
 import { IconTrash } from "@consta/icons/IconTrash";
 import { IconAdd } from "@consta/icons/IconAdd";
+import { IconLock } from "@consta/icons/IconLock";
 import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
 import { IconClose } from "@consta/icons/IconClose";
 import { IconHamburger } from "@consta/icons/IconHamburger";
@@ -23,6 +24,8 @@ import { FilesUploadButton } from "./components/FilesUploadButton";
 import { LanguageSelect } from "../LanguageSelect/LanguageSelect";
 import { SettingsMenu } from "../SettingsMenu/SettingsMenu";
 import "./BucketObjectsActionsControl.scss";
+import { PermissionModal } from "@common/dialogs/PermissionModal/PermissionModal";
+import { BucketTreeFolder } from "@storage/models";
 
 export interface IBucketObjectsActionsControlProps {
   selectedBucketObjectsCount: number;
@@ -33,6 +36,7 @@ export interface IBucketObjectsActionsControlProps {
   onCreateFolder: () => void;
   uploadFiles: (files: FileList) => void;
   toggleShowSideBar: (value: boolean) => void;
+  selectedFolder: BucketTreeFolder | null
 }
 
 export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> = ({
@@ -44,6 +48,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   onCreateFolder,
   uploadFiles,
   toggleShowSideBar,
+  selectedFolder
 }) => {
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   useEffect(() => {
@@ -59,6 +64,8 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   const [uploadDisabled, setUploadDisabled] = useState<boolean>(false);
   const [isSearchPanelOpen, setIsSearchPanelOpen] = useState<boolean>(false);
   const [openMobileMenu, setOpenMobileMenu] = useState<boolean>(false);
+  const [isOpenPermissionModal, setIsOpenPermissionModal] = useState<boolean>(false);
+
 
   const [deleteButtonVisibility, setDeleteButtonVisibility] = useState<boolean>(false);
   const [createFolderButtonVisibility, setCreateFolderButtonVisibility] = useState<boolean>(false);
@@ -195,7 +202,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
             customVariant="gray"
             className="button-md"
           />
-          {currentSize === DeviceSize.MD || currentSize === DeviceSize.SM ?
+          {currentSize === DeviceSize.MD || currentSize === DeviceSize.SM ? (
             <>
               <UIButton
                 iconLeft={IconHamburger}
@@ -211,17 +218,27 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
                 hasOverlay={false}
                 className="modal-ui mobil-menu"
               >
-                <button className="ui-modal__close" onClick={() => setOpenMobileMenu(false)}>
+                <button
+                  className="ui-modal__close"
+                  onClick={() => setOpenMobileMenu(false)}
+                >
                   <IconClose view="primary" size="s" />
                 </button>
                 {allDefBtn()}
               </Modal>
             </>
-            :
-            <>
-              {allDefBtn()}
-            </>
-          }
+          ) : (
+            <>{allDefBtn()}</>
+          )}
+          <UIIconButton
+            iconLeft={IconLock}
+            onClick={() => setIsOpenPermissionModal(true)}
+          />
+          <PermissionModal
+            isOpen={isOpenPermissionModal}
+            selectedFolder={selectedFolder}
+            onClose={() => setIsOpenPermissionModal(false)}
+          />
         </div>
       )}
       <div className="bucket-control__items mod-flex-grow">

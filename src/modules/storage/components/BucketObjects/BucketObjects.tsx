@@ -629,6 +629,7 @@ export const BucketObjects: FC = () => {
               selectedBucketObjectsCount={selectedBucketObjectsCount}
               uploadFiles={uploadFiles}
               toggleShowSideBar={toggleShowMd}
+              selectedFolder={selectedFolder}
             ></BucketObjectsActionsControl>
           </div>
           <div className="bucket-control__navigation">
