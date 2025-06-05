@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React, { Dispatch, SetStateAction, useState } from "react";
 import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { useObservable } from "@share/hooks";
-import { downloadService, ExplorerFileContent, objectsExplorerService } from "@storage/services";
+import { downloadService, ExplorerFileContent, objectsExplorerService, UplaodFileOptionsEnum } from "@storage/services";
 import { BucketFileInfo } from "@storage/models";
 import { getDateDisplayFormat, getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
 import { UIButton, UILoader } from "@UIKit";
@@ -10,8 +10,10 @@ import { IconDownload } from "@consta/icons/IconDownload";
 import { IconRevert } from "@consta/icons/IconRevert";
 import { useTranslation } from "react-i18next";
 import { ChangeFileVersion } from "@storage/components";
-import { FileViewModal } from "../../../../UIKit/UIModal/FileViewModal/FileViewModal";
 import "./FileVersion.scss";
+import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.service";
+import { DocViewerModel } from "@storage/models/docViewer.model";
+import { FileViewModal } from "../../../../UIKit/UIModal/FileViewModal/FileViewModal";
 
 export const FileVersion: React.FC = () => {
   const { t } = useTranslation();
@@ -67,6 +69,33 @@ export const FileVersion: React.FC = () => {
     }
 
     setChangeVersionDialog(undefined);
+  };
+
+  const showSaveConflictDialog = async (handleSave: (option: UplaodFileOptionsEnum) => void) => {
+    await StorageDialogService.showSaveConflictDialog(handleSave);
+  };
+
+  const showDocFullscreenDialog = async (
+    previewUrl: string,
+    fileInfo: BucketFileInfo,
+    mimeType: string,
+    docViewerModel: DocViewerModel,
+    content: string | undefined,
+    setContent: Dispatch<SetStateAction<string | undefined>>
+  ) => {
+    await StorageDialogService.showDocFullscreenDialog(
+      previewUrl,
+      fileInfo,
+      mimeType,
+      docViewerModel,
+      content,
+      setContent
+    );
+  };
+
+  const showUnsavedChangesDialog = async (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>): Promise<boolean> => {
+    const { needCancel } = await StorageDialogService.showUnsavedChangesDialog(handleSave);
+    return needCancel;
   };
 
   return (
@@ -148,7 +177,14 @@ export const FileVersion: React.FC = () => {
                   ))}
                 </div>
               </div>
-              <FileViewModal onClose={handleCloseShowFile} file={selectedFileVersion} version={showFileVersion} />
+              <FileViewModal
+                onClose={handleCloseShowFile}
+                file={selectedFileVersion}
+                version={showFileVersion}
+                showDocFullscreenDialog={showDocFullscreenDialog}
+                showSaveConflictDialog={showSaveConflictDialog}
+                showUnsavedChangesDialog={showUnsavedChangesDialog}
+              />
               <ChangeFileVersion onClose={handleCloseChangeDialog} file={selectedFileVersion} changeVersionId={changeVersionDialog} />
             </>
           )}

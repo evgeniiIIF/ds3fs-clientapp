@@ -7,6 +7,9 @@ import { Dispatch, FC, SetStateAction, useCallback, useEffect, useState } from "
 import { useTranslation } from "react-i18next";
 import { getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
 import "./FileInfoPreview.scss";
+import { DocViewerModel } from "@storage/models/docViewer.model";
+import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.service";
+import { UplaodFileOptionsEnum } from "@storage/services";
 
 export interface FileInfoPreviewProps {
   fileInfo: BucketFileInfo;
@@ -47,6 +50,33 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
   useEffect(() => {
     handleGetPreviewUrl();
   }, [handleGetPreviewUrl]);
+
+  const showDocFullscreenDialog = async (
+    previewUrl: string,
+    fileInfo: BucketFileInfo,
+    mimeType: string,
+    docViewerModel: DocViewerModel,
+    content: string | undefined,
+    setContent: Dispatch<SetStateAction<string | undefined>>
+  ) => {
+    await StorageDialogService.showDocFullscreenDialog(
+      previewUrl,
+      fileInfo,
+      mimeType,
+      docViewerModel,
+      content,
+      setContent
+    );
+  };
+
+  const showSaveConflictDialog = async (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>) => {
+    await StorageDialogService.showSaveConflictDialog(handleSave);
+  };
+
+  const showUnsavedChangesDialog = async (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>): Promise<boolean> => {
+    const { needCancel } = await StorageDialogService.showUnsavedChangesDialog(handleSave);
+    return needCancel;
+  };
 
   const { t } = useTranslation();
 
@@ -89,7 +119,13 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
             <UILoader />
           </div>
         ) : (
-          <FileViewer previewUrl={previewUrl} fileInfo={fileInfo} />
+          <FileViewer
+            previewUrl={previewUrl}
+            fileInfo={fileInfo}
+            showDocFullscreenDialog={showDocFullscreenDialog}
+            showSaveConflictDialog={showSaveConflictDialog}
+            showUnsavedChangesDialog={showUnsavedChangesDialog}
+          />
         )}
       </div>
       <button className="file-info-preview__close" onClick={handleClose}>

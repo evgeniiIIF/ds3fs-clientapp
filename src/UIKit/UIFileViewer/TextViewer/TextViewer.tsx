@@ -4,7 +4,6 @@ import { BucketFileInfo } from "@storage/models";
 import { UplaodFileOptionsEnum, UploadFileWarningEnum, uploadFileProxyService } from "@storage/services";
 import { mediaProxyService } from "@storage/services/mediaProxy.service";
 import "./TextViewer.scss";
-import { DialogsService } from "@common/dialogs/dialogs.service";
 import { DocViewerModel, DocViewerType } from "@storage/models/docViewer.model";
 import { useObservable } from "@share/hooks";
 import { ViewerActionPanel } from "../ViewerActionPanel/ViewerActionPanel";
@@ -12,8 +11,10 @@ import { ViewerActionPanel } from "../ViewerActionPanel/ViewerActionPanel";
 interface TextViewerProps {
   previewUrl: string;
   fileInfo: BucketFileInfo;
-  mimeType: string;
   docViewerModel: DocViewerModel;
+  openFullscreen: () => Promise<void>;
+  showSaveConflictDialog: (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>) => Promise<void>;
+  showUnsavedChangesDialog: (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>) => Promise<boolean>
   content?: string;
   setContent: Dispatch<SetStateAction<string | undefined>>;
   initialTextContent?: string
@@ -23,8 +24,10 @@ interface TextViewerProps {
 export const TextViewer: React.FC<TextViewerProps> = ({
   previewUrl,
   fileInfo,
-  mimeType,
   docViewerModel,
+  showSaveConflictDialog,
+  showUnsavedChangesDialog,
+  openFullscreen,
   content,
   setContent,
   closeFullscreen,
@@ -40,17 +43,6 @@ export const TextViewer: React.FC<TextViewerProps> = ({
     new Date().toISOString().replace("Z", "+00:00")
   );
   const editorRef = useRef<HTMLDivElement>(null);
-
-  const openFullscreen = async () => {
-    await DialogsService.showDocFullscreenDialog(
-      previewUrl,
-      fileInfo,
-      mimeType,
-      docViewerModel,
-      content,
-      setContent
-    );
-  };
 
   const loadingTextContent = useCallback(async () => {
     await mediaProxyService.getTextContent(previewUrl)
@@ -83,7 +75,7 @@ export const TextViewer: React.FC<TextViewerProps> = ({
       await uploadFileProxyService.saveTextContent(content, bucket, fullName, versionId, sessionDate, options)
         .then(async (res) => {
           if (res.warning === UploadFileWarningEnum.FileModified) {
-            await DialogsService.showSaveConflictDialog(handleSave);
+            showSaveConflictDialog(handleSave);
           }
           setLoading(false);
           docViewerModel.setIsEdit(false);
@@ -97,7 +89,7 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   const handleIsEdit = async () => {
     if (isEdit) {
       if (docModify) {
-        const { needCancel } = await DialogsService.showUnsavedChangesDialog(handleSave);
+        const needCancel = await showUnsavedChangesDialog(handleSave);
         if (needCancel) {
           setContent(initialContent);
         }
