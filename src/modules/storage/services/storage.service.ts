@@ -12,9 +12,8 @@ export class StorageService extends ProxyBase {
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions();
-    const response = await fetch(this.createUrl(`objects/listObjects/${bucketId}?prefix=${prefix}`), options)
+    const response = await fetch(this.createUrl(`objects/listObjects/${bucketId}?prefix=${prefix}`, "v3"), options)
       .then(async res => this.processResponse(res));
-
     return await (response !== null ? response.json() : { isSuccess: false });
   }
 
@@ -74,7 +73,7 @@ export class StorageService extends ProxyBase {
 
     const options: RequestInit = this.createRequestOptions("POST");
     return await fetch(
-      this.createUrl(`objects/CreateFolder/${bucketId}?name=${folderPrefix}`),
+      this.createUrl(`objects/CreateFolder/${bucketId}?name=${folderPrefix}`, "v3"),
       options
     )
       .then(async res => this.processResponse(res));

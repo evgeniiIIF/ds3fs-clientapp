@@ -11,13 +11,14 @@ export function createFolderByPrefix(prefix: string): IBucketFolderViewModel {
   return {
     name,
     prefix
-  }
+  };
 }
 
 export function createEmptyTreeFolderByPrefix(prefix: string): BucketTreeFolder {
   const folder = createFolderByPrefix(prefix);
   return {
     ...folder,
+    id: "",
     files: [],
     folders: [],
   };

@@ -42,15 +42,20 @@ export abstract class ProxyBase {
     return options;
   }
 
-  protected createUrl(url: string) {
+  protected createUrl(url: string, ver?: string) {
     if (!url.startsWith("/")) {
       url = `/${url}`;
     }
-
-    let version = "v1";
-    if (process.env.REACT_APP_AUTH === "keys") {
-      version = "v2";
+    let version: string;
+    if (ver) {
+      version = ver;
+    } else {
+      version = "v1";
+      if (process.env.REACT_APP_AUTH === "keys") {
+        version = "v2";
+      }
     }
+    
 
     return `${BASE_URL}/${version}${url}`;
   }

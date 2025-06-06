@@ -53,6 +53,7 @@ import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/Bu
 import { NavigationControl } from "../NavigationControl/NavigationControl";
 import { SmallHeaderLogo } from "../Layout/SmallHeaderLogo";
 import "./BucketObjects.scss";
+import { TestPolicy } from "../../../policy/components/test";
 
 interface ISearchResults {
   files: BucketTreeFile[];
@@ -76,6 +77,7 @@ export const BucketObjects: FC = () => {
 
   const initTree = (): BucketTree => {
     return {
+      id: "",
       name: "",
       prefix: "",
       files: [],
@@ -105,6 +107,7 @@ export const BucketObjects: FC = () => {
   const [isRootInit, setIsRootInit] = useState<boolean>(false);
   const isRootInitRef = useRef<boolean>(false);
   const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
+  console.log(bucketTree, selectedFolder);
 
   const viewFileVersion = currentState.stateType === StateType.FileView && currentState.hasStateParam("FileVerisons");
 
@@ -129,7 +132,7 @@ export const BucketObjects: FC = () => {
         if (!treeFolder) {
           treeFolder = createEmptyTreeFolderByPrefix(queryPrefix);
         }
-
+        // ToDo сделать сохранение id папки в url, чтобы при обновлении страницы, подтягивать id текущей папки
         setSelectedFolder(treeFolder);
         loadBucketObjects(queryPrefix);
       }
@@ -169,11 +172,12 @@ export const BucketObjects: FC = () => {
     ? { ...searchResults }
     : (selectedFolder ? selectedFolder : bucketTree);
 
-  const updateObjects = (prefix: string, folders: BucketTreeFolder[], files: BucketTreeFile[]) => {
+  const updateObjects = (prefix: string, id: string, folders: BucketTreeFolder[], files: BucketTreeFile[]) => {
     if (!prefix) {
       setBucketTree((prev: BucketTree) => {
         const lBucketTree: BucketTree = {
           ...prev,
+          id: id,
           folders: [...mergeFolders(prev.folders, folders)],
           files: files,
         };
@@ -191,7 +195,6 @@ export const BucketObjects: FC = () => {
         return { ...prev };
       });
     }
-
     setSelectedFolder((prev: BucketTreeFolder | null) => {
       if (prev) {
         return {
@@ -214,7 +217,7 @@ export const BucketObjects: FC = () => {
       const folders = container.folders.map(t => createBucketTreeFolder(t as BucketFolderModel));
       const files = container.files.map(t => createBucketTreeFile(t as BucketFileModel));
       exploreStateService.setBucketVersioning(container.isVersioning);
-      updateObjects(prefix, folders, files);
+      updateObjects(prefix, container.id, folders, files);
 
     } catch (err) {
       console.error("Error in list objects", err);
@@ -370,10 +373,12 @@ export const BucketObjects: FC = () => {
   // Возможно такая папка есть в дерево и уже с файлами. Можно на нее перевести ВЫбор
   const handleLocationClick = (folderPrefix: string) => {
     const folder = createFolderByPrefix(folderPrefix);
+    // ToDocurrent плохо ли то что я сделал id пустой строкой
     const treeFolder: BucketTreeFolder | null = folderPrefix
       ? {
         files: [],
         folders: [],
+        id: "",
         name: folder.name,
         prefix: folder.prefix,
       }
@@ -415,7 +420,6 @@ export const BucketObjects: FC = () => {
     }
 
     const fileFolderPrefix = getPathNameByFilePrefix(file.prefix);
-
     setSelectedFolder((prev: BucketTreeFolder | null) => {
       if (!prev || prev.prefix !== fileFolderPrefix) {
         return prev;
@@ -518,8 +522,10 @@ export const BucketObjects: FC = () => {
       const parentFolder = selectedFolder ? selectedFolder : bucketTree;
       const folderPrefix = `${parentFolder.prefix}${name}/`;
       const response = await storageService.createFolder(bucketName.current, folderPrefix);
+      // ToDocurrent плохо ли то что я сделал id пустой строкой
       if (response.ok) {
         const createdFolder = {
+          id: "",
           name: name,
           prefix: folderPrefix,
           folders: [],
@@ -527,7 +533,7 @@ export const BucketObjects: FC = () => {
         };
         const folders = [...addFolderWithSort(parentFolder.folders, createdFolder)];
         const files = [...parentFolder.files];
-        updateObjects(folderPrefix, folders, files);
+        updateObjects(folderPrefix, "", folders, files);
         handleTreeFolderClick(createdFolder);
       }
     }
@@ -710,6 +716,7 @@ export const BucketObjects: FC = () => {
           />
         )}
       </div>
+      <TestPolicy />
     </div>
   );
 };

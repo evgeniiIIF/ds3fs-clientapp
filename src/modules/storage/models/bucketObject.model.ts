@@ -25,7 +25,7 @@ export abstract class BucketObjectModel {
           obj.prefix &&
           String(obj.prefix).lastIndexOf("/") === String(obj.prefix).length - 1
         ) {
-          return new BucketFolderModel(String(obj.prefix));
+          return new BucketFolderModel(String(obj.prefix), String(obj.id));
         }
       }
       return null;
@@ -38,6 +38,7 @@ export abstract class BucketObjectModel {
 }
 
 export class BucketContainer {
+  public id!: string;
   public folders!: BucketFolderModel[];
   public files!: BucketFileModel[];
   public isVersioning!: boolean;
@@ -75,14 +76,16 @@ export class BucketFileModel extends BucketObjectModel implements FileDataInfo {
 }
 
 export class BucketFolderModel extends BucketObjectModel {
-  constructor(prefix: string) {
+  constructor(prefix: string, id: string) {
     super();
+    this.id = id;
     this.prefix = prefix;
     this.name = getFolderNameByPrefix(prefix);
     this.type = BucketObjectType.Folder;
   }
   public prefix!: string;
   public name!: string;
+  public id!: string;
 }
 
 export class BucketFileInfo {
