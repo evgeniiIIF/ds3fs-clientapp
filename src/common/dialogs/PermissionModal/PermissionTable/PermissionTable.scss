@@ -193,15 +193,30 @@
       background: var(--color-bg-system-no-opacity);
     }
 
-    th {}
+
 
 
     th>*:only-child,
     td>*:only-child {
       display: flex;
       justify-content: center;
-      padding: 8px 0px;
+      padding: 8px 16px;
       border: none;
+
+    }
+
+    th:first-child>*,
+    td:first-child>* {
+      display: flex;
+      justify-content: start;
+      padding-left: 41px;
+    }
+
+    th:last-child>*,
+    td:last-child>* {
+      display: flex;
+      justify-content: center;
+      min-width: 104px;
     }
 
     tbody tr:last-child td {

@@ -67,7 +67,7 @@ export const PermissionModal: FC<PermissionModalProps> = ({
         </div>
         {isOpenAddPanel && (
           <div className="permission-modal__add">
-            <h1>add-panel</h1>
+            <h1>Добавление пользователя</h1>
           </div>
         )}
       </div>

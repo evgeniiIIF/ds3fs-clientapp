@@ -11,7 +11,7 @@ import { IconAdd } from "@consta/icons/IconAdd";
 
 interface PermissionTableProps {
   isActive: boolean;
-  openAddPanel: ()=> void
+  openAddPanel: () => void;
 }
 
 export enum PermissionTableTabs {
@@ -19,7 +19,10 @@ export enum PermissionTableTabs {
   GROUPS = "groups",
 }
 
-export const PermissionTable: FC<PermissionTableProps> = ({ isActive, openAddPanel }) => {
+export const PermissionTable: FC<PermissionTableProps> = ({
+  isActive,
+  openAddPanel,
+}) => {
   const [currentTab, setCurrentTab] = useState<PermissionTableTabs>(
     PermissionTableTabs.USERS
   );
@@ -92,12 +95,23 @@ export const PermissionTable: FC<PermissionTableProps> = ({ isActive, openAddPan
                   {columns.map((col) => {
                     return (
                       <td key={col.accessor} data-label={col.accessor}>
-                        <UICheckbox
-                          checked={item.actions.includes(col.accessor)}
-                          // label={col.accessor}
-                          onChange={() => {}}
-                          size="xs"
-                        />
+                        {(() => {
+                          switch (col.type) {
+                            case PermissionTableColType.INFO:
+                              return <p>{item.principalName}</p>;
+                            case PermissionTableColType.DATE:
+                              return <p>Date</p>;
+                            default:
+                              return (
+                                <UICheckbox
+                                  checked={item.actions.includes(col.accessor)}
+                                  // label={col.accessor}
+                                  onChange={() => {}}
+                                  size="xs"
+                                />
+                              );
+                          }
+                        })()}
                       </td>
                     );
                   })}
