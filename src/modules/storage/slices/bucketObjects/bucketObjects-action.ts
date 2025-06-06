@@ -4,7 +4,7 @@ import { StorageService } from "@storage/services";
 export const loadBucketObjects = createAsyncThunk("bucketObjects/loadBucketObjects", async (params: {
   storageService: StorageService
   bucketId: string,
-  prefix: string,
+  prefix?: string,
 }) => {
   const {
     bucketId,
@@ -12,5 +12,5 @@ export const loadBucketObjects = createAsyncThunk("bucketObjects/loadBucketObjec
     storageService
   } = params;
   
-  return await storageService.listObjects(bucketId, prefix);
+  return await storageService.listObjects(bucketId, prefix ?? "");
 });

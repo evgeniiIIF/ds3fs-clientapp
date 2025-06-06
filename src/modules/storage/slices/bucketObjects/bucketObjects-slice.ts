@@ -1,10 +1,37 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, SliceSelectors } from "@reduxjs/toolkit";
 import { BucketTreeFile, BucketTreeFolder } from "@storage/models";
 import { loadBucketObjects } from "./bucketObjects-action";
+import { RootState } from "../store";
+
+export interface BucketFile {
+  prefix: string;
+  name: string;
+  size: number;
+  format: string;
+  lastModifiedDate: Date;
+  versionId?: string;
+  id?: string;
+  type?: TreeTypes;
+}
+
+export interface BucketFolder {
+  id?: string;
+  name: string;
+  prefix: string;
+  folders: BucketFolder[];
+  files: BucketFile[];
+  type?: TreeTypes;
+}
+
+export enum TreeTypes {
+  folder = "folder",
+  file = "file",
+}
+
+export type TreeItem = BucketFolder | BucketFile;
 
 interface BucketObjectsSlice {
-  // bucketTree: BucketTree;
-  bucketTree: (object | [])[];
+  bucketTree: TreeItem[];
   selectedFolder: BucketTreeFolder | null;
   selectedFolders: BucketTreeFolder[];
   selectedFiles: BucketTreeFile[];
@@ -24,61 +51,7 @@ interface BucketObjectsSlice {
 }
 
 const initialState: BucketObjectsSlice = {
-  // bucketTree: {
-  //   name: "",
-  //   prefix: "",
-  //   files: [],
-  //   folders: [],
-  // },
-  // bucketTree: [],
-  bucketTree: [
-    {
-      "id": "00000000-0000-0000-0000-000000000000",
-      "name": "1",
-      "prefix": "1/",
-      "folders": [],
-      "files": [],
-      "type": "folder"
-    },
-    {
-      "id": "00000000-0000-0000-0000-000000000000",
-      "name": "2",
-      "prefix": "2/",
-      "folders": [],
-      "files": [],
-      "type": "folder"
-    },
-    {
-      "id": "00000000-0000-0000-0000-000000000000",
-      "name": "3312",
-      "prefix": "3312/",
-      "folders": [],
-      "files": [],
-      "type": "folder"
-    },
-    {
-      "prefix": "test(1).png",
-      "name": "test(1).png",
-      "etag": "3e3ce76a45fe3b37cb93847a18468897",
-      "size": 2153,
-      "format": "image/png",
-      "lastModifiedDate": "2025-05-12T13:17:15.83+00:00",
-      "versionId": null,
-      "id": null,
-      "type": "file"
-    },
-    {
-      "prefix": "test123.PNG",
-      "name": "test123.PNG",
-      "etag": "99863b2867c807e18c8407cb927d90d1",
-      "size": 14069,
-      "format": "image/png",
-      "lastModifiedDate": "2025-05-28T10:14:27.428+00:00",
-      "versionId": null,
-      "id": null,
-      "type": "file"
-    }
-  ],
+  bucketTree: [],
   selectedFolder: null,
   selectedFolders: [],
   selectedFiles: [],
@@ -97,10 +70,35 @@ const initialState: BucketObjectsSlice = {
   isRequestRunning: false,
 };
 
+/* Вспомогательная функция для поиска папки по префиксу */
+function findFolderByPrefix(items: TreeItem[], prefix: string): BucketFolder | null {
+  if (!prefix) return null;
+
+  const pathParts = prefix.split("/").filter(Boolean);
+  let currentItems = items;
+  let foundFolder: BucketFolder | null = null;
+
+  for (const part of pathParts) {
+    const folder = currentItems.find(
+      (item): item is BucketFolder => item.type === TreeTypes.folder && item.name === part
+    );
+
+    if (!folder) return null;
+
+    foundFolder = folder;
+    currentItems = folder.folders;
+  }
+
+  return foundFolder;
+}
+
 export const bucketObjectsSlice = createSlice({
   name: "bucketObjects",
   initialState,
   reducers: {},
+  selectors: {
+    getFolders: (state): BucketFolder[] => state.bucketTree.filter((item): item is BucketFolder => item.type === TreeTypes.folder)
+  },
   extraReducers: (builder) => {
     builder
       .addCase(loadBucketObjects.pending, (state) => {
@@ -108,34 +106,78 @@ export const bucketObjectsSlice = createSlice({
       })
       .addCase(loadBucketObjects.fulfilled, (state, action) => {
         state.isRequestRunning = false;
-        const { files, folders } = action.payload;
-        // const { prefix } = action.meta.arg;
-        // const prefixArr = prefix.split("/").filter((str) => str.length);
+        const { folders, files } = action.payload;
+        const { prefix } = action.meta.arg;
+        state.prefix = prefix ?? ""; // Обновляем префикс
 
-        state.bucketTree = [
-          ...state.bucketTree,
+        /* Помечаем корень как инициализированный */
+        if (!prefix) {
+          state.isRootInit = true;
+        }
 
-          ...folders.map((folder) => {
-            const isExist = state.bucketTree
-              .filter((item) => (item as { type: string }).type === "folder")
-              .find((item) => (item as { prefix: string }).prefix === folder.prefix);
-            if (!isExist) {
-              return { ...folder, type: "folder" };
+        /* Создаем структуру папок-заглушек если нужно */
+        if (prefix) {
+          const pathParts = prefix.split("/").filter(Boolean);
+          let currentItems = state.bucketTree;
+
+          pathParts.forEach((part, index) => {
+            const existingFolder = currentItems.find(
+              (item): item is BucketFolder => item.type === TreeTypes.folder && item.name === part
+            );
+
+            if (!existingFolder) {
+              const newFolder: BucketFolder = {
+                id: `placeholder-${Date.now()}`,
+                name: part,
+                prefix: pathParts.slice(0, index + 1).join("/") + "/",
+                folders: [],
+                files: [],
+                type: TreeTypes.folder
+              };
+              currentItems.push(newFolder);
+              currentItems = newFolder.folders;
+            } else {
+              currentItems = existingFolder.folders;
             }
-          }).filter(item => item !== undefined) as object[],
+          });
+        }
 
-          ...files.map((file) => {
-            const isExist = state.bucketTree
-              .filter((item) => (item as { type: string }).type === "file")
-              .find((item) => (item as { prefix: string }).prefix === file.prefix);
-            if (!isExist) {
-              return { ...file, type: "file" };
-            }
-          }).filter(item => item !== undefined) as object[],
-        ];
+        const normalizedFolders: BucketFolder[] = folders.map(folder => ({
+          ...folder,
+          type: TreeTypes.folder,
+          folders: [],
+          files: []
+        }));
+
+        const normalizedFiles: BucketFile[] = files.map(file => ({
+          ...file,
+          type: TreeTypes.file
+        }));
+
+        /* Если мы в корневой директории */
+        if (!prefix) {
+          state.bucketTree = [...normalizedFolders, ...normalizedFiles];
+          return;
+        }
+
+        /* Находим целевую папку и обновляем ее */
+        const targetFolder = findFolderByPrefix(state.bucketTree, prefix);
+        if (targetFolder) {
+          targetFolder.folders = normalizedFolders;
+          targetFolder.files = normalizedFiles;
+
+          /* Удаляем временный ID если был */
+          if (targetFolder.id?.startsWith("placeholder-")) {
+            targetFolder.id = undefined;
+          }
+        }
       })
       .addCase(loadBucketObjects.rejected, (state) => {
         state.isRequestRunning = false;
       });
   }
 });
+
+export const {
+  getFolders
+} = bucketObjectsSlice.selectors as SliceSelectors<RootState>;

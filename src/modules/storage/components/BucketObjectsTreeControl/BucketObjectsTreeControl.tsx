@@ -1,19 +1,20 @@
 import { FC, useEffect, useState } from "react";
 import { BucketObjectsTreeNode } from "@storage/components";
-import { BucketTree, BucketTreeFolder } from "@storage/models";
+import { useAppSelector } from "@storage/slices/store";
+import { BucketFolder, getFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { BucketTreeFolder } from "@storage/models";
+import { exploreStateService } from "@storage/states/exploreState.service";
 import { IconDataNull } from "@consta/icons/IconDataNull";
 import { Text } from "@consta/uikit/Text";
 import { Loader } from "@consta/uikit/Loader";
 import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
 import { UIButton } from "@UIKit";
-import { exploreStateService } from "@storage/states/exploreState.service";
 import { useObservable } from "@share/hooks";
-import { HeaderLogo } from "../Layout/HeaderLogo";
 import "./BucketObjectsTreeControl.scss";
+import { HeaderLogo } from "../Layout/HeaderLogo";
 
 export interface IBucketObjectsTreeControlProps {
   treeCaption: string;
-  bucketTree: BucketTree;
   selectedFolder: BucketTreeFolder | null;
   isBucketTreeInitialized: boolean;
   onFolderClick(folder: BucketTreeFolder | null): void;
@@ -22,7 +23,6 @@ export interface IBucketObjectsTreeControlProps {
 
 export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   treeCaption,
-  bucketTree,
   selectedFolder,
   isBucketTreeInitialized,
   onFolderClick,
@@ -32,7 +32,8 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
     onFolderClick(folder);
   };
 
-  const folders = bucketTree.folders ?? [];
+  const folders: BucketFolder[] = useAppSelector(getFolders);
+  const { bucketTree } = useAppSelector(state => state.bucketObjects);
 
   const [isReload, setIsReload] = useState<boolean>(false);
 

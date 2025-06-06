@@ -48,7 +48,7 @@ import { ControlAction, StateType } from "@storage/states/model";
 import { useBucketNameRef } from "@storage/hooks/useBucket";
 import { SearchObjectModel, searchService } from "@storage/services/search.service";
 import { useTranslation } from "react-i18next";
-import { useAppDispatch } from "@storage/slices/store";
+import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { loadBucketObjects as loadBucketObjectsAction } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
@@ -72,15 +72,26 @@ export const BucketObjects: FC = () => {
 
   /* NEW VERSION */
   const dispatch = useAppDispatch();
-  // const { bucketObjects } = useAppSelector(state => state);
+  const bucketTreeRedux = useAppSelector(state => state.bucketObjects.bucketTree);
   const prefixRedux = searchParams.get("prefix");
 
   useEffect(() => {
-    dispatch(loadBucketObjectsAction({
-      storageService,
-      bucketId: bucketName.current,
-      prefix: prefixRedux ?? "",
-    }));
+    /* Загрузка корневой директории */
+    if (!bucketTreeRedux.length) {
+      dispatch(loadBucketObjectsAction({
+        storageService,
+        bucketId: bucketName.current,
+      }));
+    }
+
+    /* Загрузка текущей директории */
+    if (prefixRedux) {
+      dispatch(loadBucketObjectsAction({
+        storageService,
+        bucketId: bucketName.current,
+        prefix: prefixRedux,
+      }));
+    }
   }, [dispatch, prefixRedux]);
   /* !NEW VERSION */
 
@@ -630,7 +641,6 @@ export const BucketObjects: FC = () => {
         <div className="bucket-page__sidebar">
           <BucketObjectsTreeControl
             treeCaption={bucketName.current}
-            bucketTree={bucketTree}
             selectedFolder={selectedFolder}
             isBucketTreeInitialized={isRootInit}
             onFolderClick={handleTreeFolderClick}

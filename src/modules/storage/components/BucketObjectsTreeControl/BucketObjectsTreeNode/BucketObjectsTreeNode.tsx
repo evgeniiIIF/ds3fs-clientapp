@@ -1,16 +1,16 @@
 import "./BucketObjectsTreeNode.scss";
-import { BucketTreeFolder } from "@storage/models";
 import { Text } from "@consta/uikit/Text";
 import { FC, useRef, useState } from "react";
 import { IconArrowDown } from "@consta/icons/IconArrowDown";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { useTooltipVisibility } from "@share/hooks/useTooltipVisibility";
 import { IconFolderOpen } from "@consta/icons/IconFolderOpen";
+import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-slice";
 
 export interface IBucketObjectsTreeNodeProps {
-  folder: BucketTreeFolder;
-  selectedFolder: BucketTreeFolder | null;
-  onFolderClick(folder: BucketTreeFolder): void;
+  folder: BucketFolder;
+  selectedFolder: BucketFolder | null;
+  onFolderClick(folder: BucketFolder): void;
 }
 
 export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
@@ -21,7 +21,7 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
   const [isExpand, setExpand] = useState<boolean>(false);
   const itemRef = useRef<HTMLDivElement>(null);
 
-  const folderClick = (folder: BucketTreeFolder) => {
+  const folderClick = (folder: BucketFolder) => {
     setExpand(true);
     onFolderClick(folder);
   };
