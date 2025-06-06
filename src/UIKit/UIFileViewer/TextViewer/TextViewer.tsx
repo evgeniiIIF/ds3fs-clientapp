@@ -1,4 +1,4 @@
-import React, { Dispatch, SetStateAction, useCallback, useEffect, useRef, useState } from "react";
+import React, { Dispatch, FormEvent, SetStateAction, useCallback, useEffect, useRef, useState } from "react";
 import { UILoader } from "@UIKit";
 import { BucketFileInfo } from "@storage/models";
 import { UplaodFileOptionsEnum, UploadFileWarningEnum, uploadFileProxyService } from "@storage/services";
@@ -57,12 +57,12 @@ export const TextViewer: React.FC<TextViewerProps> = ({
       });
   }, [previewUrl, setContent, docViewerModel]);
 
-  const handleChange = () => {
+  const handleChange = (e: FormEvent<HTMLDivElement>) => {
+    const { innerText } = (e.target as HTMLDivElement);
     if (editorRef.current) {
-      docViewerModel.setDocModify(editorRef.current.innerHTML !== content);
-      editorRef.current.style.height = "auto";
+      docViewerModel.setDocModify(innerText !== content);
       editorRef.current.style.height = `${editorRef.current.scrollHeight}px`;
-      setContent(editorRef.current.innerHTML);
+      setContent(innerText);
     }
   };
 
@@ -124,8 +124,8 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   }, [previewUrl, loadingTextContent, content]);
 
   useEffect(() => {
-    if (editorRef.current && content && editorRef.current.innerHTML !== content && isEdit) {
-      editorRef.current.innerHTML = content;
+    if (editorRef.current && content && editorRef.current.innerText !== content && isEdit) {
+      editorRef.current.innerText = content;
       editorRef.current.style.height = `${editorRef.current.scrollHeight}px`;
     }
   }, [content, editorRef, isEdit]);
@@ -148,7 +148,6 @@ export const TextViewer: React.FC<TextViewerProps> = ({
       window.removeEventListener("keydown", keyDownHandler);
     };
   }, [isEdit, handleSave]);
-
   return (
     <div className="doc-container">
       <ViewerActionPanel
