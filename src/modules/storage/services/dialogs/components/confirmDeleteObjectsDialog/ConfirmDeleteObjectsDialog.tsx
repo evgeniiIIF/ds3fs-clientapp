@@ -3,32 +3,24 @@ import {
   secondaryH3TextProps,
   secondaryTextProps,
 } from "@share/textProps";
-import { UIButton, UIModal, UIText } from "@UIKit";
-import { FC, useMemo } from "react";
+import { UIButton, UIText } from "@UIKit";
+import { FC, useMemo, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import "./ConfirmDeleteObjectsDialog.scss";
-
-interface IConfirmDeleteObjectsDialogProps {
-  isOpen: boolean;
-  isRequestRunning: boolean;
-  folders?: string[];
-  files?: string[];
-  onClose: () => void;
-  onDelete: () => Promise<void>;
-}
+import { ModalWindow } from "../../../../../../common/dialogs/modalWindow/ModalWindow";
+import { IConfirmDeleteObjectsDialogProps } from "../../storageDialogTypes";
 
 export const ConfirmDeleteObjectsDialog: FC<IConfirmDeleteObjectsDialogProps> = ({
-  isOpen,
-  isRequestRunning,
   folders,
   files,
-  onClose,
   onDelete,
+  resolve,
 }) => {
   const { t } = useTranslation();
   const foldersCount = folders?.length || 0;
   const filesCount = files?.length || 0;
   const totalCount = foldersCount || filesCount ? foldersCount + filesCount : 0;
+  const [isRequestRunning, setIsRequestRunning] = useState(false);
 
   const singleName = useMemo<string>(() => {
     if (totalCount === 1) {
@@ -68,8 +60,17 @@ export const ConfirmDeleteObjectsDialog: FC<IConfirmDeleteObjectsDialogProps> = 
 
   const confirmDeleteKey = getConfirmDeleteKey();
 
+  const handleDelete = async() => {
+    setIsRequestRunning(true);
+    await onDelete()
+      .finally(() => {
+        setIsRequestRunning(false);
+        resolve();
+      });
+  };
+
   return (
-    <UIModal isOpen={isOpen} onClose={onClose}>
+    <ModalWindow onClose={resolve}>
       <div className="confirm-delete-card">
         <div className="confirm-delete-card__title">
           <UIText {...secondaryH3TextProps}>{t("headers.delete")}</UIText>
@@ -94,7 +95,7 @@ export const ConfirmDeleteObjectsDialog: FC<IConfirmDeleteObjectsDialogProps> = 
               width="full"
               label={t("buttons.yes")}
               customVariant="green"
-              onClick={onDelete}
+              onClick={handleDelete}
               loading={isRequestRunning}
             />
           </li>
@@ -103,11 +104,11 @@ export const ConfirmDeleteObjectsDialog: FC<IConfirmDeleteObjectsDialogProps> = 
               width="full"
               label={t("buttons.no")}
               customVariant="gray"
-              onClick={onClose}
+              onClick={() => resolve()}
             />
           </li>
         </ul>
       </div>
-    </UIModal>
+    </ModalWindow>
   );
 };

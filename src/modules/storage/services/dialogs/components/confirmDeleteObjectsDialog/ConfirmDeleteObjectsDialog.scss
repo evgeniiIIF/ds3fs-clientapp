@@ -5,12 +5,10 @@
   max-width: 400px;
   padding: 24px 32px;
 
-  /* .confirm-delete-card__text */
   &__text {
     word-break: break-word;
   }
 
-  /* .confirm-delete-card__buttons */
   &__buttons {
     display: flex;
     justify-content: space-between;

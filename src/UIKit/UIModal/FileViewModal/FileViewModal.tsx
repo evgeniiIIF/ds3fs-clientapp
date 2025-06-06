@@ -1,17 +1,36 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { Dispatch, SetStateAction, useCallback, useEffect, useState } from "react";
 import { IconClose } from "@consta/icons/IconClose";
 import { Modal } from "@consta/uikit/Modal";
 import { FileViewer, UILoader } from "@UIKit";
 import { BucketFileInfo } from "@storage/models";
 import { PreviewProviderFactory } from "@storage/providers/PreviewProviderFactory";
+import { DocViewerModel } from "@storage/models/docViewer.model";
+import { UplaodFileOptionsEnum } from "@storage/services";
 
 interface ChangeFileVersionProps {
   onClose: (result: boolean) => void;
+  showDocFullscreenDialog: (
+    previewUrl: string,
+    fileInfo: BucketFileInfo,
+    mimeType: string,
+    docViewerModel: DocViewerModel,
+    content: string | undefined,
+    setContent: Dispatch<SetStateAction<string | undefined>>
+  ) => Promise<void>;
+  showSaveConflictDialog: (handleSave: (option: UplaodFileOptionsEnum) => void) => Promise<void>;
+  showUnsavedChangesDialog: (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>) => Promise<boolean>;
   version?: string;
   file: BucketFileInfo;
 }
 
-export const FileViewModal: React.FC<ChangeFileVersionProps> = ({ onClose, file, version }) => {
+export const FileViewModal: React.FC<ChangeFileVersionProps> = ({
+  onClose,
+  showDocFullscreenDialog,
+  showSaveConflictDialog,
+  showUnsavedChangesDialog,
+  file,
+  version
+}) => {
 
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
@@ -57,7 +76,13 @@ export const FileViewModal: React.FC<ChangeFileVersionProps> = ({ onClose, file,
             </button>
           </div>
           <div className="modal-ui__body">
-            <FileViewer previewUrl={previewUrl} fileInfo={file} />
+            <FileViewer
+              previewUrl={previewUrl}
+              fileInfo={file}
+              showDocFullscreenDialog={showDocFullscreenDialog}
+              showSaveConflictDialog={showSaveConflictDialog}
+              showUnsavedChangesDialog={showUnsavedChangesDialog}
+            />
           </div>
           <div className="modal-ui__footer">
           </div>

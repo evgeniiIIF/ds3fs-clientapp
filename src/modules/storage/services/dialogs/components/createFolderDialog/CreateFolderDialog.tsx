@@ -3,29 +3,29 @@ import {
   primaryTextProps,
   smallTextProps,
 } from "@share/textProps";
-import { UIText, UIButton, UIInput, UIModal, UIIconButton, UITooltip } from "@UIKit";
-import { FC, FormEvent, useCallback, useRef, useState } from "react";
+import { UIText, UIButton, UIInput, UIIconButton, UITooltip, UILoader } from "@UIKit";
+import { FC, FormEvent, useRef, useState } from "react";
 import "./CreateFolderDialog.scss";
 import { useTranslation } from "react-i18next";
 import { textValidator, ValidationIDs } from "@share/helpers/textValidator.helper";
 import { IconQuestion } from "@consta/icons/IconQuestion";
-import { BucketTreeFolder } from "@storage/models";
+import { storageService } from "@storage/services/storage.service";
+import { addFolderWithSort, BucketTreeFolder } from "@storage/models";
+import { ModalWindow } from "../../../../../../common/dialogs/modalWindow/ModalWindow";
+import { ICreateFolderDialogProps } from "../../storageDialogTypes";
 
-export interface ICreateFolderDialogProps {
-  isOpen: boolean;
-  onClose(folderName: string): void;
-  selectedFolder: BucketTreeFolder;
-}
 
 export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
-  isOpen,
-  onClose,
+  createFolder,
+  bucketId,
   selectedFolder,
+  resolve
 }) => {
   const [folderName, setFolderName] = useState<string>("");
   const [symbolsValiditionError, setSymbolsValiditionError] = useState<boolean>(false);
   const [duplicateFolderError, setDuplicateFolderError] = useState<boolean>(false);
   const [isOpenTooltip, setIsOpenTooltip] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const anchorRef = useRef<HTMLDivElement>(null);
 
   const resetForm = () => {
@@ -42,16 +42,33 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
     setFolderName(value);
   };
 
-  const close = useCallback(() => {
-    onClose("");
-    resetForm();
-  }, [onClose]);
-
-  const create = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const create = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     if (folderName) {
-      onClose(folderName);
-      resetForm();
+      const folderPrefix = `${selectedFolder.prefix}${folderName}/`;
+      setIsLoading(true);
+      await storageService.createFolder(bucketId, folderPrefix)
+        .then(res => {
+          if (res.ok) {
+            const createdFolder: BucketTreeFolder = {
+              id: "",
+              name: folderName,
+              prefix: folderPrefix,
+              folders: [],
+              files: [],
+            };
+            const folders = [...addFolderWithSort(selectedFolder.folders, createdFolder)];
+            const files = [...selectedFolder.files];
+            createFolder(folderPrefix, folders, files, createdFolder);
+            resolve({ folderName: folderName, isError: false });
+          } else {
+            Promise.reject();
+          }
+        })
+        .catch(() => {
+          resolve({ folderName: folderName, isError: true });
+        })
+        .finally(() => setIsLoading(false));
     }
   };
 
@@ -60,14 +77,14 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
   };
   
   const getParentFolder = (): string => {
-    const prefix = selectedFolder.prefix
+    const prefix = selectedFolder.prefix;
     return prefix ? prefix.slice(0, -1) : t("texts.rootFolder");
   };
 
   const { t } = useTranslation();
 
   return (
-    <UIModal isOpen={isOpen} onClose={() => close()}>
+    <ModalWindow isOpen={true} onClose={resolve}>
       <form
         className="create-folder-card"
         onSubmit={create}
@@ -128,19 +145,25 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
           </div>
         </div>
         <div className="create-folder-card__buttons">
-        <UIButton
-            onClick={close}
+          <UIButton
+            onClick={() => resolve()}
             customVariant="gray"
             label={t("iconButtons.close")}
           />
-          <UIButton
-            disabled={isFormValid()}
-            customVariant="green"
-            label={t("buttons.create")}
-            type="submit"
-          />
+          {!isLoading ? (
+            <UIButton
+              disabled={isFormValid()}
+              customVariant="green"
+              label={t("buttons.create")}
+              type="submit"
+            />
+          ) : (
+            <div className="create-folder-card__loader">
+              <UILoader />
+            </div>
+          )}
         </div>
       </form>
-    </UIModal>
+    </ModalWindow>
   );
 };

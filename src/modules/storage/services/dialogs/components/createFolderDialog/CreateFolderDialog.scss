@@ -1,4 +1,4 @@
-@import "../../../../../styles/var";
+@import "../../../../../../styles/var.scss";
 
 .create-folder-card {
   display: flex;
@@ -29,6 +29,15 @@
     .ui-button {
       width: 163px;
     }
+  }
+
+  &__loader {
+    width: 163px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-control-bg-ghost);
+    border-radius: 99rem;
   }
 
   &__input {

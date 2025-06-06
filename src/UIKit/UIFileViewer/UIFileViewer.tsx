@@ -1,7 +1,8 @@
-import { FC, useState } from "react";
+import { Dispatch, FC, SetStateAction, useState } from "react";
 import { BucketFileInfo } from "@storage/models";
 import { UnknownFileTypeViewer, ImageViewer, PDFViewer } from "@UIKit";
 import { DocViewerModel } from "@storage/models/docViewer.model";
+import { UplaodFileOptionsEnum } from "@storage/services";
 import { VideoViewer } from "./VideoViewer/VideoViewer";
 import "./UIFileViewer.scss";
 import { TextViewer } from "./TextViewer/TextViewer";
@@ -9,10 +10,23 @@ import { TextViewer } from "./TextViewer/TextViewer";
 interface FileViewerProps {
   fileInfo: BucketFileInfo;
   previewUrl: string | null;
+  showDocFullscreenDialog: (
+    previewUrl: string,
+    fileInfo: BucketFileInfo,
+    mimeType: string,
+    docViewerModel: DocViewerModel,
+    content: string | undefined,
+    setContent: Dispatch<SetStateAction<string | undefined>>
+  ) => Promise<void>;
+  showSaveConflictDialog: (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>) => Promise<void>;
+  showUnsavedChangesDialog: (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>) => Promise<boolean>;
 }
 export const FileViewer: FC<FileViewerProps> = ({
   fileInfo,
   previewUrl,
+  showDocFullscreenDialog,
+  showSaveConflictDialog,
+  showUnsavedChangesDialog
 }) => {
   const mimeType = fileInfo.metadata["Content-Type"];
 
@@ -23,16 +37,24 @@ export const FileViewer: FC<FileViewerProps> = ({
     return <UnknownFileTypeViewer fileInfo={fileInfo} />;
   }
 
+  const openFullscreen = async () => {
+    await showDocFullscreenDialog(
+      previewUrl,
+      fileInfo,
+      mimeType,
+      docViewerModel,
+      content,
+      setContent
+    );
+  };
+
   switch (mimeType) {
     case "application/pdf":
       return (
         <PDFViewer
           previewUrl={previewUrl}
-          fileInfo={fileInfo}
-          mimeType={mimeType}
+          openFullscreen={openFullscreen}
           docViewerModel={docViewerModel}
-          content={content}
-          setContent={setContent}
         />
       );
     case "text/plain":
@@ -40,7 +62,9 @@ export const FileViewer: FC<FileViewerProps> = ({
         <TextViewer
           previewUrl={previewUrl}
           fileInfo={fileInfo}
-          mimeType={mimeType}
+          showSaveConflictDialog={showSaveConflictDialog}
+          showUnsavedChangesDialog={showUnsavedChangesDialog}
+          openFullscreen={openFullscreen}
           docViewerModel={docViewerModel}
           content={content}
           setContent={setContent}

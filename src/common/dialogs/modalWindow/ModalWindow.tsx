@@ -1,5 +1,5 @@
 import { FC, ReactNode } from "react";
-import "./ModalWindow.scss"
+import "./ModalWindow.scss";
 import { IconClose } from "@consta/icons/IconClose";
 
 interface ModalWindowProps {
@@ -28,5 +28,5 @@ export const ModalWindow: FC<ModalWindowProps> = ({ isOpen = true, onClose, chil
         {children}
       </div>
     </div>
-  )
-}
+  );
+};
