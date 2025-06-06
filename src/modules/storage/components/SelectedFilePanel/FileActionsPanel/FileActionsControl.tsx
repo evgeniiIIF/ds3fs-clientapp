@@ -15,6 +15,7 @@ import { ControlAction } from "@storage/states/model";
 import { useUserActions } from "@storage/hooks/useUserActions";
 import "./FileActionsControl.scss";
 import { joinPaths } from "@share/helpers";
+import { copyText } from "@storage/helper/ui.helper";
 
 export interface IFileActionsControlProps {
   fileInfo: BucketFileInfo;
@@ -57,16 +58,15 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
 
   const copyLinkHandler = () => {
     const { bucket, fullName } = fileInfo;
-    const url = new URL(joinPaths([window.location.origin, "f", bucket, fullName], true));
+    const url = new URL(joinPaths([window.location.origin, "f", bucket, fullName], true)).toString();
 
-    navigator.clipboard.writeText(url.toString())
-      .then(() => {
-        setIsCopyLink(true);
+    copyText(url, () => {
+      setIsCopyLink(true);
 
-        setTimeout(() => {
-          setIsCopyLink(false);
-        }, 2000);
-      });
+      setTimeout(() => {
+        setIsCopyLink(false);
+      }, 2000);
+    });
   };
 
   const { t } = useTranslation();
