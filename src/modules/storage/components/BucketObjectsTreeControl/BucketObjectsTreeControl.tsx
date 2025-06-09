@@ -1,4 +1,4 @@
-import { FC, useEffect, useState } from "react";
+import { FC } from "react";
 import { BucketObjectsTreeNode } from "@storage/components";
 import { useAppSelector } from "@storage/slices/store";
 import { BucketFolder, getFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
@@ -33,18 +33,11 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   };
 
   const folders: BucketFolder[] = useAppSelector(getFolders);
-  const { bucketTree } = useAppSelector(state => state.bucketObjects);
-
-  const [isReload, setIsReload] = useState<boolean>(false);
+  const { isRequestRunning } = useAppSelector(state => state.bucketObjects);
 
   const rootClick = () => {
-    setIsReload(true);
     onFolderClick(null);
   };
-
-  useEffect(() => {
-    setIsReload(false);
-  }, [bucketTree]);
 
   const bucketIsVersioning = useObservable<boolean | undefined>(exploreStateService.bucketIsVersioning);
 
@@ -72,7 +65,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
         </div>
       </div>
       <div className="bucket-objects-tree__items js-scroll-container">
-        {!isBucketTreeInitialized || isReload ? (
+        {!isBucketTreeInitialized || isRequestRunning ? (
           <div className="bucket-objects-tree__items-loader">
             <Loader />
           </div>
@@ -89,7 +82,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
             );
           })
         )}
-        {isBucketTreeInitialized && folders.length === 0 && !isReload && (
+        {isBucketTreeInitialized && folders.length === 0 && !isRequestRunning && (
           <div className="bucket-objects-tree__items-loader">Папок нет</div>
         )}
       </div>

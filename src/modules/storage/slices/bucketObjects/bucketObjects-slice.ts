@@ -1,4 +1,4 @@
-import { createSlice, SliceSelectors } from "@reduxjs/toolkit";
+import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
 import { BucketTreeFile, BucketTreeFolder } from "@storage/models";
 import { loadBucketObjects } from "./bucketObjects-action";
 import { RootState } from "../store";
@@ -97,7 +97,10 @@ export const bucketObjectsSlice = createSlice({
   initialState,
   reducers: {},
   selectors: {
-    getFolders: (state): BucketFolder[] => state.bucketTree.filter((item): item is BucketFolder => item.type === TreeTypes.folder)
+    getFolders: createSelector(
+      [(state: BucketObjectsSlice) => state.bucketTree],
+      (tree): BucketFolder[] => tree.filter((item): item is BucketFolder => item.type === TreeTypes.folder)
+    ),
   },
   extraReducers: (builder) => {
     builder

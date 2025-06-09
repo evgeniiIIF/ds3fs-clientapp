@@ -92,7 +92,7 @@ export const BucketObjects: FC = () => {
         prefix: prefixRedux,
       }));
     }
-  }, [dispatch, prefixRedux]);
+  }, [dispatch, prefixRedux, bucketName, bucketTreeRedux.length]);
   /* !NEW VERSION */
 
 
