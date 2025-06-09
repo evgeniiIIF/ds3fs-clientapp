@@ -10,28 +10,22 @@ import { Loader } from "@consta/uikit/Loader";
 import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
 import { UIButton } from "@UIKit";
 import { useObservable } from "@share/hooks";
+import { useParams } from "react-router";
 import "./BucketObjectsTreeControl.scss";
 import { HeaderLogo } from "../Layout/HeaderLogo";
 
 export interface IBucketObjectsTreeControlProps {
-  treeCaption: string;
-  selectedFolder: BucketTreeFolder | null;
   isBucketTreeInitialized: boolean;
   onFolderClick(folder: BucketTreeFolder | null): void;
   toggleShowMd: (state: boolean) => void;
 }
 
 export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
-  treeCaption,
-  selectedFolder,
   isBucketTreeInitialized,
   onFolderClick,
   toggleShowMd,
 }) => {
-  const folderClick = (folder: BucketTreeFolder) => {
-    onFolderClick(folder);
-  };
-
+  const { bucketId } = useParams();
   const folders: BucketFolder[] = useAppSelector(getFolders);
   const { isRequestRunning } = useAppSelector(state => state.bucketObjects);
 
@@ -55,7 +49,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
         <div className="bucket-objects-tree__top-controls" onClick={() => rootClick()}>
           <div className="bucket-objects-tree__top-control">
             <IconDataNull size="s" view="ghost" />
-            <Text view="primary" size="s" weight="regular">{treeCaption}</Text>
+            <Text view="primary" size="s" weight="regular">{bucketId}</Text>
             {bucketIsVersioning && <Text size="xs" view="primary" style={{ opacity: "0.5" }}>(v)</Text>}
           </div>
           <div className="bucket-objects-tree__top-control">
@@ -73,11 +67,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
           folders.map((t, i) => {
             return (
               <div key={i} className="bucket-objects-tree__item">
-                <BucketObjectsTreeNode
-                  selectedFolder={selectedFolder}
-                  onFolderClick={folderClick}
-                  folder={t}
-                ></BucketObjectsTreeNode>
+                <BucketObjectsTreeNode folder={t} />
               </div>
             );
           })

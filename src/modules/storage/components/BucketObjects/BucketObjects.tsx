@@ -45,7 +45,7 @@ import { globalService } from "@storage/services/globalService";
 import { createEmptyTreeFolderByPrefix, createFolderByPrefix } from "@storage/models/bucketFolderViewModel";
 import { FileVersionsModal } from "@storage/components/FileVersion/FileVersionModal/FileVersionModal";
 import { ControlAction, StateType } from "@storage/states/model";
-import { useBucketNameRef } from "@storage/hooks/useBucket";
+import { useBucketName } from "@storage/hooks/useBucket";
 import { SearchObjectModel, searchService } from "@storage/services/search.service";
 import { useTranslation } from "react-i18next";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
@@ -62,7 +62,7 @@ interface ISearchResults {
 }
 
 export const BucketObjects: FC = () => {
-  const bucketName = useBucketNameRef();
+  const bucketName = useBucketName();
   const { t } = useTranslation();
 
   const navigate = useNavigate();
@@ -72,7 +72,7 @@ export const BucketObjects: FC = () => {
 
   /* NEW VERSION */
   const dispatch = useAppDispatch();
-  const bucketTreeRedux = useAppSelector(state => state.bucketObjects.bucketTree);
+  const { bucketTree: bucketTreeRedux, isRootInit } = useAppSelector(state => state.bucketObjects);
   const prefixRedux = searchParams.get("prefix");
 
   useEffect(() => {
@@ -80,7 +80,7 @@ export const BucketObjects: FC = () => {
     if (!bucketTreeRedux.length) {
       dispatch(loadBucketObjectsAction({
         storageService,
-        bucketId: bucketName.current,
+        bucketId: bucketName,
       }));
     }
 
@@ -88,7 +88,7 @@ export const BucketObjects: FC = () => {
     if (prefixRedux) {
       dispatch(loadBucketObjectsAction({
         storageService,
-        bucketId: bucketName.current,
+        bucketId: bucketName,
         prefix: prefixRedux,
       }));
     }
@@ -133,7 +133,6 @@ export const BucketObjects: FC = () => {
   const [searchResults, setSearchResults] = useState<ISearchResults>({ files: [], folders: [] });
   const [isChangingDataSource, setIsChangingDataSource] = useState<boolean>(false);
   const [prefix, setPrefix] = useState<string>(selectedFolder?.prefix ?? "");
-  const [isRootInit, setIsRootInit] = useState<boolean>(false);
   const isRootInitRef = useRef<boolean>(false);
   const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
 
@@ -240,7 +239,7 @@ export const BucketObjects: FC = () => {
   const loadBucketObjects = useCallback(async (prefix: string) => {
     try {
       setIsRequestRunning(true);
-      const bucketId = bucketName.current;
+      const bucketId = bucketName;
       const container = await bucketObjectsLoaderService.listObjects(bucketId, prefix);
       const folders = container.folders.map(t => createBucketTreeFolder(t as BucketFolderModel));
       const files = container.files.map(t => createBucketTreeFile(t as BucketFileModel));
@@ -265,7 +264,7 @@ export const BucketObjects: FC = () => {
     (async () => {
       await loadBucketObjects("");
       isRootInitRef.current = true;
-      setIsRootInit(true);
+      // setIsRootInit(true);
     })();
   }, [loadBucketObjects]);
 
@@ -276,7 +275,7 @@ export const BucketObjects: FC = () => {
       setIsRequestRunning(true);
       setSearchResults(createEmptyDataSource);
 
-      const searchResults = await searchService.runSearch(bucketName.current, searchObject, searchString);
+      const searchResults = await searchService.runSearch(bucketName, searchObject, searchString);
 
       const files: BucketTreeFile[] = searchResults.files.map(createBucketTreeFile);
       const folders: BucketTreeFolder[] = searchResults.folders.map(createBucketTreeFolder);
@@ -394,7 +393,7 @@ export const BucketObjects: FC = () => {
 
   const handleSingleFileClick = (fileFullName: string) => {
     runControlAction(ControlAction.SelectFile);
-    objectsExplorerService.selectSingleFile(bucketName.current, fileFullName);
+    objectsExplorerService.selectSingleFile(bucketName, fileFullName);
   };
 
   //ToDo: пока сомнительно такая реализация. Объект не "из дерева". Хотя при поиске он тоже не "из дерева"
@@ -433,7 +432,7 @@ export const BucketObjects: FC = () => {
 
     uploadFileService.setUploadingPanelState(true);
     uploadFileService.uploadFiles(
-      bucketName.current,
+      bucketName,
       prefix,
       files,
       exploreStateService.bucketIsVersioning.get() ?? false
@@ -495,7 +494,7 @@ export const BucketObjects: FC = () => {
     let success = true;
     try {
       setIsDeletingObjects(true);
-      await storageService.removeObjects(bucketName.current, prefixes);
+      await storageService.removeObjects(bucketName, prefixes);
     } catch (e) {
       console.log(e);
       processError("Ошибка удаления объектов");
@@ -522,7 +521,7 @@ export const BucketObjects: FC = () => {
     let success = true;
     try {
       setIsDeletingObjects(true);
-      await storageService.removeObjects(bucketName.current, prefixes);
+      await storageService.removeObjects(bucketName, prefixes);
       runControlAction(ControlAction.FileDeleted);
     } catch {
       processError("Ошибка удаления объектов");
@@ -548,7 +547,7 @@ export const BucketObjects: FC = () => {
     if (name) {
       const parentFolder = selectedFolder ? selectedFolder : bucketTree;
       const folderPrefix = `${parentFolder.prefix}${name}/`;
-      const response = await storageService.createFolder(bucketName.current, folderPrefix);
+      const response = await storageService.createFolder(bucketName, folderPrefix);
       if (response.ok) {
         const createdFolder = {
           name: name,
@@ -640,8 +639,6 @@ export const BucketObjects: FC = () => {
       <SplitPanel isShowMd={isShowMd} toggleShowMd={toggleShowMd}>
         <div className="bucket-page__sidebar">
           <BucketObjectsTreeControl
-            treeCaption={bucketName.current}
-            selectedFolder={selectedFolder}
             isBucketTreeInitialized={isRootInit}
             onFolderClick={handleTreeFolderClick}
             toggleShowMd={toggleShowMd}

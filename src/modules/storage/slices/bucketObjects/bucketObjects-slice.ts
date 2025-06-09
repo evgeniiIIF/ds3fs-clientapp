@@ -1,6 +1,6 @@
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
 import { BucketTreeFile, BucketTreeFolder } from "@storage/models";
-import { loadBucketObjects } from "./bucketObjects-action";
+import { closeFolder, loadBucketObjects } from "./bucketObjects-action";
 import { RootState } from "../store";
 
 export interface BucketFile {
@@ -21,6 +21,8 @@ export interface BucketFolder {
   folders: BucketFolder[];
   files: BucketFile[];
   type?: TreeTypes;
+  isOpen?: boolean;
+  isLoading?: boolean
 }
 
 export enum TreeTypes {
@@ -104,18 +106,40 @@ export const bucketObjectsSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(loadBucketObjects.pending, (state) => {
-        state.isRequestRunning = true;
+      .addCase(loadBucketObjects.pending, (state, action) => {
+        const { prefix = "" } = action.meta.arg;
+
+        if (!prefix) {
+          state.isRequestRunning = true;
+        } else {
+          const targetFolder = findFolderByPrefix(state.bucketTree, prefix);
+          if (targetFolder) targetFolder.isLoading = true;
+        }
       })
       .addCase(loadBucketObjects.fulfilled, (state, action) => {
         state.isRequestRunning = false;
         const { folders, files } = action.payload;
-        const { prefix } = action.meta.arg;
-        state.prefix = prefix ?? ""; // Обновляем префикс
+        const { prefix = "" } = action.meta.arg;
+        state.prefix = prefix; // Обновляем префикс
+
+        const normalizedFolders: BucketFolder[] = folders.map(folder => ({
+          ...folder,
+          type: TreeTypes.folder,
+          isOpen: false,
+          folders: [],
+          files: []
+        }));
+
+        const normalizedFiles: BucketFile[] = files.map(file => ({
+          ...file,
+          type: TreeTypes.file
+        }));
 
         /* Помечаем корень как инициализированный */
         if (!prefix) {
+          state.bucketTree = [...normalizedFolders, ...normalizedFiles];
           state.isRootInit = true;
+          return;
         }
 
         /* Создаем структуру папок-заглушек если нужно */
@@ -135,7 +159,8 @@ export const bucketObjectsSlice = createSlice({
                 prefix: pathParts.slice(0, index + 1).join("/") + "/",
                 folders: [],
                 files: [],
-                type: TreeTypes.folder
+                type: TreeTypes.folder,
+                isOpen: true,
               };
               currentItems.push(newFolder);
               currentItems = newFolder.folders;
@@ -145,29 +170,13 @@ export const bucketObjectsSlice = createSlice({
           });
         }
 
-        const normalizedFolders: BucketFolder[] = folders.map(folder => ({
-          ...folder,
-          type: TreeTypes.folder,
-          folders: [],
-          files: []
-        }));
-
-        const normalizedFiles: BucketFile[] = files.map(file => ({
-          ...file,
-          type: TreeTypes.file
-        }));
-
-        /* Если мы в корневой директории */
-        if (!prefix) {
-          state.bucketTree = [...normalizedFolders, ...normalizedFiles];
-          return;
-        }
-
         /* Находим целевую папку и обновляем ее */
         const targetFolder = findFolderByPrefix(state.bucketTree, prefix);
         if (targetFolder) {
           targetFolder.folders = normalizedFolders;
           targetFolder.files = normalizedFiles;
+          targetFolder.isOpen = true;
+          targetFolder.isLoading = false;
 
           /* Удаляем временный ID если был */
           if (targetFolder.id?.startsWith("placeholder-")) {
@@ -175,8 +184,23 @@ export const bucketObjectsSlice = createSlice({
           }
         }
       })
-      .addCase(loadBucketObjects.rejected, (state) => {
-        state.isRequestRunning = false;
+      .addCase(loadBucketObjects.rejected, (state, action) => {
+        const { prefix = "" } = action.meta.arg;
+
+        if (!prefix) {
+          state.isRequestRunning = false;
+        } else {
+          const targetFolder = findFolderByPrefix(state.bucketTree, prefix);
+          if (targetFolder) targetFolder.isLoading = false;
+        }
+      })
+      .addCase(closeFolder, (state, action) => {
+        const folder = action.payload;
+        const targetFolder = findFolderByPrefix(state.bucketTree, folder.prefix);
+
+        if (!targetFolder) return;
+
+        targetFolder.isOpen = false;
       });
   }
 });
