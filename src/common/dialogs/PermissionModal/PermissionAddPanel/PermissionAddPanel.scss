@@ -1,0 +1,111 @@
+.permission-add-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+
+  /* .permission-add-panel__title */
+  &__title {
+    padding: 28px 31px;
+  }
+
+  /* .permission-add-panel__controls */
+  &__controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0px 31px;
+  }
+
+  /* .permission-add-panel__controls-search-input */
+  &__controls-search-input {
+    flex: 0 1 300px;
+  }
+
+  /* .permission-add-panel__controls-button */
+  &__controls-button {
+    .ui-button {
+      padding-right: 30px;
+      padding-left: 30px;
+    }
+  }
+
+  /* .permission-add-panel__table */
+  &__table {
+    padding: 10px 31px;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+
+  /* .permission-add-panel__pagination */
+  &__pagination {
+    display: flex;
+    justify-content: center;
+    padding: 0px 31px 30px 31px;
+  }
+
+}
+
+
+
+.permission-add-panel {
+
+  .TableHeader-Buttons.TableHeader-Buttons_verticalAlign_center {
+    position: relative;
+  }
+
+  .TableHeader-Cell:not(.TableHeader-Cell_isFirstColumn):after {
+    opacity: 1;
+    border-bottom: none;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 24px;
+  }
+
+  .TableCell_isHeader {
+    text-transform: capitalize;
+    background: var(--color-bg-system-no-opacity);
+  }
+
+  .TableCell-Wrapper_verticalAlign_top {
+    padding: 8px 20px;
+  }
+
+  .PaginationList-Item.Button.PaginationItem {
+    border-radius: 50%;
+  }
+}
+
+
+.custom-header {
+  display: flex;
+  align-items: center;
+  padding-right: 20px;
+  padding-left: 20px;
+}
+
+.ui-column-sort-button {
+  display: flex;
+  flex-direction: column;
+  width: 24px;
+  align-items: center;
+}
+
+
+
+.first-column-cell {
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  /* .first-column-cell__icon */
+  &__icon {
+    display: flex;
+    align-items: center;
+  }
+
+  /* .first-column-cell__value */
+  &__value {}
+}

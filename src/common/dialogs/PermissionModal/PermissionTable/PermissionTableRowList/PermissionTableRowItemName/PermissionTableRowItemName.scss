@@ -1,0 +1,29 @@
+.permission-table-row-item-name {
+  position: relative;
+  display: flex;
+
+  &>* {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* .permission-table-row-item-name__button */
+  &__button {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 37px;
+    height: 100%;
+    cursor: pointer;
+  }
+
+  /* .permission-table-row-item-name__icon */
+  &__icon {
+    padding: 0px 10px;
+  }
+
+  /* .permission-table-row-item-name__text */
+  &__text {}
+}

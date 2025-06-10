@@ -11,6 +11,7 @@ import "./PermissionModal.scss";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { PermissionTable } from "./PermissionTable/PermissionTable";
 import { BucketTreeFolder } from "@storage/models";
+import { PermissionAddPanel } from "./PermissionAddPanel/PermissionAddPanel";
 
 interface PermissionModalProps {
   isOpen: boolean;
@@ -44,7 +45,7 @@ export const PermissionModal: FC<PermissionModalProps> = ({
     >
       <div className="permission-modal">
         <div className="permission-modal__title">
-          <UIText {...secondaryH3TextProps}>PermissionModal</UIText>
+          <UIText {...secondaryH3TextProps}>Назначение прав</UIText>
         </div>
         <div className="permission-modal__info">
           <div className="permission-modal__info-icon">
@@ -67,7 +68,7 @@ export const PermissionModal: FC<PermissionModalProps> = ({
         </div>
         {isOpenAddPanel && (
           <div className="permission-modal__add">
-            <h1>Добавление пользователя</h1>
+            <PermissionAddPanel />
           </div>
         )}
       </div>

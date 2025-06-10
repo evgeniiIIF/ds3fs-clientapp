@@ -1,0 +1,39 @@
+.search-input {
+  position: relative;
+
+  // .FieldControlLayout {
+  //   border-radius: 20px;
+  //   padding-right: 0px;
+  // }
+  &__icon {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 32px;
+    height: 32px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__input {
+    .TextField-InputContainer_form_round {
+      padding-left: 32px;
+      padding-right: 65px;
+      z-index: 1;
+    }
+  }
+
+  &__button {
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: 2;
+  }
+
+  .ui-button {
+    border-radius: 0px 20px 20px 0px;
+  }
+
+}

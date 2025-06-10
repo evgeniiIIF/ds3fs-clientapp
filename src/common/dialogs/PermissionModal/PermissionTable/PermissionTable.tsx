@@ -8,6 +8,7 @@ import { UIButton, UICheckbox, UIText } from "@UIKit";
 import { primaryTextProps, smallTextProps } from "@share/textProps";
 import "./PermissionTable.scss";
 import { IconAdd } from "@consta/icons/IconAdd";
+import { PermissionTableRowList } from "./PermissionTableRowList/PermissionTableRowList";
 
 interface PermissionTableProps {
   isActive: boolean;
@@ -91,31 +92,13 @@ export const PermissionTable: FC<PermissionTableProps> = ({
           <tbody>
             {data.items.map((item) => {
               return (
-                <tr key={item.id}>
-                  {columns.map((col) => {
-                    return (
-                      <td key={col.accessor} data-label={col.accessor}>
-                        {(() => {
-                          switch (col.type) {
-                            case PermissionTableColType.INFO:
-                              return <p>{item.principalName}</p>;
-                            case PermissionTableColType.DATE:
-                              return <p>Date</p>;
-                            default:
-                              return (
-                                <UICheckbox
-                                  checked={item.actions.includes(col.accessor)}
-                                  // label={col.accessor}
-                                  onChange={() => {}}
-                                  size="xs"
-                                />
-                              );
-                          }
-                        })()}
-                      </td>
-                    );
-                  })}
-                </tr>
+                <PermissionTableRowList
+                  key={item.id}
+                  itemActions={item.actions}
+                  itemPrincipalName={item.principalName}
+                  itemValidityPeriod={item.validityPeriod}
+                  columns={columns}
+                />
               );
             })}
           </tbody>
