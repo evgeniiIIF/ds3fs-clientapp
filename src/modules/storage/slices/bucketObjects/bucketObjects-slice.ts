@@ -165,6 +165,7 @@ export const bucketObjectsSlice = createSlice({
               currentItems.push(newFolder);
               currentItems = newFolder.folders;
             } else {
+              existingFolder.isOpen = true;
               currentItems = existingFolder.folders;
             }
           });

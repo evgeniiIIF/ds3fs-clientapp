@@ -94,17 +94,15 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
           </div>
         </div>
       </div>
-      {folders.map((t, i) => {
-        return (
-          <div
-            className="item-objects-tree__subtree"
-            key={i}
-            style={isOpen ? { display: "block" } : { display: "none" }}
-          >
-            <BucketObjectsTreeNode folder={t} />
-          </div>
-        );
-      })}
+      {folders && folders.map((t, i) => (
+        <div
+          className="item-objects-tree__subtree"
+          key={i}
+          style={isOpen ? { display: "block" } : { display: "none" }}
+        >
+          <BucketObjectsTreeNode folder={t} />
+        </div>
+      ))}
     </div>
   );
 };
