@@ -1,6 +1,6 @@
 import { FC, SyntheticEvent, useCallback, useEffect, useState } from "react";
 import { Text } from "@consta/uikit/Text";
-import { BucketTreeFile, BucketTreeFolder, IBucketObjectsSource } from "@storage/models";
+import { BucketTreeFile, BucketTreeFolder } from "@storage/models";
 import { comparePrefixes, compareValues, SortDirection } from "@storage/helper/comparison.helper";
 import { getPathNameByFilePrefix } from "@share/helpers/fileNames.helper";
 import { getCurrentObject } from "@storage/slices/bucketObjects/bucketObjects-slice";
@@ -16,10 +16,8 @@ import "./BucketObjectsList.scss";
 
 export interface IBucketObjectsListProps {
   selectedFolders: BucketTreeFolder[];
-  dataSource: IBucketObjectsSource;
   singleSelectedFile: string;
   isLoading: boolean;
-  onFolderClick(folder: BucketTreeFolder): void;
   onLocationClick(folderPrefix: string): void;
   onFileSelectionChanged(data: IFileStateData[]): void;
   onSelectSingleFile(fileFullName: string): void;
@@ -44,7 +42,6 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   singleSelectedFile,
   isLoading,
   allSelected,
-  onFolderClick,
   onFileSelectionChanged,
   onSelectSingleFile,
   handleFolderSelectionClick,
@@ -68,7 +65,6 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     return (
       <FolderListItem
         folder={folder}
-        onFolderClick={onFolderClick}
         onLocationClick={onLocationClick}
         showFileLocation={showFileLocation}
         handleFolderSelectionClick={handleFolderSelectionClick}

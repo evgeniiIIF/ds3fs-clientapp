@@ -3,12 +3,12 @@ import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { BucketTreeFolder } from "@storage/models";
 import { UICheckbox } from "@UIKit";
 import { Text } from "@consta/uikit/Text";
+import { Link } from "react-router";
 import { ObjectLocationTemplate } from "../ObjectLocationTemplate/ObjectLocationTemplate";
 import "./FolderListItem.scss";
 
 export interface IFolderListItemProps {
   folder: BucketTreeFolder;
-  onFolderClick(folder: BucketTreeFolder): void;
   onLocationClick(folderPrefix: string): void;
   showFileLocation: boolean;
   handleFolderSelectionClick(
@@ -22,7 +22,6 @@ export interface IFolderListItemProps {
 
 export const FolderListItem: FC<IFolderListItemProps> = ({
   folder,
-  onFolderClick,
   onLocationClick,
   showFileLocation,
   handleFolderSelectionClick,
@@ -30,12 +29,8 @@ export const FolderListItem: FC<IFolderListItemProps> = ({
   location,
   withSelection
 }) => {
-  const folderClick = (folder: BucketTreeFolder) => {
-    onFolderClick(folder);
-  };
-
   return (
-    <div onClick={() => folderClick(folder)} className="item-folder bucket-objects-control-row">
+    <Link to={`?prefix=${folder.prefix}`} className="item-folder bucket-objects-control-row">
       <div className="col-to-resize" style={{ display: "flex", alignItems: "center", gap: "9px", whiteSpace: "nowrap", cursor: "pointer", overflow: "hidden" }}>
         {withSelection &&
           <div className="item-folder__checkbox">
@@ -58,6 +53,6 @@ export const FolderListItem: FC<IFolderListItemProps> = ({
       <div className="col-to-resize">
       </div>
       {showFileLocation && <ObjectLocationTemplate onClick={() => onLocationClick(location)} locationPrefix={location} />}
-    </div>
+    </Link>
   );
 };

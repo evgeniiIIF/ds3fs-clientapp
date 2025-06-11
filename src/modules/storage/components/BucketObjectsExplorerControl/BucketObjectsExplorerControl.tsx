@@ -1,7 +1,7 @@
 import { FC, useEffect, useRef, useState, DragEvent, useMemo } from "react";
 import { useObservable } from "@share/hooks";
 import { WindowSize, globalService } from "@storage/services/globalService";
-import { BucketTreeFolder, IBucketObjectsSource } from "@storage/models";
+import { BucketTreeFolder } from "@storage/models";
 import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
 import { StateType } from "@storage/states/model";
 import { FileWithPath, uploadFileService } from "@storage/services";
@@ -15,10 +15,8 @@ import { FileVersion } from "../FileVersion/FileVersion";
 
 export interface IBucketObjectsExplorerControlProps {
   selectedFolders: BucketTreeFolder[];
-  dataSource: IBucketObjectsSource;
   singleSelectedFile: string;
   isLoading: boolean;
-  onFolderClick(folder: BucketTreeFolder): void;
   onFileSelectionChanged(data: IFileStateData[]): void;
   onSelectSingleFile(fileFullName: string): void;
   onLocationClick(fileFullName: string): void;
@@ -39,12 +37,10 @@ enum ExplorePanels {
 }
 
 export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps> = ({
-  dataSource,
   selectedFolders,
   singleSelectedFile,
   isLoading,
   allSelected,
-  onFolderClick,
   onFileSelectionChanged,
   onSelectSingleFile,
   handleFolderSelectionClick,
@@ -240,9 +236,7 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
         selectedFolders={selectedFolders}
         singleSelectedFile={singleSelectedFile}
         onFileSelectionChanged={onFileSelectionChanged}
-        dataSource={dataSource}
         isLoading={isLoading}
-        onFolderClick={onFolderClick}
         onSelectSingleFile={onSelectSingleFile}
         handleFolderSelectionClick={handleFolderSelectionClick}
         selectAllFolders={selectAllFolders}

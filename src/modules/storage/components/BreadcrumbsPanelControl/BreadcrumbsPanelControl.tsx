@@ -2,16 +2,13 @@ import { FC, useEffect, useState } from "react";
 import { useObservable } from "@share/hooks";
 import { exploreStateService, NavigationState, runControlAction } from "@storage/states/exploreState.service";
 import { ControlAction, StateType } from "@storage/states/model";
-import { IBucketFolderViewModel } from "@storage/models/bucketFolderViewModel";
 import { FoldersBreadcrumbs } from "./components/FoldersBreadcrumbs/FoldersBreadcrumbs";
 import { SearchBreadcrumbs } from "./components/SearchBreadcrumbs/SearchBreadcrumbs";
 import { FileBreadcrumbs } from "./components/FileBreadcrumbs/FileBreadcrumbs";
 import "./BreadcrumbsPanelControl.scss";
 
 export interface IBreadcrumbsPanelControlProps {
-  selectedFolder: IBucketFolderViewModel | null;
   selectedFileName: string;
-  onFolderClick(folderPrefix: string): void;
 }
 
 enum BreadcrumbPanels {
@@ -21,8 +18,6 @@ enum BreadcrumbPanels {
 }
 
 export const BreadcrumbsPanelControl: FC<IBreadcrumbsPanelControlProps> = ({
-  selectedFolder,
-  onFolderClick,
   selectedFileName,
 }) => {
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
@@ -49,24 +44,21 @@ export const BreadcrumbsPanelControl: FC<IBreadcrumbsPanelControlProps> = ({
   }, [currentState]);
 
   const onFileClick = () => {
-    runControlAction(ControlAction.SelectFile)
-  }
+    runControlAction(ControlAction.SelectFile);
+  };
 
   return (
     <div className="breadcrumbs-panel">
       {type === BreadcrumbPanels.Folders && <FoldersBreadcrumbs
-        onFolderClick={onFolderClick}
         onFileClick={onFileClick}
         selectedFileName={selectedFileName}
         filePropertyPart={filePropertyPart}
-        selectedFolder={selectedFolder}
       ></FoldersBreadcrumbs>}
       {type === BreadcrumbPanels.Search &&
-        <SearchBreadcrumbs onReturnClick={() => onFolderClick("")} />
+        <SearchBreadcrumbs />
       }
       {type === BreadcrumbPanels.File &&
         <FileBreadcrumbs
-          onRootClick={() => onFolderClick("")}
           onReturnClick={onFileClick}
           filePropertyPart={filePropertyPart}
           onFileClick={onFileClick}

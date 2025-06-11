@@ -130,7 +130,7 @@ export const BucketObjects: FC = () => {
   const [isOpenDeleteObjectsDialog, setIsOpenDeleteObjectsDialog] = useState<boolean>(false);
   const [isOpenDeleteSingleFileDialog, setIsOpenDeleteSingleFileDialog] = useState<boolean>(false);
   const [allSelected, setAllSelected] = useState<boolean>(false);
-  const [searchResults, setSearchResults] = useState<ISearchResults>({ files: [], folders: [] });
+  const [, setSearchResults] = useState<ISearchResults>({ files: [], folders: [] });
   const [isChangingDataSource, setIsChangingDataSource] = useState<boolean>(false);
   const [prefix, setPrefix] = useState<string>(selectedFolder?.prefix ?? "");
   const isRootInitRef = useRef<boolean>(false);
@@ -194,10 +194,6 @@ export const BucketObjects: FC = () => {
   const clearSearchResult = () => {
     setSearchResults(createEmptyDataSource);
   };
-
-  const objectsDataSource = currentState.hasStateType(StateType.Search)
-    ? { ...searchResults }
-    : (selectedFolder ? selectedFolder : bucketTree);
 
   const updateObjects = (prefix: string, folders: BucketTreeFolder[], files: BucketTreeFile[]) => {
     if (!prefix) {
@@ -331,28 +327,6 @@ export const BucketObjects: FC = () => {
       }
       await loadBucketObjects(prefix);
     }
-  };
-
-  const handleAnyFolderSelection = useCallback(async (folderPrefix: string) => {
-    runControlAction(ControlAction.FolderClick);
-    setSearchResults(createEmptyDataSource);
-
-    const folderIsChanged = folderPrefix !== (selectedFolder?.prefix ?? "");
-    if (folderIsChanged) {
-      let treeFolder = findTreeFolder(bucketTree, folderPrefix);
-      if (!treeFolder) {
-        treeFolder = createEmptyTreeFolderByPrefix(folderPrefix);
-      }
-
-      setIsChangingDataSource(true);
-      setSelectedFolder(treeFolder);
-    } else {
-      await loadBucketObjects(folderPrefix);
-    }
-  }, [bucketTree, loadBucketObjects, selectedFolder?.prefix]);
-
-  const handleBreadcrumsFolderClick = async (folderPrefix: string) => {
-    handleAnyFolderSelection(folderPrefix);
   };
 
   const handleTreeFolderClick = async (folder: BucketTreeFolder | null) => {
@@ -660,9 +634,7 @@ export const BucketObjects: FC = () => {
           </div>
           <div className="bucket-control__navigation">
             <NavigationControl
-              selectedFolder={selectedFolder}
               selectedFileName={selectedSingleFile ? getFileNameByPrefix(selectedSingleFile.fullName) : ""}
-              onFolderClick={handleBreadcrumsFolderClick}
               onSearch={handleSearch}
             />
           </div>
@@ -670,9 +642,7 @@ export const BucketObjects: FC = () => {
             selectedFolders={selectedFolders}
             singleSelectedFile={selectedSingleFile ? selectedSingleFile.fullName : ""}
             onFileSelectionChanged={handleFileSelectionChanged}
-            dataSource={objectsDataSource}
             isLoading={isRequestRunning || isChangingDataSource || !isRootInit}
-            onFolderClick={handleTreeFolderClick}
             onSelectSingleFile={handleSingleFileClick}
             onLocationClick={handleLocationClick}
             handleFolderSelectionClick={handleFolderSelectionClick}

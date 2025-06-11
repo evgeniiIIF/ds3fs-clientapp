@@ -6,28 +6,26 @@ import { Trans } from "react-i18next";
 import "./SearchBreadcrumbs.scss";
 import { useObservable } from "@share/hooks";
 import { SearchObjectModel, searchService } from "@storage/services/search.service";
+import { useNavigate } from "react-router";
 
-export interface ISearchBreadcrumbsProps {
-  onReturnClick(): void;
-}
-
-export const SearchBreadcrumbs: FC<ISearchBreadcrumbsProps> = ({ onReturnClick }) => {
+export const SearchBreadcrumbs: FC = () => {
+  const navigate = useNavigate();
   const searchObject = useObservable<SearchObjectModel>(searchService.searchObject);
   const { searchString } = searchObject;
 
   const getTextBreadcrumbs = () => {
     if (searchString && searchObject.hasFilter()) {
-      return "search.searchResultWithFilters"
+      return "search.searchResultWithFilters";
     } else if (searchObject.hasFilter()) {
-      return "search.filterSearchResult"
+      return "search.filterSearchResult";
     } else {
-      return "search.breadcrumbs"
+      return "search.breadcrumbs";
     }
-  }
+  };
 
   return (
     <>
-      <div className="search-breadcrumbs__return" onClick={() => onReturnClick()}>
+      <div className="search-breadcrumbs__return" onClick={() => navigate("?")}>
         <IconHome view="primary" size="s" />
       </div>
       <div className="search-breadcrumbs__search-result">

@@ -1,37 +1,31 @@
-import { FC, useEffect, useState } from "react";
+import { FC } from "react";
 import { IconArrowRight } from "@consta/icons/IconArrowRight";
 import { IconHome } from "@consta/icons/IconHome";
 import { Text } from "@consta/uikit/Text";
 import "./FoldersBreadcrumbs.scss";
-import { createFoldersArrayByPrefix, IBucketFolderViewModel } from "@storage/models/bucketFolderViewModel";
+import { useAppSelector } from "@storage/slices/store";
+import { BucketFolder, getBreadcrumbsFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { useNavigate } from "react-router";
 
 export interface IFoldersBreadcrumbsProps {
-  selectedFolder: IBucketFolderViewModel | null;
   selectedFileName: string;
   filePropertyPart: string,
-  onFolderClick(folderPrefix: string): void;
   onFileClick(): void;
 }
 
 export const FoldersBreadcrumbs: FC<IFoldersBreadcrumbsProps> = ({
-  selectedFolder,
-  onFolderClick,
   selectedFileName,
   filePropertyPart,
   onFileClick
 }) => {
-  const [folders, setFolders] = useState<IBucketFolderViewModel[]>([]);
-
-  useEffect(() => {
-    const result: IBucketFolderViewModel[] = createFoldersArrayByPrefix(selectedFolder?.prefix ?? "");
-    setFolders(result);
-  }, [selectedFolder]);
+  const folders: BucketFolder[] = useAppSelector(getBreadcrumbsFolders);
+  const navigate = useNavigate();
 
   const fileClickHandle = () => {
     if (filePropertyPart) {
       onFileClick();
     }
-  }
+  };
 
   const separator = <div className="breadcrumb-folders__separator">
     <IconArrowRight view="primary" size="xs" />
@@ -39,17 +33,17 @@ export const FoldersBreadcrumbs: FC<IFoldersBreadcrumbsProps> = ({
 
   return (
     <>
-      <div className="breadcrumb-folders__home" onClick={() => onFolderClick("")}>
+      <div className="breadcrumb-folders__home" onClick={() => navigate("?")}>
         <IconHome view="primary" size="s" />
       </div>
       <div style={{ display: "flex", flexDirection: "row" }}>
         {separator}
       </div>
-      {folders.map((t, i) => (
-        <div key={i} style={{ display: "flex", flexDirection: "row" }}>
-          {i !== 0 && separator}
-          <div className="breadcrumb-folders__item" onClick={() => onFolderClick(t.prefix)}>
-            <Text size="s" view="primary">{t.name}</Text>
+      {folders.map((folder, index) => (
+        <div key={index} style={{ display: "flex", flexDirection: "row" }}>
+          {index !== 0 && separator}
+          <div className="breadcrumb-folders__item" onClick={() => navigate(`?prefix=${folder.prefix}`)}>
+            <Text size="s" view="primary">{folder.name}</Text>
           </div>
         </div>
       ))}
@@ -58,7 +52,7 @@ export const FoldersBreadcrumbs: FC<IFoldersBreadcrumbsProps> = ({
           {folders.length > 0 && separator}
           <div className={`breadcrumb-folders__file-item ${filePropertyPart ? "file-item-clicable" : ""}`}
             onClick={() => fileClickHandle()}>
-            <Text size="s">{selectedFileName}</Text>            
+            <Text size="s">{selectedFileName}</Text>
           </div>
           {filePropertyPart && separator}
           {filePropertyPart && <Text size="s" view="primary">{filePropertyPart}</Text>}

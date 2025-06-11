@@ -1,4 +1,5 @@
 import { SortDirection } from "@storage/helper/comparison.helper";
+import { joinPaths } from "@share/helpers";
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
 import { closeFolder, loadBucketObjects } from "./bucketObjects-action";
 import { RootState } from "../store";
@@ -109,6 +110,25 @@ export const bucketObjectsSlice = createSlice({
       }
     ),
     getFolders: (state) => state.bucketTree.folders,
+    getBreadcrumbsFolders: createSelector(
+      [
+        (state: BucketObjectsSlice) => state.bucketTree,
+        (state: BucketObjectsSlice) => state.prefix
+      ],
+      (tree, prefix) => {
+        const result: BucketFolder[] = [];
+        const pathParts = prefix.split("/").filter(Boolean);
+
+        for (let i = pathParts.length; i > 0; i--) {
+          const currentFolder = findFolderByPrefix(tree, joinPaths(pathParts.slice(0, i)));
+          if (currentFolder === null) continue;
+
+          result.unshift(currentFolder);
+        }
+
+        return result;
+      }
+    ),
   },
   extraReducers: (builder) => {
     builder
@@ -137,12 +157,12 @@ export const bucketObjectsSlice = createSlice({
             folders: oldFolder?.folders.length ? oldFolder.folders : [],
             files: []
           };
-        });
+        }) ?? [];
 
         const normalizedFiles: BucketFile[] = files.map(file => ({
           ...file,
           type: TreeTypes.file
-        }));
+        })) ?? [];
 
         /* Помечаем корень как инициализированный */
         if (!prefix) {
@@ -217,4 +237,5 @@ export const bucketObjectsSlice = createSlice({
 export const {
   getFolders,
   getCurrentObject,
+  getBreadcrumbsFolders,
 } = bucketObjectsSlice.selectors as SliceSelectors<RootState>;
