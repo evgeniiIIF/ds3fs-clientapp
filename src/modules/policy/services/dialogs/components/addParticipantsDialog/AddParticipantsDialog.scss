@@ -1,0 +1,28 @@
+.add-participants-dialog {
+  width: 1500px;
+  min-height: 500px;
+  &__table {
+    &__header {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    }
+    &__row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      cursor: pointer;
+      &:hover > div {
+        border: 1px rgb(112, 240, 112) solid;
+      }
+      &.disabled {
+        pointer-events: none;
+        cursor: default;
+        background-color: #566d87;
+      }
+    }
+  }
+  &__pagination {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+  }
+}

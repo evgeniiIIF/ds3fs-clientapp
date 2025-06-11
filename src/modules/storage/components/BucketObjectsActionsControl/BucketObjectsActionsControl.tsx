@@ -24,8 +24,6 @@ import { FilesUploadButton } from "./components/FilesUploadButton";
 import { LanguageSelect } from "../LanguageSelect/LanguageSelect";
 import { SettingsMenu } from "../SettingsMenu/SettingsMenu";
 import "./BucketObjectsActionsControl.scss";
-import { PermissionModal } from "@common/dialogs/PermissionModal/PermissionModal";
-import { BucketTreeFolder } from "@storage/models";
 
 export interface IBucketObjectsActionsControlProps {
   selectedBucketObjectsCount: number;
@@ -36,7 +34,7 @@ export interface IBucketObjectsActionsControlProps {
   onCreateFolder: () => void;
   uploadFiles: (files: FileList) => void;
   toggleShowSideBar: (value: boolean) => void;
-  selectedFolder: BucketTreeFolder | null
+  onAccessRights: () => void;
 }
 
 export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> = ({
@@ -48,7 +46,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   onCreateFolder,
   uploadFiles,
   toggleShowSideBar,
-  selectedFolder
+  onAccessRights,
 }) => {
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   useEffect(() => {
@@ -64,8 +62,6 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   const [uploadDisabled, setUploadDisabled] = useState<boolean>(false);
   const [isSearchPanelOpen, setIsSearchPanelOpen] = useState<boolean>(false);
   const [openMobileMenu, setOpenMobileMenu] = useState<boolean>(false);
-  const [isOpenPermissionModal, setIsOpenPermissionModal] = useState<boolean>(false);
-
 
   const [deleteButtonVisibility, setDeleteButtonVisibility] = useState<boolean>(false);
   const [createFolderButtonVisibility, setCreateFolderButtonVisibility] = useState<boolean>(false);
@@ -232,12 +228,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
           )}
           <UIIconButton
             iconLeft={IconLock}
-            onClick={() => setIsOpenPermissionModal(true)}
-          />
-          <PermissionModal
-            isOpen={isOpenPermissionModal}
-            selectedFolder={selectedFolder}
-            onClose={() => setIsOpenPermissionModal(false)}
+            onClick={() => onAccessRights()}
           />
         </div>
       )}

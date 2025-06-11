@@ -46,6 +46,7 @@ import { useBucketNameRef } from "@storage/hooks/useBucket";
 import { SearchObjectModel, searchService } from "@storage/services/search.service";
 import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.service";
 import { useTranslation } from "react-i18next";
+import { PolicyDialogService } from "../../../policy/services/dialogs/policyDialogs.service";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
 import { NavigationControl } from "../NavigationControl/NavigationControl";
@@ -101,7 +102,6 @@ export const BucketObjects: FC = () => {
   const [isRootInit, setIsRootInit] = useState<boolean>(false);
   const isRootInitRef = useRef<boolean>(false);
   const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
-  console.log(bucketTree, selectedFolder);
 
   const viewFileVersion = currentState.stateType === StateType.FileView && currentState.hasStateParam("FileVerisons");
 
@@ -618,6 +618,13 @@ export const BucketObjects: FC = () => {
       });
     }
   };
+
+  const showAccessRightsDialog = async () => {
+    await PolicyDialogService.showAccessRightsDialog(
+      bucketTree.id,
+      selectedFolder
+    );
+  };
   
   return (
     <div className="bucket-page">
@@ -644,7 +651,7 @@ export const BucketObjects: FC = () => {
               selectedBucketObjectsCount={selectedBucketObjectsCount}
               uploadFiles={uploadFiles}
               toggleShowSideBar={toggleShowMd}
-              selectedFolder={selectedFolder}
+              onAccessRights={showAccessRightsDialog}
             ></BucketObjectsActionsControl>
           </div>
           <div className="bucket-control__navigation">

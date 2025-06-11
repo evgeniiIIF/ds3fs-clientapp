@@ -1,8 +1,8 @@
 import { ProxyBase } from "@core/api";
 import { keyCloakService } from "../../../auth/keyCloak.service";
-import { IGroupItem, IPolicyActions, IPolicyActionsItem, IRightsObject, IUserItem } from "../models/policy.model";
+import { IGroupItem, IPolicyActions, IPolicyActionsItemWithPrefix, IRightsObject, ISearchUserObject, IUserItem, IUsersResponse } from "../models/policy.model";
 
-export class PolicyService extends ProxyBase {
+export class PolicyProxyService extends ProxyBase {
   async getPolicyUsersActions(bucketId: string, folderId?: string): Promise<IPolicyActions | null> {
     await keyCloakService.checkAuth();
 
@@ -34,59 +34,69 @@ export class PolicyService extends ProxyBase {
     return data;
   }
 
-  async getPolicyInherited(bucketId: string, folderId: string): Promise<IPolicyActionsItem[]> {
+  async getPolicyInherited(bucketId: string, folderId: string): Promise<IPolicyActionsItemWithPrefix[]> {
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions();
-    const response = await fetch(this.createUrl(`policy/inherited/actions/bucket/${bucketId}/folder/${folderId}`), options)
+    const response = await fetch(this.createUrl(`policy/inherited/bucket/${bucketId}/folder/${folderId}`), options)
       .then(res => {
-        return this.getResponseData<IPolicyActionsItem[]>(res);
+        return this.getResponseData<IPolicyActionsItemWithPrefix[]>(res);
       })
       .catch(() => {
-        return this.getErrorResult<IPolicyActionsItem[]>("error");
+        return this.getErrorResult<IPolicyActionsItemWithPrefix[]>("error");
       });
 
     const data = response.success && response.data ? response.data : [];
     return data;
   }
 
-  async getUsers(): Promise<IUserItem[]> {
+  async getUsers(searchObject: ISearchUserObject): Promise<IUsersResponse | null> {
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions();
-    const response = await fetch(this.createUrl("users"), options)
+    const params = new URLSearchParams();
+    params.append("searchString", searchObject.searchString);
+    params.append("pageIndex", searchObject.pageIndex.toString());
+    params.append("pageSize", searchObject.pageSize.toString());
+
+    const response = await fetch(this.createUrl(`users?${params.toString()}`), options)
       .then(res => {
-         return this.getResponseData<IUserItem[]>(res);
+         return this.getResponseData<IUsersResponse>(res);
       })
       .catch(() => {
-        return this.getErrorResult<IUserItem[]>("error");
+        return this.getErrorResult<IUsersResponse>("error");
       });
 
-    const data = response.success && response.data ? response.data : [];
+    const data = response.success && response.data ? response.data : null;
     return data;
   }
 
-  async getGroups(): Promise<IGroupItem[]> {
+  async getGroups(searchObject: ISearchUserObject): Promise<IUsersResponse | null> {
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions();
-    const response = await fetch(this.createUrl("groups"), options)
+    const params = new URLSearchParams();
+    params.append("searchString", searchObject.searchString);
+    params.append("pageIndex", searchObject.pageIndex.toString());
+    params.append("pageSize", searchObject.pageSize.toString());
+
+    const response = await fetch(this.createUrl(`groups?${params.toString()}`), options)
       .then(res => {
-         return this.getResponseData<IGroupItem[]>(res);
+         return this.getResponseData<IUsersResponse>(res);
       })
       .catch(() => {
-        return this.getErrorResult<IGroupItem[]>("error");
+        return this.getErrorResult<IUsersResponse>("error");
       });
 
-    const data = response.success && response.data ? response.data : [];
+    const data = response.success && response.data ? response.data : null;
     return data;
   }
 
-  async assigningUserRights(userId: string, bucketId: string, objects: IRightsObject, folderId?: string) {
+  async assigningUserRights(userId: string, bucketId: string, objects: IRightsObject | null, folderId?: string) {
     await keyCloakService.checkAuth();
-
+    console.log("fdsfsdfsdfsdf");
     const options: RequestInit = this.createRequestOptions("POST");
-    options.body = JSON.stringify(objects);
+    options.body = JSON.stringify(objects ?? {});
     await fetch(
       this.createUrl(`policy/users/${userId}/bucket/${bucketId}${folderId ? "/folder/" + folderId : ""}`),
       options
@@ -94,11 +104,11 @@ export class PolicyService extends ProxyBase {
       .then(async res => this.processResponse(res));
   }
 
-  async assigningGroupRights(groupId: string, bucketId: string, objects: IRightsObject, folderId?: string) {
+  async assigningGroupRights(groupId: string, bucketId: string, objects: IRightsObject | null, folderId?: string) {
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions("POST");
-    options.body = JSON.stringify(objects);
+    options.body = JSON.stringify(objects ?? {});
     await fetch(
       this.createUrl(`policy/groups/${groupId}/bucket/${bucketId}${folderId ? "/folder/" + folderId : ""}`),
       options
@@ -118,4 +128,4 @@ export class PolicyService extends ProxyBase {
   }
 }
 
-export const policyService: PolicyService = new PolicyService();
+export const policyProxyService: PolicyProxyService = new PolicyProxyService();

@@ -1,4 +1,4 @@
-export enum ActionPermissionEnum {
+export enum ActionsAccessRightsEnum {
   None = 0,
   GetListObject = 2,
   GetObject = 4,
@@ -15,7 +15,7 @@ export enum ActionPermissionEnum {
 
 export interface IRightsObject {
   validityPeriod: Date | null;
-  actions: ActionPermissionEnum[];
+  actions: ActionsAccessRightsEnum[];
 }
 
 export interface IPolicyActionsItem {
@@ -26,7 +26,11 @@ export interface IPolicyActionsItem {
   objectPrefix: string | null;
   principalName: string;
   validityPeriod: Date | null;
-  actions: ActionPermissionEnum[];
+  actions: ActionsAccessRightsEnum[];
+}
+
+export interface IPolicyActionsItemWithPrefix extends IPolicyActionsItem {
+  objectPrefix: string;
 }
 
 export interface IPolicyActions {
@@ -39,6 +43,10 @@ export interface IPolicyActions {
   hasNextPage: false;
 }
 
+export interface IUsersResponse extends Omit<IPolicyActions, "items"> {
+  items: IUserItem[];
+}
+
 export interface IUserItem {
   id: string;
   name: string;
@@ -47,6 +55,7 @@ export interface IUserItem {
   email: string;
 }
 
+// ToDo убрать лишнее из интерфейса
 export interface IGroupItem {
   id: string;
   name: string;
@@ -54,3 +63,18 @@ export interface IGroupItem {
   firstName: string;
   email: string;
 }
+
+export interface ISearchUserObject {
+  searchString: string;
+  pageIndex: number;
+  pageSize: number;
+}
+// ToDo неуверен что это должно быть тут
+export const actionsAccessRights = [
+  ActionsAccessRightsEnum.GetListObject,
+  ActionsAccessRightsEnum.EditFolder,
+  ActionsAccessRightsEnum.DeleteFolder,
+  ActionsAccessRightsEnum.Download,
+  ActionsAccessRightsEnum.SetPermissions,
+  ActionsAccessRightsEnum.GetFileVersions,
+];

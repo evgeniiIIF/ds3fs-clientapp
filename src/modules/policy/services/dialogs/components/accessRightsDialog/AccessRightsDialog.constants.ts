@@ -1,5 +1,5 @@
 
-export enum ActionPermissionEnum {
+export enum ActionsAccessRightsEnum {
   None = 0,
   GetListObject = 2,
   GetObject = 4,
