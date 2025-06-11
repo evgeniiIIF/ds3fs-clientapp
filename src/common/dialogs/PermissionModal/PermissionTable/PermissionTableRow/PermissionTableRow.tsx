@@ -1,4 +1,4 @@
-import { FC } from "react";
+import { FC, useRef, useState } from "react";
 import {
   columns,
   PermissionTableColType,
@@ -7,6 +7,7 @@ import { UICheckbox, UIText } from "@UIKit";
 import { PermissionTableRowItemName } from "./PermissionTableRowItemName/PermissionTableRowItemName";
 import { IconCalendar } from "@consta/icons/IconCalendar";
 import "./PermissionTableRow.scss";
+import { DatePicker } from "@consta/uikit/DatePicker";
 import { primaryTextProps } from "@share/textProps";
 
 interface PermissionTableRowProps {
@@ -24,6 +25,10 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
   itemPrincipalName,
   itemValidityPeriod,
 }) => {
+  const [value, setValue] = useState<Date | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const buttonRef = useRef(null);
+
   return (
     <tr>
       {columns.map((col) => {
@@ -37,12 +42,15 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
               switch (col.type) {
                 case PermissionTableColType.INFO:
                   return (
-                    <PermissionTableRowItemName isActive={isActive} text={itemPrincipalName} />
+                    <PermissionTableRowItemName
+                      isActive={isActive}
+                      text={itemPrincipalName}
+                    />
                   );
                 case PermissionTableColType.DATE:
                   return (
                     <div className="permission-table-row-date">
-                      {itemValidityPeriod ? (
+                      {/* {itemValidityPeriod ? (
                         <div className="permission-table-row-date__text">
                           <UIText {...primaryTextProps} view="primary">
                             {itemValidityPeriod}
@@ -51,8 +59,41 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
                       ) : (
                         <div className="permission-table-row-date__icon">
                           <IconCalendar view="secondary" size="s" />
+                          <div className="filter-panel__date-fields">
+                          </div>
                         </div>
-                      )}
+                      )} */}
+                      <div
+                        className="permission-table-row-date__button"
+                        onClick={() => setIsOpen(!isOpen)}
+                        ref={buttonRef}
+                      >
+                        {itemValidityPeriod ? (
+                          <div className="permission-table-row-date__text">
+                            <UIText {...primaryTextProps} view="primary">
+                              {itemValidityPeriod}
+                            </UIText>
+                          </div>
+                        ) : (
+                          <IconCalendar view="secondary" size="s" />
+                        )}
+                      </div>
+
+                      <DatePicker
+                        // className={`ui-date-picker ${!itemValidityPeriod ? "ui-date-picker--hidden" : ""}`}
+                        className={`ui-date-picker ui-date-picker--hidden`}
+                        dropdownClassName="ui-date-picker__dropdown"
+                        rightSide={IconCalendar}
+                        iconSize="m"
+                        type="date"
+                        value={new Date()}
+                        onChange={(value) => setValue(value)}
+                        maxDate={new Date()}
+                        withClearButton
+                        dropdownOpen={isOpen}
+                        onDropdownOpen={setIsOpen}
+                        ignoreOutsideClicksRefs={[buttonRef]}
+                      />
                     </div>
                   );
                 default:

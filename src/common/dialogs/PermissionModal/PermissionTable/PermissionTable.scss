@@ -217,6 +217,12 @@
       padding-left: 0px;
     }
 
+
+    td:last-child {
+      max-width: 104px;
+    }
+    
+
     tbody tr:last-child td {
       border-bottom: 0;
     }
