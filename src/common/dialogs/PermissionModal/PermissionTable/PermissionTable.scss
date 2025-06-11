@@ -190,36 +190,30 @@
       position: sticky;
       top: 0;
       z-index: 1;
-      background: var(--color-bg-system-no-opacity);
-
+      background: var(--ui-color-bg-3);
+      backdrop-filter: blur(8px);
     }
 
-    th>*:only-child,
-    td>*:only-child {
-      display: flex;
-      justify-content: center;
+    tr {
+      &:hover {
+        background: var(--color-bg-ghost);
+      }
+    }
+
+    th,
+    td {
+      text-align: center;
       padding: 8px 16px;
-      border: none;
-
     }
 
-    th:first-child>* {
-      display: flex;
-      justify-content: start;
+    th:first-child {
+      text-align: left;
       padding-left: 41px;
     }
 
-    td:first-child>* {
-      display: flex;
-      justify-content: start;
-      padding-left: 37px;
-    }
-
-    th:last-child>*,
-    td:last-child>* {
-      display: flex;
-      justify-content: center;
-      min-width: 104px;
+    td:first-child {
+      text-align: left;
+      padding-left: 0px;
     }
 
     tbody tr:last-child td {

@@ -30,6 +30,49 @@ export const columns = [
   { header: 'Дата', accessor: 'Дата', type: PermissionTableColType.DATE },
 ];
 
+export const dataForGroup = {
+  pageIndex: 1,
+  pageSize: 300,
+  totalCount: 2,
+  totalPages: 1,
+  items: [
+    {
+      id: "019717a3-9c4b-7dd34-8347-4097125de77a",
+      principalId: "44da6b23-ecd8-42ef-8d9a-15cde191b622",
+      objectId: "019710f2-d458-7cfe-950e-c3142c8dd860",
+      objectName: "user-test-1-bucket",
+      objectPrefix: null,
+      principalName: "Константинопольский К.К.",
+      validityPeriod: null,
+      actions: [8, "Скачивание"],
+    },
+    {
+      id: "021717a3-9c4b-7ddd34-8347-4097125de77a",
+      principalId: "44da6b23-ecd8-42ef-8d9a-15cde191b622",
+      objectId: "019710f2-d458-7cfe-950e-c3142c8dd860",
+      objectName: "user-test-1-bucket",
+      objectPrefix: null,
+      principalName: "polcy1",
+      validityPeriod: '10.05.2025',
+      actions: [8, "Просмотр", 'Удаление'],
+    },
+    {
+      id: "04444-9c4b-aaag7d34-8347-409d7125de77a",
+      principalId: "44da6b23-ecd8-42ef-8d9a-15cde191b622",
+      objectId: "019710f2-d458-7cfe-950e-c3142c8dd860",
+      objectName: "user-test-1-bucket",
+      objectPrefix: null,
+      principalName: "polcy1",
+      validityPeriod: null,
+      actions: [8, "Просмотр", 'Удаление'],
+    }
+
+  ],
+
+  hasPreviousPage: true,
+  hasNextPage: false,
+};
+
 export const data = {
   pageIndex: 1,
   pageSize: 300,

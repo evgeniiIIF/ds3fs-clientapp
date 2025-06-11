@@ -8,7 +8,8 @@ import { UIButton, UICheckbox, UIText } from "@UIKit";
 import { primaryTextProps, smallTextProps } from "@share/textProps";
 import "./PermissionTable.scss";
 import { IconAdd } from "@consta/icons/IconAdd";
-import { PermissionTableRowList } from "./PermissionTableRowList/PermissionTableRowList";
+import { PermissionTableRow } from "./PermissionTableRow/PermissionTableRow";
+import { PermissionTableRowGroup } from "./PermissionTableRowGroup/PermissionTableRowGroup";
 
 interface PermissionTableProps {
   isActive: boolean;
@@ -90,17 +91,26 @@ export const PermissionTable: FC<PermissionTableProps> = ({
             </tr>
           </thead>
           <tbody>
-            {data.items.map((item) => {
-              return (
-                <PermissionTableRowList
-                  key={item.id}
-                  itemActions={item.actions}
-                  itemPrincipalName={item.principalName}
-                  itemValidityPeriod={item.validityPeriod}
-                  columns={columns}
-                />
-              );
-            })}
+            {currentTab === PermissionTableTabs.USERS &&
+              data.items.map((item) => {
+                return (
+                  <PermissionTableRow
+                    isActive={true}
+                    key={item.id}
+                    itemActions={item.actions}
+                    itemPrincipalName={item.principalName}
+                    itemValidityPeriod={item.validityPeriod}
+                    columns={columns}
+                  />
+                );
+              })}
+            {currentTab === PermissionTableTabs.GROUPS && (
+              <>
+                <PermissionTableRowGroup isActive={false} />
+                <PermissionTableRowGroup isActive={false} />
+                <PermissionTableRowGroup isActive={true} />
+              </>
+            )}
           </tbody>
         </table>
       </div>

@@ -6,17 +6,20 @@ import { UIText } from "@UIKit";
 import { primaryTextProps } from "@share/textProps";
 
 interface PermissionTableRowItemNameProps {
+  isActive: boolean;
   text: string;
 }
 
 export const PermissionTableRowItemName: FC<
   PermissionTableRowItemNameProps
-> = ({ text }) => {
+> = ({ isActive, text }) => {
   return (
     <div className="permission-table-row-item-name">
-      <div className="permission-table-row-item-name__button">
-        <IconClose size="s" view="secondary" />
-      </div>
+      {isActive && (
+        <div className="permission-table-row-item-name__button">
+          <IconClose size="s" view="secondary" />
+        </div>
+      )}
       <div className="permission-table-row-item-name__icon">
         <IconTeam size="s" view="ghost" />
       </div>

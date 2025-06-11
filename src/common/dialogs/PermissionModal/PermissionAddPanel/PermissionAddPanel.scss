@@ -65,7 +65,8 @@
 
   .TableCell_isHeader {
     text-transform: capitalize;
-    background: var(--color-bg-system-no-opacity);
+    background: var(--ui-color-bg-3);
+    backdrop-filter: blur(8px);
   }
 
   .TableCell-Wrapper_verticalAlign_top {

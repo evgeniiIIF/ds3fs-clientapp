@@ -6,17 +6,19 @@ import {
 import { UICheckbox, UIText } from "@UIKit";
 import { PermissionTableRowItemName } from "./PermissionTableRowItemName/PermissionTableRowItemName";
 import { IconCalendar } from "@consta/icons/IconCalendar";
-import "./PermissionTableRowList.scss";
+import "./PermissionTableRow.scss";
 import { primaryTextProps } from "@share/textProps";
 
-interface PermissionTableRowListProps {
+interface PermissionTableRowProps {
+  isActive: boolean;
   itemActions: any[];
   itemPrincipalName: string;
   itemValidityPeriod: string | null;
   columns: typeof columns;
 }
 
-export const PermissionTableRowList: FC<PermissionTableRowListProps> = ({
+export const PermissionTableRow: FC<PermissionTableRowProps> = ({
+  isActive,
   columns,
   itemActions,
   itemPrincipalName,
@@ -26,12 +28,16 @@ export const PermissionTableRowList: FC<PermissionTableRowListProps> = ({
     <tr>
       {columns.map((col) => {
         return (
-          <td key={col.accessor} data-label={col.accessor}>
+          <td
+            className={`${!isActive ? "permission-table-row-groupe-bg" : ""}`}
+            key={col.accessor}
+            data-label={col.accessor}
+          >
             {(() => {
               switch (col.type) {
                 case PermissionTableColType.INFO:
                   return (
-                    <PermissionTableRowItemName text={itemPrincipalName} />
+                    <PermissionTableRowItemName isActive={isActive} text={itemPrincipalName} />
                   );
                 case PermissionTableColType.DATE:
                   return (
