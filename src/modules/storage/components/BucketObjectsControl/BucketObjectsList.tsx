@@ -3,10 +3,12 @@ import { Text } from "@consta/uikit/Text";
 import { BucketTreeFile, BucketTreeFolder, IBucketObjectsSource } from "@storage/models";
 import { comparePrefixes, compareValues, SortDirection } from "@storage/helper/comparison.helper";
 import { getPathNameByFilePrefix } from "@share/helpers/fileNames.helper";
+import { getCurrentObject } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { UICheckbox, UILoader } from "@UIKit";
 import { IconSelectOpen } from "@consta/icons/IconSelectOpen";
 import { IconSelect } from "@consta/icons/IconSelect";
 import { useTranslation } from "react-i18next";
+import { useAppSelector } from "@storage/slices/store";
 import { FileListItem } from "./FileListItem/FileListItem";
 import { IFileStateData } from "./model";
 import { FolderListItem } from "./FolderListItem/FolderListItem";
@@ -38,7 +40,6 @@ type ColumnSort = { column: FileColumnType, direction: SortDirection };
 const defaultSorting: ColumnSort = { column: "name", direction: SortDirection.Asc };
 
 export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
-  dataSource,
   selectedFolders,
   singleSelectedFile,
   isLoading,
@@ -54,6 +55,8 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   onLocationClick,
   withSelection
 }) => {
+  const currentObject = useAppSelector(getCurrentObject);
+
   const [sorting, setSorting] = useState<ColumnSort>(defaultSorting);
   const [sortedFiles, setSortedFiles] = useState<BucketTreeFile[]>([]);
   const [sortedFolder, setSortedFolder] = useState<BucketTreeFolder[]>([]);
@@ -105,7 +108,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     if (!showFileLocation) {
       setSorting(defaultSorting);
     }
-  }, [showFileLocation])
+  }, [showFileLocation]);
 
   const getFileSort = useCallback((a: BucketTreeFile, b: BucketTreeFile) => {
     switch (sorting.column) {
@@ -118,7 +121,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
       case "date":
         return compareValues(a.lastModifiedDate, b.lastModifiedDate, sorting.direction);
       default:
-        return 0
+        return 0;
     }
   }, [sorting]);
 
@@ -127,22 +130,22 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
       case "name":
         return compareValues(a.name, b.name, sorting.direction);
       case "prefix":
-        return comparePrefixes(a.prefix, b.prefix, sorting.direction);        
+        return comparePrefixes(a.prefix, b.prefix, sorting.direction);
       case "date":
       case "size":
         return compareValues(a.name, b.name, SortDirection.Asc);
       default:
-        return 0
+        return 0;
     }
   }, [sorting]);
 
   useEffect(() => {
-    setSortedFiles([...(dataSource?.files ?? [])].sort(getFileSort));
-  }, [dataSource?.files, getFileSort])
+    setSortedFiles([...(currentObject?.files ?? [])].sort(getFileSort));
+  }, [currentObject?.files, getFileSort]);
 
   useEffect(() => {
-    setSortedFolder([...(dataSource?.folders ?? [])].sort(getFolderSort));
-  }, [dataSource?.folders, getFolderSort])
+    setSortedFolder([...(currentObject?.folders ?? [])].sort(getFolderSort));
+  }, [currentObject?.folders, getFolderSort]);
 
   const handleSortToggle = (column: FileColumnType) => {
     if (sorting.column === column) {
@@ -154,7 +157,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     } else {
       setSorting({ column: column, direction: SortDirection.Asc });
     }
-  }
+  };
 
   const columnSortButton = (column: FileColumnType) => {
     const isActiveSortColumn = sorting.column === column;
@@ -164,8 +167,8 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     return <div className="sort-btn">
       <IconSelectOpen size="xs" view={isAsc ? "secondary" : "disabled"} />
       <IconSelect size="xs" view={isDesc ? "secondary" : "disabled"} />
-    </div>
-  }
+    </div>;
+  };
 
   const handleSelectionAll = (isChecked: boolean) => {
     const value = !allSelected;
@@ -180,13 +183,13 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
 
   useEffect(() => {
     setAllSelected(false);
-  }, [dataSource, setAllSelected]);
+  }, [currentObject, setAllSelected]);
 
   const { t } = useTranslation();
 
   const headerText = (value: string, className: string = "") => {
-    return <Text view="primary" size="xs" lineHeight="m" className={className}>{value}</Text>
-  }
+    return <Text view="primary" size="xs" lineHeight="m" className={className}>{value}</Text>;
+  };
 
   const [dragColumn, setDragColumn] = useState<{ startPos: number, startWidth: number, index: number } | undefined>(undefined);
 
@@ -201,7 +204,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     } else {
       stylesheet.insertRule(style, stylesheet.cssRules.length);
     }
-  }
+  };
 
   const handleMouseDown = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>, index: number) => {
     if (ev.target) {
@@ -218,19 +221,19 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
       }
       setDragColumn({ startPos: ev.nativeEvent.screenX, startWidth: parentWidth ? parentWidth : 0, index: index }); // записываем стартовые параметры
     }
-  }
+  };
 
   const handleMouseMove = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>) => {
     if (dragColumn) {
       const newWidth = dragColumn.startWidth + (ev.nativeEvent.screenX - dragColumn.startPos);
       changeCssRules((dragColumn.index), newWidth);
     }
-  }
+  };
 
   const handleMouseUp = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>) => {
     ev.currentTarget.classList.remove("dragged");
-    setDragColumn(undefined)
-  }
+    setDragColumn(undefined);
+  };
 
   const draggableEdge = (index: number) => {
     return (
@@ -242,10 +245,10 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
       >
         <div className="bucket-objects-control-row__edge__line"></div>
       </div>
-    )
-  }
+    );
+  };
 
-  const count = (dataSource?.files ?? []).length + (dataSource?.folders ?? []).length;
+  const count = (currentObject?.files ?? []).length + (currentObject?.folders ?? []).length;
 
   return (
     <div className="bucket-objects-control">
@@ -309,7 +312,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
       ))}
       {isLoading && <div className="bucket-objects-control__loader">
         <UILoader />
-      </div>}      
+      </div>}
     </div>
   );
 };

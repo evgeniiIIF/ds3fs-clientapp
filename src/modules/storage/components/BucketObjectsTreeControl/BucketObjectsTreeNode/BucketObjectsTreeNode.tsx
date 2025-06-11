@@ -7,9 +7,8 @@ import { useTooltipVisibility } from "@share/hooks/useTooltipVisibility";
 import { IconFolderOpen } from "@consta/icons/IconFolderOpen";
 import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
-import { closeFolder, loadBucketObjects } from "@storage/slices/bucketObjects/bucketObjects-action";
-import { useNavigate, useParams } from "react-router";
-import { storageService } from "@storage/services";
+import { closeFolder } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { useNavigate } from "react-router";
 import { Loader } from "@consta/uikit/Loader";
 
 export interface IBucketObjectsTreeNodeProps {
@@ -21,7 +20,6 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
 }) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { bucketId = "" } = useParams();
   const itemRef = useRef<HTMLDivElement>(null);
   const { prefix } = useAppSelector(state => state.bucketObjects);
 
@@ -38,7 +36,6 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
   useTooltipVisibility(sourceRef, targetRef);
 
   const onFolderClick = (folder: BucketFolder) => {
-    dispatch(loadBucketObjects({ storageService, bucketId, prefix: folder.prefix }));
     navigate(`?prefix=${folder.prefix}`);
   };
 

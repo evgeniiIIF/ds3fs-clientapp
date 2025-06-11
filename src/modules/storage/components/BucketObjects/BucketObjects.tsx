@@ -72,12 +72,12 @@ export const BucketObjects: FC = () => {
 
   /* NEW VERSION */
   const dispatch = useAppDispatch();
-  const { bucketTree: bucketTreeRedux, isRootInit } = useAppSelector(state => state.bucketObjects);
-  const prefixRedux = searchParams.get("prefix");
+  const { isRootInit } = useAppSelector(state => state.bucketObjects);
+  const prefixRedux = searchParams.get("prefix") ?? "";
 
   useEffect(() => {
     /* Загрузка корневой директории */
-    if (!bucketTreeRedux.length) {
+    if (!isRootInit) {
       dispatch(loadBucketObjectsAction({
         storageService,
         bucketId: bucketName,
@@ -92,7 +92,7 @@ export const BucketObjects: FC = () => {
         prefix: prefixRedux,
       }));
     }
-  }, [dispatch, prefixRedux, bucketName, bucketTreeRedux.length]);
+  }, [dispatch, prefixRedux, bucketName, isRootInit]);
   /* !NEW VERSION */
 
 
