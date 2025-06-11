@@ -3,7 +3,7 @@ import { FC, useEffect, useState } from "react";
 import { Table, TableColumn, SortByProps } from "@consta/uikit/Table";
 import { getUsers } from "../PermissionModal.constants";
 import "./PermissionAddPanel.scss";
-import { UIButton, UIText } from "@UIKit";
+import { UIButton, UICheckbox, UIText } from "@UIKit";
 import { primaryTextProps, secondaryH3TextProps } from "@share/textProps";
 import { IconSelectOpen } from "@consta/icons/IconSelectOpen";
 import { IconSelect } from "@consta/icons/IconSelect";
@@ -21,6 +21,7 @@ type Row = {
   lastName: string;
   firstName: string;
   email: string;
+  isChecked: boolean;
 };
 
 type ColumnSortType = "asc" | "desc" | undefined;
@@ -115,6 +116,25 @@ export const PermissionAddPanel: FC<PermissionAddPanelProps> = ({ some }) => {
   };
 
   const columns: TableColumn<Row>[] = [
+    {
+      title: (
+        <UICheckbox
+          checked={false}
+          onChange={() => {}}
+          size="xs"
+        />
+      ),
+      accessor: "isChecked",
+      width: 40,
+      align: "center",
+      renderCell: (row) => (
+        <UICheckbox
+          checked={row.isChecked}
+          onChange={() => {}}
+          size="xs"
+        />
+      ),
+    },
     {
       title: null,
       accessor: "name",

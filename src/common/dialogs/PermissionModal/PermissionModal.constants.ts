@@ -459,14 +459,16 @@ export const getUsers = [
     "name": "dmitrytsutsaev",
     "lastName": "lastName1",
     "firstName": "firstName1",
-    "email": "admin111@mail.ru"
+    "email": "admin111@mail.ru",
+    "isChecked": false
   },
   {
     "id": "4-9c71-472e-bce4-ea882055c91c",
     "name": "svetlanabronnikova",
     "lastName": "lastName2",
     "firstName": "firstName2",
-    "email": "admin111@mail.ru"
+    "email": "admin111@mail.ru",
+    "isChecked": false
   },
 
   {
@@ -474,7 +476,8 @@ export const getUsers = [
     "name": "admin3",
     "lastName": "lastName3",
     "firstName": "3firstName3",
-    "email": "admin111@mail.ru"
+    "email": "admin111@mail.ru",
+    "isChecked": false
   },
 
   {
@@ -482,7 +485,8 @@ export const getUsers = [
     "name": "admin4",
     "lastName": "lastName34",
     "firstName": "firstName34",
-    "email": "admin111@mail.ru"
+    "email": "admin111@mail.ru",
+    "isChecked": false
   },
 
   {
@@ -490,23 +494,25 @@ export const getUsers = [
     "name": "admin5",
     "lastName": "alastName3dmin",
     "firstName": "firstName333",
-    "email": "admin111@mail.ru"
+    "email": "admin111@mail.ru",
+    "isChecked": false
   },
 
-  
-  
-  
-  
-  
-  
-  
-  
+
+
+
+
+
+
+
+
   {
     "id": "72-9c71-472e-bce4-ea882055c91c",
     "name": "admin5",
     "lastName": "alastName3dmin",
     "firstName": "firstName333",
-    "email": "admin111@mail.ru"
+    "email": "admin111@mail.ru",
+    "isChecked": false
   },
 
   {
@@ -514,7 +520,8 @@ export const getUsers = [
     "name": "admin5",
     "lastName": "alastName3dmin",
     "firstName": "firstName333",
-    "email": "admin111@mail.ru"
+    "email": "admin111@mail.ru",
+    "isChecked": false
   },
 
 
@@ -523,41 +530,47 @@ export const getUsers = [
     "name": "admin5",
     "lastName": "alastName3dmin",
     "firstName": "firstName333",
-    "email": "admin111@mail.ru"
+    "email": "admin111@mail.ru",
+    "isChecked": false
   },
   {
     "id": "7-9c41-472e-bce4-ea882055c91c",
     "name": "admin5",
     "lastName": "alastName3dmin",
     "firstName": "firstName333",
-    "email": "admin111@mail.ru"
+    "email": "admin111@mail.ru",
+    "isChecked": false
   },
   {
     "id": "7-9c71-472e5-bce4-ea882055c91c",
     "name": "admin5",
     "lastName": "alastName3dmin",
     "firstName": "firstName333",
-    "email": "admin111@mail.ru"
+    "email": "admin111@mail.ru",
+    "isChecked": false
   },
   {
     "id": "7-9c71-4726e-bce4-ea882055c91c",
     "name": "admin5",
     "lastName": "alastName3dmin",
     "firstName": "firstName333",
-    "email": "admin111@mail.ru"
+    "email": "admin111@mail.ru",
+    "isChecked": false
   },
   {
     "id": "7-9c71-472e-bce564-ea882055c91c",
     "name": "admin5",
     "lastName": "alastName3dmin",
     "firstName": "firstName333",
-    "email": "admin111@mail.ru"
+    "email": "admin111@mail.ru",
+    "isChecked": false
   },
   {
     "id": "7-9c71-4723e-bce4-ea8342055c91c",
     "name": "admin5",
     "lastName": "alastName3dmin",
     "firstName": "firstName333",
-    "email": "admin111@mail.ru"
+    "email": "admin111@mail.ru",
+    "isChecked": false
   },
 ];
