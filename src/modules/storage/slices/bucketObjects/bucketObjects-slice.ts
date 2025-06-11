@@ -76,7 +76,7 @@ export const findFolderByPrefix = (items: BucketFolder, prefix: string): BucketF
 
   for (const part of pathParts) {
     const folder = currentItems.folders.find(
-      (item): item is BucketFolder => item.type === TreeTypes.folder && item.name === part
+      item => item.name === part
     );
 
     if (!folder) return null;

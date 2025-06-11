@@ -77,7 +77,7 @@ export const BucketObjects: FC = () => {
 
   useEffect(() => {
     /* Загрузка корневой директории */
-    if (!isRootInit) {
+    if (!isRootInit && prefixRedux) {
       dispatch(loadBucketObjectsAction({
         storageService,
         bucketId: bucketName,
@@ -85,13 +85,11 @@ export const BucketObjects: FC = () => {
     }
 
     /* Загрузка текущей директории */
-    if (prefixRedux) {
-      dispatch(loadBucketObjectsAction({
-        storageService,
-        bucketId: bucketName,
-        prefix: prefixRedux,
-      }));
-    }
+    dispatch(loadBucketObjectsAction({
+      storageService,
+      bucketId: bucketName,
+      prefix: prefixRedux,
+    }));
   }, [dispatch, prefixRedux, bucketName, isRootInit]);
   /* !NEW VERSION */
 
