@@ -612,7 +612,6 @@ export const BucketObjects: FC = () => {
         <div className="bucket-page__sidebar">
           <BucketObjectsTreeControl
             isBucketTreeInitialized={isRootInit}
-            onFolderClick={handleTreeFolderClick}
             toggleShowMd={toggleShowMd}
           />
         </div>

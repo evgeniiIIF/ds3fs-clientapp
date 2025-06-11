@@ -2,7 +2,6 @@ import { FC } from "react";
 import { BucketObjectsTreeNode } from "@storage/components";
 import { useAppSelector } from "@storage/slices/store";
 import { BucketFolder, getFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
-import { BucketTreeFolder } from "@storage/models";
 import { exploreStateService } from "@storage/states/exploreState.service";
 import { IconDataNull } from "@consta/icons/IconDataNull";
 import { Text } from "@consta/uikit/Text";
@@ -10,29 +9,23 @@ import { Loader } from "@consta/uikit/Loader";
 import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
 import { UIButton } from "@UIKit";
 import { useObservable } from "@share/hooks";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import "./BucketObjectsTreeControl.scss";
 import { HeaderLogo } from "../Layout/HeaderLogo";
 
 export interface IBucketObjectsTreeControlProps {
   isBucketTreeInitialized: boolean;
-  onFolderClick(folder: BucketTreeFolder | null): void;
   toggleShowMd: (state: boolean) => void;
 }
 
 export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   isBucketTreeInitialized,
-  onFolderClick,
   toggleShowMd,
 }) => {
+  const navigate = useNavigate();
   const { bucketId } = useParams();
   const folders: BucketFolder[] = useAppSelector(getFolders);
   const { isRequestRunning } = useAppSelector(state => state.bucketObjects);
-
-  const rootClick = () => {
-    onFolderClick(null);
-  };
-
   const bucketIsVersioning = useObservable<boolean | undefined>(exploreStateService.bucketIsVersioning);
 
   return (
@@ -46,7 +39,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
           customVariant="gray"
           className="button-md"
         />
-        <div className="bucket-objects-tree__top-controls" onClick={() => rootClick()}>
+        <div className="bucket-objects-tree__top-controls" onClick={() => navigate("?")}>
           <div className="bucket-objects-tree__top-control">
             <IconDataNull size="s" view="ghost" />
             <Text view="primary" size="s" weight="regular">{bucketId}</Text>
