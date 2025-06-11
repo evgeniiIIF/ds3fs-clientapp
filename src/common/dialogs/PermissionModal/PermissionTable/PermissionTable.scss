@@ -192,6 +192,7 @@
       z-index: 1;
       background: var(--ui-color-bg-3);
       backdrop-filter: blur(8px);
+      pointer-events: none;
     }
 
     tr {
