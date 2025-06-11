@@ -11,16 +11,16 @@ export interface IMembersItem {
   email: string,
 }
 
-export interface ITableDataItemActions {
-  type: ActionsAccessRightsEnum;
-  isChecked: boolean;
-}
+// export interface ITableDataItemActions {
+//   type: ActionsAccessRightsEnum;
+//   isChecked: boolean;
+// }
 
 export interface ITableDataItem {
   id: string;
   principalId: string;
   principalName: string;
-  actions: ITableDataItemActions[];
+  actions: ActionsAccessRightsEnum[];
   validityPeriod: Date | null;
 }
 export interface ITableData {
@@ -109,15 +109,12 @@ class AccessRightsService  {
 
   public async addingMembersToGrantAccessRights(selectedMembers: string[], membersType: AccessRightsTableTabs, bucketId: string, folderId?: string) {
     try {
-      const promises = selectedMembers.map(async (item) => {
-        if (membersType === AccessRightsTableTabs.USERS) {
-          return await policyProxyService.assigningUserRights(item, bucketId, null, folderId);
-        } else {
-          return await policyProxyService.assigningGroupRights(item, bucketId, null, folderId);
-        }
-      });
-      // необходимо, чтобы не дать окну закрыться до того как вернуться все ответы
-      await Promise.all(promises);
+      await (
+        membersType === AccessRightsTableTabs.USERS
+          ? policyProxyService.addingUsersToGrantAccessRights(selectedMembers, bucketId, folderId)
+          : policyProxyService.addingGroupsToGrantAccessRights(selectedMembers, bucketId, folderId)
+      );
+      
     } catch (err) {
       console.log(err);
     }
@@ -125,35 +122,37 @@ class AccessRightsService  {
 
   public async assigningAccessRightsToMembers(
     data: ITableData[],
-    valueAction: ITableDataItemActions,
+    valueAction: ActionsAccessRightsEnum,
     // valueValidityPeriod: Date,
-    participant: ITableDataItem,
+    itemId: string,
+    memberId: string,
     membersType: AccessRightsTableTabs,
     bucketId: string,
     folderId: string | undefined,
   ): Promise<ITableData[]> {
     const newData = data.map(folder => {
       folder.items = folder.items.map((item) => {
-        if (item.id === participant.id) {
-          item.actions = item.actions.map(action => {
-            if (valueAction.type === action.type) {
-              return {
-                type: action.type,
-                isChecked: !valueAction.isChecked
-              };
-            }
-            return action;
-          });
+        if (item.id === itemId) {
+          item.actions = item.actions.includes(valueAction)
+            ? item.actions.filter(item => item !== valueAction) // Удаляем если есть
+            : [...item.actions, valueAction];
+          // item.actions = item.actions.map(action => {
+          //   if (valueAction.type === action.type) {
+          //     return {
+          //       type: action.type,
+          //       isChecked: !valueAction.isChecked
+          //     };
+          //   }
+          //   return action;
+          // });
           const rightObject = {
             validityPeriod: item.validityPeriod,
-            actions: item.actions.flatMap(userAction =>
-              userAction.isChecked ? [userAction.type] : []
-            ),
+            actions: item.actions,
           };
           if (membersType === AccessRightsTableTabs.USERS) {
-            policyProxyService.assigningUserRights(participant.principalId, bucketId, rightObject, folderId);
+            policyProxyService.assigningUserRights(memberId, bucketId, rightObject, folderId);
           } else {
-            policyProxyService.assigningGroupRights(participant.principalId, bucketId, rightObject, folderId);
+            policyProxyService.assigningGroupRights(memberId, bucketId, rightObject, folderId);
           }
         }
         return item;
@@ -188,18 +187,18 @@ class AccessRightsService  {
         };
       }
   
-      const transformedActions: ITableDataItemActions[] = actionsAccessRights.map(right => {
-        return { 
-          type: right,
-          isChecked: item.actions.includes(right)
-        };
-      });
+      // const transformedActions: ITableDataItemActions[] = actionsAccessRights.map(right => {
+      //   return { 
+      //     type: right,
+      //     isChecked: item.actions.includes(right)
+      //   };
+      // });
   
       groupedData[item.objectId].items.push({
         id: item.id,
         principalId: item.principalId,
         principalName: item.principalName,
-        actions: transformedActions,
+        actions: item.actions,
         validityPeriod: item.validityPeriod ? new Date(item.validityPeriod) : null
       });
     });

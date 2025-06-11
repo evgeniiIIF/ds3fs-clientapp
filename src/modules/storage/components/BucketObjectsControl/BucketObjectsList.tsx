@@ -54,6 +54,24 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   onLocationClick,
   withSelection
 }) => {
+  console.log({
+  dataSource,
+  selectedFolders,
+  singleSelectedFile,
+  isLoading,
+  allSelected,
+  onFolderClick,
+  onFileSelectionChanged,
+  onSelectSingleFile,
+  handleFolderSelectionClick,
+  selectAllFolders,
+  setAllSelected,
+  emptyFolderCaption,
+  showFileLocation,
+  onLocationClick,
+  withSelection
+});
+  
   const [sorting, setSorting] = useState<ColumnSort>(defaultSorting);
   const [sortedFiles, setSortedFiles] = useState<BucketTreeFile[]>([]);
   const [sortedFolder, setSortedFolder] = useState<BucketTreeFolder[]>([]);

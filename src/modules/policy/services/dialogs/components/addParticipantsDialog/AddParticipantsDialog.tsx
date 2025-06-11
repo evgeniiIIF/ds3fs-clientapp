@@ -28,7 +28,7 @@ const totalPageCount = [
 
  const VISIBLE_ITEMS = 5;
 
-export const AddParticipantsDialog: FC<IAddParticipantsDialogProps> = ({ bucketId, folderId, membersWithAccessRights, membersType, resolve }) => {
+export const AddParticipantsDialog: FC<IAddParticipantsDialogProps> = ({ bucketId, folderId, membersType, resolve }) => {
   const [membersTableData, setMembersTableData] = useState<IUserItem[]>();
   const [searchValue, setSearchValue] = useState<string>("");
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -164,7 +164,7 @@ export const AddParticipantsDialog: FC<IAddParticipantsDialogProps> = ({ bucketI
           <div className="add-participants-dialog__table__body">
             {membersTableData?.map((item) => {
               return (
-                <div key={item.id} className={`add-participants-dialog__table__row ${membersWithAccessRights.includes(item.id) ? "disabled" : ""}`} onClick={() => handleSelectParticipantsClick(item.id)}>
+                <div key={item.id} className={`add-participants-dialog__table__row ${""}`} onClick={() => handleSelectParticipantsClick(item.id)}>
                   <div>
                     <UICheckbox 
                       checked={selectedMembers.includes(item.id)}

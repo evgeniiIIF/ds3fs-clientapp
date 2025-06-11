@@ -10,7 +10,6 @@ export interface IAccessRightsDialogProps extends IDialogPropsBase {
 export interface IAddParticipantsDialogProps extends IDialogPropsBase {
   bucketId: string,
   folderId: string | undefined,
-  membersWithAccessRights: string[];
   membersType: AccessRightsTableTabs;
 }
 

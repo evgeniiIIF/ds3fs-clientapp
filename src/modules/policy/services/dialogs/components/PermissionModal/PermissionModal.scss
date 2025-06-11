@@ -1,0 +1,75 @@
+// .permission-ui-modal {
+//   position: relative;
+//   border-radius: 20px;
+//   height: 682px;
+//   overflow: hidden;
+
+//   .ui-modal__close {
+//     z-index: 2;
+//   }
+// }
+
+.permission-modal {
+  display: flex;
+  flex-direction: column;
+  // overflow-x: hidden;
+  // overflow-y: auto;
+  border-radius: 20px;
+  height: 100%;
+
+
+  @media (max-width: 1240px) {
+    width: 100%;
+  }
+
+  /* .permission-modal__title */
+  &__title {
+    padding: 28px 31px;
+  }
+
+  /* .permission-modal__info */
+  &__info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 31px;
+    background: var(--ui-color-bg-file-version);
+  }
+
+  /* .permission-modal__info-icon */
+  &__info-icon {}
+
+  /* .permission-modal__info-texts */
+  &__info-texts {}
+
+  /* .permission-modal__info-name */
+  &__info-name {}
+
+  /* .permission-modal__info-path */
+  &__info-path {}
+
+  /* .permission-modal__info-name */
+  &__info-name {}
+
+  /* .permission-modal__info-path */
+  &__info-path {}
+
+  /* .permission-modal__body */
+  &__body {
+    flex: 1 1 auto;
+    // height: 1px;
+  }
+
+  /* .permission-modal__add */
+  &__add {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--color-bg-default);;
+    z-index: 1;
+    justify-content: center;
+    align-items: center;
+  }
+}

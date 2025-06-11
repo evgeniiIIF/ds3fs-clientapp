@@ -92,6 +92,38 @@ export class PolicyProxyService extends ProxyBase {
     return data;
   }
 
+  async addingUsersToGrantAccessRights(userIds: string[], bucketId: string, folderId?: string) {
+    await keyCloakService.checkAuth();
+
+    const options: RequestInit = this.createRequestOptions("POST");
+    options.body = JSON.stringify({
+      validityPeriod: null,
+      actions: [],
+      userIds: userIds
+    });
+    await fetch(
+      this.createUrl(`policy/users/bucket/${bucketId}${folderId ? "/folder/" + folderId : ""}`),
+      options
+    )
+      .then(async res => this.processResponse(res));
+  }
+
+  async addingGroupsToGrantAccessRights(groupIds: string[], bucketId: string, folderId?: string) {
+    await keyCloakService.checkAuth();
+
+    const options: RequestInit = this.createRequestOptions("POST");
+    options.body = JSON.stringify({
+      validityPeriod: null,
+      actions: [],
+      groupIds: groupIds
+    });
+    await fetch(
+      this.createUrl(`policy/groups/bucket/${bucketId}${folderId ? "/folder/" + folderId : ""}`),
+      options
+    )
+      .then(async res => this.processResponse(res));
+  }
+
   async assigningUserRights(userId: string, bucketId: string, objects: IRightsObject | null, folderId?: string) {
     await keyCloakService.checkAuth();
     console.log("fdsfsdfsdfsdf");
