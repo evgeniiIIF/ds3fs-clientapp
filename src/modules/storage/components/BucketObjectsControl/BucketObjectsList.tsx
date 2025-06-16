@@ -83,7 +83,6 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     } else {
       dispatch(changeSort({ orderBy: column, order: SortDirection.Asc }));
     }
-    console.log({ column, orderBy, order });
   };
 
   const columnSortButton = (column: FileColumnType) => {
