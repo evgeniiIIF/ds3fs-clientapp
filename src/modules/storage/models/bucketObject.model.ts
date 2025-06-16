@@ -1,5 +1,6 @@
 import { getFileNameByPrefix } from "@share/helpers/fileNames.helper";
 import { FileDataInfo } from "@storage/models/fileDataInfo.model";
+import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-slice";
 
 export enum BucketObjectType {
   Folder = 0,
@@ -80,7 +81,9 @@ export class BucketFolderModel extends BucketObjectModel {
     this.prefix = prefix;
     this.name = getFolderNameByPrefix(prefix);
     this.type = BucketObjectType.Folder;
+    this.folders = [];
   }
+  public folders: BucketFolder[];
   public prefix!: string;
   public name!: string;
 }

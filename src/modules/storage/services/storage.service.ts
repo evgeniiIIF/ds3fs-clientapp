@@ -18,6 +18,16 @@ export class StorageService extends ProxyBase {
     return await (response !== null ? response.json() : { isSuccess: false });
   }
 
+  async hierarchyObjects(bucketId: string, prefix: string): Promise<BucketContainer> {
+    await keyCloakService.checkAuth();
+
+    const options: RequestInit = this.createRequestOptions();
+    const response = await fetch(this.createUrl(`objects/hierarchy/${bucketId}?prefix=${prefix}`), options)
+      .then(async res => this.processResponse(res));
+
+    return await (response !== null ? response.json() : { isSuccess: false });
+  }
+
   async removeObjects(bucketId: string, objects: string[]) {
     const options: RequestInit = this.createRequestOptions("POST");
     options.body = JSON.stringify({ objects });

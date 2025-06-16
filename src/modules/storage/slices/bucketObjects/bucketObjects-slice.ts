@@ -88,6 +88,17 @@ export const findFolderByPrefix = (items: BucketFolder, prefix: string): BucketF
   return foundFolder;
 };
 
+export const mergeFolders = (
+  currentFolders: BucketFolder[],
+  newFolders: BucketFolder[]
+) => {
+  const result = (newFolders ?? []).map((t) => {
+    const exist = (currentFolders ?? []).find((f) => f.prefix === t.prefix);
+    return exist ? exist : t;
+  });
+  return result;
+};
+
 export const bucketObjectsSlice = createSlice({
   name: "bucketObjects",
   initialState,
@@ -143,8 +154,8 @@ export const bucketObjectsSlice = createSlice({
         }
       })
       .addCase(loadBucketObjects.fulfilled, (state, action) => {
-        state.isRequestRunning = false;
-        const { folders, files } = action.payload;
+        const { list, hierarchy } = action.payload;
+        const { folders, files } = list;
         const { prefix = "" } = action.meta.arg;
         state.prefix = prefix; // Обновляем префикс
 
@@ -169,32 +180,22 @@ export const bucketObjectsSlice = createSlice({
           state.bucketTree.folders = [...normalizedFolders];
           state.bucketTree.files = [...normalizedFiles];
           state.isRootInit = true;
+          state.isRequestRunning = false;
           return;
         }
 
         /* Создаем структуру папок-заглушек если нужно */
-        if (prefix) {
-          const pathParts = prefix.split("/").filter(Boolean);
-          let currentItems = state.bucketTree.folders;
+        if (prefix && hierarchy) {
+          hierarchy.folders.forEach((newFolder) => {
+            const targetFolder = findFolderByPrefix(state.bucketTree, newFolder.prefix);
 
-          pathParts.forEach((part, index) => {
-            const existingFolder = currentItems.find(item => item.name === part);
+            if (targetFolder) {
+              targetFolder.folders = mergeFolders(
+                targetFolder.folders,
+                newFolder.folders
+              );
 
-            if (!existingFolder) {
-              const newFolder: BucketFolder = {
-                id: `placeholder-${Date.now()}`,
-                name: part,
-                prefix: pathParts.slice(0, index + 1).join("/") + "/",
-                folders: [],
-                files: [],
-                type: TreeTypes.folder,
-                isOpen: true,
-              };
-              currentItems.push(newFolder);
-              currentItems = newFolder.folders;
-            } else {
-              existingFolder.isOpen = true;
-              currentItems = existingFolder.folders;
+              targetFolder.isOpen = true;
             }
           });
         }
@@ -212,6 +213,8 @@ export const bucketObjectsSlice = createSlice({
             targetFolder.id = undefined;
           }
         }
+
+        state.isRequestRunning = false;
       })
       .addCase(loadBucketObjects.rejected, (state, action) => {
         const { prefix = "" } = action.meta.arg;
