@@ -1,18 +1,18 @@
 import { FC } from "react";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
-import { BucketTreeFolder } from "@storage/models";
 import { UICheckbox } from "@UIKit";
 import { Text } from "@consta/uikit/Text";
 import { Link } from "react-router";
+import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { ObjectLocationTemplate } from "../ObjectLocationTemplate/ObjectLocationTemplate";
 import "./FolderListItem.scss";
 
 export interface IFolderListItemProps {
-  folder: BucketTreeFolder;
+  folder: BucketFolder;
   onLocationClick(folderPrefix: string): void;
   showFileLocation: boolean;
   handleFolderSelectionClick(
-    folder: BucketTreeFolder,
+    folder: BucketFolder,
     isChecked: boolean
   ): void;
   isChecked: boolean;

@@ -1,6 +1,6 @@
-import { BucketTreeFile } from "@storage/models";
+import { BucketFile } from "@storage/slices/bucketObjects/bucketObjects-slice";
 
 export interface IFileStateData {
-  file: BucketTreeFile;
+  file: BucketFile;
   value: boolean;
 }

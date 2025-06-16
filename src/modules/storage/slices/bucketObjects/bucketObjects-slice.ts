@@ -1,4 +1,4 @@
-import { SortDirection } from "@storage/helper/comparison.helper";
+import { compareValues, SortDirection } from "@storage/helper/comparison.helper";
 import { joinPaths } from "@share/helpers";
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
 import { closeFolder, loadBucketObjects } from "./bucketObjects-action";
@@ -108,15 +108,9 @@ export const bucketObjectsSlice = createSlice({
       [
         (state: BucketObjectsSlice) => state.bucketTree,
         (state: BucketObjectsSlice) => state.prefix,
-        (state: BucketObjectsSlice) => state.order,
-        (state: BucketObjectsSlice) => state.orderBy,
       ],
-      (tree, prefix, order, orderBy) => {
+      (tree, prefix) => {
         const currentObject = !prefix ? tree : findFolderByPrefix(tree, prefix);
-        if (!currentObject) return;
-
-        // currentObject.folders.sort();
-
         return currentObject;
       }
     ),
@@ -159,21 +153,47 @@ export const bucketObjectsSlice = createSlice({
         const { prefix = "" } = action.meta.arg;
         state.prefix = prefix; // Обновляем префикс
 
-        const normalizedFolders: BucketFolder[] = folders.map(folder => {
-          const oldFolder = findFolderByPrefix(state.bucketTree, folder.prefix);
-          return {
-            ...folder,
-            type: TreeTypes.folder,
-            isOpen: oldFolder?.isOpen ?? false,
-            folders: oldFolder?.folders.length ? oldFolder.folders : [],
-            files: []
-          };
-        }) ?? [];
+        const normalizedFolders: BucketFolder[] = folders
+          .map(folder => {
+            const oldFolder = findFolderByPrefix(state.bucketTree, folder.prefix);
+            return {
+              ...folder,
+              type: TreeTypes.folder,
+              isOpen: oldFolder?.isOpen ?? false,
+              folders: oldFolder?.folders.length ? oldFolder.folders : [],
+              files: []
+            };
+          })
+          .sort((a, b) => {
+            switch (state.orderBy) {
+              case OrderBy.name:
+                return compareValues(a.name, b.name, state.order);
+              case OrderBy.prefix:
+                return compareValues(a.prefix, b.prefix, state.order);
+              default:
+                return 0;
+            }
+          }) ?? [];
 
-        const normalizedFiles: BucketFile[] = files.map(file => ({
-          ...file,
-          type: TreeTypes.file
-        })) ?? [];
+        const normalizedFiles: BucketFile[] = files
+          .map(file => ({
+            ...file,
+            type: TreeTypes.file
+          }))
+          .sort((a, b) => {
+            switch (state.orderBy) {
+              case OrderBy.name:
+                return compareValues(a.name, b.name, state.order);
+              case OrderBy.date:
+                return compareValues(a.lastModifiedDate, b.lastModifiedDate, state.order);
+              case OrderBy.size:
+                return compareValues(a.size, b.size, state.order);
+              case OrderBy.prefix:
+                return compareValues(a.prefix, b.prefix, state.order);
+              default:
+                return 0;
+            }
+          }) ?? [];
 
         /* Помечаем корень как инициализированный */
         if (!prefix) {

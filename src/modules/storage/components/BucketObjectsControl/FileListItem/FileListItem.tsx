@@ -3,11 +3,11 @@ import { IconColoredPDFModelling } from "@consta/icons/IconColoredPDFModelling";
 import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { IconPhoto } from "@consta/icons/IconPhoto";
 import { IconVolumeUp } from "@consta/icons/IconVolumeUp";
-import { BucketTreeFile } from "@storage/models";
 import { getDateDisplayFormat, getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
 import { primaryTextProps } from "@share/textProps";
 import { UICheckbox, UIText } from "@UIKit";
 import { getPathNameByFilePrefix } from "@share/helpers/fileNames.helper";
+import { BucketFile } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { useTooltipVisibility } from "@share/hooks/useTooltipVisibility";
 import { ObjectLocationTemplate } from "../ObjectLocationTemplate/ObjectLocationTemplate";
 import "./FileListItem.scss";
@@ -15,11 +15,11 @@ import "./FileListItem.scss";
 export interface IFileListItemProps {
   isSelected: boolean | undefined;
   isSingleSelectedFile: boolean;
-  file: BucketTreeFile;
+  selectionChanged(value: boolean): void;
+  file: BucketFile;
   showFileLocation?: boolean;
   onClick(): void;
   onLocationClick(location: string): void;
-  selectionChanged(value: boolean): void;
   showSelectBox: boolean;
 }
 
