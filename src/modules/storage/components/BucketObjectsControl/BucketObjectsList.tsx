@@ -1,18 +1,19 @@
 import { FC, SyntheticEvent, useEffect, useState } from "react";
 import { Text } from "@consta/uikit/Text";
-import { BucketTreeFile, BucketTreeFolder } from "@storage/models";
+import { BucketTreeFolder } from "@storage/models";
 import { SortDirection } from "@storage/helper/comparison.helper";
 import { getPathNameByFilePrefix } from "@share/helpers/fileNames.helper";
-import { BucketFile, BucketFolder, getCurrentObject } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { BucketFile, BucketFolder, getCurrentObject, OrderBy } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { UICheckbox, UILoader } from "@UIKit";
 import { IconSelectOpen } from "@consta/icons/IconSelectOpen";
 import { IconSelect } from "@consta/icons/IconSelect";
 import { useTranslation } from "react-i18next";
-import { useAppSelector } from "@storage/slices/store";
+import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { FileListItem } from "./FileListItem/FileListItem";
 import { IFileStateData } from "./model";
 import { FolderListItem } from "./FolderListItem/FolderListItem";
 import "./BucketObjectsList.scss";
+import { changeSort } from "@storage/slices/bucketObjects/bucketObjects-action";
 
 export interface IBucketObjectsListProps {
   selectedFolders: BucketTreeFolder[];
@@ -52,44 +53,11 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   onLocationClick,
   withSelection
 }) => {
+  const dispatch = useAppDispatch();
   const currentObject: BucketFolder = useAppSelector(getCurrentObject);
 
+  const { order, orderBy } = useAppSelector(state => state.bucketObjects);
   const [sorting, setSorting] = useState<ColumnSort>(defaultSorting);
-  const [sortedFolder, setSortedFolder] = useState<BucketTreeFolder[]>([]);
-
-  const createFolderControl = (folder: BucketTreeFolder) => {
-    const isChecked = selectedFolders.some(t => folder.prefix === t.prefix);
-    const location = getPathNameByFilePrefix(folder.prefix);
-
-    return (
-      <FolderListItem
-        folder={folder}
-        onLocationClick={onLocationClick}
-        showFileLocation={showFileLocation}
-        handleFolderSelectionClick={handleFolderSelectionClick}
-        isChecked={isChecked}
-        location={location}
-        withSelection={withSelection}
-      />
-    );
-  };
-
-  const createFileControl = (file: BucketTreeFile, isChecked: boolean | undefined = undefined) => {
-    const isSingleSelectedFile = singleSelectedFile === file.prefix;
-
-    return (
-      <FileListItem
-        file={file}
-        showFileLocation={showFileLocation}
-        onClick={() => handleFileClick(file)}
-        onLocationClick={onLocationClick}
-        selectionChanged={(value: boolean) => handleFileSelectionChanged([{ file, value }])}
-        isSelected={isChecked}
-        isSingleSelectedFile={isSingleSelectedFile}
-        showSelectBox={withSelection}
-      />
-    );
-  };
 
   const handleFileClick = async (file: BucketFile) => {
     onSelectSingleFile(file?.prefix);
@@ -105,22 +73,23 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     }
   }, [showFileLocation]);
 
-  const handleSortToggle = (column: FileColumnType) => {
-    if (sorting.column === column) {
-      if (sorting.direction === SortDirection.Asc) {
-        setSorting({ column: column, direction: SortDirection.Desc });
-      } else if (sorting.direction === SortDirection.Desc) {
-        setSorting({ column: column, direction: SortDirection.Asc });
+  const handleSortToggle = (column: OrderBy) => {
+    if (orderBy === column) {
+      if (order === SortDirection.Asc) {
+        dispatch(changeSort({ order: SortDirection.Desc }));
+      } else {
+        dispatch(changeSort({ order: SortDirection.Asc }));
       }
     } else {
-      setSorting({ column: column, direction: SortDirection.Asc });
+      dispatch(changeSort({ orderBy: column, order: SortDirection.Asc }));
     }
+    console.log({ column, orderBy, order });
   };
 
   const columnSortButton = (column: FileColumnType) => {
-    const isActiveSortColumn = sorting.column === column;
-    const isAsc = isActiveSortColumn && sorting.direction === SortDirection.Asc;
-    const isDesc = isActiveSortColumn && sorting.direction === SortDirection.Desc;
+    const isActiveSortColumn = orderBy === column;
+    const isAsc = isActiveSortColumn && order === SortDirection.Asc;
+    const isDesc = isActiveSortColumn && order === SortDirection.Desc;
 
     return <div className="sort-btn">
       <IconSelectOpen size="xs" view={isAsc ? "secondary" : "disabled"} />
@@ -217,21 +186,21 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
             {withSelection &&
               <UICheckbox checked={allSelected} onChange={(e) => handleSelectionAll(e.target.checked)} />
             }
-            <div className="sort-wrap" onClick={() => handleSortToggle("name")}>
+            <div className="sort-wrap" onClick={() => handleSortToggle(OrderBy.name)}>
               {columnSortButton("name")}
               {headerText(t("headers.title"), "check-box-header-text")}
             </div>
             {draggableEdge(1)}
           </div>
           <div className="bucket-objects-control-row__col col-to-resize">
-            <div className="sort-wrap" onClick={() => handleSortToggle("date")}>
+            <div className="sort-wrap" onClick={() => handleSortToggle(OrderBy.date)}>
               {columnSortButton("date")}
               {headerText(t("headers.modified"))}
             </div>
             {draggableEdge(2)}
           </div>
           <div className="bucket-objects-control-row__col col-to-resize">
-            <div className="sort-wrap" onClick={() => handleSortToggle("size")}>
+            <div className="sort-wrap" onClick={() => handleSortToggle(OrderBy.size)}>
               {columnSortButton("size")}
               {headerText(t("headers.fileSize"))}
             </div>
@@ -240,7 +209,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
             }
           </div>
           {showFileLocation && <div className="col-to-resize">
-            <div className="sort-wrap" onClick={() => handleSortToggle("prefix")}>
+            <div className="sort-wrap" onClick={() => handleSortToggle(OrderBy.prefix)}>
               {columnSortButton("prefix")}
               {headerText("Расположение")}
             </div>

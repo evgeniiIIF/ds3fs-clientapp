@@ -1,7 +1,7 @@
 import { compareValues, SortDirection } from "@storage/helper/comparison.helper";
 import { joinPaths } from "@share/helpers";
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
-import { closeFolder, loadBucketObjects } from "./bucketObjects-action";
+import { changeSort, closeFolder, loadBucketObjects } from "./bucketObjects-action";
 import { RootState } from "../store";
 
 export interface BucketFile {
@@ -33,11 +33,11 @@ export enum TreeTypes {
 
 export type TreeItem = BucketFolder | BucketFile;
 
-enum OrderBy {
-  name,
-  date,
-  size,
-  prefix,
+export enum OrderBy {
+  name = "name",
+  date = "date",
+  size = "size",
+  prefix = "prefix",
 }
 
 interface BucketObjectsSlice {
@@ -99,6 +99,32 @@ export const mergeFolders = (
   return result;
 };
 
+const sortFiles = (a: BucketFile, b: BucketFile, orderBy: OrderBy, order: SortDirection) => {
+  switch (orderBy) {
+    case OrderBy.name:
+      return compareValues(a.name, b.name, order);
+    case OrderBy.date:
+      return compareValues(a.lastModifiedDate, b.lastModifiedDate, order);
+    case OrderBy.size:
+      return compareValues(a.size, b.size, order);
+    case OrderBy.prefix:
+      return compareValues(a.prefix, b.prefix, order);
+    default:
+      return 0;
+  }
+};
+
+const sortFolders = (a: BucketFolder, b: BucketFolder, orderBy: OrderBy, order: SortDirection) => {
+  switch (orderBy) {
+    case OrderBy.name:
+      return compareValues(a.name, b.name, order);
+    case OrderBy.prefix:
+      return compareValues(a.prefix, b.prefix, order);
+    default:
+      return 0;
+  }
+};
+
 export const bucketObjectsSlice = createSlice({
   name: "bucketObjects",
   initialState,
@@ -108,10 +134,18 @@ export const bucketObjectsSlice = createSlice({
       [
         (state: BucketObjectsSlice) => state.bucketTree,
         (state: BucketObjectsSlice) => state.prefix,
+        (state: BucketObjectsSlice) => state.orderBy,
+        (state: BucketObjectsSlice) => state.order,
       ],
-      (tree, prefix) => {
+      (tree, prefix, orderBy, order) => {
         const currentObject = !prefix ? tree : findFolderByPrefix(tree, prefix);
-        return currentObject;
+        if (!currentObject) return;
+
+        return {
+          ...currentObject,
+          folders: [...currentObject.folders].sort((a, b) => sortFolders(a, b, orderBy, order)),
+          files: [...currentObject.files].sort((a, b) => sortFiles(a, b, orderBy, order)),
+        } as BucketFolder;
       }
     ),
     getFolders: (state) => state.bucketTree.folders,
@@ -164,36 +198,14 @@ export const bucketObjectsSlice = createSlice({
               files: []
             };
           })
-          .sort((a, b) => {
-            switch (state.orderBy) {
-              case OrderBy.name:
-                return compareValues(a.name, b.name, state.order);
-              case OrderBy.prefix:
-                return compareValues(a.prefix, b.prefix, state.order);
-              default:
-                return 0;
-            }
-          }) ?? [];
+          .sort((a, b) => sortFolders(a, b, OrderBy.name, SortDirection.Asc)) ?? [];
 
         const normalizedFiles: BucketFile[] = files
           .map(file => ({
             ...file,
             type: TreeTypes.file
           }))
-          .sort((a, b) => {
-            switch (state.orderBy) {
-              case OrderBy.name:
-                return compareValues(a.name, b.name, state.order);
-              case OrderBy.date:
-                return compareValues(a.lastModifiedDate, b.lastModifiedDate, state.order);
-              case OrderBy.size:
-                return compareValues(a.size, b.size, state.order);
-              case OrderBy.prefix:
-                return compareValues(a.prefix, b.prefix, state.order);
-              default:
-                return 0;
-            }
-          }) ?? [];
+          .sort((a, b) => sortFiles(a, b, OrderBy.name, SortDirection.Asc)) ?? [];
 
         /* Помечаем корень как инициализированный */
         if (!prefix) {
@@ -245,6 +257,13 @@ export const bucketObjectsSlice = createSlice({
           const targetFolder = findFolderByPrefix(state.bucketTree, prefix);
           if (targetFolder) targetFolder.isLoading = false;
         }
+      })
+      .addCase(changeSort, (state, action) => {
+        console.log(action.payload);
+        const { orderBy, order } = action.payload;
+
+        if (order !== undefined) state.order = order;
+        if (orderBy !== undefined) state.orderBy = orderBy;
       })
       .addCase(closeFolder, (state, action) => {
         const folder = action.payload;
