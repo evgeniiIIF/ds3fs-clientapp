@@ -6,11 +6,12 @@ import {
 import { UICheckbox, UIText } from "@UIKit";
 import { PermissionTableRowItemName } from "./PermissionTableRowItemName/PermissionTableRowItemName";
 import { IconCalendar } from "@consta/icons/IconCalendar";
-import "./PermissionTableRowList.scss";
+import "./PermissionTableRow.scss";
 import { primaryTextProps } from "@share/textProps";
 import { ActionsAccessRightsEnum } from "modules/policy/models/policy.model";
 
-interface PermissionTableRowListProps {
+interface PermissionTableRowProps {
+  isActive: boolean;
   itemActions: any[];
   itemPrincipalName: string;
   itemValidityPeriod: string | null;
@@ -21,7 +22,8 @@ interface PermissionTableRowListProps {
   onAccessRightsClick: (value: ActionsAccessRightsEnum, memberItemId: string, memberId: string) => Promise<void>;
 }
 
-export const PermissionTableRowList: FC<PermissionTableRowListProps> = ({
+export const PermissionTableRow: FC<PermissionTableRowProps> = ({
+  isActive,
   columns,
   itemActions,
   itemPrincipalName,
@@ -35,12 +37,17 @@ export const PermissionTableRowList: FC<PermissionTableRowListProps> = ({
     <tr>
       {columns.map((col) => {
         return (
-          <td key={col.accessor} data-label={col.accessor}>
+          <td
+            className={`${!isActive ? "permission-table-row-groupe-bg" : ""}`}
+            key={col.accessor}
+            data-label={col.accessor}
+          >
+
             {(() => {
               switch (col.type) {
                 case PermissionTableColType.INFO:
                   return (
-                    <PermissionTableRowItemName text={itemPrincipalName} onDeleteMember={onDeleteMember} itemId={itemId} />
+                    <PermissionTableRowItemName isActive={isActive} text={itemPrincipalName} onDeleteMember={onDeleteMember} itemId={itemId} />
                   );
                 case PermissionTableColType.DATE:
                   return (
@@ -65,6 +72,7 @@ export const PermissionTableRowList: FC<PermissionTableRowListProps> = ({
                       // label={col.accessor}
                       onChange={() => {onAccessRightsClick(col.accessor as ActionsAccessRightsEnum, itemId, itemPrincipalId);}}
                       size="xs"
+                      disabled={!isActive}
                     />
                   );
               }

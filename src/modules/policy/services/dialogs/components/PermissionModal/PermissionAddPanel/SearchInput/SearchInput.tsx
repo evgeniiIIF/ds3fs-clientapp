@@ -13,9 +13,10 @@ import { Dispatch, FC, SetStateAction } from "react";
 interface ISearchProps {
   searchValue: string;
   setSearchValue: Dispatch<SetStateAction<string>>;
+  onSearch: () => Promise<void>;
 }
 
-export const SearchInput: FC<ISearchProps> = ({ searchValue, setSearchValue }) => {
+export const SearchInput: FC<ISearchProps> = ({ searchValue, setSearchValue, onSearch}) => {
   const size = "s";
 
   const onInputChange = (value: string) => {
@@ -51,10 +52,15 @@ export const SearchInput: FC<ISearchProps> = ({ searchValue, setSearchValue }) =
           onChange={(value) => onInputChange(value ?? "")}
           form="round"
           size={size}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              onSearch();
+            }
+          }}
         />
       </div>
       <div className="search-input__button">
-        <UIButton customVariant="green" size={size} label="Найти" />
+        <UIButton customVariant="green" size={size} label="Найти" onClick={onSearch} />
       </div>
     </div>
   );

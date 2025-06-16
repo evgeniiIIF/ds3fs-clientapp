@@ -58,12 +58,11 @@ export const PermissionModal: FC<IAccessRightsDialogProps> = ({
           </div>
           <div className="permission-modal__info-texts">
             <div className="permission-modal__info-name">
-              <UIText {...secondaryTextProps}>Новая Папка 2025</UIText>
+              <UIText {...secondaryTextProps}>{selectedFolder?.name ?? "Корневая папка"}</UIText>
             </div>
             <div className="permission-modal__info-path">
               <UIText {...primaryTextProps}>
-                Предприятие 1 / Актив 1 / Месторождение 1 / Куст 1 / Новая Папка
-                2025
+                {selectedFolder?.prefix}
               </UIText>
             </div>
           </div>

@@ -1,20 +1,21 @@
-import { Dispatch, FC, SetStateAction, useEffect, useState } from "react";
+import { FC, useEffect, useState } from "react";
+import { UIButton, UICheckbox, UILoader, UIText } from "@UIKit";
+import { primaryTextProps, smallTextProps } from "@share/textProps";
+import { BucketTreeFolder } from "@storage/models";
 import {
   columns,
   PermissionTableColType,
 } from "../PermissionModal.constants";
-import { UIButton, UICheckbox, UIText } from "@UIKit";
-import { primaryTextProps, smallTextProps } from "@share/textProps";
 import "./PermissionTable.scss";
 import { IconAdd } from "@consta/icons/IconAdd";
-import { PermissionTableRowList } from "./PermissionTableRowList/PermissionTableRowList";
-import { ITableData, ITableDataItem, accessRightsService } from "../../../../accessRights.service";
+import { ITableData, accessRightsService } from "../../../../accessRights.service";
 import { PolicyDialogService } from "../../../policyDialogs.service";
 import { AccessRightsTableTabs } from "../../accessRightsDialog/AccessRightsDialog";
-import { BucketTreeFolder } from "@storage/models";
 // import { IPolicyActionsItem } from "modules/policy/models/policy.model";
 import { dateFormatted } from "../../../../../helper/dateFormatted";
 import { ActionsAccessRightsEnum } from "../../accessRightsDialog/AccessRightsDialog.constants";
+import { PermissionTableRowGroup } from "./PermissionTableRowGroup/PermissionTableRowGroup";
+import { PermissionTableRow } from "./PermissionTableRowList/PermissionTableRow";
 
 interface PermissionTableProps {
   bucketId: string;
@@ -33,35 +34,58 @@ export const PermissionTable: FC<PermissionTableProps> = ({
   isActive,
 }) => {
   const [showSuperiorRights, setShowSuperiorRights] = useState<boolean>(false);
-  const [superiorRightsReceived, setSuperiorRightsReceived] = useState<boolean>(false);
   const [membersType, setMembersType] = useState<AccessRightsTableTabs>(AccessRightsTableTabs.USERS);
   const [tableData, setTableData] = useState<ITableData[]>([]);
+  const [dataLoading, setDataLoading] = useState<boolean>(true);
 
   useEffect(() => {
     getMembersAccessRight(membersType);
   }, [membersType]);
 
   const getMembersAccessRight = async (membersType: AccessRightsTableTabs) => {
-    const data = await accessRightsService.getMembersAccessRight(membersType, bucketId, selectedFolder?.id);
-    if (data) {
-      setTableData(data);
+    // ToDO добавить then catch. finally
+    try {
+      setDataLoading(true);
+      console.log(dataLoading);
+      const data = await accessRightsService.getMembersAccessRight(membersType, bucketId, selectedFolder?.id);
+      if (data) {
+        setTableData(data);
+      }
+      console.log(dataLoading);
+
+    } catch {
+      console.error("ошибка");
+    } finally {
+      setDataLoading(false);
     }
+    console.log(dataLoading);
+
   };
 
   const openAddPanel = async () => {
     await PolicyDialogService.showAddParticipantsDialog(bucketId, selectedFolder?.id, membersType);
-    await getMembersAccessRight(membersType);
-  };
-
-  const handleSuperiorRightsClick = async () => {
-    if (!superiorRightsReceived && !showSuperiorRights && selectedFolder) {
+    setDataLoading(true);
+    if (showSuperiorRights && selectedFolder) {
       const data = await accessRightsService.getInheritedMembersAccessRight(bucketId, selectedFolder.id);
       if (data) {
         setTableData(data);
       }
-      setSuperiorRightsReceived(true);
+    } else {
+      await getMembersAccessRight(membersType);
+    }
+    setDataLoading(false);
+  };
+
+  const handleSuperiorRightsClick = async () => {
+    if (!showSuperiorRights && selectedFolder) {
+      setDataLoading(true);
+      const data = await accessRightsService.getInheritedMembersAccessRight(bucketId, selectedFolder.id);
+      if (data) {
+        setTableData(data);
+      }
     }
     setShowSuperiorRights(!showSuperiorRights);
+    setDataLoading(false);
   };
 
   // const handleAddButtonClick = async () => {
@@ -136,7 +160,7 @@ export const PermissionTable: FC<PermissionTableProps> = ({
         </div>
         <div className="permission-table__controls-checkbox">
           <UICheckbox
-            checked={superiorRightsReceived}
+            checked={showSuperiorRights}
             label="Показать права на вышестоящие элементы"
             onChange={handleSuperiorRightsClick}
             size="xs"
@@ -152,49 +176,101 @@ export const PermissionTable: FC<PermissionTableProps> = ({
         </div>
       </div>
       <div className="permission-table__table">
-        <table>
-          <thead>
-            <tr>
-              {columns.map((col) => {
-                console.log(col.accessor);
+        {dataLoading || tableData.length ? 
+          <table>
+            <thead>
+              <tr>
+                {columns.map((col) => {
+                  return (
+                    <th key={col.accessor}>
+                      <UIText {...smallTextProps} view="primary">
+                        {membersType === AccessRightsTableTabs.USERS &&
+                        col.type === PermissionTableColType.INFO
+                          ? col.header2
+                          : col.header}
+                      </UIText>
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+            <tbody>
+              {!dataLoading ? (
+                <>
+                  {!showSuperiorRights ? (
+                    <>
+                      {tableData.filter(folder => folder.folderId === (selectedFolder?.id ?? bucketId)).map(folder => {
+                        return (
+                          <>
+                            {folder.items.map((item) => {
+                              return (
+                                <PermissionTableRow
+                                  isActive={true} 
+                                  key={item.id}
+                                  itemActions={item.actions}
+                                  itemPrincipalName={item.principalName}
+                                  itemPrincipalId={item.principalId}
+                                  itemValidityPeriod={item.validityPeriod ? dateFormatted(item.validityPeriod ) : null}
+                                  columns={columns}
+                                  itemId={item.id}
+                                  onDeleteMember={handleDeleteMember}
+                                  onAccessRightsClick={handleAccessRightsClick}
+                                />
+                              );
+                            })}
+                          </>
+                        );
+                      })}
+                    </>
+                  ) : (
+                    <>
+                      {tableData.map(folder => {
+                        return (
+                          <PermissionTableRowGroup
+                            key={folder.folderId}
+                            folderName={folder.folderName}
+                            isActive={folder.folderId === selectedFolder?.id} 
+                            items={folder.items}
+                            onDeleteMember={handleDeleteMember}
+                            onAccessRightsClick={handleAccessRightsClick}
+                          />
+                        );
+                      })}
+                    </>
+                  )}
+                </>
+              ) : (
+                <UILoader />
+              )}
+              
+              {/* {tableData.filter(folder => showSuperiorRights || folder.folderId === (selectedFolder?.id ?? bucketId)).map(folder => {
                 return (
-                  <th key={col.accessor}>
-                    <UIText {...smallTextProps} view="primary">
-                      {membersType === AccessRightsTableTabs.USERS &&
-                      col.type === PermissionTableColType.INFO
-                        ? col.header2
-                        : col.header}
-                    </UIText>
-                  </th>
+                  <div key={folder.folderId}>
+                    {folder.items.map((item) => {
+                      return (
+                        <PermissionTableRow
+                          isActive={false} 
+                          key={item.id}
+                          itemActions={item.actions}
+                          itemPrincipalName={item.principalName}
+                          itemPrincipalId={item.principalId}
+                          itemValidityPeriod={item.validityPeriod ? dateFormatted(item.validityPeriod ) : null}
+                          columns={columns}
+                          itemId={item.id}
+                          onDeleteMember={handleDeleteMember}
+                          onAccessRightsClick={handleAccessRightsClick}
+                        />
+                      );
+                    })}
+                  </div>
                 );
-              })}
-            </tr>
-          </thead>
-          <tbody>
-            {tableData.filter(folder => showSuperiorRights || folder.folderId === (selectedFolder?.id ?? bucketId)).map(folder => {
-              return (
-                <div key={folder.folderId}>
-                  {folder.folderName}
-                  {folder.items.map((item) => {
-                    return (
-                      <PermissionTableRowList
-                        key={item.id}
-                        itemActions={item.actions}
-                        itemPrincipalName={item.principalName}
-                        itemPrincipalId={item.principalId}
-                        itemValidityPeriod={item.validityPeriod ? dateFormatted(item.validityPeriod ) : null}
-                        columns={columns}
-                        itemId={item.id}
-                        onDeleteMember={handleDeleteMember}
-                        onAccessRightsClick={handleAccessRightsClick}
-                      />
-                    );
-                  })}
-                </div>
-              );
-            })}
-          </tbody>
-        </table>
+              })} */}
+            </tbody>
+          </table>
+        :
+        <div>{`${membersType === AccessRightsTableTabs.USERS ? "Пользователи" : "Группы"} не добавлены`}</div>
+        }
+        
       </div>
       {/* <div className="permission-table__table">
         <div className="permission-table__table-head">

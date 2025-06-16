@@ -1,0 +1,27 @@
+.permission-table-row-groupe-top {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 0 10px;
+
+  /* .permission-table-row-groupe-top__icon */
+  &__icon {}
+
+  /* .permission-table-row-groupe-top__text */
+  &__text {}
+}
+
+.permission-table-row-groupe-space {
+  display: block;
+  height: 5px;
+  padding: 0 !important;
+  pointer-events: none;
+}
+
+.permission-table-row-groupe-bg {
+  background: #00426908;
+}
+
+tr.permission-table-row-groupe-header {
+  pointer-events: none;
+}

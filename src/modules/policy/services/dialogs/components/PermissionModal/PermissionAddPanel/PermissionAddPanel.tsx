@@ -255,11 +255,11 @@ export const PermissionAddPanel: FC<IAddParticipantsDialogProps> = ({
     <ModalWindow onClose={resolve}>
       <div className="permission-add-panel">
         <div className="permission-add-panel__title">
-          <UIText {...secondaryH3TextProps}>Добавление пользователя</UIText>
+          <UIText {...secondaryH3TextProps}>{membersType === AccessRightsTableTabs.USERS ? "Добавление пользователей" : "Добавление групп"}</UIText>
         </div>
         <div className="permission-add-panel__controls">
           <div className="permission-add-panel__controls-search-input">
-            <SearchInput searchValue={searchValue} setSearchValue={setSearchValue}/>
+            <SearchInput searchValue={searchValue} setSearchValue={setSearchValue} onSearch={onSearch}/>
           </div>
           <div className="permission-add-panel__controls-button">
             <UIButton customVariant="green" label="Применить" onClick={handleOnAplly} />
