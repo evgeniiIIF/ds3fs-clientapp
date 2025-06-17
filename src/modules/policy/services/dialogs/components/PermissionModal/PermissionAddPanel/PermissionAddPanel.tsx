@@ -1,7 +1,6 @@
 /* eslint-disable react/prop-types */
 import { FC, useEffect, useState } from "react";
 import { Table, TableColumn, SortByProps } from "@consta/uikit/Table";
-import { getUsers } from "../PermissionModal.constants";
 import "./PermissionAddPanel.scss";
 import { UIButton, UIText } from "@UIKit";
 import { primaryTextProps, secondaryH3TextProps } from "@share/textProps";
@@ -271,7 +270,7 @@ export const PermissionAddPanel: FC<IAddParticipantsDialogProps> = ({
             columns={membersType === AccessRightsTableTabs.USERS ? userColumns : groupColumns}
             onSortBy={setSortSetting} // Оставляем для внутренней логики таблицы
             stickyHeader
-            isResizable
+            // isResizable
             size="m"
             onRowClick={(item) => handleSelectParticipantsClick(item.id)}
           />
