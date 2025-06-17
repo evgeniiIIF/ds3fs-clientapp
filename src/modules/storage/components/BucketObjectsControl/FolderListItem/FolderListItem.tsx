@@ -2,7 +2,7 @@ import { FC } from "react";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { UICheckbox } from "@UIKit";
 import { Text } from "@consta/uikit/Text";
-import { Link } from "react-router";
+import { useNavigate } from "react-router";
 import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { ObjectLocationTemplate } from "../ObjectLocationTemplate/ObjectLocationTemplate";
 import "./FolderListItem.scss";
@@ -29,8 +29,16 @@ export const FolderListItem: FC<IFolderListItemProps> = ({
   location,
   withSelection
 }) => {
+  const navigate = useNavigate();
+
+  const clickHandler = () => {
+    navigate(`?prefix=${folder.prefix}`, {
+      state: { targetFolder: folder }
+    });
+  };
+
   return (
-    <Link to={`?prefix=${folder.prefix}`} className="item-folder bucket-objects-control-row">
+    <div className="item-folder bucket-objects-control-row" onClick={clickHandler}>
       <div className="col-to-resize" style={{ display: "flex", alignItems: "center", gap: "9px", whiteSpace: "nowrap", cursor: "pointer", overflow: "hidden" }}>
         {withSelection &&
           <div className="item-folder__checkbox">
@@ -53,6 +61,6 @@ export const FolderListItem: FC<IFolderListItemProps> = ({
       <div className="col-to-resize">
       </div>
       {showFileLocation && <ObjectLocationTemplate onClick={() => onLocationClick(location)} locationPrefix={location} />}
-    </Link>
+    </div>
   );
 };

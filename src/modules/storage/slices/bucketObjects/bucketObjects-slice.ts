@@ -1,7 +1,7 @@
 import { compareValues, SortDirection } from "@storage/helper/comparison.helper";
 import { joinPaths } from "@share/helpers";
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
-import { changeSort, closeFolder, loadBucketObjects } from "./bucketObjects-action";
+import { changeSort, closeFolder, loadBucketObjects, openFolder } from "./bucketObjects-action";
 import { RootState } from "../store";
 
 export interface BucketFile {
@@ -264,10 +264,16 @@ export const bucketObjectsSlice = createSlice({
         if (order !== undefined) state.order = order;
         if (orderBy !== undefined) state.orderBy = orderBy;
       })
+      .addCase(openFolder, (state, action) => {
+        const targetFolder = findFolderByPrefix(state.bucketTree, action.payload);
+        if (!targetFolder) return;
+
+        targetFolder.isOpen = true;
+        state.prefix = action.payload;
+      })
       .addCase(closeFolder, (state, action) => {
         const folder = action.payload;
         const targetFolder = findFolderByPrefix(state.bucketTree, folder.prefix);
-
         if (!targetFolder) return;
 
         targetFolder.isOpen = false;

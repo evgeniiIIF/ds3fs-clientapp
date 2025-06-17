@@ -36,7 +36,9 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
   useTooltipVisibility(sourceRef, targetRef);
 
   const onFolderClick = (folder: BucketFolder) => {
-    navigate(`?prefix=${folder.prefix}`);
+    navigate(`?prefix=${folder.prefix}`, {
+      state: { targetFolder: folder }
+    });
   };
 
   const handleExpandClick = (e: React.MouseEvent<HTMLElement>) => {

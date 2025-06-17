@@ -25,3 +25,4 @@ export const loadBucketObjects = createAsyncThunk("bucketObjects/loadBucketObjec
 export const changeSort = createAction<{orderBy?: OrderBy, order?: SortDirection}>("bucketObjects/changeSort");
 
 export const closeFolder = createAction<BucketFolder>("bucketObjects/closeFolder");
+export const openFolder = createAction<string>("bucketObjects/openFolder");

@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 import { FC, useState, useCallback, useEffect, useMemo, useRef } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { SnackBar } from "@consta/uikit/SnackBar";
 import {
   BucketFileModel,
@@ -49,12 +49,13 @@ import { useBucketName } from "@storage/hooks/useBucket";
 import { SearchObjectModel, searchService } from "@storage/services/search.service";
 import { useTranslation } from "react-i18next";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
-import { loadBucketObjects as loadBucketObjectsAction } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { loadBucketObjects as loadBucketObjectsAction, openFolder } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
 import { NavigationControl } from "../NavigationControl/NavigationControl";
 import { SmallHeaderLogo } from "../Layout/SmallHeaderLogo";
 import "./BucketObjects.scss";
+import { BucketFolder, getCurrentObject } from "@storage/slices/bucketObjects/bucketObjects-slice";
 
 interface ISearchResults {
   files: BucketTreeFile[];
@@ -73,11 +74,14 @@ export const BucketObjects: FC = () => {
   /* NEW VERSION */
   const dispatch = useAppDispatch();
   const { isRootInit } = useAppSelector(state => state.bucketObjects);
+  const currentObject: BucketFolder = useAppSelector(getCurrentObject);
+  const location = useLocation();
+  const { state } = location;
   const prefixRedux = searchParams.get("prefix") ?? "";
 
   useEffect(() => {
     /* Загрузка корневой директории */
-    if (!isRootInit && prefixRedux) {
+    if (!isRootInit) {
       dispatch(loadBucketObjectsAction({
         storageService,
         bucketId: bucketName,
@@ -85,11 +89,17 @@ export const BucketObjects: FC = () => {
     }
 
     /* Загрузка текущей директории */
-    dispatch(loadBucketObjectsAction({
-      storageService,
-      bucketId: bucketName,
-      prefix: prefixRedux,
-    }));
+    if (prefixRedux) {
+      if (state?.targetFolder.isOpen) {
+        dispatch(openFolder(state.targetFolder.prefix));
+      } else {
+        dispatch(loadBucketObjectsAction({
+          storageService,
+          bucketId: bucketName,
+          prefix: prefixRedux,
+        }));
+      }
+    }
   }, [dispatch, prefixRedux, bucketName, isRootInit]);
   /* !NEW VERSION */
 
