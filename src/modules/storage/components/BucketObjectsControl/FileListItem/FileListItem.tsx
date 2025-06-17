@@ -1,4 +1,4 @@
-import { FC, MouseEvent, useEffect, useRef, useState } from "react";
+import { FC, useRef } from "react";
 import { IconColoredPDFModelling } from "@consta/icons/IconColoredPDFModelling";
 import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { IconPhoto } from "@consta/icons/IconPhoto";
@@ -7,37 +7,37 @@ import { getDateDisplayFormat, getFileSizeDisplayFormat } from "@storage/helper/
 import { primaryTextProps } from "@share/textProps";
 import { UICheckbox, UIText } from "@UIKit";
 import { getPathNameByFilePrefix } from "@share/helpers/fileNames.helper";
-import { BucketFile } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { BucketFile, getIsSelected } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { useTooltipVisibility } from "@share/hooks/useTooltipVisibility";
-import { ObjectLocationTemplate } from "../ObjectLocationTemplate/ObjectLocationTemplate";
 import "./FileListItem.scss";
+import { useAppDispatch, useAppSelector } from "@storage/slices/store";
+import { removeSelected, addSelected } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { ObjectLocationTemplate } from "../ObjectLocationTemplate/ObjectLocationTemplate";
 
 export interface IFileListItemProps {
-  isSelected: boolean | undefined;
-  isSingleSelectedFile: boolean;
-  selectionChanged(value: boolean): void;
   file: BucketFile;
-  showFileLocation?: boolean;
   onClick(): void;
-  onLocationClick(location: string): void;
+  isSingleSelectedFile: boolean;
+  showFileLocation?: boolean;
   showSelectBox: boolean;
 }
 
 export const FileListItem: FC<IFileListItemProps> = ({
   file,
   onClick,
-  selectionChanged,
-  isSelected,
   isSingleSelectedFile,
-  onLocationClick,
   showFileLocation = false,
   showSelectBox
 }) => {
-  const [isChecked, setIsChecked] = useState<boolean>(false);
+  const dispatch = useAppDispatch();
+  const isSelected = useAppSelector((state) => getIsSelected(state, file));
 
-  const handleSelectionClick = () => {
-    setIsChecked(!isChecked);
-    selectionChanged(!isChecked);
+  const selectHandler = () => {
+    if (isSelected) {
+      dispatch(removeSelected(file));
+    } else {
+      dispatch(addSelected(file));
+    }
   };
 
   const getFileIcon = (format: string) => {
@@ -58,23 +58,9 @@ export const FileListItem: FC<IFileListItemProps> = ({
     }
   };
 
-  const preventClick = (e: MouseEvent<HTMLLabelElement>) => {
-    e.stopPropagation();
-  };
-
-  useEffect(() => {
-    if (isSelected !== true && isSelected !== false) {
-      return;
-    }
-
-    setIsChecked(isSelected);
-  }, [isSelected]);
-
   const sourceRef = useRef<HTMLDivElement>(null);
   const targetRef = useRef<HTMLDivElement>(null);
   useTooltipVisibility(sourceRef, targetRef);
-
-  const locationPrefix = getPathNameByFilePrefix(file.prefix);
 
   return (
     <div
@@ -85,9 +71,9 @@ export const FileListItem: FC<IFileListItemProps> = ({
         {showSelectBox &&
           <div className="item-file__checkbox">
             <UICheckbox
-              checked={isChecked}
-              onChange={handleSelectionClick}
-              onClick={(e) => preventClick(e)}
+              checked={isSelected}
+              onChange={selectHandler}
+              onClick={(e) => e.stopPropagation()}
             />
           </div>
         }
@@ -115,7 +101,7 @@ export const FileListItem: FC<IFileListItemProps> = ({
           {getFileSizeDisplayFormat(file.size)}
         </UIText>
       </div>
-      {showFileLocation && <ObjectLocationTemplate onClick={() => onLocationClick(locationPrefix)} locationPrefix={locationPrefix} />}
+      {showFileLocation && <ObjectLocationTemplate locationPrefix={getPathNameByFilePrefix(file.prefix)} />}
     </div>
   );
 };

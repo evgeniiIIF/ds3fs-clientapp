@@ -17,6 +17,7 @@ import { DeviceSize, StateType } from "@storage/states/model";
 import { SearchObjectModel } from "@storage/services/search.service";
 import { useUserActions } from "@storage/hooks/useUserActions";
 import { useTranslation } from "react-i18next";
+import { useAppSelector } from "@storage/slices/store";
 import { uploadFileService } from "@storage/services";
 import { SearchPanel } from "./components/SearchPanel/SearchPanel";
 import { FilesUploadButton } from "./components/FilesUploadButton";
@@ -25,7 +26,6 @@ import { SettingsMenu } from "../SettingsMenu/SettingsMenu";
 import "./BucketObjectsActionsControl.scss";
 
 export interface IBucketObjectsActionsControlProps {
-  selectedBucketObjectsCount: number;
   toggleSearch: () => void;
   onSearch: (searchObject: SearchObjectModel) => void;
   onRefresh: () => void;
@@ -36,7 +36,6 @@ export interface IBucketObjectsActionsControlProps {
 }
 
 export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> = ({
-  selectedBucketObjectsCount,
   toggleSearch,
   onSearch,
   onRefresh,
@@ -46,6 +45,8 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   toggleShowSideBar,
 }) => {
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
+  const { selected } = useAppSelector(state => state.bucketObjects);
+
   useEffect(() => {
     setIsSearchPanelOpen(currentState.hasStateType(StateType.Search));
     const isExploreInvisible = currentState.hasStateType(StateType.FileView) && currentState.hasStateParam("FileVerisons");
@@ -113,10 +114,10 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   const allDefBtn = () => {
     return <>
       {<UIButton
-        label={`${t("buttons.delete")} ${deleteButtonVisibility && selectedBucketObjectsCount ? ` (${selectedBucketObjectsCount})` : ""}`}
+        label={`${t("buttons.delete")} ${deleteButtonVisibility && selected.length > 0 ? ` (${selected.length})` : ""}`}
         iconLeft={IconTrash}
         onClick={() => onDelete()}
-        disabled={!selectedBucketObjectsCount || !deleteButtonVisibility}
+        disabled={!selected.length || !deleteButtonVisibility}
         customVariant="gray"
       />}
 

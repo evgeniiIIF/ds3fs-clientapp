@@ -1,77 +1,47 @@
-import { FC, SyntheticEvent, useEffect, useState } from "react";
+import { FC, SyntheticEvent, useState } from "react";
 import { Text } from "@consta/uikit/Text";
-import { BucketTreeFolder } from "@storage/models";
 import { SortDirection } from "@storage/helper/comparison.helper";
-import { getPathNameByFilePrefix } from "@share/helpers/fileNames.helper";
-import { BucketFile, BucketFolder, getCurrentObject, OrderBy } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { addAllSelected, changeSort, clearSelected } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { BucketFile, BucketFolder, getCurrentObject, getIsAllSelected, OrderBy } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { UICheckbox, UILoader } from "@UIKit";
 import { IconSelectOpen } from "@consta/icons/IconSelectOpen";
 import { IconSelect } from "@consta/icons/IconSelect";
 import { useTranslation } from "react-i18next";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { FileListItem } from "./FileListItem/FileListItem";
-import { IFileStateData } from "./model";
 import { FolderListItem } from "./FolderListItem/FolderListItem";
 import "./BucketObjectsList.scss";
-import { changeSort } from "@storage/slices/bucketObjects/bucketObjects-action";
 
 export interface IBucketObjectsListProps {
-  selectedFolders: BucketTreeFolder[];
   singleSelectedFile: string;
   isLoading: boolean;
-  onLocationClick(folderPrefix: string): void;
-  onFileSelectionChanged(data: IFileStateData[]): void;
   onSelectSingleFile(fileFullName: string): void;
-  handleFolderSelectionClick(
-    folder: BucketTreeFolder,
-    isChecked: boolean
-  ): void;
-  selectAllFolders: (isChecked: boolean) => void;
-  setAllSelected: (value: boolean) => void;
-  allSelected: boolean;
   emptyFolderCaption: string;
   showFileLocation: boolean;
   withSelection: boolean;
 }
 
 type FileColumnType = "name" | "date" | "size" | "prefix";
-type ColumnSort = { column: FileColumnType, direction: SortDirection };
-const defaultSorting: ColumnSort = { column: "name", direction: SortDirection.Asc };
 
 export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
-  selectedFolders,
   singleSelectedFile,
   isLoading,
-  allSelected,
-  onFileSelectionChanged,
   onSelectSingleFile,
-  handleFolderSelectionClick,
-  selectAllFolders,
-  setAllSelected,
   emptyFolderCaption,
   showFileLocation,
-  onLocationClick,
   withSelection
 }) => {
   const dispatch = useAppDispatch();
   const currentObject: BucketFolder = useAppSelector(getCurrentObject);
-
+  const isAllSelected = useAppSelector(state => getIsAllSelected(state, [...currentObject.folders, ...currentObject.files]));
   const { order, orderBy } = useAppSelector(state => state.bucketObjects);
-  const [sorting, setSorting] = useState<ColumnSort>(defaultSorting);
+  
+  const { t } = useTranslation();
+  const [dragColumn, setDragColumn] = useState<{ startPos: number, startWidth: number, index: number } | undefined>(undefined);
 
   const handleFileClick = async (file: BucketFile) => {
     onSelectSingleFile(file?.prefix);
   };
-
-  const handleFileSelectionChanged = (data: IFileStateData[]) => {
-    onFileSelectionChanged(data);
-  };
-
-  useEffect(() => {
-    if (!showFileLocation) {
-      setSorting(defaultSorting);
-    }
-  }, [showFileLocation]);
 
   const handleSortToggle = (column: OrderBy) => {
     if (orderBy === column) {
@@ -96,29 +66,20 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     </div>;
   };
 
-  const handleSelectionAll = (isChecked: boolean) => {
-    /* Сделать все объекты выделенными */
-    // const value = !allSelected;
-    // handleFileSelectionChanged(
-    //   sortedFiles.map((t) => {
-    //     return { file: t, value };
-    //   })
-    // );
-    // setAllSelected(isChecked);
-    // selectAllFolders(isChecked);
+  const handleSelectionAll = () => {
+    if (!isAllSelected) {
+      dispatch(addAllSelected([
+        ...currentObject.files,
+        ...currentObject.folders,
+      ]));
+    } else {
+      dispatch(clearSelected());
+    }
   };
-
-  useEffect(() => {
-    setAllSelected(false);
-  }, [currentObject, setAllSelected]);
-
-  const { t } = useTranslation();
 
   const headerText = (value: string, className: string = "") => {
     return <Text view="primary" size="xs" lineHeight="m" className={className}>{value}</Text>;
   };
-
-  const [dragColumn, setDragColumn] = useState<{ startPos: number, startWidth: number, index: number } | undefined>(undefined);
 
   const changeCssRules = (index: number, newWidth: number) => {
     const stylesheet = document.styleSheets[0]; // находим файл стилей (всё равно какой так как мы его не очищаем)
@@ -183,7 +144,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
         <div className="bucket-objects-control-row">
           <div className="bucket-objects-control__checkbox-header col-to-resize">
             {withSelection &&
-              <UICheckbox checked={allSelected} onChange={(e) => handleSelectionAll(e.target.checked)} />
+              <UICheckbox checked={isAllSelected} onChange={handleSelectionAll} />
             }
             <div className="sort-wrap" onClick={() => handleSortToggle(OrderBy.name)}>
               {columnSortButton("name")}
@@ -222,11 +183,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
               <li className="bucket-objects-control__item" key={folder.prefix + i}>
                 <FolderListItem
                   folder={folder}
-                  onLocationClick={onLocationClick}
                   showFileLocation={showFileLocation}
-                  handleFolderSelectionClick={handleFolderSelectionClick}
-                  isChecked={/* isChecked */ false}
-                  location={getPathNameByFilePrefix(folder.prefix)}
                   withSelection={withSelection}
                 />
               </li>
@@ -239,10 +196,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
                   file={file}
                   showFileLocation={showFileLocation}
                   onClick={() => handleFileClick(file)}
-                  onLocationClick={onLocationClick}
-                  selectionChanged={(value: boolean) => handleFileSelectionChanged([{ file, value }])}
-                  isSelected={/* isChecked */ false}
-                  isSingleSelectedFile={/* isSingleSelectedFile */ false}
+                  isSingleSelectedFile={singleSelectedFile === file.prefix}
                   showSelectBox={withSelection}
                 />
               </li>

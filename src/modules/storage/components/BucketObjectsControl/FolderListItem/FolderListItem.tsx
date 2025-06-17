@@ -3,38 +3,39 @@ import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { UICheckbox } from "@UIKit";
 import { Text } from "@consta/uikit/Text";
 import { useNavigate } from "react-router";
-import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-slice";
-import { ObjectLocationTemplate } from "../ObjectLocationTemplate/ObjectLocationTemplate";
+import { BucketFolder, getIsSelected } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import "./FolderListItem.scss";
+import { useAppDispatch, useAppSelector } from "@storage/slices/store";
+import { addSelected, removeSelected } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { ObjectLocationTemplate } from "../ObjectLocationTemplate/ObjectLocationTemplate";
 
 export interface IFolderListItemProps {
   folder: BucketFolder;
-  onLocationClick(folderPrefix: string): void;
   showFileLocation: boolean;
-  handleFolderSelectionClick(
-    folder: BucketFolder,
-    isChecked: boolean
-  ): void;
-  isChecked: boolean;
-  location: string;
   withSelection: boolean;
 }
 
 export const FolderListItem: FC<IFolderListItemProps> = ({
   folder,
-  onLocationClick,
   showFileLocation,
-  handleFolderSelectionClick,
-  isChecked,
-  location,
   withSelection
 }) => {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const isSelected = useAppSelector((state) => getIsSelected(state, folder));
 
   const clickHandler = () => {
     navigate(`?prefix=${folder.prefix}`, {
       state: { targetFolder: folder }
     });
+  };
+
+  const selectHandler = () => {
+    if (isSelected) {
+      dispatch(removeSelected(folder));
+    } else {
+      dispatch(addSelected(folder));
+    }
   };
 
   return (
@@ -43,8 +44,8 @@ export const FolderListItem: FC<IFolderListItemProps> = ({
         {withSelection &&
           <div className="item-folder__checkbox">
             <UICheckbox
-              checked={isChecked}
-              onChange={(e) => handleFolderSelectionClick(folder, e.target.checked)}
+              checked={isSelected}
+              onChange={selectHandler}
               onClick={(e) => e.stopPropagation()}
             />
           </div>
@@ -60,7 +61,7 @@ export const FolderListItem: FC<IFolderListItemProps> = ({
       </div>
       <div className="col-to-resize">
       </div>
-      {showFileLocation && <ObjectLocationTemplate onClick={() => onLocationClick(location)} locationPrefix={location} />}
+      {showFileLocation && <ObjectLocationTemplate locationPrefix={folder.prefix} />}
     </div>
   );
 };

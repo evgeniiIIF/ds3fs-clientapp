@@ -42,7 +42,7 @@ export const FoldersBreadcrumbs: FC<IFoldersBreadcrumbsProps> = ({
       {folders.map((folder, index) => (
         <div key={index} style={{ display: "flex", flexDirection: "row" }}>
           {index !== 0 && separator}
-          <div className="breadcrumb-folders__item" onClick={() => navigate(`?prefix=${folder.prefix}`)}>
+          <div className="breadcrumb-folders__item" onClick={() => navigate(`?prefix=${folder.prefix}`, { state: { targetFolder: folder } })}>
             <Text size="s" view="primary">{folder.name}</Text>
           </div>
         </div>

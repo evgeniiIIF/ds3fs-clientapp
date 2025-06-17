@@ -1,7 +1,7 @@
 import { compareValues, SortDirection } from "@storage/helper/comparison.helper";
 import { joinPaths } from "@share/helpers";
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
-import { changeSort, closeFolder, loadBucketObjects, openFolder } from "./bucketObjects-action";
+import { addAllSelected, addSelected, changeSort, clearSelected, closeFolder, loadBucketObjects, openFolder, removeSelected } from "./bucketObjects-action";
 import { RootState } from "../store";
 
 export interface BucketFile {
@@ -42,6 +42,7 @@ export enum OrderBy {
 
 interface BucketObjectsSlice {
   bucketTree: BucketFolder;
+  selected: TreeItem[];
   prefix: string;
   order: SortDirection;
   orderBy: OrderBy;
@@ -59,6 +60,7 @@ const initialState: BucketObjectsSlice = {
     type: TreeTypes.folder,
     isOpen: true,
   },
+  selected: [],
   prefix: "",
   order: SortDirection.Asc,
   orderBy: OrderBy.name,
@@ -168,6 +170,27 @@ export const bucketObjectsSlice = createSlice({
         return result;
       }
     ),
+    getIsSelected: (state: BucketObjectsSlice, item: TreeItem) => {
+      const currentItem = state.selected.find(selectedItem => selectedItem.prefix === item.prefix);
+      return currentItem !== undefined;
+    },
+    getIsAllSelected: createSelector(
+      [
+        (state: BucketObjectsSlice) => state.selected,
+        (_state, items: TreeItem[]) => items
+      ],
+      (selected, items) => {
+        if (selected.length !== items.length) return false;
+
+        const sortSelected = [...selected].sort((a, b) => a.prefix?.localeCompare(b.prefix || "") || 0);
+        const sortItems = [...items].sort((a, b) => a.prefix?.localeCompare(b.prefix || "") || 0);
+
+        return sortSelected.some((selectedItem, index) => {
+          const payloadItem = sortItems[index];
+          return selectedItem.prefix === payloadItem.prefix;
+        });
+      }
+    ),
   },
   extraReducers: (builder) => {
     builder
@@ -185,7 +208,6 @@ export const bucketObjectsSlice = createSlice({
         const { list, hierarchy } = action.payload;
         const { folders, files } = list;
         const { prefix = "" } = action.meta.arg;
-        state.prefix = prefix; // Обновляем префикс
 
         const normalizedFolders: BucketFolder[] = folders
           .map(folder => {
@@ -246,7 +268,9 @@ export const bucketObjectsSlice = createSlice({
           }
         }
 
+        state.prefix = prefix;
         state.isRequestRunning = false;
+        state.selected = initialState.selected;
       })
       .addCase(loadBucketObjects.rejected, (state, action) => {
         const { prefix = "" } = action.meta.arg;
@@ -257,6 +281,7 @@ export const bucketObjectsSlice = createSlice({
           const targetFolder = findFolderByPrefix(state.bucketTree, prefix);
           if (targetFolder) targetFolder.isLoading = false;
         }
+        state.selected = initialState.selected;
       })
       .addCase(changeSort, (state, action) => {
         const { orderBy, order } = action.payload;
@@ -268,6 +293,7 @@ export const bucketObjectsSlice = createSlice({
         const targetFolder = findFolderByPrefix(state.bucketTree, action.payload);
         if (!targetFolder) return;
 
+        state.selected = initialState.selected;
         targetFolder.isOpen = true;
         state.prefix = action.payload;
       })
@@ -276,7 +302,32 @@ export const bucketObjectsSlice = createSlice({
         const targetFolder = findFolderByPrefix(state.bucketTree, folder.prefix);
         if (!targetFolder) return;
 
+        state.selected = initialState.selected;
         targetFolder.isOpen = false;
+      })
+      .addCase(addSelected, (state, action) => {
+        const { selected } = state;
+        const item = action.payload;
+        const isExist = selected.find((selectedItem) => item.prefix === selectedItem.prefix);
+
+        if (!isExist) selected.push(item);
+      })
+      .addCase(addAllSelected, (state, action) => {
+        const items = action.payload;
+
+        state.selected = [
+          ...state.selected,
+          ...items.filter(item => (
+            !state.selected.some(selectedItem => item.prefix === selectedItem.prefix)
+          ))
+        ];
+      })
+      .addCase(removeSelected, (state, action) => {
+        const item = action.payload;
+        state.selected = [...state.selected].filter(selectedItem => item.prefix !== selectedItem.prefix);
+      })
+      .addCase(clearSelected, (state) => {
+        state.selected = initialState.selected;
       });
   }
 });
@@ -285,4 +336,6 @@ export const {
   getFolders,
   getCurrentObject,
   getBreadcrumbsFolders,
+  getIsSelected,
+  getIsAllSelected,
 } = bucketObjectsSlice.selectors as SliceSelectors<RootState>;

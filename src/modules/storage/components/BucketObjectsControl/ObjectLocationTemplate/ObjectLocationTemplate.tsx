@@ -1,28 +1,29 @@
 import { FC, MouseEvent } from "react";
 import { IconFolderOpen } from "@consta/icons/IconFolderOpen";
 import { Text } from "@consta/uikit/Text";
-import "./ObjectLocationTemplate.scss"
+import "./ObjectLocationTemplate.scss";
+import { useNavigate } from "react-router";
 
 export interface IObjectLocationTemplateProps {
-  onClick(e: MouseEvent<HTMLElement>): void;
   locationPrefix: string;
 }
 
-export const ObjectLocationTemplate: FC<IObjectLocationTemplateProps> = ({ onClick, locationPrefix }) => {
+export const ObjectLocationTemplate: FC<IObjectLocationTemplateProps> = ({ locationPrefix }) => {
+  const navigate = useNavigate();
   const handleLocationClick = (e: MouseEvent<HTMLElement>) => {
-    e.preventDefault()
-    e.stopPropagation()
-    onClick(e);
-  }
+    e.preventDefault();
+    e.stopPropagation();
+    navigate(`?prefix=${locationPrefix}`);
+  };
 
   return (
-    <a className="location item-file__prefix col-to-resize" href={`${window.location.pathname}?prefix=${locationPrefix}`} onClick={handleLocationClick}>
+    <div className="location item-file__prefix col-to-resize" onClick={handleLocationClick}>
       <div className="location__icon">
         <IconFolderOpen size="s" view="link" />
       </div>
       <Text className="location__text item-file__cell-item" view="primary" size="s" weight="regular" lineHeight="m">
         {locationPrefix ? locationPrefix.replace(/\//g, " > ") : " > "}
       </Text>
-    </a>
+    </div>
   );
 };
