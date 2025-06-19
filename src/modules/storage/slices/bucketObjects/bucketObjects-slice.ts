@@ -205,7 +205,12 @@ export const bucketObjectsSlice = createSlice({
         const { folders, files } = list;
         const { prefix = "" } = action.meta.arg;
 
-        state.bucketId = bucketId;
+        /* Обнуление при смене бакета */
+        if (state.bucketId !== bucketId) {
+          state.bucketTree.files = initialState.bucketTree.files;
+          state.bucketTree.folders = initialState.bucketTree.folders;
+          state.bucketId = bucketId;
+        }
 
         const normalizedFolders: BucketFolder[] = folders
           .map(folder => {
@@ -280,8 +285,36 @@ export const bucketObjectsSlice = createSlice({
         if (orderBy !== undefined) state.orderBy = orderBy;
       })
       .addCase(openFolder, (state, action) => {
-        const targetFolder = findFolderByPrefix(state.bucketTree, action.payload);
-        if (!targetFolder) return;
+        const prefix = action.payload;
+
+        /* Создаем структуру папок-заглушек если нужно */
+        if (!findFolderByPrefix(state.bucketTree, prefix)) {
+          const pathParts = prefix.split("/").filter(Boolean);
+          let currentItems = state.bucketTree.folders;
+
+          pathParts.forEach((part, index) => {
+            const existingFolder = currentItems.find(item => item.name === part);
+
+            if (!existingFolder) {
+              const newFolder: BucketFolder = {
+                id: `placeholder-${Date.now()}`,
+                name: part,
+                prefix: pathParts.slice(0, index + 1).join("/") + "/",
+                folders: [],
+                files: [],
+                type: TreeTypes.folder,
+                isOpen: true,
+              };
+              currentItems.push(newFolder);
+              currentItems = newFolder.folders;
+            } else {
+              existingFolder.isOpen = true;
+              currentItems = existingFolder.folders;
+            }
+          });
+        }
+
+        const targetFolder = findFolderByPrefix(state.bucketTree, prefix) as BucketFolder;
 
         state.selected = initialState.selected;
         targetFolder.isOpen = true;

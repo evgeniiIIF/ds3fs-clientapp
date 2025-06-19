@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 import { FC, useState, useCallback, useEffect, useRef } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { SnackBar } from "@consta/uikit/SnackBar";
 import {
   BucketTree,
@@ -45,7 +45,6 @@ import { ControlAction, StateType } from "@storage/states/model";
 import { useBucketName } from "@storage/hooks/useBucket";
 import { SearchObjectModel, searchService } from "@storage/services/search.service";
 import { useTranslation } from "react-i18next";
-import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { clearSelected, loadBucketObjects as loadBucketObjectsAction, openFolder } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
@@ -71,8 +70,6 @@ export const BucketObjects: FC = () => {
   /* NEW VERSION */
   const dispatch = useAppDispatch();
   const { isRootInit } = useAppSelector(state => state.bucketObjects);
-  const location = useLocation();
-  const state: {targetFolder?: BucketFolder} = location.state;
   const prefixRedux = searchParams.get("prefix") ?? "";
 
   useEffect(() => {
@@ -87,14 +84,16 @@ export const BucketObjects: FC = () => {
 
   useEffect(() => {
     /* Загрузка текущей директории */
-    const currentPrefix = state?.targetFolder ? state.targetFolder.prefix : "";
-    dispatch(openFolder(currentPrefix));
+    if (!isRootInit) return;
+
+    // const currentPrefix = state?.targetFolder ? state.targetFolder.prefix : "";
+    dispatch(openFolder(prefixRedux));
     dispatch(loadBucketObjectsAction({
       storageService,
       bucketId: bucketName,
       prefix: prefixRedux,
     }));
-  }, [prefixRedux, dispatch, bucketName, state?.targetFolder]);
+  }, [prefixRedux, dispatch, bucketName, isRootInit]);
   /* !NEW VERSION */
 
 
