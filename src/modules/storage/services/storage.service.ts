@@ -31,8 +31,11 @@ export class StorageService extends ProxyBase {
   async removeObjects(bucketId: string, objects: string[]) {
     const options: RequestInit = this.createRequestOptions("POST");
     options.body = JSON.stringify({ objects });
-    await fetch(this.createUrl(`objects/removeObjects/${bucketId}`), options)
+    const response = await fetch(this.createUrl(`objects/removeObjects/${bucketId}`), options)
       .then(async res => this.processResponse(res));
+
+    const result = await (response !== null ? response.json() : { isSuccess: false });
+    return result.isSuccess;
   }
 
   async checkFileExists(bucket: string, fileFullName: string): Promise<CheckFileExistsResult> {

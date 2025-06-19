@@ -46,7 +46,8 @@ import { useBucketName } from "@storage/hooks/useBucket";
 import { SearchObjectModel, searchService } from "@storage/services/search.service";
 import { useTranslation } from "react-i18next";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
-import { clearSelected, loadBucketObjects as loadBucketObjectsAction, openFolder } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { clearSelected, deleteBucketObjects, loadBucketObjects as loadBucketObjectsAction, toggleDeleteDialog, openFolder } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { BucketFile, BucketFolder, getSelectedFiles, getSelectedFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
 import { NavigationControl } from "../NavigationControl/NavigationControl";
@@ -69,7 +70,9 @@ export const BucketObjects: FC = () => {
 
   /* NEW VERSION */
   const dispatch = useAppDispatch();
-  const { isRootInit } = useAppSelector(state => state.bucketObjects);
+  const { isRootInit, selected, isOpenDeleteDialog, isLoadingDelete } = useAppSelector(state => state.bucketObjects);
+  const selectedFiles: BucketFile[] = useAppSelector(getSelectedFiles);
+  const selectedFolders: BucketFolder[] = useAppSelector(getSelectedFolders);
   const prefixRedux = searchParams.get("prefix") ?? "";
 
   useEffect(() => {
@@ -124,11 +127,8 @@ export const BucketObjects: FC = () => {
 
   const [bucketTree, setBucketTree] = useState<BucketTree>(initTree());
   const [selectedFolder, setSelectedFolder] = useState<BucketTreeFolder | null>(null);
-  const [selectedFolders, setSelectedFolders] = useState<BucketTreeFolder[]>([]);
-  const [selectedFiles, setSelectedFiles] = useState<BucketTreeFile[]>([]);
   const [isDeletingObjects, setIsDeletingObjects] = useState<boolean>(false);
   const [isOpenCreateFolderDialog, setIsOpenCreateFolderDialog] = useState(false);
-  const [isOpenDeleteObjectsDialog, setIsOpenDeleteObjectsDialog] = useState<boolean>(false);
   const [isOpenDeleteSingleFileDialog, setIsOpenDeleteSingleFileDialog] = useState<boolean>(false);
   const [, setSearchResults] = useState<ISearchResults>({ files: [], folders: [] });
   const [prefix, setPrefix] = useState<string>(selectedFolder?.prefix ?? "");
@@ -353,37 +353,13 @@ export const BucketObjects: FC = () => {
     }
   }, [uploadDataEvent]);
 
-  const getSelectedObjectsPrefixes = () => {
-    return [
-      ...selectedFiles.map((t) => `${selectedFolder?.prefix ?? ""}${t.name}`),
-      ...selectedFolders.map((t) => t.prefix),
-    ];
-  };
-
   const runDeleteObjects = async () => {
-    const prefixes = getSelectedObjectsPrefixes();
-    if (!prefixes || !prefixes.length) {
-      return;
-    }
-
-    let success = true;
-    try {
-      setIsDeletingObjects(true);
-      await storageService.removeObjects(bucketName, prefixes);
-    } catch (e) {
-      console.log(e);
-      processError("Ошибка удаления объектов");
-      success = false;
-    } finally {
-      //
-    }
-    setIsDeletingObjects(false);
-    setIsOpenDeleteObjectsDialog(false);
-
-    if (success) {
-      await refresh();
-      dispatch(clearSelected());
-    }
+    const prefixes = selected.map((item) => item.prefix);
+    dispatch(deleteBucketObjects({
+      bucketName,
+      storageService,
+      selectedPrefixes: prefixes
+    }));
   };
 
   const runDeleteSelectedFile = async () => {
@@ -482,7 +458,7 @@ export const BucketObjects: FC = () => {
             <SmallHeaderLogo />
             <BucketObjectsActionsControl
               onCreateFolder={() => setIsOpenCreateFolderDialog(true)}
-              onDelete={() => setIsOpenDeleteObjectsDialog(true)}
+              onDelete={() => dispatch(toggleDeleteDialog(true))}
               onRefresh={refresh}
               onSearch={handleSearch}
               toggleSearch={toggleSearchOpen}
@@ -518,13 +494,13 @@ export const BucketObjects: FC = () => {
         onClose={handleCloseCreateFolderDialog}
         selectedFolder={selectedFolder ?? bucketTree}
       ></CreateFolderDialog>
-      {isOpenDeleteObjectsDialog && (
+      {isOpenDeleteDialog && (
         <ConfirmDeleteObjectsDialog
-          isOpen={isOpenDeleteObjectsDialog}
-          isRequestRunning={isDeletingObjects}
-          files={selectedFiles.map((t) => t.name)}
+          isOpen={isOpenDeleteDialog}
+          isRequestRunning={isLoadingDelete}
+          files={selectedFiles.map((item) => item.name)}
           folders={selectedFolders.map((t) => t.name)}
-          onClose={() => !isDeletingObjects ? setIsOpenDeleteObjectsDialog(false) : null}
+          onClose={() => !isDeletingObjects ? dispatch(toggleDeleteDialog(false)) : null}
           onDelete={() => runDeleteObjects()}
         />
       )}

@@ -23,6 +23,27 @@ export const loadBucketObjects = createAsyncThunk("bucketObjects/loadBucketObjec
   return result;
 });
 
+export const deleteBucketObjects = createAsyncThunk("bucketObjects/deleteBucketObjects", async (params: {
+  bucketName: string
+  selectedPrefixes: string[],
+  storageService: StorageService,
+}) => {
+  const {
+    selectedPrefixes,
+    storageService,
+    bucketName,
+  } = params;
+
+  const result = await storageService.removeObjects(bucketName, selectedPrefixes);
+  
+  return {
+    isSuccess: result,
+    selectedPrefixes,
+  };
+});
+
+export const toggleDeleteDialog = createAction<boolean>("bucketObjects/openDeleteDialog");
+
 export const changeSort = createAction<{ orderBy?: OrderBy, order?: SortDirection }>("bucketObjects/changeSort");
 
 export const closeFolder = createAction<BucketFolder>("bucketObjects/closeFolder");

@@ -1,7 +1,7 @@
 import { compareValues, SortDirection } from "@storage/helper/comparison.helper";
 import { joinPaths } from "@share/helpers";
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
-import { addAllSelected, addSelected, changeSort, clearSelected, closeFolder, loadBucketObjects, openFolder, removeSelected } from "./bucketObjects-action";
+import { addAllSelected, addSelected, changeSort, clearSelected, closeFolder, deleteBucketObjects, loadBucketObjects, toggleDeleteDialog, openFolder, removeSelected } from "./bucketObjects-action";
 import { RootState } from "../store";
 
 export interface BucketFile {
@@ -48,6 +48,8 @@ export interface BucketObjectsSlice {
   order: SortDirection;
   orderBy: OrderBy;
   isRootInit: boolean;
+  isOpenDeleteDialog: boolean;
+  isLoadingDelete: boolean;
 }
 
 const initialState: BucketObjectsSlice = {
@@ -66,6 +68,8 @@ const initialState: BucketObjectsSlice = {
   order: SortDirection.Asc,
   orderBy: OrderBy.name,
   isRootInit: false,
+  isOpenDeleteDialog: false,
+  isLoadingDelete: false,
 };
 
 /* Вспомогательная функция для поиска папки по префиксу */
@@ -126,6 +130,25 @@ const sortFolders = (a: BucketFolder, b: BucketFolder, orderBy: OrderBy, order: 
       return 0;
   }
 };
+
+function deleteFromTree(root: BucketFolder, targetPrefix: string): void {
+  // Удаление файлов в текущей папке
+  root.files = root.files.filter(file => file.prefix !== targetPrefix);
+
+  // Рекурсивное удаление из подпапок
+  for (let i = root.folders.length - 1; i >= 0; i--) {
+    const folder = root.folders[i];
+
+    // Если это сама папка которую нужно удалить
+    if (folder.prefix === targetPrefix) {
+      root.folders.splice(i, 1);
+      continue;
+    }
+
+    // Иначе рекурсивно проверяем подпапки
+    deleteFromTree(folder, targetPrefix);
+  }
+}
 
 export const bucketObjectsSlice = createSlice({
   name: "bucketObjects",
@@ -190,6 +213,18 @@ export const bucketObjectsSlice = createSlice({
           return selectedItem.prefix === payloadItem.prefix;
         });
       }
+    ),
+    getSelectedFiles: createSelector(
+      [
+        (state: BucketObjectsSlice) => state.selected
+      ],
+      (selected) => selected.filter(item => item.type === TreeTypes.file)
+    ),
+    getSelectedFolders: createSelector(
+      [
+        (state: BucketObjectsSlice) => state.selected
+      ],
+      (selected) => selected.filter(item => item.type === TreeTypes.folder)
     ),
   },
   extraReducers: (builder) => {
@@ -351,6 +386,30 @@ export const bucketObjectsSlice = createSlice({
       })
       .addCase(clearSelected, (state) => {
         state.selected = initialState.selected;
+      })
+      .addCase(toggleDeleteDialog, (state, action) => {
+        state.isOpenDeleteDialog = action.payload;
+      })
+      .addCase(deleteBucketObjects.pending, (state) => {
+        state.isLoadingDelete = true;
+      })
+      .addCase(deleteBucketObjects.fulfilled, (state, action) => {
+        const { isSuccess, selectedPrefixes } = action.payload;
+
+        if (!isSuccess) return;
+
+        state.selected = [...state.selected].filter(item => !selectedPrefixes.find(prefix => prefix === item.prefix));
+
+        selectedPrefixes.forEach(prefix => {
+          deleteFromTree(state.bucketTree, prefix);
+        });
+
+        state.isOpenDeleteDialog = false;
+        state.isLoadingDelete = false;
+      })
+      .addCase(deleteBucketObjects.rejected, (state) => {
+        state.isOpenDeleteDialog = false;
+        state.isLoadingDelete = false;
       });
   }
 });
@@ -361,4 +420,6 @@ export const {
   getBreadcrumbsFolders,
   getIsSelected,
   getIsAllSelected,
+  getSelectedFiles,
+  getSelectedFolders
 } = bucketObjectsSlice.selectors as SliceSelectors<RootState>;
