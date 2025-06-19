@@ -6,22 +6,22 @@ import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { useTooltipVisibility } from "@share/hooks/useTooltipVisibility";
 import { IconFolderOpen } from "@consta/icons/IconFolderOpen";
 import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-slice";
-import { useAppDispatch, useAppSelector } from "@storage/slices/store";
-import { closeFolder } from "@storage/slices/bucketObjects/bucketObjects-action";
-import { useNavigate } from "react-router";
 import { Loader } from "@consta/uikit/Loader";
 
 export interface IBucketObjectsTreeNodeProps {
   folder: BucketFolder;
+  onOpen: (folder: BucketFolder) => void;
+  onClose: (folder: BucketFolder) => void;
+  prefix?: string;
 }
 
 export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
   folder,
+  onOpen,
+  onClose,
+  prefix,
 }) => {
-  const dispatch = useAppDispatch();
-  const navigate = useNavigate();
   const itemRef = useRef<HTMLDivElement>(null);
-  const { prefix } = useAppSelector(state => state.bucketObjects);
 
   const folders = folder.folders ?? [];
   const {
@@ -35,22 +35,16 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
   const targetRef = useRef<HTMLDivElement>(null);
   useTooltipVisibility(sourceRef, targetRef);
 
-  const onFolderClick = (folder: BucketFolder) => {
-    navigate(`?prefix=${folder.prefix}`, {
-      state: { targetFolder: folder }
-    });
-  };
-
   const handleExpandClick = (e: React.MouseEvent<HTMLElement>) => {
     e.preventDefault();
     e.stopPropagation();
 
     if (!isOpen) {
-      onFolderClick(folder);
+      onOpen(folder);
       return;
     }
 
-    dispatch(closeFolder(folder));
+    onClose(folder);
   };
 
   return (
@@ -59,7 +53,9 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
         ref={itemRef}
         className="item-objects-tree__item"
         style={isSelected ? { backgroundColor: "var(--ui-color-bg-1-selected)" } : {}}
-        onClick={() => onFolderClick(folder)}
+        onClick={() => {
+          onOpen(folder);
+        }}
       >
         <div
           className="item-objects-tree__arrow"
@@ -93,13 +89,18 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
           </div>
         </div>
       </div>
-      {folders && folders.map((t, i) => (
+      {folders && folders.map((folder, i) => (
         <div
           className="item-objects-tree__subtree"
           key={i}
           style={isOpen ? { display: "block" } : { display: "none" }}
         >
-          <BucketObjectsTreeNode folder={t} />
+          <BucketObjectsTreeNode
+            folder={folder}
+            onOpen={onOpen}
+            onClose={onClose}
+            prefix={prefix}
+          />
         </div>
       ))}
     </div>

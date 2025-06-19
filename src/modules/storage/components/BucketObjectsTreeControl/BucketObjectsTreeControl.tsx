@@ -1,6 +1,6 @@
 import { FC } from "react";
 import { BucketObjectsTreeNode } from "@storage/components";
-import { useAppSelector } from "@storage/slices/store";
+import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { BucketFolder, getFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { exploreStateService } from "@storage/states/exploreState.service";
 import { IconDataNull } from "@consta/icons/IconDataNull";
@@ -11,6 +11,7 @@ import { UIButton } from "@UIKit";
 import { useObservable } from "@share/hooks";
 import { useNavigate, useParams } from "react-router";
 import "./BucketObjectsTreeControl.scss";
+import { closeFolder, openFolder } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { HeaderLogo } from "../Layout/HeaderLogo";
 
 export interface IBucketObjectsTreeControlProps {
@@ -22,9 +23,11 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   isBucketTreeInitialized,
   toggleShowMd,
 }) => {
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { bucketId } = useParams();
   const folders: BucketFolder[] = useAppSelector(getFolders);
+  const { prefix } = useAppSelector(state => state.bucketObjects);
   const { isLoading } = useAppSelector(state => state.bucketObjects.bucketTree);
   const bucketIsVersioning = useObservable<boolean | undefined>(exploreStateService.bucketIsVersioning);
 
@@ -57,10 +60,22 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
             <Loader />
           </div>
         ) : (
-          folders.map((t, i) => {
+          folders.map((folder, i) => {
             return (
               <div key={i} className="bucket-objects-tree__item">
-                <BucketObjectsTreeNode folder={t} />
+                <BucketObjectsTreeNode
+                  folder={folder}
+                  onOpen={(f) => {
+                    navigate(`?prefix=${f.prefix}`, {
+                      state: { targetFolder: f }
+                    });
+                    dispatch(openFolder(f.prefix));
+                  }}
+                  onClose={(f) => {
+                    dispatch(closeFolder(f));
+                  }}
+                  prefix={prefix}
+                />
               </div>
             );
           })
