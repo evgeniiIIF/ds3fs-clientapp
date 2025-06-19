@@ -40,14 +40,14 @@ export enum OrderBy {
   prefix = "prefix",
 }
 
-interface BucketObjectsSlice {
+export interface BucketObjectsSlice {
   bucketTree: BucketFolder;
   selected: TreeItem[];
+  bucketId: string | null;
   prefix: string;
   order: SortDirection;
   orderBy: OrderBy;
   isRootInit: boolean;
-  isRequestRunning: boolean;
 }
 
 const initialState: BucketObjectsSlice = {
@@ -61,11 +61,11 @@ const initialState: BucketObjectsSlice = {
     isOpen: true,
   },
   selected: [],
+  bucketId: null,
   prefix: "",
   order: SortDirection.Asc,
   orderBy: OrderBy.name,
   isRootInit: false,
-  isRequestRunning: false,
 };
 
 /* Вспомогательная функция для поиска папки по префиксу */
@@ -197,17 +197,15 @@ export const bucketObjectsSlice = createSlice({
       .addCase(loadBucketObjects.pending, (state, action) => {
         const { prefix = "" } = action.meta.arg;
 
-        if (!prefix) {
-          state.isRequestRunning = true;
-        } else {
-          const targetFolder = findFolderByPrefix(state.bucketTree, prefix);
-          if (targetFolder) targetFolder.isLoading = true;
-        }
+        const targetFolder = findFolderByPrefix(state.bucketTree, prefix);
+        if (targetFolder) targetFolder.isLoading = true;
       })
       .addCase(loadBucketObjects.fulfilled, (state, action) => {
-        const { list, hierarchy } = action.payload;
+        const { list, hierarchy, bucketId } = action.payload;
         const { folders, files } = list;
         const { prefix = "" } = action.meta.arg;
+
+        state.bucketId = bucketId;
 
         const normalizedFolders: BucketFolder[] = folders
           .map(folder => {
@@ -234,11 +232,11 @@ export const bucketObjectsSlice = createSlice({
           state.bucketTree.folders = [...normalizedFolders];
           state.bucketTree.files = [...normalizedFiles];
           state.isRootInit = true;
-          state.isRequestRunning = false;
+          state.bucketTree.isLoading = false;
           return;
         }
 
-        /* Создаем структуру папок-заглушек если нужно */
+        /* Создаем структуру папок если нужно */
         if (prefix && hierarchy) {
           hierarchy.folders.forEach((newFolder) => {
             const targetFolder = findFolderByPrefix(state.bucketTree, newFolder.prefix);
@@ -248,8 +246,6 @@ export const bucketObjectsSlice = createSlice({
                 targetFolder.folders,
                 newFolder.folders
               );
-
-              targetFolder.isOpen = true;
             }
           });
         }
@@ -259,7 +255,6 @@ export const bucketObjectsSlice = createSlice({
         if (targetFolder) {
           targetFolder.folders = normalizedFolders;
           targetFolder.files = normalizedFiles;
-          targetFolder.isOpen = true;
           targetFolder.isLoading = false;
 
           /* Удаляем временный ID если был */
@@ -267,21 +262,16 @@ export const bucketObjectsSlice = createSlice({
             targetFolder.id = undefined;
           }
         }
-
-        state.prefix = prefix;
-        state.isRequestRunning = false;
-        state.selected = initialState.selected;
       })
       .addCase(loadBucketObjects.rejected, (state, action) => {
         const { prefix = "" } = action.meta.arg;
 
         if (!prefix) {
-          state.isRequestRunning = false;
+          state.bucketTree.isLoading = false;
         } else {
           const targetFolder = findFolderByPrefix(state.bucketTree, prefix);
           if (targetFolder) targetFolder.isLoading = false;
         }
-        state.selected = initialState.selected;
       })
       .addCase(changeSort, (state, action) => {
         const { orderBy, order } = action.payload;

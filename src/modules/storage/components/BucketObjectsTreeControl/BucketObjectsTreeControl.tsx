@@ -25,7 +25,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   const navigate = useNavigate();
   const { bucketId } = useParams();
   const folders: BucketFolder[] = useAppSelector(getFolders);
-  const { isRequestRunning } = useAppSelector(state => state.bucketObjects);
+  const { isLoading } = useAppSelector(state => state.bucketObjects.bucketTree);
   const bucketIsVersioning = useObservable<boolean | undefined>(exploreStateService.bucketIsVersioning);
 
   return (
@@ -52,7 +52,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
         </div>
       </div>
       <div className="bucket-objects-tree__items js-scroll-container">
-        {!isBucketTreeInitialized || isRequestRunning ? (
+        {!isBucketTreeInitialized || isLoading ? (
           <div className="bucket-objects-tree__items-loader">
             <Loader />
           </div>
@@ -65,7 +65,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
             );
           })
         )}
-        {isBucketTreeInitialized && folders.length === 0 && !isRequestRunning && (
+        {isBucketTreeInitialized && folders.length === 0 && !isLoading && (
           <div className="bucket-objects-tree__items-loader">Папок нет</div>
         )}
       </div>

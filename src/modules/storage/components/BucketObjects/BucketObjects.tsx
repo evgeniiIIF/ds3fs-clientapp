@@ -45,6 +45,7 @@ import { ControlAction, StateType } from "@storage/states/model";
 import { useBucketName } from "@storage/hooks/useBucket";
 import { SearchObjectModel, searchService } from "@storage/services/search.service";
 import { useTranslation } from "react-i18next";
+import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { clearSelected, loadBucketObjects as loadBucketObjectsAction, openFolder } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
@@ -71,7 +72,7 @@ export const BucketObjects: FC = () => {
   const dispatch = useAppDispatch();
   const { isRootInit } = useAppSelector(state => state.bucketObjects);
   const location = useLocation();
-  const { state } = location;
+  const state: {targetFolder?: BucketFolder} = location.state;
   const prefixRedux = searchParams.get("prefix") ?? "";
 
   useEffect(() => {
@@ -82,19 +83,18 @@ export const BucketObjects: FC = () => {
         bucketId: bucketName,
       }));
     }
+  }, [isRootInit, bucketName, dispatch]);
 
+  useEffect(() => {
     /* Загрузка текущей директории */
-    if (state?.targetFolder.isOpen || (isRootInit && !prefixRedux)) {
-      const currentPrefix = state?.targetFolder ? state.targetFolder.prefix : "";
-      dispatch(openFolder(currentPrefix));
-    } else {
-      dispatch(loadBucketObjectsAction({
-        storageService,
-        bucketId: bucketName,
-        prefix: prefixRedux,
-      }));
-    }
-  }, [dispatch, prefixRedux, bucketName, isRootInit, state?.targetFolder]);
+    const currentPrefix = state?.targetFolder ? state.targetFolder.prefix : "";
+    dispatch(openFolder(currentPrefix));
+    dispatch(loadBucketObjectsAction({
+      storageService,
+      bucketId: bucketName,
+      prefix: prefixRedux,
+    }));
+  }, [prefixRedux, dispatch, bucketName, state?.targetFolder]);
   /* !NEW VERSION */
 
 
@@ -132,7 +132,6 @@ export const BucketObjects: FC = () => {
   const [isOpenDeleteObjectsDialog, setIsOpenDeleteObjectsDialog] = useState<boolean>(false);
   const [isOpenDeleteSingleFileDialog, setIsOpenDeleteSingleFileDialog] = useState<boolean>(false);
   const [, setSearchResults] = useState<ISearchResults>({ files: [], folders: [] });
-  const [isChangingDataSource, setIsChangingDataSource] = useState<boolean>(false);
   const [prefix, setPrefix] = useState<string>(selectedFolder?.prefix ?? "");
   const isRootInitRef = useRef<boolean>(false);
   const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
@@ -251,18 +250,6 @@ export const BucketObjects: FC = () => {
       setIsRequestRunning(false);
     }
   }, [bucketName]);
-
-  const onDataSourceChanged = () => {
-    setIsRequestRunning(false);
-    setSelectedFiles([]);
-    setSelectedFolders([]);
-    objectsExplorerService.clearSingleFileSelection();
-    setIsChangingDataSource(false);
-  };
-
-  useEffect(() => {
-    onDataSourceChanged();
-  }, [prefix]);
 
   useEffect(() => {
     if (!isRootInitRef.current) {
@@ -512,7 +499,6 @@ export const BucketObjects: FC = () => {
           </div>
           <BucketObjectsExplorerControl
             singleSelectedFile={selectedSingleFile ? selectedSingleFile.fullName : ""}
-            isLoading={isRequestRunning || isChangingDataSource || !isRootInit}
             onSelectSingleFile={handleSingleFileClick}
             emptyFolderCaption={
               currentState.hasStateType(StateType.Search)

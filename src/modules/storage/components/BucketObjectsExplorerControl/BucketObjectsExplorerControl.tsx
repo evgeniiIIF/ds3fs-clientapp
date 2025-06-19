@@ -13,7 +13,6 @@ import { FileVersion } from "../FileVersion/FileVersion";
 
 export interface IBucketObjectsExplorerControlProps {
   singleSelectedFile: string;
-  isLoading: boolean;
   onSelectSingleFile(fileFullName: string): void;
   emptyFolderCaption: string;
   uploadFiles(fileList: FileList): void;
@@ -26,7 +25,6 @@ enum ExplorePanels {
 
 export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps> = ({
   singleSelectedFile,
-  isLoading,
   onSelectSingleFile,
   emptyFolderCaption,
   uploadFiles
@@ -215,7 +213,6 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
       ></div>
       {type === ExplorePanels.Folders && <BucketObjectsList
         singleSelectedFile={singleSelectedFile}
-        isLoading={isLoading}
         onSelectSingleFile={onSelectSingleFile}
         emptyFolderCaption={emptyFolderCaption}
         showFileLocation={showFileLocation}

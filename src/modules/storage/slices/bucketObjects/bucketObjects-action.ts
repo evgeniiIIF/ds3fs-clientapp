@@ -15,6 +15,7 @@ export const loadBucketObjects = createAsyncThunk("bucketObjects/loadBucketObjec
   } = params;
 
   const result = {
+    bucketId,
     list: await storageService.listObjects(bucketId, prefix),
     hierarchy: prefix.length ? await storageService.hierarchyObjects(bucketId, prefix) : undefined,
   };

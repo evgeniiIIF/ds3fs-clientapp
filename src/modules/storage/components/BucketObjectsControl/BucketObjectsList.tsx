@@ -14,7 +14,6 @@ import "./BucketObjectsList.scss";
 
 export interface IBucketObjectsListProps {
   singleSelectedFile: string;
-  isLoading: boolean;
   onSelectSingleFile(fileFullName: string): void;
   emptyFolderCaption: string;
   showFileLocation: boolean;
@@ -25,7 +24,6 @@ type FileColumnType = "name" | "date" | "size" | "prefix";
 
 export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   singleSelectedFile,
-  isLoading,
   onSelectSingleFile,
   emptyFolderCaption,
   showFileLocation,
@@ -203,12 +201,12 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
             );
           })}
         </ul>
-      ) : (!isLoading && count === 0 && (
+      ) : (!currentObject.isLoading && count === 0 && (
         <div className="objects-not-found">
           <Text view="primary">{emptyFolderCaption}</Text>
         </div>
       ))}
-      {isLoading && <div className="bucket-objects-control__loader">
+      {currentObject.isLoading && <div className="bucket-objects-control__loader">
         <UILoader />
       </div>}
     </div>
