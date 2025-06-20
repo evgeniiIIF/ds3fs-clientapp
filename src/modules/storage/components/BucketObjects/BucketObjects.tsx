@@ -87,15 +87,13 @@ export const BucketObjects: FC = () => {
 
   useEffect(() => {
     /* Загрузка текущей директории */
-    if (!isRootInit) return;
-
     dispatch(openFolder(prefixRedux));
     dispatch(loadBucketObjectsAction({
       storageService,
       bucketId: bucketName,
       prefix: prefixRedux,
     }));
-  }, [prefixRedux, dispatch, bucketName, isRootInit]);
+  }, [prefixRedux, dispatch, bucketName]);
   /* !NEW VERSION */
 
 
@@ -448,7 +446,6 @@ export const BucketObjects: FC = () => {
       <SplitPanel isShowMd={isShowMd} toggleShowMd={toggleShowMd}>
         <div className="bucket-page__sidebar">
           <BucketObjectsTreeControl
-            isBucketTreeInitialized={isRootInit}
             toggleShowMd={toggleShowMd}
           />
         </div>

@@ -43,11 +43,12 @@ export const deleteBucketObjects = createAsyncThunk("bucketObjects/deleteBucketO
 });
 
 export const toggleDeleteDialog = createAction<boolean>("bucketObjects/openDeleteDialog");
-
 export const changeSort = createAction<{ orderBy?: OrderBy, order?: SortDirection }>("bucketObjects/changeSort");
+export const resetObjects = createAction("bucketObjects/resetObjects");
 
 export const closeFolder = createAction<BucketFolder>("bucketObjects/closeFolder");
 export const openFolder = createAction<string>("bucketObjects/openFolder");
+
 
 export const addSelected = createAction<TreeItem>("bucketObjects/addSelected");
 export const addAllSelected = createAction<TreeItem[]>("bucketObjects/addAllSelected");

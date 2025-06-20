@@ -11,25 +11,28 @@ import { UIButton } from "@UIKit";
 import { useObservable } from "@share/hooks";
 import { useNavigate, useParams } from "react-router";
 import "./BucketObjectsTreeControl.scss";
-import { closeFolder, openFolder } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { closeFolder, openFolder, resetObjects } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { HeaderLogo } from "../Layout/HeaderLogo";
 
 export interface IBucketObjectsTreeControlProps {
-  isBucketTreeInitialized: boolean;
   toggleShowMd: (state: boolean) => void;
 }
 
 export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
-  isBucketTreeInitialized,
   toggleShowMd,
 }) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { bucketId } = useParams();
   const folders: BucketFolder[] = useAppSelector(getFolders);
-  const { prefix } = useAppSelector(state => state.bucketObjects);
+  const { prefix, isRootInit } = useAppSelector(state => state.bucketObjects);
   const { isLoading } = useAppSelector(state => state.bucketObjects.bucketTree);
   const bucketIsVersioning = useObservable<boolean | undefined>(exploreStateService.bucketIsVersioning);
+
+  const clickBucketHandler = () => {
+    dispatch(resetObjects());
+    navigate("?");
+  };
 
   return (
     <div className="bucket-objects-tree">
@@ -42,9 +45,11 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
           customVariant="gray"
           className="button-md"
         />
-        <div className="bucket-objects-tree__top-controls" onClick={() => navigate("?")}>
+        <div className="bucket-objects-tree__top-controls" onClick={clickBucketHandler}>
           <div className="bucket-objects-tree__top-control">
-            <IconDataNull size="s" view="ghost" />
+            {isLoading
+              ? <Loader size="xs" type="circle" />
+              : <IconDataNull size="s" view="ghost" />}
             <Text view="primary" size="s" weight="regular">{bucketId}</Text>
             {bucketIsVersioning && <Text size="xs" view="primary" style={{ opacity: "0.5" }}>(v)</Text>}
           </div>
@@ -55,7 +60,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
         </div>
       </div>
       <div className="bucket-objects-tree__items js-scroll-container">
-        {!isBucketTreeInitialized || isLoading ? (
+        {!isRootInit && isLoading ? (
           <div className="bucket-objects-tree__items-loader">
             <Loader />
           </div>
@@ -80,7 +85,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
             );
           })
         )}
-        {isBucketTreeInitialized && folders.length === 0 && !isLoading && (
+        {isRootInit && folders.length === 0 && !isLoading && (
           <div className="bucket-objects-tree__items-loader">Папок нет</div>
         )}
       </div>

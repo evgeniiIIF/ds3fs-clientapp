@@ -1,7 +1,7 @@
 import { compareValues, SortDirection } from "@storage/helper/comparison.helper";
 import { joinPaths } from "@share/helpers";
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
-import { addAllSelected, addSelected, changeSort, clearSelected, closeFolder, deleteBucketObjects, loadBucketObjects, toggleDeleteDialog, openFolder, removeSelected } from "./bucketObjects-action";
+import { addAllSelected, addSelected, changeSort, clearSelected, closeFolder, deleteBucketObjects, loadBucketObjects, toggleDeleteDialog, openFolder, removeSelected, resetObjects } from "./bucketObjects-action";
 import { RootState } from "../store";
 
 export interface BucketFile {
@@ -386,6 +386,9 @@ export const bucketObjectsSlice = createSlice({
       })
       .addCase(clearSelected, (state) => {
         state.selected = initialState.selected;
+      })
+      .addCase(resetObjects, () => {
+        return { ...initialState };
       })
       .addCase(toggleDeleteDialog, (state, action) => {
         state.isOpenDeleteDialog = action.payload;
