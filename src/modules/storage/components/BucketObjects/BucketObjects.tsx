@@ -598,7 +598,18 @@ export const BucketObjects: FC = () => {
     }
   };
 
-  const showCreateFolderDialog = async () => {
+  const showMoveFolderDialog = async () => {
+    const moveFolder = selectedFolder?.prefix ?? "";
+
+    if (moveFolder) {
+      const result = await StorageDialogService.showMoveFolderDialog(bucketName.current, moveFolder);
+      if (result.isCompleted) {
+        alert("success");
+      }
+    }
+  };
+
+  const showCreateFolderDialog = async () => {    
     const result = await StorageDialogService.showCreateFolderDialog(
       selectedFolder ?? bucketTree,
       bucketName.current,
@@ -632,7 +643,9 @@ export const BucketObjects: FC = () => {
           <div className="bucket-control__buttons">
             <SmallHeaderLogo />
             <BucketObjectsActionsControl
+              prefix={prefix}
               onCreateFolder={showCreateFolderDialog}
+              onMoveFolder={showMoveFolderDialog}
               onDelete={showDeleteObjectsDialog}
               onRefresh={refresh}
               onSearch={handleSearch}

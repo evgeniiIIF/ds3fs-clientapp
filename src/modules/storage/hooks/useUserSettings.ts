@@ -8,8 +8,8 @@ export function useUserSettings() {
   const [settings, setSettings] = useState<UserSettings | null>(null);
   useEffect(() => {
     if (userSettings)
-      setSettings(userSettings)
-  }, [userSettings])
+      setSettings(userSettings);
+  }, [userSettings]);
 
   return settings;
 }

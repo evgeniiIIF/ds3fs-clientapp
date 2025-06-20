@@ -28,7 +28,7 @@ export const FileViewer: FC<FileViewerProps> = ({
   showSaveConflictDialog,
   showUnsavedChangesDialog
 }) => {
-  const mimeType = fileInfo.metadata["Content-Type"];
+  const mimeType = fileInfo.contentType;
 
   const [docViewerModel] = useState<DocViewerModel>(new DocViewerModel());
   const [content, setContent] = useState<string | undefined>(undefined);

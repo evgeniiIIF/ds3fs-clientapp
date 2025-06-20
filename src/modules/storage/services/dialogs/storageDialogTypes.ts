@@ -42,3 +42,13 @@ export type UnsavedChangesDialogReturn = {
 export interface ISaveConflictDialogProps extends IDialogPropsBase {
   onSave: (option: UplaodFileOptionsEnum) => void;
 };
+
+export interface IMoveFolderDialogProps  extends IDialogPropsBase<IMoveFolderDialogResult> {
+  moveFolderPrefix: string;
+  bucketName: string;
+};
+
+export interface IMoveFolderDialogResult {
+  resultFolderName: string;
+  isCompleted: boolean;
+};

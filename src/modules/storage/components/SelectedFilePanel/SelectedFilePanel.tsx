@@ -7,6 +7,7 @@ import { exploreStateService, NavigationState } from "@storage/states/exploreSta
 import { Sidebar } from "@consta/uikit/Sidebar";
 import { Button } from "@consta/uikit/Button";
 import { StateType } from "@storage/states/model";
+import { TagModel } from "@storage/models/tag.model";
 import { useBucketName } from "@storage/hooks/useBucket";
 import { BucketFileInfo } from "@storage/models";
 import { EditTagsDialog } from "../Dialogs/EditTagsDialog/EditTagsDialog";
@@ -51,7 +52,7 @@ export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({ onFileDelete }) 
     objectsExplorerService.clearSingleFileSelection();
   };
 
-  const onTagsChange = (tags: Record<string, string>) => {
+  const onTagsChange = (tags: TagModel[]) => {
     objectsExplorerService.updateSelectedFileInfo({ tags: tags });
   };
 

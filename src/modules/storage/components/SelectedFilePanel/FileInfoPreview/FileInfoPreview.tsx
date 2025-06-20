@@ -30,14 +30,14 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
 
-  const mimeType = fileInfo.metadata["Content-Type"];
+  const mimeType = fileInfo.contentType;
   
   const handleClose = () => {
     setViewMode(false);
   };
 
   const handleGetPreviewUrl = useCallback(async () => {
-    const provider = PreviewProviderFactory.getProvider(fileInfo.metadata["Content-Type"]);
+    const provider = PreviewProviderFactory.getProvider(fileInfo.contentType);
 
     if (provider) {
       setLoading(true);

@@ -12,7 +12,7 @@ export class ImagePreviewProvider implements PreviewProvider {
   async getPreviewUrl(fileInfo: BucketFileInfo, version?: string): Promise<string> {
     const response = await storageService.downloadFile(
       fileInfo.bucket,
-      fileInfo.fullName,
+      fileInfo.prefix,
       version
     );
     const blob = await response.blob();

@@ -64,7 +64,7 @@ export const FileVersion: React.FC = () => {
 
   const handleCloseChangeDialog = (isSuccessRevert: boolean) => {
     if (isSuccessRevert && selectedFileVersion) {
-      objectsExplorerService.selectSingleFile(selectedFileVersion.bucket, selectedFileVersion.fullName);
+      objectsExplorerService.selectSingleFile(selectedFileVersion.bucket, selectedFileVersion.prefix);
       objectsExplorerService.getFileVersion(selectedFileVersion);
     }
 

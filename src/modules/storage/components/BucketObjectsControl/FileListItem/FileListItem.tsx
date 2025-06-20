@@ -91,7 +91,7 @@ export const FileListItem: FC<IFileListItemProps> = ({
             />
           </div>
         }
-        <div className="item-file__icon">{getFileIcon(file.format)}</div>
+        <div className="item-file__icon">{getFileIcon(file.contentType)}</div>
         <div className="item-file__name">
           <div className="item-file__name--source" ref={sourceRef}>
             <UIText {...primaryTextProps} truncate={true}>

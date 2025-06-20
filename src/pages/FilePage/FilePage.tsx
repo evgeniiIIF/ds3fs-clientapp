@@ -29,7 +29,7 @@ export const FilePage = () => {
       return;
     }
 
-    const provider = PreviewProviderFactory.getProvider(file.metadata["Content-Type"]);
+    const provider = PreviewProviderFactory.getProvider(file.contentType);
 
     if (provider) {
       setLoading(true);
@@ -55,7 +55,7 @@ export const FilePage = () => {
 
   const handleDownloadClick = async () => {
     if (!file) return;
-    await downloadService.downloadFile(file.bucket, file.name, file.fullName);
+    await downloadService.downloadFile(file.bucket, file.name, file.prefix);
   };
 
   useEffect(() => {

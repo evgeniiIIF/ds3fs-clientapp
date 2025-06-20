@@ -1,0 +1,61 @@
+@import "../../../../../styles/var";
+
+.bucket-objects-tree {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-right: 1px solid var(--ui-color-bg-border-1);
+
+  &__top {
+    position: relative;
+
+    .ui-button.button-md {
+      position: absolute;
+      right: 5px;
+      top: 10px;
+      z-index: 1;
+      display: none;
+
+      @media screen and (max-width: 970px) {
+        display: flex;
+      }
+    }
+  }
+
+  &__top-controls {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid var(--ui-color-bg-border-1);
+    border-bottom: 1px solid var(--ui-color-bg-border-1);
+    align-items: center;
+    height: 40px;
+    padding-left: 10px;
+  }
+
+  &__top-control {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+
+    .icons--Icon {
+      flex-shrink: 0;
+    }
+  }
+
+  &__items {
+    flex: 1 1 auto;
+    height: 1px;
+    overflow: hidden auto;
+    padding: 8px;
+    padding-right: 0;
+  }
+
+  &__items-loader {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    width: 100%;
+  }
+}

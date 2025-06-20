@@ -27,7 +27,7 @@ export const FileBreadcrumbs: FC<IFileBreadcrumbsProps> = ({
     if (filePropertyPart) {
       onFileClick();
     }
-  }
+  };
 
   const separator = <div className="breadcrumb-folders__separator">
     <IconArrowRight view="primary" size="xs" />

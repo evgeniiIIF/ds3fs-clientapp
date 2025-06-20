@@ -3,12 +3,22 @@ import { BucketFileInfo, BucketTreeFile, BucketTreeFolder } from "@storage/model
 import { ConfirmDeleteObjectsDialog, CreateFolderDialog } from "@storage/components";
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { Dispatch, SetStateAction } from "react";
-import { IConfirmDeleteObjectsDialogProps, ICreateFolderDialogProps, ICreateFolderDialogResult, IDocFullscreenDialogProps, ISaveConflictDialogProps, IUnsavedChangesDialogProps, UnsavedChangesDialogReturn } from "./storageDialogTypes";
+import { MoveFolderDialog } from "@storage/components/MoveFolder/MoveFolderDialog";
+import { 
+  IConfirmDeleteObjectsDialogProps,
+  ICreateFolderDialogProps,
+  ICreateFolderDialogResult,
+  IDocFullscreenDialogProps,
+  ISaveConflictDialogProps,
+  IMoveFolderDialogProps,
+  IMoveFolderDialogResult,
+  IUnsavedChangesDialogProps,
+  UnsavedChangesDialogReturn
+} from "./storageDialogTypes";
 import { DocFullscreenDialog } from "./components/docFullscreenDialog/DocFullscreenDialog";
 import { UplaodFileOptionsEnum } from "../uploadFileProxy.service";
 import { ShowSaveConflictDialog } from "./components/showSaveConflictDialog/ShowSaveConflictDialog";
 import { UnsavedChangesDialog } from "./components/unsavedChangesDialog/UnsavedChangesDialog";
-
 
 export class StorageDialogService extends DialogsService {
   public static async showDocFullscreenDialog(
@@ -40,7 +50,6 @@ export class StorageDialogService extends DialogsService {
     docViewerModel.isFullscreen.set(false);
   }
 
-
   public static async showConfirmDeleteObjectsDialog(
     onDelete: () => Promise<void>,
     files: string[],
@@ -50,11 +59,11 @@ export class StorageDialogService extends DialogsService {
     await this.open<IConfirmDeleteObjectsDialogProps>(
       dialogId,
       ConfirmDeleteObjectsDialog,
-      { 
+      {
         onDelete: onDelete,
         folders: folders,
         files: files,
-       }
+      }
     );
     this.close(dialogId);
   }
@@ -73,11 +82,11 @@ export class StorageDialogService extends DialogsService {
     const data = await this.open<ICreateFolderDialogProps, ICreateFolderDialogResult>(
       dialogId,
       CreateFolderDialog,
-      { 
+      {
         selectedFolder: selectedFolder,
         bucketId: bucketId,
         createFolder: createFolder,
-       }
+      }
     );
     this.close(dialogId);
     return data;
@@ -111,6 +120,23 @@ export class StorageDialogService extends DialogsService {
     );
     DialogsService.close(dialogId);
 
+    return data;
+  }
+
+  public static async showMoveFolderDialog(
+    bucketName: string,
+    moveFolderPrefix: string
+  ): Promise<IMoveFolderDialogResult> {
+    const dialogId = "moveFolderDialog";
+    const data = await this.open<IMoveFolderDialogProps, IMoveFolderDialogResult>(
+      dialogId,
+      MoveFolderDialog,
+      { 
+        bucketName: bucketName,
+        moveFolderPrefix: moveFolderPrefix 
+      }
+    );
+    this.close(dialogId);
     return data;
   }
 }
