@@ -97,6 +97,7 @@
     "initError": "Ошибка инициализации приложения",
     "noDownloadInfo": "Нет информации о загрузках",
     "fileNotFound": "Файл не найден",
+    "folderNotFound": "Папка не найдена",
     "clearField": "Очистить поле",
     "darkTheme": "Темная тема",
     "logout": "Выйти",

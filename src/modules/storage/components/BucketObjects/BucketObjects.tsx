@@ -89,7 +89,6 @@ export const BucketObjects: FC = () => {
     /* Загрузка текущей директории */
     if (!isRootInit) return;
 
-    // const currentPrefix = state?.targetFolder ? state.targetFolder.prefix : "";
     dispatch(openFolder(prefixRedux));
     dispatch(loadBucketObjectsAction({
       storageService,
@@ -459,7 +458,6 @@ export const BucketObjects: FC = () => {
             <BucketObjectsActionsControl
               onCreateFolder={() => setIsOpenCreateFolderDialog(true)}
               onDelete={() => dispatch(toggleDeleteDialog(true))}
-              onRefresh={refresh}
               onSearch={handleSearch}
               toggleSearch={toggleSearchOpen}
               uploadFiles={uploadFiles}

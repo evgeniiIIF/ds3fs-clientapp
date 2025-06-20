@@ -30,10 +30,11 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   withSelection
 }) => {
   const dispatch = useAppDispatch();
-  const currentObject: BucketFolder = useAppSelector(getCurrentObject);
-  const isAllSelected = useAppSelector(state => getIsAllSelected(state, [...currentObject.folders, ...currentObject.files]));
+  const currentObject: BucketFolder | undefined = useAppSelector(getCurrentObject);
+
+  const isAllSelected = useAppSelector(state => getIsAllSelected(state, currentObject ? [...currentObject.folders, ...currentObject.files] : []));
   const { order, orderBy } = useAppSelector(state => state.bucketObjects);
-  
+
   const { t } = useTranslation();
   const [dragColumn, setDragColumn] = useState<{ startPos: number, startWidth: number, index: number } | undefined>(undefined);
 
@@ -65,6 +66,8 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   };
 
   const handleSelectionAll = () => {
+    if (!currentObject) return;
+
     if (!isAllSelected) {
       dispatch(addAllSelected([
         ...currentObject.files,
@@ -136,6 +139,12 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
 
   const count = (currentObject?.files ?? []).length + (currentObject?.folders ?? []).length;
 
+  // if (!currentObject) {
+  //   return (
+  //     <h1>Папки не существует</h1>
+  //   )
+  // }
+
   return (
     <div className="bucket-objects-control">
       <div className="bucket-objects-control__headers">
@@ -174,39 +183,44 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
           </div>}
         </div>
       </div>
-      {(currentObject.folders.length || currentObject.files.length) ? (
-        <ul className="bucket-objects-control__items js-scroll-container">
-          {currentObject.folders.map((folder, i) => {
-            return (
-              <li className="bucket-objects-control__item" key={folder.prefix + i}>
-                <FolderListItem
-                  folder={folder}
-                  showFileLocation={showFileLocation}
-                  withSelection={withSelection}
-                />
-              </li>
-            );
-          })}
-          {currentObject.files.map((file) => {
-            return (
-              <li className="bucket-objects-control__item" key={file.prefix}>
-                <FileListItem
-                  file={file}
-                  showFileLocation={showFileLocation}
-                  onClick={() => handleFileClick(file)}
-                  isSingleSelectedFile={singleSelectedFile === file.prefix}
-                  showSelectBox={withSelection}
-                />
-              </li>
-            );
-          })}
-        </ul>
-      ) : (!currentObject.isLoading && count === 0 && (
-        <div className="objects-not-found">
-          <Text view="primary">{emptyFolderCaption}</Text>
-        </div>
-      ))}
-      {currentObject.isLoading && <div className="bucket-objects-control__loader">
+      {!currentObject
+        ? (
+          <div className="objects-not-found">
+            <Text view="primary">{t("texts.folderNotFound")}</Text>
+          </div>
+        ) : (currentObject.folders.length || currentObject.files.length) ? (
+          <ul className="bucket-objects-control__items js-scroll-container">
+            {currentObject.folders.map((folder, i) => {
+              return (
+                <li className="bucket-objects-control__item" key={folder.prefix + i}>
+                  <FolderListItem
+                    folder={folder}
+                    showFileLocation={showFileLocation}
+                    withSelection={withSelection}
+                  />
+                </li>
+              );
+            })}
+            {currentObject.files.map((file) => {
+              return (
+                <li className="bucket-objects-control__item" key={file.prefix}>
+                  <FileListItem
+                    file={file}
+                    showFileLocation={showFileLocation}
+                    onClick={() => handleFileClick(file)}
+                    isSingleSelectedFile={singleSelectedFile === file.prefix}
+                    showSelectBox={withSelection}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        ) : (!currentObject.isLoading && count === 0 && (
+          <div className="objects-not-found">
+            <Text view="primary">{emptyFolderCaption}</Text>
+          </div>
+        ))}
+      {currentObject?.isLoading && <div className="bucket-objects-control__loader">
         <UILoader />
       </div>}
     </div>

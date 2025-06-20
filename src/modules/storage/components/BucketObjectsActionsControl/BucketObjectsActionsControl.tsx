@@ -17,8 +17,9 @@ import { DeviceSize, StateType } from "@storage/states/model";
 import { SearchObjectModel } from "@storage/services/search.service";
 import { useUserActions } from "@storage/hooks/useUserActions";
 import { useTranslation } from "react-i18next";
-import { useAppSelector } from "@storage/slices/store";
-import { uploadFileService } from "@storage/services";
+import { loadBucketObjects } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { useAppDispatch, useAppSelector } from "@storage/slices/store";
+import { storageService, uploadFileService } from "@storage/services";
 import { SearchPanel } from "./components/SearchPanel/SearchPanel";
 import { FilesUploadButton } from "./components/FilesUploadButton";
 import { LanguageSelect } from "../LanguageSelect/LanguageSelect";
@@ -28,7 +29,6 @@ import "./BucketObjectsActionsControl.scss";
 export interface IBucketObjectsActionsControlProps {
   toggleSearch: () => void;
   onSearch: (searchObject: SearchObjectModel) => void;
-  onRefresh: () => void;
   onDelete: () => void;
   onCreateFolder: () => void;
   uploadFiles: (files: FileList) => void;
@@ -38,14 +38,14 @@ export interface IBucketObjectsActionsControlProps {
 export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> = ({
   toggleSearch,
   onSearch,
-  onRefresh,
   onDelete,
   onCreateFolder,
   uploadFiles,
   toggleShowSideBar,
 }) => {
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
-  const { selected } = useAppSelector(state => state.bucketObjects);
+  const dispatch = useAppDispatch();
+  const { selected, bucketId, prefix } = useAppSelector(state => state.bucketObjects);
 
   useEffect(() => {
     setIsSearchPanelOpen(currentState.hasStateType(StateType.Search));
@@ -124,7 +124,11 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
       <UIButton
         label={t("buttons.update")}
         iconLeft={IconRevert}
-        onClick={() => onRefresh()}
+        onClick={() => dispatch(loadBucketObjects({
+          storageService,
+          bucketId: bucketId ?? "",
+          prefix
+        }))}
         view="ghost"
       />
 
