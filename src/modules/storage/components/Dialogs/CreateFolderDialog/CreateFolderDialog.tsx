@@ -10,6 +10,8 @@ import { useTranslation } from "react-i18next";
 import { textValidator, ValidationIDs } from "@share/helpers/textValidator.helper";
 import { IconQuestion } from "@consta/icons/IconQuestion";
 import { BucketTreeFolder } from "@storage/models";
+import { useAppSelector } from "@storage/slices/store";
+import { BucketFolder, getCurrentObject } from "@storage/slices/bucketObjects/bucketObjects-slice";
 
 export interface ICreateFolderDialogProps {
   isOpen: boolean;
@@ -20,8 +22,8 @@ export interface ICreateFolderDialogProps {
 export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
   isOpen,
   onClose,
-  selectedFolder,
 }) => {
+  const selectedFolder: BucketFolder = useAppSelector(getCurrentObject);
   const [folderName, setFolderName] = useState<string>("");
   const [symbolsValiditionError, setSymbolsValiditionError] = useState<boolean>(false);
   const [duplicateFolderError, setDuplicateFolderError] = useState<boolean>(false);
@@ -48,7 +50,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
   }, [onClose]);
 
   const create = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+    event.preventDefault();
     if (folderName) {
       onClose(folderName);
       resetForm();
@@ -60,7 +62,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
   };
   
   const getParentFolder = (): string => {
-    const prefix = selectedFolder.prefix
+    const prefix = selectedFolder.prefix;
     return prefix ? prefix.slice(0, -1) : t("texts.rootFolder");
   };
 

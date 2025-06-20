@@ -86,11 +86,14 @@ export class StorageService extends ProxyBase {
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions("POST");
-    return await fetch(
+    const response = await fetch(
       this.createUrl(`objects/CreateFolder/${bucketId}?name=${folderPrefix}`),
       options
     )
       .then(async res => this.processResponse(res));
+
+    const result = await (response !== null ? response.json() : { isSuccess: false });
+    return result.isSuccess;
   }
 
   async getFileVersion(bucket: string, fileFullName: string): Promise<BucketFileInfo[]> {

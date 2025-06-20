@@ -10,8 +10,6 @@ import {
   createBucketTreeFolder,
   findTreeFolder,
   IBucketObjectsSource,
-  mergeFolders,
-  addFolderWithSort,
   findFileTreePlacement,
 } from "@storage/models";
 import { useObservable } from "@share/hooks";
@@ -31,7 +29,8 @@ import {
 import { SplitPanel } from "@core/layout";
 import {
   getFileNameByPrefix,
-  getPathNameByFilePrefix
+  getPathNameByFilePrefix,
+  joinPaths
 } from "@share/helpers/fileNames.helper";
 import {
   exploreStateService,
@@ -46,7 +45,7 @@ import { useBucketName } from "@storage/hooks/useBucket";
 import { SearchObjectModel, searchService } from "@storage/services/search.service";
 import { useTranslation } from "react-i18next";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
-import { clearSelected, deleteBucketObjects, loadBucketObjects as loadBucketObjectsAction, toggleDeleteDialog, openFolder } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { clearSelected, deleteBucketObjects, loadBucketObjects as loadBucketObjectsAction, toggleDeleteDialog, openFolder, toggleCreateFolderDialog, createBucketFolder } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { BucketFile, BucketFolder, getSelectedFiles, getSelectedFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
@@ -70,7 +69,13 @@ export const BucketObjects: FC = () => {
 
   /* NEW VERSION */
   const dispatch = useAppDispatch();
-  const { isRootInit, selected, isOpenDeleteDialog, isLoadingDelete } = useAppSelector(state => state.bucketObjects);
+  const {
+    isRootInit,
+    selected,
+    isOpenDeleteDialog,
+    isLoadingDelete,
+    isOpenCreateFolderDialog,
+  } = useAppSelector(state => state.bucketObjects);
   const selectedFiles: BucketFile[] = useAppSelector(getSelectedFiles);
   const selectedFolders: BucketFolder[] = useAppSelector(getSelectedFolders);
   const prefixRedux = searchParams.get("prefix") ?? "";
@@ -125,7 +130,6 @@ export const BucketObjects: FC = () => {
   const [bucketTree, setBucketTree] = useState<BucketTree>(initTree());
   const [selectedFolder, setSelectedFolder] = useState<BucketTreeFolder | null>(null);
   const [isDeletingObjects, setIsDeletingObjects] = useState<boolean>(false);
-  const [isOpenCreateFolderDialog, setIsOpenCreateFolderDialog] = useState(false);
   const [isOpenDeleteSingleFileDialog, setIsOpenDeleteSingleFileDialog] = useState<boolean>(false);
   const [, setSearchResults] = useState<ISearchResults>({ files: [], folders: [] });
   const [prefix, setPrefix] = useState<string>(selectedFolder?.prefix ?? "");
@@ -189,43 +193,6 @@ export const BucketObjects: FC = () => {
 
   const clearSearchResult = () => {
     setSearchResults(createEmptyDataSource);
-  };
-
-  const updateObjects = (prefix: string, folders: BucketTreeFolder[], files: BucketTreeFile[]) => {
-    if (!prefix) {
-      setBucketTree((prev: BucketTree) => {
-        const lBucketTree: BucketTree = {
-          ...prev,
-          folders: [...mergeFolders(prev.folders, folders)],
-          files: files,
-        };
-        return lBucketTree;
-      });
-    } else {
-      setBucketTree((prev: BucketTree) => {
-        const treeFolder = findTreeFolder(prev, prefix);
-        if (treeFolder) {
-          treeFolder.folders = [
-            ...mergeFolders(treeFolder.folders, folders),
-          ];
-          treeFolder.files = [...files];
-        }
-        return { ...prev };
-      });
-    }
-
-    setSelectedFolder((prev: BucketTreeFolder | null) => {
-      if (prev) {
-        return {
-          ...prev,
-          files: [...files],
-          folders: [
-            ...mergeFolders(prev.folders, folders),
-          ]
-        };
-      }
-      return prev;
-    });
   };
 
   const handleSearch = useCallback(async (searchObject: SearchObjectModel, searchString: string = "") => {
@@ -391,23 +358,29 @@ export const BucketObjects: FC = () => {
   };
 
   const handleCloseCreateFolderDialog = async (name: string) => {
-    setIsOpenCreateFolderDialog(false);
+    dispatch(toggleCreateFolderDialog(false));
     if (name) {
-      const parentFolder = selectedFolder ? selectedFolder : bucketTree;
-      const folderPrefix = `${parentFolder.prefix}${name}/`;
-      const response = await storageService.createFolder(bucketName, folderPrefix);
-      if (response.ok) {
-        const createdFolder = {
-          name: name,
-          prefix: folderPrefix,
-          folders: [],
-          files: [],
-        };
-        const folders = [...addFolderWithSort(parentFolder.folders, createdFolder)];
-        const files = [...parentFolder.files];
-        updateObjects(folderPrefix, folders, files);
-        // handleTreeFolderClick(createdFolder);
-      }
+      const folderPrefix = joinPaths([prefixRedux, name]);
+      dispatch(createBucketFolder({
+        prefix: folderPrefix,
+        bucketName,
+        storageService
+      }));
+      // const parentFolder = selectedFolder ? selectedFolder : bucketTree;
+      // const folderPrefix = `${parentFolder.prefix}${name}/`;
+      // const response = await storageService.createFolder(bucketName, folderPrefix);
+      // if (response.ok) {
+      //   const createdFolder = {
+      //     name: name,
+      //     prefix: folderPrefix,
+      //     folders: [],
+      //     files: [],
+      //   };
+      //   const folders = [...addFolderWithSort(parentFolder.folders, createdFolder)];
+      //   const files = [...parentFolder.files];
+      //   updateObjects(folderPrefix, folders, files);
+      //   // handleTreeFolderClick(createdFolder);
+      // }
     }
   };
 
@@ -453,7 +426,7 @@ export const BucketObjects: FC = () => {
           <div className="bucket-control__buttons">
             <SmallHeaderLogo />
             <BucketObjectsActionsControl
-              onCreateFolder={() => setIsOpenCreateFolderDialog(true)}
+              onCreateFolder={() => dispatch(toggleCreateFolderDialog(true))}
               onDelete={() => dispatch(toggleDeleteDialog(true))}
               onSearch={handleSearch}
               toggleSearch={toggleSearchOpen}

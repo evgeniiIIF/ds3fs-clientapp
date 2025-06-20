@@ -1,7 +1,7 @@
 import { compareValues, SortDirection } from "@storage/helper/comparison.helper";
 import { joinPaths } from "@share/helpers";
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
-import { addAllSelected, addSelected, changeSort, clearSelected, closeFolder, deleteBucketObjects, loadBucketObjects, toggleDeleteDialog, openFolder, removeSelected, resetObjects } from "./bucketObjects-action";
+import { addAllSelected, addSelected, changeSort, clearSelected, closeFolder, deleteBucketObjects, loadBucketObjects, toggleDeleteDialog, openFolder, removeSelected, resetObjects, toggleCreateFolderDialog, createBucketFolder } from "./bucketObjects-action";
 import { RootState } from "../store";
 
 export interface BucketFile {
@@ -50,6 +50,7 @@ export interface BucketObjectsSlice {
   isRootInit: boolean;
   isOpenDeleteDialog: boolean;
   isLoadingDelete: boolean;
+  isOpenCreateFolderDialog: boolean;
 }
 
 const initialState: BucketObjectsSlice = {
@@ -70,6 +71,7 @@ const initialState: BucketObjectsSlice = {
   isRootInit: false,
   isOpenDeleteDialog: false,
   isLoadingDelete: false,
+  isOpenCreateFolderDialog: false,
 };
 
 /* Вспомогательная функция для поиска папки по префиксу */
@@ -149,6 +151,11 @@ function deleteFromTree(root: BucketFolder, targetPrefix: string): void {
     deleteFromTree(folder, targetPrefix);
   }
 }
+
+export const getParentPrefix = (prefix: string): string => {
+  const folderNames = prefix.split("/").filter(Boolean);
+  return `${joinPaths(folderNames.slice(0, folderNames.length - 1), true)}/`;
+};
 
 export const bucketObjectsSlice = createSlice({
   name: "bucketObjects",
@@ -413,6 +420,32 @@ export const bucketObjectsSlice = createSlice({
       .addCase(deleteBucketObjects.rejected, (state) => {
         state.isOpenDeleteDialog = false;
         state.isLoadingDelete = false;
+      })
+      .addCase(toggleCreateFolderDialog, (state, action) => {
+        state.isOpenCreateFolderDialog = action.payload;
+      })
+      .addCase(createBucketFolder.fulfilled, (state, action) => {
+        const { isSuccess, prefix } = action.payload;
+        if (!isSuccess) return;
+
+        const parentPrefix = getParentPrefix(prefix);
+        const targetFolder = findFolderByPrefix(state.bucketTree, parentPrefix);
+        if (!targetFolder) return;
+
+        const newFolder: BucketFolder = {
+          id: `placeholder-${Date.now()}`,
+          name: joinPaths(prefix.split("/").slice(-1), true),
+          prefix: prefix.endsWith("/") ? `${prefix}/` : prefix,
+          folders: [],
+          files: [],
+          type: TreeTypes.folder,
+          isOpen: true,
+        };
+
+        targetFolder.folders = [
+          ...targetFolder.folders,
+          newFolder,
+        ].sort((a, b) => sortFolders(a, b, OrderBy.name, SortDirection.Asc)) ?? [];;
       });
   }
 });
