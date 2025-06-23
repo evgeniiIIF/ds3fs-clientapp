@@ -1,15 +1,22 @@
-import { FC, useState } from "react";
-import {
-  columns,
-  data,
-  PermissionTableColType,
-} from "../PermissionModal.constants";
-import { UIButton, UICheckbox, UIText } from "@UIKit";
-import { primaryTextProps, smallTextProps } from "@share/textProps";
+import { FC, useMemo, useState } from "react";
+// import {
+//   columns,
+//   data,
+//   PermissionTableColType,
+// } from "../PermissionModal.constants";
+import { UIButton, UICheckbox, UITable, UIText } from "@UIKit";
+import { primaryTextProps } from "@share/textProps";
 import "./PermissionTable.scss";
 import { IconAdd } from "@consta/icons/IconAdd";
-import { PermissionTableRow } from "./PermissionTableRow/PermissionTableRow";
-import { PermissionTableRowGroup } from "./PermissionTableRowGroup/PermissionTableRowGroup";
+import {
+  defaultData,
+  DefaultDataItem,
+  PermissionTableColType,
+} from "../PermissionModal.constants";
+// import { PermissionTableRow } from "./PermissionTableRow/PermissionTableRow";
+// import { PermissionTableRowGroup } from "./PermissionTableRowGroup/PermissionTableRowGroup";
+import { ColumnDef } from "@tanstack/react-table";
+import { PermissionTableRowItemName } from "./PermissionTableRow/PermissionTableRowItemName/PermissionTableRowItemName";
 
 interface PermissionTableProps {
   isActive: boolean;
@@ -20,6 +27,33 @@ export enum PermissionTableTabs {
   USERS = "users",
   GROUPS = "groups",
 }
+
+const permissions = [
+  {
+    id: "download",
+    heder: "Скачивание",
+  },
+  {
+    id: "view",
+    heder: "Просмотр",
+  },
+  {
+    id: "edit",
+    heder: "Редактирование",
+  },
+  {
+    id: "delete",
+    heder: "Удаление",
+  },
+  {
+    id: "view-versions",
+    heder: "Просмотр версий",
+  },
+  {
+    id: "assign-rights",
+    heder: "Назначение прав",
+  },
+];
 
 export const PermissionTable: FC<PermissionTableProps> = ({
   isActive,
@@ -33,6 +67,68 @@ export const PermissionTable: FC<PermissionTableProps> = ({
     setCurrentTab(str);
     console.log(str);
   };
+
+  const tableData = useMemo<DefaultDataItem[]>(() => {
+    return defaultData.items;
+  }, [defaultData]);
+
+  const changeActions = (id: DefaultDataItem["id"]) => {
+    console.log(id);
+  };
+
+  const columns = useMemo<ColumnDef<DefaultDataItem>[]>(() => {
+    const booleanColumns = permissions.map(
+      (item): ColumnDef<DefaultDataItem> => {
+        return {
+          accessorKey: "actions",
+          id: item.id,
+          header: () => <UIText {...primaryTextProps}>{item.heder}</UIText>,
+          cell: ({ row }) => (
+            <div className="cell">
+              <UICheckbox
+                checked={row.original.actions.includes(item.heder)}
+                onChange={(e) => changeActions(row.original.id)}
+              />
+            </div>
+          ),
+          meta: { type: PermissionTableColType.BOOLEAN },
+        };
+      }
+    );
+
+    return [
+      {
+        accessorKey: "principalName",
+        header: () => (
+          <UIText {...primaryTextProps}>
+            {currentTab === PermissionTableTabs.USERS ? "ФИО" : "Наименование"}
+          </UIText>
+        ),
+        cell: ({ row }) => (
+          <PermissionTableRowItemName
+            isActive={true}
+            text={row.original.principalName}
+          />
+        ),
+        meta: { type: PermissionTableColType.INFO },
+        // enableResizing: false,
+      },
+      ...booleanColumns,
+      {
+        accessorKey: "validityPeriod",
+        header: () => <UIText {...primaryTextProps}>Дата</UIText>,
+        cell: ({ getValue }) => {
+          const value = getValue<string | null>();
+          return value ? (
+            <span>{new Date(value).toLocaleDateString()}</span>
+          ) : (
+            <span>Date</span>
+          );
+        },
+        meta: { type: PermissionTableColType.DATE },
+      },
+    ];
+  }, [currentTab]);
 
   return (
     <div className="permission-table">
@@ -73,88 +169,8 @@ export const PermissionTable: FC<PermissionTableProps> = ({
         </div>
       </div>
       <div className="permission-table__table">
-        <table>
-          <thead>
-            <tr>
-              {columns.map((col) => {
-                return (
-                  <th key={col.accessor}>
-                    <UIText {...smallTextProps} view="primary">
-                      {currentTab === PermissionTableTabs.USERS &&
-                      col.type === PermissionTableColType.INFO
-                        ? col.header2
-                        : col.header}
-                    </UIText>
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody>
-            {currentTab === PermissionTableTabs.USERS &&
-              data.items.map((item) => {
-                return (
-                  <PermissionTableRow
-                    isActive={true}
-                    key={item.id}
-                    itemActions={item.actions}
-                    itemPrincipalName={item.principalName}
-                    itemValidityPeriod={item.validityPeriod}
-                    columns={columns}
-                  />
-                );
-              })}
-            {currentTab === PermissionTableTabs.GROUPS && (
-              <>
-                <PermissionTableRowGroup isActive={false} />
-                <PermissionTableRowGroup isActive={false} />
-                <PermissionTableRowGroup isActive={true} />
-              </>
-            )}
-          </tbody>
-        </table>
+        <UITable rows={tableData} columns={columns} />
       </div>
-      {/* <div className="permission-table__table">
-        <div className="permission-table__table-head">
-          <div className="permission-table__table-row">
-            {columns.map((col) => {
-              return (
-                <div key={col.accessor} className="permission-table__table-col">
-                  <UIText {...smallTextProps} view="primary">
-                    {col.header}
-                  </UIText>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        <div className="permission-table__table-items">
-          <div className="permission-table__table-item">
-            {data.items.map((item) => {
-              return (
-                <div key={item.id} className="permission-table__table-row">
-                  {columns.map((col) => {
-                    return (
-                      <div
-                        key={col.accessor}
-                        className="permission-table__table-col"
-                        style={{ padding: "16px 0px" }}
-                      >
-                        <UICheckbox
-                          checked={item.actions.includes(col.accessor)}
-                          // label={col.accessor}
-                          onChange={() => {}}
-                          size="xs"
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div> */}
     </div>
   );
 };

@@ -6,7 +6,7 @@ import {
   secondaryH3TextProps,
   secondaryTextProps,
 } from "@share/textProps";
-import { columns, data } from "./PermissionModal.constants";
+import { columns, defaultData } from "./PermissionModal.constants";
 import "./PermissionModal.scss";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { PermissionTable } from "./PermissionTable/PermissionTable";
@@ -33,7 +33,7 @@ export const PermissionModal: FC<PermissionModalProps> = ({
   };
 
   useEffect(() => {
-    console.log(columns, data, selectedFolder);
+    console.log(columns, defaultData, selectedFolder);
   }, []);
   console.log(selectedFolder);
 
