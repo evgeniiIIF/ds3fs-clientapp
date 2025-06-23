@@ -33,6 +33,10 @@ export class FoldersPolicy {
   }
 
   public getPolicy(prefix: string): ObjectPolicyRules {
+    if (!prefix || prefix === "/") {
+      prefix = "*";
+    }
+
     const actions = this.policies.find(t => t.prefix === prefix)?.actions ?? [];
     const res: ObjectPolicyRules = {
       create: actions.some(t => t === PolicyActions.EditFoldersOrFilesInFolder),
