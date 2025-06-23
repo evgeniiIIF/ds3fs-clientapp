@@ -45,6 +45,7 @@ import { ControlAction, StateType } from "@storage/states/model";
 import { useBucketNameRef } from "@storage/hooks/useBucket";
 import { SearchObjectModel, searchService } from "@storage/services/search.service";
 import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.service";
+import { authService } from "@core/auth";
 import { useTranslation } from "react-i18next";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
@@ -207,6 +208,7 @@ export const BucketObjects: FC = () => {
       const container = await bucketObjectsLoaderService.listObjects(bucketId, prefix);
       const folders = container.folders.map(t => createBucketTreeFolder(t as BucketFolderModel));
       const files = container.files.map(t => createBucketTreeFile(t as BucketFileModel));
+      authService.addObjectPolicy(container.policy);
       exploreStateService.setBucketVersioning(container.isVersioning);
       updateObjects(prefix, folders, files);
 

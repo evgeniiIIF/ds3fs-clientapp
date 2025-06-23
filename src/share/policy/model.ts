@@ -19,12 +19,11 @@ enum PolicyActions {
 }
 
 export class FoldersPolicy {
-  constructor() {
-    //
-  }
-
   public policies: PolicyModel[] = [];
   public addPolicy(policy: PolicyModel) {
+    // if (policy.prefix.indexOf("11") > -1) {
+    //   policy.actions = []; //[1024];
+    // }
     const exist = this.policies.find(t => t.prefix === policy.prefix);
     if (exist) {
       exist.actions = [...policy.actions];
@@ -35,14 +34,22 @@ export class FoldersPolicy {
 
   public getPolicy(prefix: string): ObjectPolicyRules {
     const actions = this.policies.find(t => t.prefix === prefix)?.actions ?? [];
-    return {
-      create: true, //actions.some(t => t === PolicyActions.EditFoldersOrFilesInFolder),
-      delete: true, //actions.some(t => t === PolicyActions.DeleteFolder),
-      download: true, //actions.some(t => t === PolicyActions.Download),
-      moveFolder: true, //actions.some(t => t === PolicyActions.MovingObjects),
-      upload: true, //actions.some(t => t === PolicyActions.AddFilesOrFolders),
+    const res: ObjectPolicyRules = {
+      create: actions.some(t => t === PolicyActions.EditFoldersOrFilesInFolder),
+      delete: actions.some(t => t === PolicyActions.DeleteFolder),
+      download: actions.some(t => t === PolicyActions.Download),
+      moveFolder: actions.some(t => t === PolicyActions.MovingObjects),
+      upload: actions.some(t => t === PolicyActions.AddFilesOrFolders),
       tags: true
     };
+
+    return res;
+  }
+
+  public clone(): FoldersPolicy {
+    const res = new FoldersPolicy();
+    res.policies = [...this.policies];
+    return res;
   }
 }
 

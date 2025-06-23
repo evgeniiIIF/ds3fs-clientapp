@@ -80,11 +80,11 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
 
   useEffect(() => {
     setCreateFolderButtonVisibility(userActions?.create ?? false);
-    setMoveFolderButtonVisibility(userActions?.create ?? false);
+    setMoveFolderButtonVisibility(userActions?.moveFolder ?? false);
     setDeleteButtonVisibility(userActions?.delete ?? false);
     setUploadButtonVisibility(userActions?.upload ?? false);
-    setMoveFolderDisabled(userActions?.moveFolder ?? false);
-  }, [userActions]);
+    setMoveFolderDisabled(!prefix);
+  }, [userActions, prefix]);
 
   const uploadFile = () => {
     if (uploadFilesRef.current) {
