@@ -131,9 +131,6 @@ export const UploadFileInfo: FC<IUploadFileInfoProps> = ({
       <div className="upload-file-info__top">
         <div className="upload-file-info__caption">
           <Tooltip
-            placeholder
-            onPointerEnterCapture={undefined}
-            onPointerLeaveCapture={undefined}
             direction="downCenter"
             spareDirection="downStartLeft"
             isOpen={isTooltipOpen}
