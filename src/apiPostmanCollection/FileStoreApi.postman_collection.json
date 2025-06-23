@@ -1,0 +1,706 @@
+{
+	"info": {
+		"_postman_id": "5267e146-4e55-437b-bfad-e4c8525b50f3",
+		"name": "FileStoreApi",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "45362538"
+	},
+	"item": [
+		{
+			"name": "getBuckets",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://djemsolutions.com:11754/api/v1/buckets",
+					"protocol": "http",
+					"host": [
+						"djemsolutions",
+						"com"
+					],
+					"port": "11754",
+					"path": [
+						"api",
+						"v1",
+						"buckets"
+					]
+				},
+				"description": "Получаем список всех бакетов.\n\nGET /api/v1/Buckets\n\nParameters\n\nNo parameters\n\nResponse body\n\n``` json\n[\n  {\n    \"name\": \"groupbucket1\"\n  },\n  {\n    \"name\": \"korolbucket\"\n  },\n  {\n    \"name\": \"ndeykin1\"\n  },\n  {\n    \"name\": \"removefolder\"\n  },\n  {\n    \"name\": \"searchbucket2\"\n  },\n  {\n    \"name\": \"sharebucket\"\n  },\n  {\n    \"name\": \"test7\"\n  },\n  {\n    \"name\": \"verbucket\"\n  }\n]\n\n ```"
+			},
+			"response": []
+		},
+		{
+			"name": "ListObjects",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://djemsolutions.com:11754/api/v1/Objects/ListObjects/{{bucketName}}?prefix=folder1/",
+					"protocol": "http",
+					"host": [
+						"djemsolutions",
+						"com"
+					],
+					"port": "11754",
+					"path": [
+						"api",
+						"v1",
+						"Objects",
+						"ListObjects",
+						"{{bucketName}}"
+					],
+					"query": [
+						{
+							"key": "prefix",
+							"value": "folder1/"
+						}
+					]
+				},
+				"description": "Получаем содержимое конкретного бакета  \n[GET /api/v1/Objects/ListObjects/{bucket}<br><br>](https://null)Parameters\n\n| Name |  |\n| --- | --- |\n| bucket: string(path) |  |\n| prefix: string(query) |  |"
+			},
+			"response": []
+		},
+		{
+			"name": "SearchObjects",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://djemsolutions.com:11754/api/v1/Objects/SearchObjects/{{bucketName}}?ExtensionFiles=png",
+					"protocol": "http",
+					"host": [
+						"djemsolutions",
+						"com"
+					],
+					"port": "11754",
+					"path": [
+						"api",
+						"v1",
+						"Objects",
+						"SearchObjects",
+						"{{bucketName}}"
+					],
+					"query": [
+						{
+							"key": "ExtensionFiles",
+							"value": "png"
+						}
+					]
+				},
+				"description": "##### **Поиск объектов в бакете**\n\n- **Метод: GET**\n- **URL: /api/v1/Objects/SearchObjects/{bucket}**\n- **Параметры:**\n    - **bucket (path, string): Название бакета.**\n    - **SearchString (query, string): Строка для поиска.**\n    - **ExtensionFiles (query, array\\[string\\]): Расширения файлов для фильтрации.**\n    - **TagNames (query, array\\[string\\]): Теги для фильтрации.**\n    - **FileSizeStart (query, int64): Минимальный размер файла.**\n    - **FileSizeEnd (query, int64): Максимальный размер файла.**\n    - **CreatedDateStart (query, date-time): Начальная дата создания.**\n    - **CreatedDateEnd (query, date-time): Конечная дата создания.**\n    - **prefix (query, string): Префикс для фильтрации (по умолчанию \"\").**\n- **Ответ:**\n    - **200: Успешный запрос. Возвращает объект Ds3fsApi.Models.BucketContainer.**\n\n``` json\n{\n  \"name\": \"string\",\n  \"prefix\": \"string\",\n  \"folders\": [\n    {\n      \"name\": \"string\",\n      \"prefix\": \"string\",\n      \"folders\": [\n        \"string\"\n      ],\n      \"files\": [\n        {\n          \"prefix\": \"string\",\n          \"name\": \"string\",\n          \"etag\": \"string\",\n          \"size\": 0,\n          \"format\": \"string\",\n          \"lastModifiedDate\": \"2025-01-30T06:18:50.846Z\"\n        }\n      ]\n    }\n  ],\n  \"files\": [\n    {\n      \"prefix\": \"string\",\n      \"name\": \"string\",\n      \"etag\": \"string\",\n      \"size\": 0,\n      \"format\": \"string\",\n      \"lastModifiedDate\": \"2025-01-30T06:18:50.846Z\"\n    }\n  ],\n  \"isPseudo\": true\n}\n\n ```"
+			},
+			"response": []
+		},
+		{
+			"name": "RemoveObjects",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"objects\": [\n    \"123/Справочник Коллекция источников 21.08.2024.png\"\n  ]\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://djemsolutions.com:11754/api/v1/Objects/RemoveObjects/{{bucketName}}",
+					"protocol": "http",
+					"host": [
+						"djemsolutions",
+						"com"
+					],
+					"port": "11754",
+					"path": [
+						"api",
+						"v1",
+						"Objects",
+						"RemoveObjects",
+						"{{bucketName}}"
+					]
+				},
+				"description": "#####  **Удаление объектов из бакета**\n\n- **Метод: POST**\n    \n- **URL: /api/v1/Objects/RemoveObjects/{bucket}**\n    \n- **Параметры:**\n    \n    - **bucket (path, string): Название бакета.**\n        \n- **Тело запроса:**\n    \n    - **Объект** {  \n        \"objects\": \\[  \n        \"string\"  \n        \\]  \n        }\n        \n- **Ответ:**\n    \n    - **200: Успешный запрос.**"
+			},
+			"response": []
+		},
+		{
+			"name": "FileInfo",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://djemsolutions.com:11754/api/v1/Objects/FileInfo/{{bucketName}}?name=folder1/folder11/Справочник Сотрудники - 20.08.2024.xlsx",
+					"protocol": "http",
+					"host": [
+						"djemsolutions",
+						"com"
+					],
+					"port": "11754",
+					"path": [
+						"api",
+						"v1",
+						"Objects",
+						"FileInfo",
+						"{{bucketName}}"
+					],
+					"query": [
+						{
+							"key": "name",
+							"value": "folder1/folder11/Справочник Сотрудники - 20.08.2024.xlsx"
+						}
+					]
+				},
+				"description": "##### **Получение информации о файле**\n\n- **Метод: GET**\n- **URL: /api/v1/Objects/FileInfo/{bucket}**\n- **Параметры:**\n    - **bucket (path, string): Название бакета.**\n    - **name (query, string): Имя файла.**\n- **Ответ:**\n    - **200: Успешный запрос. Возвращает объект Ds3fsApi.Models.FileDataInfo.**\n\n``` json\n{\n  \"createDate\": \"2025-01-15T21:28:31+00:00\",\n  \"lastModifiedDate\": \"2025-01-15T21:28:31+00:00\",\n  \"versions\": [],\n  \"versionId\": null,\n  \"name\": \"IMG-20240202-WA0004.jpg\",\n  \"fullName\": \"IMG-20240202-WA0004.jpg\",\n  \"etag\": \"ec77549e179166f8d2602db996d6c81f\",\n  \"size\": 87360,\n  \"userName\": \"minio1\",\n  \"tags\": {\n    \"test\": \"test\"\n  },\n  \"metadata\": {\n    \"Content-Type\": \"image/jpeg\"\n  }\n}\n\n ```"
+			},
+			"response": []
+		},
+		{
+			"name": "CheckFileExists",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://djemsolutions.com:11754/api/v1/Objects/CheckFileExists/{{bucketName}}?name=folder1/folder11/Справочник Сотрудники - 20.08.2024.xlsx",
+					"protocol": "http",
+					"host": [
+						"djemsolutions",
+						"com"
+					],
+					"port": "11754",
+					"path": [
+						"api",
+						"v1",
+						"Objects",
+						"CheckFileExists",
+						"{{bucketName}}"
+					],
+					"query": [
+						{
+							"key": "name",
+							"value": "folder1/folder11/Справочник Сотрудники - 20.08.2024.xlsx"
+						}
+					]
+				},
+				"description": "##### **Проверка существования файла**\n\n- **Метод: GET**\n    \n- **URL: /api/v1/Objects/CheckFileExists/{bucket}**\n    \n- **Параметры:**\n    \n\n- **bucket (path, string): Название бакета.**\n    \n- **name (query, string): Имя файла.**\n    \n\n- **Ответ:**\n    \n\n**200: Успешный запрос. Возвращает объект Ds3fsApi.Models.FileDataInfo.  \n**{ \"exists\": true, \"isSuccess\": true, \"error\": null}"
+			},
+			"response": []
+		},
+		{
+			"name": "FileVersions",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://djemsolutions.com:11754/api/v1/Objects/FileVersions/{{bucketName}}?name=folder1/folder11/Справочник Сотрудники - 20.08.2024.xlsx",
+					"protocol": "http",
+					"host": [
+						"djemsolutions",
+						"com"
+					],
+					"port": "11754",
+					"path": [
+						"api",
+						"v1",
+						"Objects",
+						"FileVersions",
+						"{{bucketName}}"
+					],
+					"query": [
+						{
+							"key": "name",
+							"value": "folder1/folder11/Справочник Сотрудники - 20.08.2024.xlsx"
+						}
+					]
+				},
+				"description": "#####  **Получение версий файла**\n\n- **Метод: GET**\n    \n- **URL: /api/v1/Objects/FileVersions/{bucket}**\n    \n- **Параметры:**\n    \n    - **bucket (path, string): Название бакета.**\n        \n    - **name (query, string): Имя файла.**\n        \n- **Ответ:**\n    \n    - **200: Успешный запрос. Возвращает массив объектов Ds3fsApi.Models.FileDataInfo**\n        \n\n``` json\n[\n  {\n    \"createDate\": \"2025-01-30T06:42:02.293Z\",\n    \"lastModifiedDate\": \"2025-01-30T06:42:02.293Z\",\n    \"versions\": [\n      \"string\"\n    ],\n    \"versionId\": \"string\",\n    \"name\": \"string\",\n    \"fullName\": \"string\",\n    \"etag\": \"string\",\n    \"size\": 0,\n    \"userName\": \"string\",\n    \"tags\": {\n      \"additionalProp1\": \"string\",\n      \"additionalProp2\": \"string\",\n      \"additionalProp3\": \"string\"\n    },\n    \"metadata\": {\n      \"additionalProp1\": \"string\",\n      \"additionalProp2\": \"string\",\n      \"additionalProp3\": \"string\"\n    }\n  }\n]\n\n ```"
+			},
+			"response": []
+		},
+		{
+			"name": "PutObject",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/home/jon/Загрузки/Telegram Desktop/capacitor + offline.docx"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://djemsolutions.com:11754/api/v1/Objects/PutObject/{{bucketName}}?name=someFile",
+					"protocol": "http",
+					"host": [
+						"djemsolutions",
+						"com"
+					],
+					"port": "11754",
+					"path": [
+						"api",
+						"v1",
+						"Objects",
+						"PutObject",
+						"{{bucketName}}"
+					],
+					"query": [
+						{
+							"key": "name",
+							"value": "someFile"
+						}
+					]
+				},
+				"description": "##### **Загрузка файла в бакет**\n\n- **Метод: PUT**\n- **URL: /api/v1/Objects/PutObject/{bucket}**\n- **Параметры:**\n    - **bucket (path, string): Название бакета.**\n    - **name (query, string): Имя файла.**\n- **Тело запроса:**\n    - **Формат multipart/form-data с полями:**\n        - **ContentType (string): Тип содержимого.**\n        - **ContentDisposition (string): Диспозиция содержимого.**\n        - **Headers (object): Заголовки.**\n        - **Length (int64): Длина содержимого.**\n        - **Name (string): Имя.**\n        - **FileName (string): Имя файла.**\n- **Ответ:**\n    - **200: Успешный запрос. Возвращает объект Ds3fsApi.Models.Response.PutObjectResponseModel.**\n\n{ \"isSuccess\": true, \"error\": null}"
+			},
+			"response": []
+		},
+		{
+			"name": "CreateFolder",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "http://djemsolutions.com:11754/api/v1/Objects/CreateFolder/{{bucketName}}?name=testCreateFolder",
+					"protocol": "http",
+					"host": [
+						"djemsolutions",
+						"com"
+					],
+					"port": "11754",
+					"path": [
+						"api",
+						"v1",
+						"Objects",
+						"CreateFolder",
+						"{{bucketName}}"
+					],
+					"query": [
+						{
+							"key": "name",
+							"value": "testCreateFolder"
+						}
+					]
+				},
+				"description": "##### **Создание папки в бакете**\n\n- **Метод: POST**\n    \n- **URL: /api/v1/Objects/CreateFolder/{bucket}**\n    \n- **Параметры:**\n    \n    - **bucket (path, string): Название бакета.**\n        \n    - **name (query, string): Имя папки.**\n        \n- **Ответ:**\n    \n    - **200: Успешный запрос.**\n        \n\n``` json\n{\n  \"isSuccess\": true,\n  \"error\": null\n}\n\n ```"
+			},
+			"response": []
+		},
+		{
+			"name": "Download",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://djemsolutions.com:11754/api/v1/Objects/Download/{{bucketName}}?name=folder1/Снимок экрана от 2025-01-30 15-20-57.png",
+					"protocol": "http",
+					"host": [
+						"djemsolutions",
+						"com"
+					],
+					"port": "11754",
+					"path": [
+						"api",
+						"v1",
+						"Objects",
+						"Download",
+						"{{bucketName}}"
+					],
+					"query": [
+						{
+							"key": "name",
+							"value": "folder1/Снимок экрана от 2025-01-30 15-20-57.png"
+						}
+					]
+				},
+				"description": "#####  **Скачивание файла из бакета**\n\n- **Метод: GET**\n    \n- **URL: /api/v1/Objects/Download/{bucket}**\n    \n- **Параметры:**\n    \n    - **bucket (path, string): Название бакета.**\n        \n    - **name (query, string): Имя файла.**\n        \n    - **versionId (query, string): Версия файла.**\n        \n- **Ответ:**\n    \n    - **200: Успешный запрос.**\n        \n\n#####   \nResponse body\n\n[Download file](https://null)"
+			},
+			"response": []
+		},
+		{
+			"name": "AddTags",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"additionalProp3\": \"string\",\n  \"additionalProp4\": \"string\",\n  \"additionalProp5\": \"string\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://djemsolutions.com:11754/api/v1/Objects/{{bucketName}}/Tags?fileName=folder1/folder11/Справочник Сотрудники - 20.08.2024.xlsx",
+					"protocol": "http",
+					"host": [
+						"djemsolutions",
+						"com"
+					],
+					"port": "11754",
+					"path": [
+						"api",
+						"v1",
+						"Objects",
+						"{{bucketName}}",
+						"Tags"
+					],
+					"query": [
+						{
+							"key": "fileName",
+							"value": "folder1/folder11/Справочник Сотрудники - 20.08.2024.xlsx"
+						}
+					]
+				},
+				"description": "##### **Добавление тегов объекта**\n\n- **Метод: POST**\n- **URL: /api/v1/Objects/{bucket}/Tags**\n- **Параметры:**\n    - **bucket (path, string): Название бакета.**\n    - **fileName (query, string): Имя файла.**\n- **Тело запроса:**\n    - **Объект с тегами (ключ-значение).**\n    - {  \n        \"additionalProp6\": \"string\",  \n        \"additionalProp7\": \"string\",  \n        \"additionalProp8\": \"string\"  \n        }\n- **Ответ:**\n    - **200: Успешный запрос.**\n\n``` json\n{\n  \"isSuccess\": true,\n  \"error\": null\n}\n\n ```"
+			},
+			"response": []
+		},
+		{
+			"name": "UpdateTags",
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"additionalProp1\": \"string22\",\n  \"additionalProp2\": \"string\",\n  \"additionalProp7\": \"string\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://djemsolutions.com:11754/api/v1/Objects/{{bucketName}}/Tags?fileName=folder1/folder11/Справочник Сотрудники - 20.08.2024.xlsx",
+					"protocol": "http",
+					"host": [
+						"djemsolutions",
+						"com"
+					],
+					"port": "11754",
+					"path": [
+						"api",
+						"v1",
+						"Objects",
+						"{{bucketName}}",
+						"Tags"
+					],
+					"query": [
+						{
+							"key": "fileName",
+							"value": "folder1/folder11/Справочник Сотрудники - 20.08.2024.xlsx"
+						}
+					]
+				},
+				"description": "Обновление\n\n- **Метод: PUT**\n    \n- **URL: /api/v1/Objects/{bucket}/Tags**\n- **fileName (query, string): Имя файла.**\n- **Тело запроса:**\n- {  \n    \"additionalProp1\": \"string\",  \n    \"additionalProp2\": \"string\",  \n    \"additionalProp3\": \"string\"  \n    }\n- **Ответ:**\n    \n\n``` json\n{\n  \"isSuccess\": true,\n  \"error\": null\n}\n\n ```"
+			},
+			"response": []
+		},
+		{
+			"name": "Delete Tags",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "DELETE",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"additionalProp4\": \"string\",\n  \"additionalProp5\": \"string\",\n  \"additionalProp3\": \"string\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://djemsolutions.com:11754/api/v1/Objects/{{bucketName}}/Tags?fileName=folder1/folder11/Справочник Сотрудники - 20.08.2024.xlsx",
+					"protocol": "http",
+					"host": [
+						"djemsolutions",
+						"com"
+					],
+					"port": "11754",
+					"path": [
+						"api",
+						"v1",
+						"Objects",
+						"{{bucketName}}",
+						"Tags"
+					],
+					"query": [
+						{
+							"key": "fileName",
+							"value": "folder1/folder11/Справочник Сотрудники - 20.08.2024.xlsx"
+						}
+					]
+				},
+				"description": "Удаление тегов\n\n- **Метод: PUT**\n    \n- **URL: /api/v1/Objects/{bucket}/Tags**\n    \n- **fileName (query, string): Имя файла.**\n    \n- **Тело запроса:**\n    \n- {  \n    \"additionalProp1\": \"string\",  \n    \"additionalProp2\": \"string\",  \n    \"additionalProp3\": \"string\"  \n    }\n    \n- **Ответ:**"
+			},
+			"response": []
+		},
+		{
+			"name": "Access Token",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Проверяем, что ответ успешный",
+							"if (pm.response.code === 200) {",
+							"    // Парсим JSON-ответ",
+							"    const responseData = pm.response.json();",
+							"    ",
+							"    // Извлекаем токен (зависит от структуры ответа)",
+							"    const token = responseData.access_token;",
+							"    ",
+							"    // Сохраняем токен в переменную коллекции",
+							"    pm.collectionVariables.set(\"token\", token);",
+							"    ",
+							"    // Логируем результат для отладки",
+							"    console.log(\"Token saved:\", token);",
+							"} else {",
+							"    console.error(\"Failed to get token:\", pm.response.text());",
+							"}"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJwRFNhNkJpVTJHN25pNzMxRTNqRHB5MjVOVnd3QnVoQTNFdC1EVEJQdVBZIn0.eyJleHAiOjE3Mjg5MDI1MTgsImlhdCI6MTcyODkwMjM5OCwiYXV0aF90aW1lIjoxNzI4ODk4ODQ0LCJqdGkiOiJiNjdmOTIxZC0wZGI5LTRlZWItOTE3NS1kMDBjZTI2MGFkYjYiLCJpc3MiOiJodHRwOi8vZHMzZnMubG9jYWw6ODA4Ny9yZWFsbXMvbWFzdGVyIiwic3ViIjoiZWRjOGY1NGMtNjI5ZS00MTNhLTgwZTgtZTZjMTlkOTc2OGZjIiwidHlwIjoiQmVhcmVyIiwiYXpwIjoic2VjdXJpdHktYWRtaW4tY29uc29sZSIsInNpZCI6ImYwOGI1M2RhLTc1YmQtNGUyYi04OTNkLWJmNmM2MGNiMTkzNyIsImFjciI6IjAiLCJhbGxvd2VkLW9yaWdpbnMiOlsiaHR0cDovL2RzM2ZzLmxvY2FsOjgwODciXSwic2NvcGUiOiJvcGVuaWQgcHJvZmlsZSBlbWFpbCIsImVtYWlsX3ZlcmlmaWVkIjpmYWxzZSwicHJlZmVycmVkX3VzZXJuYW1lIjoiZGplbWFkbWluIn0.WsdLUDPhDbjrQJ1L-CvPwm2a6V3aBD7ljz0gVEHI0YJgLyQUjR3Tpb0CGElR6KPGZbI3Js5rkputjZ-f8BXDkoTAezQx1V1qZGf99g25HMr0aQIDFiQRLMax4QoQNfuHMmPNH888WoiHJm9y-MpNWg8IJFNsSkB0Xd_jDLmWcvWmLwN64qv-RZ-GH8qbz6Jyc4T7LXreQDk41oTtSqS4KcMh8x-cYVV9fhGdVxYVGFmCbkwn8zY44KGEadlgqZi-RcNI2HZxvFV2Bpg0r6SpnJr9eKbKwKH7AGC90hYXB02mtX8VkVAK0JQ4VPMPtHaN2HFqW0MeOLYCMsCHLf5-3Q",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "username",
+							"value": "usercrm",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "CRMpass12345",
+							"type": "text"
+						},
+						{
+							"key": "client_id",
+							"value": "minio-client",
+							"type": "text"
+						},
+						{
+							"key": "client_secret",
+							"value": "GEMNgHnDp5xxOvODCXDEa1ZRZiykuntX",
+							"type": "text"
+						},
+						{
+							"key": "grant_type",
+							"value": "password",
+							"type": "text"
+						},
+						{
+							"key": "scope",
+							"value": "openid",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://djemsolutions.com:11752/realms/Djems/protocol/openid-connect/token",
+					"protocol": "http",
+					"host": [
+						"djemsolutions",
+						"com"
+					],
+					"port": "11752",
+					"path": [
+						"realms",
+						"Djems",
+						"protocol",
+						"openid-connect",
+						"token"
+					]
+				},
+				"description": "Получить токен\n\nУспешный ответ\n\n{ \"access_token\": \"eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJ2ZWp1V0xOcm1UVEVhYUs4MUVvSEtxcjZNaXNMWmR3MDN3Y1NpRm5meEowIn0.eyJleHAiOjE3MzgyMzY5MDMsImlhdCI6MTczODIzNjYwMywianRpIjoiZmE5OWY1OTQtNmI2Yy00NWVjLTgyN2YtNWM2NmI5MzRmZDhjIiwiaXNzIjoiaHR0cDovL2RqZW1zb2x1dGlvbnMuY29tOjExNzUyL3JlYWxtcy9EamVtcyIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiI3YWY3NTMzNS0wMmU2LTQyZmEtYWY0Yi1kMTk3MDY5MzQyYmEiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJtaW5pby1jbGllbnQiLCJzaWQiOiI4MmI4Yzg1Zi1mZmE5LTRmZDYtOTI0Yy0yMmE2Y2RiNDUwYmMiLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbImh0dHA6Ly9sb2NhbGhvc3Q6ODA4MC8qIiwiaHR0cDovL2RqZW1zb2x1dGlvbnMuY29tOjExNzUwLyoiLCJodHRwOi8vZGplbXNvbHV0aW9ucy5jb206MTE3NTQvKiIsImh0dHA6Ly9sb2NhbGhvc3Q6NTI0MC8qIiwiaHR0cDovL2xvY2FsaG9zdDozMDAwIiwiaHR0cHM6Ly9sb2NhbGhvc3Q6NzA3NS8qIl0sInJlYWxtX2FjY2VzcyI6eyJyb2xlcyI6WyJvZmZsaW5lX2FjY2VzcyIsImRlZmF1bHQtcm9sZXMtZGplbXMiLCJ1bWFfYXV0aG9yaXphdGlvbiJdfSwicmVzb3VyY2VfYWNjZXNzIjp7Im1pbmlvLWNsaWVudCI6eyJyb2xlcyI6WyJjb25zb2xlQWRtaW4iXX0sImFjY291bnQiOnsicm9sZXMiOlsibWFuYWdlLWFjY291bnQiLCJtYW5hZ2UtYWNjb3VudC1saW5rcyIsInZpZXctcHJvZmlsZSJdfX0sInNjb3BlIjoib3BlbmlkIHByb2ZpbGUgZW1haWwiLCJhZGRyZXNzIjp7fSwiZW1haWxfdmVyaWZpZWQiOmZhbHNlLCJuYW1lIjoibWluaW8xIG1pbmlvMSIsIkRqZW1zX3JvbGVzIjpbImNvbnNvbGVBZG1pbiJdLCJwcmVmZXJyZWRfdXNlcm5hbWUiOlsibWluaW8xIl0sImdpdmVuX25hbWUiOiJtaW5pbzEiLCJmYW1pbHlfbmFtZSI6Im1pbmlvMSIsImVtYWlsIjoibWluaW8tYWRtaW5AbWFpbC5ydSJ9.KG5HT3A4fuKRg0aiWy6HdZXY_CCbqxjT-MMbY1TTiqz4KfH-iW53ktlqTtUKdP1Wg1kwGOXyoSXpFCKJYbzTEjMvNNwUD1TG-HdGuvEmkl2Fro6ii8DCtpJEb1IHT-g6JD0Cy-obvzwZKC236AxkplEMxRjPmvOqOBftDjRmNHoAGlwMfJJR0b9VhiIaurs4ixDoqmxkNW5OHG02a6cUPD4lDZEJ2hsODKkz7RDigC0_M0zdo8tROx94AsSPzIMXsVKLxyWcws07ML6W7hNdqeFa3BJnvLz-Ngo7RlJ7Rb7pBD2BWZ1CeOTKp1LNsXv13Nb9OaHx6T-CH-pHBXhb6g\", \"expires_in\": 300, \"refresh_expires_in\": 1800, \"refresh_token\": \"eyJhbGciOiJIUzUxMiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICIzNTc5ZjBiNS1jMmZjLTRhY2YtODdlYS1jOTBmNzZjMzRkZDIifQ.eyJleHAiOjE3MzgyMzg0MDMsImlhdCI6MTczODIzNjYwMywianRpIjoiMzExYjEyNmYtZWM1ZC00MjgxLTlkMjAtMmMzM2JkODczM2VlIiwiaXNzIjoiaHR0cDovL2RqZW1zb2x1dGlvbnMuY29tOjExNzUyL3JlYWxtcy9EamVtcyIsImF1ZCI6Imh0dHA6Ly9kamVtc29sdXRpb25zLmNvbToxMTc1Mi9yZWFsbXMvRGplbXMiLCJzdWIiOiI3YWY3NTMzNS0wMmU2LTQyZmEtYWY0Yi1kMTk3MDY5MzQyYmEiLCJ0eXAiOiJSZWZyZXNoIiwiYXpwIjoibWluaW8tY2xpZW50Iiwic2lkIjoiODJiOGM4NWYtZmZhOS00ZmQ2LTkyNGMtMjJhNmNkYjQ1MGJjIiwic2NvcGUiOiJvcGVuaWQgcm9sZXMgd2ViLW9yaWdpbnMgcHJvZmlsZSBhY3IgZW1haWwgYmFzaWMifQ.uIQY7sXdKrolNi67aAr_l23dOi5JHdY-kNY6b9PbPdRyj6zz0ZB-sGY3qPTTQt4DMjrXOkvN564VSN8tc8xuaw\", \"token_type\": \"Bearer\", \"id_token\": \"eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJ2ZWp1V0xOcm1UVEVhYUs4MUVvSEtxcjZNaXNMWmR3MDN3Y1NpRm5meEowIn0.eyJleHAiOjE3MzgyMzY5MDMsImlhdCI6MTczODIzNjYwMywianRpIjoiYWVjODFlN2YtYjBlMy00NDA3LTkxMmEtNTNmNGEwMmVlMDVmIiwiaXNzIjoiaHR0cDovL2RqZW1zb2x1dGlvbnMuY29tOjExNzUyL3JlYWxtcy9EamVtcyIsImF1ZCI6Im1pbmlvLWNsaWVudCIsInN1YiI6IjdhZjc1MzM1LTAyZTYtNDJmYS1hZjRiLWQxOTcwNjkzNDJiYSIsInR5cCI6IklEIiwiYXpwIjoibWluaW8tY2xpZW50Iiwic2lkIjoiODJiOGM4NWYtZmZhOS00ZmQ2LTkyNGMtMjJhNmNkYjQ1MGJjIiwiYXRfaGFzaCI6Ik5ReHo3aEw5VlE1UWRvVEp6Szc4WmciLCJhY3IiOiIxIiwiYWRkcmVzcyI6e30sImVtYWlsX3ZlcmlmaWVkIjpmYWxzZSwibmFtZSI6Im1pbmlvMSBtaW5pbzEiLCJEamVtc19yb2xlcyI6WyJjb25zb2xlQWRtaW4iXSwicHJlZmVycmVkX3VzZXJuYW1lIjpbIm1pbmlvMSJdLCJnaXZlbl9uYW1lIjoibWluaW8xIiwiZmFtaWx5X25hbWUiOiJtaW5pbzEiLCJlbWFpbCI6Im1pbmlvLWFkbWluQG1haWwucnUifQ.T4sFzYH-tGkf3L0QFCVv5-rE06PKR6TIL6QbYUW6GFtt9yL-dj4o4bJegXhrFrgJu5tJl1gIw0UnM6RF0DlfaPJ3SzKCkOQ2sYN7FspYFq3Sx58sUX6BCvidRomFsS5ZTuQgPjSOHEv-T714Wyb-yx0U44pGs8z-w6p01a2tCWHH9b-PU_iaguaisQSib1rWvpSDRcKeDJRHx_SjsaZmX_VbOfJ9E6EgAjqt6jgFFwLVtXjpMd1ApLa0iMV3-2ncKFTr_LUv-iXYCIjoeb2_kpoDqIs13PjccdFse0aXGh8PkeJzsuga38XRpQX0q0Q93tpGWaRGcbBodCSz60IpNA\", \"not-before-policy\": 0, \"session_state\": \"82b8c85f-ffa9-4fd6-924c-22a6cdb450bc\", \"scope\": \"openid profile email\"}"
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "bucketName",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
