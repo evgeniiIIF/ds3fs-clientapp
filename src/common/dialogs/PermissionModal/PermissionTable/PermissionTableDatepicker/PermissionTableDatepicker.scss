@@ -1,0 +1,27 @@
+.permission-table-datepicker {
+  position: relative;
+  cursor: pointer;
+
+  /* .permission-table-datepicker__button */
+  &__button {}
+}
+
+
+
+
+
+
+.ui-date-picker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+
+  &--hidden {
+    visibility: hidden;
+  }
+
+  &__dropdown {
+    z-index: 2;
+  }
+}

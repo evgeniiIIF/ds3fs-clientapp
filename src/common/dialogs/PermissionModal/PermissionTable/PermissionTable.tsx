@@ -17,6 +17,7 @@ import {
 // import { PermissionTableRowGroup } from "./PermissionTableRowGroup/PermissionTableRowGroup";
 import { ColumnDef } from "@tanstack/react-table";
 import { PermissionTableRowItemName } from "./PermissionTableRow/PermissionTableRowItemName/PermissionTableRowItemName";
+import { PermissionTableDatepicker } from "./PermissionTableDatepicker/PermissionTableDatepicker";
 
 interface PermissionTableProps {
   isActive: boolean;
@@ -119,11 +120,7 @@ export const PermissionTable: FC<PermissionTableProps> = ({
         header: () => <UIText {...primaryTextProps}>Дата</UIText>,
         cell: ({ getValue }) => {
           const value = getValue<string | null>();
-          return value ? (
-            <span>{new Date(value).toLocaleDateString()}</span>
-          ) : (
-            <span>Date</span>
-          );
+          return <PermissionTableDatepicker value={value} />;
         },
         meta: { type: PermissionTableColType.DATE },
       },

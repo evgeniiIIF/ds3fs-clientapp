@@ -1,4 +1,4 @@
-import { FC, useRef, useState } from "react";
+import { FC } from "react";
 import {
   columns,
   PermissionTableColType,
@@ -25,10 +25,6 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
   itemPrincipalName,
   itemValidityPeriod,
 }) => {
-  const [value, setValue] = useState<Date | null>(null);
-  const [isOpen, setIsOpen] = useState(false);
-  const buttonRef = useRef(null);
-
   return (
     <tr>
       {columns.map((col) => {
@@ -65,8 +61,8 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
                       )} */}
                       <div
                         className="permission-table-row-date__button"
-                        onClick={() => setIsOpen(!isOpen)}
-                        ref={buttonRef}
+                        // onClick={() => setIsOpen(!isOpen)}
+                        // ref={buttonRef}
                       >
                         {itemValidityPeriod ? (
                           <div className="permission-table-row-date__text">
@@ -87,12 +83,12 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
                         iconSize="m"
                         type="date"
                         value={new Date()}
-                        onChange={(value) => setValue(value)}
-                        maxDate={new Date()}
-                        withClearButton
-                        dropdownOpen={isOpen}
-                        onDropdownOpen={setIsOpen}
-                        ignoreOutsideClicksRefs={[buttonRef]}
+                        // onChange={(value) => setValue(value)}
+                        // maxDate={new Date()}
+                        // withClearButton
+                        // dropdownOpen={isOpen}
+                        // onDropdownOpen={setIsOpen}
+                        // ignoreOutsideClicksRefs={[buttonRef]}
                       />
                     </div>
                   );
