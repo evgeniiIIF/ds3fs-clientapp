@@ -25,8 +25,8 @@ export class SearchObjectModel {
   public searchString: string = "";
   public extensionFiles: string[] = [];
   public tagNames: string[] = [];
-  public fileSizeStart: number | null = null;
-  public fileSizeEnd: number | null = null;
+  public fileSizeStart?: number;
+  public fileSizeEnd?: number;
   public fileSizeType: FileSizeType = FileSizeType.KB;
   public createdDateStart: Date | undefined = undefined;
   public createdDateEnd: Date | undefined = undefined;

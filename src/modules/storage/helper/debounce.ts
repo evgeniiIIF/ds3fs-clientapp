@@ -8,15 +8,15 @@
  */
 export function debounce(
   callback: (...args: any[]) => void,
-  delay: number
+  delay: number = 300
 ): (...args: any[]) => void {
   let timer: NodeJS.Timeout | null = null;
-
+  
   return (...args: any[]) => {
     if (timer) {
       clearTimeout(timer);
     }
-
+    
     timer = setTimeout(() => {
       callback(...args);
     }, delay);

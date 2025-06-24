@@ -23,7 +23,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
   isOpen,
   onClose,
 }) => {
-  const selectedFolder: BucketFolder = useAppSelector(getCurrentObject);
+  const selectedFolder = useAppSelector<BucketFolder | undefined>(getCurrentObject);
   const [folderName, setFolderName] = useState<string>("");
   const [symbolsValiditionError, setSymbolsValiditionError] = useState<boolean>(false);
   const [duplicateFolderError, setDuplicateFolderError] = useState<boolean>(false);
@@ -38,7 +38,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
 
   const handleChangeFolderName = (value: string) => {
     setDuplicateFolderError(
-      !!selectedFolder.folders.find(item => item.name.toLowerCase() === value.toLowerCase())
+      !!selectedFolder?.folders.find(item => item.name.toLowerCase() === value.toLowerCase())
     );
     setSymbolsValiditionError(textValidator(value, ValidationIDs.FolderRule));
     setFolderName(value);
@@ -62,7 +62,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
   };
   
   const getParentFolder = (): string => {
-    const prefix = selectedFolder.prefix;
+    const prefix = selectedFolder?.prefix;
     return prefix ? prefix.slice(0, -1) : t("texts.rootFolder");
   };
 

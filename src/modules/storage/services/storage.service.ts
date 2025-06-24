@@ -4,7 +4,7 @@ import { dateConverting } from "@share/helpers";
 import { BucketContainer, BucketFileInfo } from "@storage/models";
 import { BaseResponseModel } from "@storage/models/response/baseResponseModel";
 import { CheckFileExistsResult } from "@storage/models/response/checkFileExistsResult";
-import { SearchObjectModel } from "./search.service";
+import { fileSizeTypeDefault, ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-slice";
 
 export class StorageService extends ProxyBase {
 
@@ -110,8 +110,12 @@ export class StorageService extends ProxyBase {
     return file;
   }
 
-  async searchObjects(bucketId: string, searchObject: SearchObjectModel): Promise<BucketContainer> {
+  async searchObjects(bucketId: string, searchObject: ISearchParams): Promise<BucketContainer> {
     await keyCloakService.checkAuth();
+
+    if (searchObject.fileSizeType === undefined) {
+      searchObject.fileSizeType = fileSizeTypeDefault;
+    }
 
     const options: RequestInit = this.createRequestOptions();
 
@@ -128,7 +132,7 @@ export class StorageService extends ProxyBase {
     if (searchObject.fileSizeStart) {
       params.append("FileSizeStart", (searchObject.fileSizeStart * searchObject.fileSizeType).toString());
     }
-    if (searchObject.fileSizeEnd) {
+    if (searchObject.fileSizeEnd !== undefined) {
       params.append("FileSizeEnd", (searchObject.fileSizeEnd * searchObject.fileSizeType).toString());
     }
     searchObject.tagNames?.forEach(tag => params.append("tagNames", tag));

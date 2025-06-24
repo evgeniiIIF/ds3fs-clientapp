@@ -3,6 +3,8 @@ import { IconFolderOpen } from "@consta/icons/IconFolderOpen";
 import { Text } from "@consta/uikit/Text";
 import "./ObjectLocationTemplate.scss";
 import { useNavigate } from "react-router";
+import { cancelSearch } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { useAppDispatch } from "@storage/slices/store";
 
 export interface IObjectLocationTemplateProps {
   locationPrefix: string;
@@ -10,9 +12,12 @@ export interface IObjectLocationTemplateProps {
 
 export const ObjectLocationTemplate: FC<IObjectLocationTemplateProps> = ({ locationPrefix }) => {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  
   const handleLocationClick = (e: MouseEvent<HTMLElement>) => {
     e.preventDefault();
     e.stopPropagation();
+    dispatch(cancelSearch());
     navigate(`?prefix=${locationPrefix}`);
   };
 

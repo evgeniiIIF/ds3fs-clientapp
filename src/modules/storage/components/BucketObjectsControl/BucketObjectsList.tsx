@@ -26,14 +26,13 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   singleSelectedFile,
   onSelectSingleFile,
   emptyFolderCaption,
-  showFileLocation,
   withSelection
 }) => {
   const dispatch = useAppDispatch();
   const currentObject: BucketFolder | undefined = useAppSelector(getCurrentObject);
 
   const isAllSelected = useAppSelector(state => getIsAllSelected(state, currentObject ? [...currentObject.folders, ...currentObject.files] : []));
-  const { order, orderBy } = useAppSelector(state => state.bucketObjects);
+  const { order, orderBy, search } = useAppSelector(state => state.bucketObjects);
 
   const { t } = useTranslation();
   const [dragColumn, setDragColumn] = useState<{ startPos: number, startWidth: number, index: number } | undefined>(undefined);
@@ -139,12 +138,6 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
 
   const count = (currentObject?.files ?? []).length + (currentObject?.folders ?? []).length;
 
-  // if (!currentObject) {
-  //   return (
-  //     <h1>Папки не существует</h1>
-  //   )
-  // }
-
   return (
     <div className="bucket-objects-control">
       <div className="bucket-objects-control__headers">
@@ -171,11 +164,11 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
               {columnSortButton("size")}
               {headerText(t("headers.fileSize"))}
             </div>
-            {showFileLocation &&
+            {search.isSearch &&
               draggableEdge(3)
             }
           </div>
-          {showFileLocation && <div className="col-to-resize">
+          {search.isSearch && <div className="col-to-resize">
             <div className="sort-wrap" onClick={() => handleSortToggle(OrderBy.prefix)}>
               {columnSortButton("prefix")}
               {headerText("Расположение")}
@@ -195,7 +188,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
                 <li className="bucket-objects-control__item" key={folder.prefix + i}>
                   <FolderListItem
                     folder={folder}
-                    showFileLocation={showFileLocation}
+                    showFileLocation={search.isSearch}
                     withSelection={withSelection}
                   />
                 </li>
@@ -206,7 +199,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
                 <li className="bucket-objects-control__item" key={file.prefix}>
                   <FileListItem
                     file={file}
-                    showFileLocation={showFileLocation}
+                    showFileLocation={search.isSearch}
                     onClick={() => handleFileClick(file)}
                     isSingleSelectedFile={singleSelectedFile === file.prefix}
                     showSelectBox={withSelection}

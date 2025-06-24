@@ -1,8 +1,27 @@
 import { compareValues, SortDirection } from "@storage/helper/comparison.helper";
 import { joinPaths } from "@share/helpers";
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
-import { addAllSelected, addSelected, changeSort, clearSelected, closeFolder, deleteBucketObjects, loadBucketObjects, toggleDeleteDialog, openFolder, removeSelected, resetObjects, toggleCreateFolderDialog, createBucketFolder } from "./bucketObjects-action";
+import {
+  loadBucketObjects,
+  changeSort,
+  openFolder,
+  closeFolder,
+  addSelected,
+  addAllSelected,
+  removeSelected,
+  clearSelected,
+  resetObjects,
+  toggleDeleteDialog,
+  deleteBucketObjects,
+  toggleCreateFolderDialog,
+  createBucketFolder,
+  searchBucketObjects,
+  toggleSearchPanel,
+  updateSearchParams,
+  cancelSearch,
+} from "./bucketObjects-action";
 import { RootState } from "../store";
+import { BucketFileModel, BucketFolderModel } from "@storage/models";
 
 export interface BucketFile {
   prefix: string;
@@ -40,8 +59,32 @@ export enum OrderBy {
   prefix = "prefix",
 }
 
+export enum FileSizeType {
+  Bytes = 1,
+  KB = 1024,
+  MB = 1048576,
+  GB = 1073741824,
+};
+
+export interface ISearchParams {
+  searchString?: string;
+  extensionFiles?: string[];
+  tagNames?: string[];
+  fileSizeStart?: number;
+  fileSizeEnd?: number;
+  fileSizeType?: FileSizeType;
+  createdDateStart?: Date;
+  createdDateEnd?: Date;
+}
+
 export interface BucketObjectsSlice {
   bucketTree: BucketFolder;
+  search: {
+    isSearch: boolean;
+    isOpen: boolean;
+    params: ISearchParams;
+    results: BucketFolder;
+  }
   selected: TreeItem[];
   bucketId: string | null;
   prefix: string;
@@ -53,6 +96,8 @@ export interface BucketObjectsSlice {
   isOpenCreateFolderDialog: boolean;
 }
 
+export const fileSizeTypeDefault = FileSizeType.KB;
+
 const initialState: BucketObjectsSlice = {
   bucketTree: {
     id: `root-${Date.now()}`,
@@ -62,6 +107,22 @@ const initialState: BucketObjectsSlice = {
     files: [],
     type: TreeTypes.folder,
     isOpen: true,
+  },
+  search: {
+    isSearch: false,
+    isOpen: false,
+    params: {
+      fileSizeType: fileSizeTypeDefault,
+    },
+    results: {
+      id: `search-${Date.now()}`,
+      name: "",
+      prefix: "",
+      folders: [],
+      files: [],
+      type: TreeTypes.folder,
+      isOpen: true,
+    }
   },
   selected: [],
   bucketId: null,
@@ -133,7 +194,7 @@ const sortFolders = (a: BucketFolder, b: BucketFolder, orderBy: OrderBy, order: 
   }
 };
 
-function deleteFromTree(root: BucketFolder, targetPrefix: string): void {
+const deleteFromTree = (root: BucketFolder, targetPrefix: string): void => {
   // Удаление файлов в текущей папке
   root.files = root.files.filter(file => file.prefix !== targetPrefix);
 
@@ -150,7 +211,31 @@ function deleteFromTree(root: BucketFolder, targetPrefix: string): void {
     // Иначе рекурсивно проверяем подпапки
     deleteFromTree(folder, targetPrefix);
   }
-}
+};
+
+const getNormalizedFiles = (files: BucketFileModel[]): BucketFile[] => (
+  files
+    .map(file => ({
+      ...file,
+      type: TreeTypes.file
+    }))
+    .sort((a, b) => sortFiles(a, b, OrderBy.name, SortDirection.Asc)) ?? []
+);
+
+const getNormalizedFolders = (folders: BucketFolderModel[], tree: BucketFolder): BucketFolder[] => (
+  folders
+    .map(folder => {
+      const oldFolder = findFolderByPrefix(tree, folder.prefix);
+      return {
+        ...folder,
+        type: TreeTypes.folder,
+        isOpen: oldFolder?.isOpen ?? false,
+        folders: oldFolder?.folders.length ? oldFolder.folders : [],
+        files: []
+      };
+    })
+    .sort((a, b) => sortFolders(a, b, OrderBy.name, SortDirection.Asc)) ?? []
+);
 
 export const getParentPrefix = (prefix: string): string => {
   const folderNames = prefix.split("/").filter(Boolean);
@@ -168,8 +253,16 @@ export const bucketObjectsSlice = createSlice({
         (state: BucketObjectsSlice) => state.prefix,
         (state: BucketObjectsSlice) => state.orderBy,
         (state: BucketObjectsSlice) => state.order,
+        (state: BucketObjectsSlice) => state.search,
       ],
-      (tree, prefix, orderBy, order) => {
+      (tree, prefix, orderBy, order, search) => {
+        if (search.isSearch) {
+          return {
+            folders: [...search.results.folders],
+            files: [...search.results.files],
+          };
+        }
+
         const currentObject = !prefix ? tree : findFolderByPrefix(tree, prefix);
         if (!currentObject) return;
 
@@ -236,6 +329,7 @@ export const bucketObjectsSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      /* Load */
       .addCase(loadBucketObjects.pending, (state, action) => {
         const { prefix = "" } = action.meta.arg;
 
@@ -254,25 +348,8 @@ export const bucketObjectsSlice = createSlice({
           state.bucketId = bucketId;
         }
 
-        const normalizedFolders: BucketFolder[] = folders
-          .map(folder => {
-            const oldFolder = findFolderByPrefix(state.bucketTree, folder.prefix);
-            return {
-              ...folder,
-              type: TreeTypes.folder,
-              isOpen: oldFolder?.isOpen ?? false,
-              folders: oldFolder?.folders.length ? oldFolder.folders : [],
-              files: []
-            };
-          })
-          .sort((a, b) => sortFolders(a, b, OrderBy.name, SortDirection.Asc)) ?? [];
-
-        const normalizedFiles: BucketFile[] = files
-          .map(file => ({
-            ...file,
-            type: TreeTypes.file
-          }))
-          .sort((a, b) => sortFiles(a, b, OrderBy.name, SortDirection.Asc)) ?? [];
+        const normalizedFolders = getNormalizedFolders(folders, state.bucketTree);
+        const normalizedFiles = getNormalizedFiles(files);
 
         /* Помечаем корень как инициализированный */
         if (!prefix) {
@@ -289,6 +366,7 @@ export const bucketObjectsSlice = createSlice({
             const targetFolder = findFolderByPrefix(state.bucketTree, newFolder.prefix);
 
             if (targetFolder) {
+              targetFolder.isOpen = true;
               targetFolder.folders = mergeFolders(
                 targetFolder.folders,
                 newFolder.folders
@@ -320,12 +398,8 @@ export const bucketObjectsSlice = createSlice({
           if (targetFolder) targetFolder.isLoading = false;
         }
       })
-      .addCase(changeSort, (state, action) => {
-        const { orderBy, order } = action.payload;
 
-        if (order !== undefined) state.order = order;
-        if (orderBy !== undefined) state.orderBy = orderBy;
-      })
+      /* Folder */
       .addCase(openFolder, (state, action) => {
         const prefix = action.payload;
 
@@ -370,6 +444,16 @@ export const bucketObjectsSlice = createSlice({
         state.selected = initialState.selected;
         targetFolder.isOpen = false;
       })
+
+      /* Sort */
+      .addCase(changeSort, (state, action) => {
+        const { orderBy, order } = action.payload;
+
+        if (order !== undefined) state.order = order;
+        if (orderBy !== undefined) state.orderBy = orderBy;
+      })
+
+      /* Select */
       .addCase(addSelected, (state, action) => {
         const { selected } = state;
         const item = action.payload;
@@ -394,9 +478,13 @@ export const bucketObjectsSlice = createSlice({
       .addCase(clearSelected, (state) => {
         state.selected = initialState.selected;
       })
+
+      /* Reset */
       .addCase(resetObjects, () => {
         return { ...initialState };
       })
+
+      /* Delete */
       .addCase(toggleDeleteDialog, (state, action) => {
         state.isOpenDeleteDialog = action.payload;
       })
@@ -421,6 +509,8 @@ export const bucketObjectsSlice = createSlice({
         state.isOpenDeleteDialog = false;
         state.isLoadingDelete = false;
       })
+
+      /* Create Folder */
       .addCase(toggleCreateFolderDialog, (state, action) => {
         state.isOpenCreateFolderDialog = action.payload;
       })
@@ -446,6 +536,37 @@ export const bucketObjectsSlice = createSlice({
           ...targetFolder.folders,
           newFolder,
         ].sort((a, b) => sortFolders(a, b, OrderBy.name, SortDirection.Asc)) ?? [];;
+      })
+
+      /* Search */
+      .addCase(toggleSearchPanel, (state, action) => {
+        state.search.isOpen = action.payload;
+      })
+      .addCase(updateSearchParams, (state, action) => {
+        state.search.params = {
+          ...state.search.params,
+          ...action.payload,
+        };
+      })
+      .addCase(cancelSearch, (state) => {
+        state.search = initialState.search;
+      })
+      .addCase(searchBucketObjects.pending, (state) => {
+        state.search.isSearch = true;
+        state.search.results.isLoading = true;
+      })
+      .addCase(searchBucketObjects.fulfilled, (state, action) => {
+        if (action.payload.files.length) {
+          state.search.results.files = getNormalizedFiles(action.payload.files);
+        };
+        if (action.payload.folders.length) {
+          state.search.results.folders = getNormalizedFolders(action.payload.folders, state.search.results);
+        };
+        
+        state.search.results.isLoading = false;
+      })
+      .addCase(searchBucketObjects.rejected, (state) => {
+        state.search.results.isLoading = false;
       });
   }
 });

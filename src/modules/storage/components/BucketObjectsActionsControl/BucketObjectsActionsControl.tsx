@@ -27,7 +27,6 @@ import { SettingsMenu } from "../SettingsMenu/SettingsMenu";
 import "./BucketObjectsActionsControl.scss";
 
 export interface IBucketObjectsActionsControlProps {
-  toggleSearch: () => void;
   onSearch: (searchObject: SearchObjectModel) => void;
   onDelete: () => void;
   onCreateFolder: () => void;
@@ -36,7 +35,6 @@ export interface IBucketObjectsActionsControlProps {
 }
 
 export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> = ({
-  toggleSearch,
   onSearch,
   onDelete,
   onCreateFolder,
@@ -45,10 +43,9 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
 }) => {
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   const dispatch = useAppDispatch();
-  const { selected, bucketId, prefix } = useAppSelector(state => state.bucketObjects);
+  const { selected, bucketId, prefix, search } = useAppSelector(state => state.bucketObjects);
 
   useEffect(() => {
-    setIsSearchPanelOpen(currentState.hasStateType(StateType.Search));
     const isExploreInvisible = currentState.hasStateType(StateType.FileView) && currentState.hasStateParam("FileVerisons");
     setCreateDisabled(isExploreInvisible);
     setUploadDisabled(isExploreInvisible);
@@ -58,7 +55,6 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
 
   const [createDisabled, setCreateDisabled] = useState<boolean>(false);
   const [uploadDisabled, setUploadDisabled] = useState<boolean>(false);
-  const [isSearchPanelOpen, setIsSearchPanelOpen] = useState<boolean>(false);
   const [openMobileMenu, setOpenMobileMenu] = useState<boolean>(false);
 
   const [deleteButtonVisibility, setDeleteButtonVisibility] = useState<boolean>(false);
@@ -104,11 +100,6 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
     if (!e.target.files) return;
     const dataTransfer = uploadFileService.createDataTransfer(Array.from(e.target.files));
     uploadFiles(await uploadFileService.getDataTransferFiles(dataTransfer, "drop") as FileList);
-  };
-
-  const toggleSearchHandle = () => {
-    setIsSearchPanelOpen(!isSearchPanelOpen);
-    toggleSearch();
   };
 
   const allDefBtn = () => {
@@ -191,7 +182,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
 
   return (
     <>
-      {!isSearchPanelOpen && (
+      {!search.isOpen && (
         <div className="bucket-control__items">
           <UIButton
             iconLeft={IconPanelLeft}
@@ -231,8 +222,6 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
       )}
       <div className="bucket-control__items mod-flex-grow">
         <SearchPanel
-          showSearch={isSearchPanelOpen}
-          toggleSearch={toggleSearchHandle}
           onSearch={onSearch}
         />
         <LanguageSelect />

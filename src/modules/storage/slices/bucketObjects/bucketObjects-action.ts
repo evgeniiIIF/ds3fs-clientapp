@@ -1,7 +1,7 @@
 import { createAction, createAsyncThunk } from "@reduxjs/toolkit";
 import { StorageService } from "@storage/services";
 import { SortDirection } from "@storage/helper/comparison.helper";
-import { BucketFolder, OrderBy, TreeItem } from "./bucketObjects-slice";
+import { BucketFolder, ISearchParams, OrderBy, TreeItem } from "./bucketObjects-slice";
 
 export const loadBucketObjects = createAsyncThunk("bucketObjects/loadBucketObjects", async (params: {
   storageService: StorageService,
@@ -60,6 +60,27 @@ export const createBucketFolder = createAsyncThunk("bucketObjects/createBucketFo
     prefix,
   };
 });
+
+export const searchBucketObjects = createAsyncThunk("bucketObjects/searchBucketObjects", async (params: {
+  bucketName: string,
+  search: ISearchParams,
+  storageService: StorageService,
+}) => {
+  const {
+    bucketName,
+    search,
+    storageService,
+  } = params;
+
+  const result = await storageService.searchObjects(bucketName, search);
+
+  return result;
+});
+
+export const updateSearchParams = createAction<ISearchParams>("bucketObjects/updateSearchParams");
+export const toggleSearchPanel = createAction<boolean>("bucketObjects/toggleSearchPanel");
+export const cancelSearch = createAction("bucketObjects/cancelSearch");
+// export const clearSearch = createAction("bucketObjects/clearSearch");
 
 export const changeSort = createAction<{ orderBy?: OrderBy, order?: SortDirection }>("bucketObjects/changeSort");
 export const resetObjects = createAction("bucketObjects/resetObjects");
