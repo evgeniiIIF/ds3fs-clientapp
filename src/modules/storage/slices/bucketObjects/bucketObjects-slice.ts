@@ -93,6 +93,7 @@ export interface BucketObjectsSlice {
   prefix: string;
   order: SortDirection;
   orderBy: OrderBy;
+  isVersioning: boolean;
   isRootInit: boolean;
   isOpenDeleteDialog: boolean;
   isLoadingDelete: boolean;
@@ -133,6 +134,7 @@ export const initialBucketObjectsState: BucketObjectsSlice = {
   prefix: "",
   order: SortDirection.Asc,
   orderBy: OrderBy.name,
+  isVersioning: false,
   isRootInit: false,
   isOpenDeleteDialog: false,
   isLoadingDelete: false,
@@ -355,7 +357,7 @@ export const bucketObjectsSlice = createSlice({
       })
       .addCase(loadBucketObjects.fulfilled, (state, action) => {
         const { list, hierarchy, bucketId } = action.payload;
-        const { folders, files } = list;
+        const { folders, files, isVersioning } = list;
         const { prefix = "" } = action.meta.arg;
 
         /* Обнуление при смене бакета */
@@ -374,6 +376,7 @@ export const bucketObjectsSlice = createSlice({
           state.bucketTree.files = [...normalizedFiles];
           state.isRootInit = true;
           state.bucketTree.isLoading = false;
+          state.isVersioning = isVersioning;
           return;
         }
 

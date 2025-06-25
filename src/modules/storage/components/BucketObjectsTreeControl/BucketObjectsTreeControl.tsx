@@ -2,13 +2,11 @@ import { FC } from "react";
 import { BucketObjectsTreeNode } from "@storage/components";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { BucketFolder, getFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
-import { exploreStateService } from "@storage/states/exploreState.service";
 import { IconDataNull } from "@consta/icons/IconDataNull";
 import { Text } from "@consta/uikit/Text";
 import { Loader } from "@consta/uikit/Loader";
 import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
 import { UIButton } from "@UIKit";
-import { useObservable } from "@share/hooks";
 import { useNavigate, useParams } from "react-router";
 import "./BucketObjectsTreeControl.scss";
 import { closeFolder, openFolder, resetObjects } from "@storage/slices/bucketObjects/bucketObjects-action";
@@ -27,7 +25,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   const folders: BucketFolder[] = useAppSelector(getFolders);
   const { prefix, isRootInit } = useAppSelector(state => state.bucketObjects);
   const { isLoading } = useAppSelector(state => state.bucketObjects.bucketTree);
-  const bucketIsVersioning = useObservable<boolean | undefined>(exploreStateService.bucketIsVersioning);
+  const isVersioning = useAppSelector(state => state.bucketObjects);
 
   const clickBucketHandler = () => {
     dispatch(resetObjects());
@@ -51,7 +49,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
               ? <Loader size="xs" type="circle" />
               : <IconDataNull size="s" view="ghost" />}
             <Text view="primary" size="s" weight="regular">{bucketId}</Text>
-            {bucketIsVersioning && <Text size="xs" view="primary" style={{ opacity: "0.5" }}>(v)</Text>}
+            {isVersioning && <Text size="xs" view="primary" style={{ opacity: "0.5" }}>(v)</Text>}
           </div>
           <div className="bucket-objects-tree__top-control">
             {/* <Text view="primary" size="s" weight="regular">Все</Text>
