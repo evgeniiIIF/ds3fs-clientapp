@@ -216,7 +216,6 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
         onSelectSingleFile={onSelectSingleFile}
         emptyFolderCaption={emptyFolderCaption}
         showFileLocation={showFileLocation}
-        withSelection={currentState.hasStateType(StateType.Explore)}
       />}
       {type === ExplorePanels.FileVersions && <FileVersion />}
 

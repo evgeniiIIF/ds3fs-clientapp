@@ -4,13 +4,16 @@ import { IconRevert } from "@consta/icons/IconRevert";
 import { DatePicker } from "@consta/uikit/DatePicker";
 import { Select } from "@consta/uikit/Select";
 import { UIInput, UIText } from "@UIKit";
-import { Dispatch, FC, SetStateAction, useMemo, useState } from "react";
+import { FC, FormEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChipsItem } from "@consta/uikit/Chips";
 import { TextField } from "@consta/uikit/TextField";
 import { primaryTextProps } from "@share/textProps";
-import { SearchObjectModel, FileSizeType } from "@storage/services/search.service";
 import { Button } from "@consta/uikit/Button";
+import { useAppDispatch, useAppSelector } from "@storage/slices/store";
+import { useDebouncedCallback } from "use-debounce";
+import { clearSearch, toggleFilterPanel, updateSearchParams } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { FileSizeType, initialBucketObjectsState, ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { ReactComponent as IconFile } from "../../../../../../assets/images/file.svg";
 import { ReactComponent as IconTag } from "../../../../../../assets/images/tag.svg";
 import { ReactComponent as IconClose } from "../../../../../../assets/images/close.svg";
@@ -31,19 +34,17 @@ type SizeTypes = {
 }
 
 interface FilterPanelProps {
-  setSearchObject: Dispatch<SetStateAction<SearchObjectModel>>;
-  searchObject: SearchObjectModel;
-  onSearch: (searchObject: SearchObjectModel) => void;
+  onSearch: () => void;
 }
 
 export const FilterPanel: FC<FilterPanelProps> = ({
-  setSearchObject,
-  searchObject,
   onSearch
 }) => {
   const { t } = useTranslation();
-  
-  const sizeTypes = useMemo((): SizeTypes[] => {    
+  const dispatch = useAppDispatch();
+  const { params } = useAppSelector(state => state.bucketObjects.search);
+
+  const sizeTypes = useMemo((): SizeTypes[] => {
     const sizeTypes: SizeTypes[] = [
       {
         id: FileSizeType.Bytes,
@@ -66,21 +67,27 @@ export const FilterPanel: FC<FilterPanelProps> = ({
     return sizeTypes;
   }, [t]);
 
+  const [searchObject, setSearchObject] = useState<ISearchParams>(params);
   const [tagValue, setTagValue] = useState<string>("");
   const [extensionValue, setExtensionValue] = useState<string>("");
   const [tagDuplicateError, setTagDuplicateError] = useState<boolean>(false);
   const [extensionDuplicateError, setExtensionDuplicateError] = useState<boolean>(false);
-  const [selectedSizeType, setSelectedSizeType] = useState<SizeTypes | undefined>(() => {
-    return sizeTypes.find(item => item.id === searchObject.fileSizeType);
-  });
 
-  const changeField = <K extends keyof SearchObjectModel>(value: { [key: string]: SearchObjectModel[K] | null }) => {
-    setSearchObject(searchObject.update(value));
+  const debouncedChangeField = useDebouncedCallback(<K extends keyof ISearchParams>(param: { [key: string]: ISearchParams[K] }) => {
+    dispatch(updateSearchParams(param));
+  }, 300);
+
+  const changeField = <K extends keyof ISearchParams>(param: { [key: string]: ISearchParams[K] }) => {
+    for (let key of Object.keys(param)) {
+      if (param[key] === null) param[key] = undefined;
+    }
+
+    setSearchObject({ ...searchObject, ...param });
+    debouncedChangeField(param);
   };
 
   const handleSelectSizeType = (value: SizeTypes | null) => {
     if (value) {
-      setSelectedSizeType(value);
       changeField({ fileSizeType: value?.id });
     };
   };
@@ -91,7 +98,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
       if (searchObject.tagNames) {
         tagNames.unshift(...searchObject.tagNames);
       }
-      setSearchObject(searchObject.update({ tagNames: tagNames }));
+      changeField({ tagNames });
       setTagValue("");
     }
   };
@@ -136,7 +143,8 @@ export const FilterPanel: FC<FilterPanelProps> = ({
   };
 
   const resetForm = () => {
-    setSearchObject(new SearchObjectModel());
+    dispatch(clearSearch());
+    setSearchObject(initialBucketObjectsState.search.params);
     setExtensionValue("");
     setTagValue("");
   };
@@ -151,14 +159,19 @@ export const FilterPanel: FC<FilterPanelProps> = ({
     }
   };
 
-  const handleOnSearch = () => {
+  const handleOnSearch = (e: FormEvent) => {
+    e.preventDefault();
+
     if (tagValue && !tagDuplicateError) {
-      searchObject.tagNames.push(tagValue);
+      searchObject.tagNames = [
+        ...searchObject.tagNames ?? [],
+        tagValue,
+      ];
     }
     if (extensionValue && !extensionDuplicateError) {
-      searchObject.extensionFiles.push(extensionValue);
+      searchObject.extensionFiles = [...searchObject.extensionFiles ?? [], extensionValue];
     }
-    onSearch(searchObject);
+    onSearch();
   };
 
   const tagsItemsView = useMemo<TagsItemView[]>(() => {
@@ -180,6 +193,10 @@ export const FilterPanel: FC<FilterPanelProps> = ({
       onSubmit={handleOnSearch}
       onReset={resetForm}
     >
+      <button className="ui-modal__close" onClick={() => dispatch(toggleFilterPanel(false))}>
+        <IconClose view="primary" size="s" />
+      </button>
+
       <div className="filter-panel__body">
         <div className="filter-panel__container">
           <div className="filter-panel__action">
@@ -191,7 +208,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
                 iconSize="m"
                 type="date"
                 value={searchObject.createdDateStart}
-                onChange={(date) => changeField({ createdDateStart: date })}
+                onChange={(date) => changeField({ createdDateStart: date ?? undefined })}
                 maxDate={new Date()}
                 withClearButton
               />
@@ -201,7 +218,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
                 iconSize="m"
                 type="date"
                 value={searchObject.createdDateEnd}
-                onChange={(date) => changeField({ createdDateEnd: date })}
+                onChange={(date) => changeField({ createdDateEnd: date ?? undefined })}
                 maxDate={new Date()}
                 withClearButton
               />
@@ -217,6 +234,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
                 value={searchObject.fileSizeStart?.toString() ?? ""}
                 onChange={(value) => {
                   changeField({ fileSizeStart: Number(value ?? undefined) });
+                  // debouncedChangeField({ fileSizeStart: Number(value ?? undefined) });
                 }}
                 type="number"
                 incrementButtons={false}
@@ -236,7 +254,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
               />
               <Select
                 items={sizeTypes}
-                value={selectedSizeType}
+                value={sizeTypes.find(type => type.id === searchObject.fileSizeType)}
                 onChange={(value) => handleSelectSizeType(value)}
                 dropdownClassName="select-dropdown"
                 renderValue={(value) => <>{value.item.label}</>}
@@ -309,32 +327,30 @@ export const FilterPanel: FC<FilterPanelProps> = ({
             <div className="filter-panel__chips__group">
               {extensionItemsView.map((item, key) => {
                 return (
-                  <>
+                  <div className="filter-panel__chips-wrapper" key={`extension${item.extensionValue}`}>
                     {!key && <IconFile />}
                     <ChipsItem
-                      key={`extension${item.extensionValue}`}
                       label={item.extensionValue}
                       iconRight={IconClose}
                       onRightIconClick={() => handleDeleteExtension(item)}
                       size="s"
                     />
-                  </>
+                  </div>
                 );
               })}
             </div>
             <div className="filter-panel__chips__group">
               {tagsItemsView.map((item, key) => {
                 return (
-                  <>
+                  <div className="filter-panel__chips-wrapper" key={`tag${item.tagValue}`}>
                     {!key && <IconTag />}
                     <ChipsItem
-                      key={`tag${item.tagValue}`}
                       label={item.tagValue}
                       iconRight={IconClose}
                       onRightIconClick={() => handleDeleteTags(item)}
                       size="s"
                     />
-                  </>
+                  </div>
                 );
               })}
             </div>

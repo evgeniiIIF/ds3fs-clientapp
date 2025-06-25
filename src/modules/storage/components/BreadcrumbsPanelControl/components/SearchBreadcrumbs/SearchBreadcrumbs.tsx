@@ -4,19 +4,20 @@ import { IconArrowRight } from "@consta/icons/IconArrowRight";
 import { IconHome } from "@consta/icons/IconHome";
 import { Trans } from "react-i18next";
 import "./SearchBreadcrumbs.scss";
-import { useObservable } from "@share/hooks";
-import { SearchObjectModel, searchService } from "@storage/services/search.service";
 import { useNavigate } from "react-router";
+import { useAppSelector } from "@storage/slices/store";
+import { getHasFilter } from "@storage/slices/bucketObjects/bucketObjects-slice";
 
 export const SearchBreadcrumbs: FC = () => {
   const navigate = useNavigate();
-  const searchObject = useObservable<SearchObjectModel>(searchService.searchObject);
+  const searchObject = useAppSelector(state => state.bucketObjects.search.params);
+  const hasFilter = useAppSelector(getHasFilter);
   const { searchString } = searchObject;
 
   const getTextBreadcrumbs = () => {
-    if (searchString && searchObject.hasFilter()) {
+    if (searchString && hasFilter) {
       return "search.searchResultWithFilters";
-    } else if (searchObject.hasFilter()) {
+    } else if (hasFilter) {
       return "search.filterSearchResult";
     } else {
       return "search.breadcrumbs";

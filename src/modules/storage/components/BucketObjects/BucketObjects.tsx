@@ -381,7 +381,6 @@ export const BucketObjects: FC = () => {
             <BucketObjectsActionsControl
               onCreateFolder={() => dispatch(toggleCreateFolderDialog(true))}
               onDelete={() => dispatch(toggleDeleteDialog(true))}
-              onSearch={handleSearch}
               uploadFiles={uploadFiles}
               toggleShowSideBar={toggleShowMd}
             ></BucketObjectsActionsControl>
@@ -389,7 +388,6 @@ export const BucketObjects: FC = () => {
           <div className="bucket-control__navigation">
             <NavigationControl
               selectedFileName={selectedSingleFile ? getFileNameByPrefix(selectedSingleFile.fullName) : ""}
-              onSearch={handleSearch}
             />
           </div>
           <BucketObjectsExplorerControl

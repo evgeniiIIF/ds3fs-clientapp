@@ -1,6 +1,7 @@
 import { compareValues, SortDirection } from "@storage/helper/comparison.helper";
 import { joinPaths } from "@share/helpers";
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
+import { BucketFileModel, BucketFolderModel } from "@storage/models";
 import {
   loadBucketObjects,
   changeSort,
@@ -19,9 +20,10 @@ import {
   toggleSearchPanel,
   updateSearchParams,
   cancelSearch,
+  toggleFilterPanel,
+  clearSearch,
 } from "./bucketObjects-action";
 import { RootState } from "../store";
-import { BucketFileModel, BucketFolderModel } from "@storage/models";
 
 export interface BucketFile {
   prefix: string;
@@ -82,6 +84,7 @@ export interface BucketObjectsSlice {
   search: {
     isSearch: boolean;
     isOpen: boolean;
+    isOpenFilter: boolean;
     params: ISearchParams;
     results: BucketFolder;
   }
@@ -98,7 +101,7 @@ export interface BucketObjectsSlice {
 
 export const fileSizeTypeDefault = FileSizeType.KB;
 
-const initialState: BucketObjectsSlice = {
+export const initialBucketObjectsState: BucketObjectsSlice = {
   bucketTree: {
     id: `root-${Date.now()}`,
     name: "",
@@ -111,6 +114,7 @@ const initialState: BucketObjectsSlice = {
   search: {
     isSearch: false,
     isOpen: false,
+    isOpenFilter: false,
     params: {
       fileSizeType: fileSizeTypeDefault,
     },
@@ -244,7 +248,7 @@ export const getParentPrefix = (prefix: string): string => {
 
 export const bucketObjectsSlice = createSlice({
   name: "bucketObjects",
-  initialState,
+  initialState: initialBucketObjectsState,
   reducers: {},
   selectors: {
     getCurrentObject: createSelector(
@@ -326,6 +330,19 @@ export const bucketObjectsSlice = createSlice({
       ],
       (selected) => selected.filter(item => item.type === TreeTypes.folder)
     ),
+    getHasFilter: createSelector(
+      [(state: BucketObjectsSlice) => state.search.params],
+      (params) => {
+        for (const [key, value] of Object.entries(params)) {
+          if (key === "searchString") continue;
+          if (key === "fileSizeType") continue;
+
+          if (value !== undefined) return true;
+        };
+
+        return false;
+      }
+    ),
   },
   extraReducers: (builder) => {
     builder
@@ -343,8 +360,8 @@ export const bucketObjectsSlice = createSlice({
 
         /* Обнуление при смене бакета */
         if (state.bucketId !== bucketId) {
-          state.bucketTree.files = initialState.bucketTree.files;
-          state.bucketTree.folders = initialState.bucketTree.folders;
+          state.bucketTree.files = initialBucketObjectsState.bucketTree.files;
+          state.bucketTree.folders = initialBucketObjectsState.bucketTree.folders;
           state.bucketId = bucketId;
         }
 
@@ -432,7 +449,7 @@ export const bucketObjectsSlice = createSlice({
 
         const targetFolder = findFolderByPrefix(state.bucketTree, prefix) as BucketFolder;
 
-        state.selected = initialState.selected;
+        state.selected = initialBucketObjectsState.selected;
         targetFolder.isOpen = true;
         state.prefix = action.payload;
       })
@@ -441,7 +458,7 @@ export const bucketObjectsSlice = createSlice({
         const targetFolder = findFolderByPrefix(state.bucketTree, folder.prefix);
         if (!targetFolder) return;
 
-        state.selected = initialState.selected;
+        state.selected = initialBucketObjectsState.selected;
         targetFolder.isOpen = false;
       })
 
@@ -476,12 +493,12 @@ export const bucketObjectsSlice = createSlice({
         state.selected = [...state.selected].filter(selectedItem => item.prefix !== selectedItem.prefix);
       })
       .addCase(clearSelected, (state) => {
-        state.selected = initialState.selected;
+        state.selected = initialBucketObjectsState.selected;
       })
 
       /* Reset */
       .addCase(resetObjects, () => {
-        return { ...initialState };
+        return { ...initialBucketObjectsState };
       })
 
       /* Delete */
@@ -542,31 +559,39 @@ export const bucketObjectsSlice = createSlice({
       .addCase(toggleSearchPanel, (state, action) => {
         state.search.isOpen = action.payload;
       })
+      .addCase(toggleFilterPanel, (state, action) => {
+        state.search.isOpenFilter = action.payload;
+      })
       .addCase(updateSearchParams, (state, action) => {
         state.search.params = {
           ...state.search.params,
-          ...action.payload,
+          ...Object.fromEntries(
+            Object.entries(action.payload).map(([key, value]) => [
+              key,
+              value === "" ? undefined : value
+            ])
+          ),
         };
       })
       .addCase(cancelSearch, (state) => {
-        state.search = initialState.search;
+        state.search = initialBucketObjectsState.search;
+      })
+      .addCase(clearSearch, (state) => {
+        state.search.params = initialBucketObjectsState.search.params;
       })
       .addCase(searchBucketObjects.pending, (state) => {
         state.search.isSearch = true;
         state.search.results.isLoading = true;
       })
       .addCase(searchBucketObjects.fulfilled, (state, action) => {
-        if (action.payload.files.length) {
-          state.search.results.files = getNormalizedFiles(action.payload.files);
-        };
-        if (action.payload.folders.length) {
-          state.search.results.folders = getNormalizedFolders(action.payload.folders, state.search.results);
-        };
-        
+        state.search.results.files = getNormalizedFiles(action.payload.files);
+        state.search.results.folders = getNormalizedFolders(action.payload.folders, state.search.results);
         state.search.results.isLoading = false;
+        state.search.isOpenFilter = false;
       })
       .addCase(searchBucketObjects.rejected, (state) => {
         state.search.results.isLoading = false;
+        state.search.isOpenFilter = false;
       });
   }
 });
@@ -578,5 +603,6 @@ export const {
   getIsSelected,
   getIsAllSelected,
   getSelectedFiles,
-  getSelectedFolders
+  getSelectedFolders,
+  getHasFilter,
 } = bucketObjectsSlice.selectors as SliceSelectors<RootState>;

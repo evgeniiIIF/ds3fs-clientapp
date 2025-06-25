@@ -79,8 +79,9 @@ export const searchBucketObjects = createAsyncThunk("bucketObjects/searchBucketO
 
 export const updateSearchParams = createAction<ISearchParams>("bucketObjects/updateSearchParams");
 export const toggleSearchPanel = createAction<boolean>("bucketObjects/toggleSearchPanel");
+export const toggleFilterPanel = createAction<boolean>("bucketObjects/toggleFilterPanel");
 export const cancelSearch = createAction("bucketObjects/cancelSearch");
-// export const clearSearch = createAction("bucketObjects/clearSearch");
+export const clearSearch = createAction("bucketObjects/clearSearch");
 
 export const changeSort = createAction<{ orderBy?: OrderBy, order?: SortDirection }>("bucketObjects/changeSort");
 export const resetObjects = createAction("bucketObjects/resetObjects");

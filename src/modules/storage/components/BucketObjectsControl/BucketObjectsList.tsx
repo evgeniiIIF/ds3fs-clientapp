@@ -17,7 +17,6 @@ export interface IBucketObjectsListProps {
   onSelectSingleFile(fileFullName: string): void;
   emptyFolderCaption: string;
   showFileLocation: boolean;
-  withSelection: boolean;
 }
 
 type FileColumnType = "name" | "date" | "size" | "prefix";
@@ -26,7 +25,6 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   singleSelectedFile,
   onSelectSingleFile,
   emptyFolderCaption,
-  withSelection
 }) => {
   const dispatch = useAppDispatch();
   const currentObject: BucketFolder | undefined = useAppSelector(getCurrentObject);
@@ -143,7 +141,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
       <div className="bucket-objects-control__headers">
         <div className="bucket-objects-control-row">
           <div className="bucket-objects-control__checkbox-header col-to-resize">
-            {withSelection &&
+            {!search.isSearch &&
               <UICheckbox checked={isAllSelected} onChange={handleSelectionAll} />
             }
             <div className="sort-wrap" onClick={() => handleSortToggle(OrderBy.name)}>
@@ -189,7 +187,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
                   <FolderListItem
                     folder={folder}
                     showFileLocation={search.isSearch}
-                    withSelection={withSelection}
+                    withSelection={!search.isSearch}
                   />
                 </li>
               );
@@ -202,7 +200,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
                     showFileLocation={search.isSearch}
                     onClick={() => handleFileClick(file)}
                     isSingleSelectedFile={singleSelectedFile === file.prefix}
-                    showSelectBox={withSelection}
+                    showSelectBox={!search.isSearch}
                   />
                 </li>
               );

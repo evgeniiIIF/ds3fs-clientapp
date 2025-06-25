@@ -14,7 +14,6 @@ import { Modal } from "@consta/uikit/Modal";
 import { useObservable } from "@share/hooks";
 import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
 import { DeviceSize, StateType } from "@storage/states/model";
-import { SearchObjectModel } from "@storage/services/search.service";
 import { useUserActions } from "@storage/hooks/useUserActions";
 import { useTranslation } from "react-i18next";
 import { loadBucketObjects } from "@storage/slices/bucketObjects/bucketObjects-action";
@@ -27,7 +26,6 @@ import { SettingsMenu } from "../SettingsMenu/SettingsMenu";
 import "./BucketObjectsActionsControl.scss";
 
 export interface IBucketObjectsActionsControlProps {
-  onSearch: (searchObject: SearchObjectModel) => void;
   onDelete: () => void;
   onCreateFolder: () => void;
   uploadFiles: (files: FileList) => void;
@@ -35,7 +33,6 @@ export interface IBucketObjectsActionsControlProps {
 }
 
 export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> = ({
-  onSearch,
   onDelete,
   onCreateFolder,
   uploadFiles,
@@ -221,9 +218,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
         </div>
       )}
       <div className="bucket-control__items mod-flex-grow">
-        <SearchPanel
-          onSearch={onSearch}
-        />
+        <SearchPanel />
         <LanguageSelect />
         <SettingsMenu />
       </div>
