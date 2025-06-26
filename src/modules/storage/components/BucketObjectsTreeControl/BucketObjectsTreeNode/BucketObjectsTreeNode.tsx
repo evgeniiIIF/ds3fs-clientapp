@@ -10,15 +10,17 @@ import { Loader } from "@consta/uikit/Loader";
 
 export interface IBucketObjectsTreeNodeProps {
   folder: BucketFolder;
+  selectedFolder: BucketFolder | null;
   onOpen: (folder: BucketFolder) => void;
-  onClose: (folder: BucketFolder) => void;
+  onClose?: (folder: BucketFolder) => void;
   prefix?: string;
 }
 
 export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
   folder,
+  selectedFolder,
   onOpen,
-  onClose,
+  onClose = () => { },
   prefix,
 }) => {
   const itemRef = useRef<HTMLDivElement>(null);
@@ -30,7 +32,7 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
     prefix: folderPrefix,
   } = folder;
 
-  const isSelected = folderPrefix === prefix;
+  const isSelected = folderPrefix === selectedFolder?.prefix;
   const sourceRef = useRef<HTMLDivElement>(null);
   const targetRef = useRef<HTMLDivElement>(null);
   useTooltipVisibility(sourceRef, targetRef);
@@ -96,6 +98,7 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
           style={isOpen ? { display: "block" } : { display: "none" }}
         >
           <BucketObjectsTreeNode
+            selectedFolder={selectedFolder}
             folder={folder}
             onOpen={onOpen}
             onClose={onClose}

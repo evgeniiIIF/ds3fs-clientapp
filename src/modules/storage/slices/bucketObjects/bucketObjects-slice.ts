@@ -29,7 +29,7 @@ export interface BucketFile {
   prefix: string;
   name: string;
   size: number;
-  format: string;
+  contentType: string;
   lastModifiedDate: Date;
   versionId?: string;
   id?: string;
@@ -277,6 +277,15 @@ export const bucketObjectsSlice = createSlice({
           folders: [...currentObject.folders].sort((a, b) => sortFolders(a, b, orderBy, order)),
           files: [...currentObject.files].sort((a, b) => sortFiles(a, b, orderBy, order)),
         } as BucketFolder;
+      }
+    ),
+    getCurrentFolder: createSelector(
+      [
+        (state: BucketObjectsSlice) => state.bucketTree,
+        (state: BucketObjectsSlice) => state.prefix,
+      ],
+      (tree, prefix) => {
+        return !prefix ? tree : findFolderByPrefix(tree, prefix) ?? null;
       }
     ),
     getFolders: (state) => state.bucketTree.folders,
@@ -602,6 +611,7 @@ export const bucketObjectsSlice = createSlice({
 export const {
   getFolders,
   getCurrentObject,
+  getCurrentFolder,
   getBreadcrumbsFolders,
   getIsSelected,
   getIsAllSelected,

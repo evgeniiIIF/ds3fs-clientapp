@@ -1,7 +1,7 @@
 import { FC } from "react";
 import { BucketObjectsTreeNode } from "@storage/components";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
-import { BucketFolder, getFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { BucketFolder, getCurrentFolder, getFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { IconDataNull } from "@consta/icons/IconDataNull";
 import { Text } from "@consta/uikit/Text";
 import { Loader } from "@consta/uikit/Loader";
@@ -23,6 +23,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   const navigate = useNavigate();
   const { bucketId } = useParams();
   const folders: BucketFolder[] = useAppSelector(getFolders);
+  const selectedFolder: BucketFolder | null = useAppSelector(getCurrentFolder);
   const { prefix, isRootInit } = useAppSelector(state => state.bucketObjects);
   const { isLoading } = useAppSelector(state => state.bucketObjects.bucketTree);
   const isVersioning = useAppSelector(state => state.bucketObjects);
@@ -67,6 +68,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
             return (
               <div key={i} className="bucket-objects-tree__item">
                 <BucketObjectsTreeNode
+                  selectedFolder={selectedFolder}
                   folder={folder}
                   onOpen={(f) => {
                     navigate(`?prefix=${f.prefix}`, {

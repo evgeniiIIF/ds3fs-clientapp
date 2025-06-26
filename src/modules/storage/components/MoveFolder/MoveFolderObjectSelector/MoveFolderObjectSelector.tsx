@@ -11,6 +11,7 @@ import {
 } from "@storage/models";
 import { bucketObjectsLoaderService } from "@storage/services";
 import "./MoveFolderObjectSelector.scss";
+import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-slice";
 
 interface MoveFolderObjectSelectorProps {
   bucketName: string;
@@ -30,7 +31,7 @@ export const MoveFolderObjectSelector: React.FC<MoveFolderObjectSelectorProps> =
   onFolderSelect
 }) => {	
   const [bucketTree, setBucketTree] = useState<BucketTree>(defaultTree);
-  const [selectedFolder, setSelectedFolder] = useState<BucketTreeFolder | null>(null);
+  const [selectedFolder, setSelectedFolder] = useState<BucketFolder | null>(null);
 
   const updateObjects = (prefix: string, container: BucketContainer) => {    
     const folders = container.folders.map(t => createBucketTreeFolder(t as BucketFolderModel));
@@ -78,7 +79,7 @@ export const MoveFolderObjectSelector: React.FC<MoveFolderObjectSelectorProps> =
           <div key={i} className="bucket-objects-tree__item">
             <BucketObjectsTreeNode
               selectedFolder={selectedFolder}
-              onFolderClick={folderClick}
+              onOpen={folderClick}
               folder={t}
             ></BucketObjectsTreeNode>
           </div>

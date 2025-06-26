@@ -32,7 +32,6 @@ export interface IBucketObjectsActionsControlProps {
   onMoveFolder: () => void;
   uploadFiles: (files: FileList) => void;
   toggleShowSideBar: (value: boolean) => void;
-  prefix: string;
 }
 
 export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> = ({
@@ -41,7 +40,6 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   onMoveFolder,
   uploadFiles,
   toggleShowSideBar,
-  prefix
 }) => {
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   const dispatch = useAppDispatch();
