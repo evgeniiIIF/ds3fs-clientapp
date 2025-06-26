@@ -43,7 +43,7 @@ export const BreadcrumbsPanelControl: FC<IBreadcrumbsPanelControlProps> = ({
     if (viewFileVersion) {
       setFilePropertyPart("Версии");
     }
-  }, [currentState]);
+  }, [currentState, isSearch]);
 
   const onFileClick = () => {
     runControlAction(ControlAction.SelectFile);
