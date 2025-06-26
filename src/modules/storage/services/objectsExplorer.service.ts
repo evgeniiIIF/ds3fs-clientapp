@@ -1,6 +1,7 @@
 import { BucketFileInfo } from "@storage/models";
 import { Observable } from "@share/hooks";
 import { ResponseResult } from "@core/api";
+import { TagModel } from "@storage/models/tag.model";
 import { storageService } from "./storage.service";
 
 export interface ExplorerFileContent {
@@ -8,11 +9,13 @@ export interface ExplorerFileContent {
   fileInfo?: BucketFileInfo;
   error: string;
 }
+
 export enum UiFileVersionMode {
   Page = "page",
   Modal = "modal",
 }
-const versionModeKey = "fileVersionMod"
+
+const versionModeKey = "fileVersionMod";
 
 class ObjectsExplorerService {
   public selectedSingleFile = new Observable<ExplorerFileContent | undefined>(undefined);
@@ -76,7 +79,7 @@ class ObjectsExplorerService {
     }
   }
 
-  public updateSelectedFileInfo(params: { tags: Record<string, string> }) {
+  public updateSelectedFileInfo(params: { tags: TagModel[] }) {
     const actualFile = this.selectedSingleFile.get();
     if (!actualFile) {
       return;
@@ -105,7 +108,7 @@ class ObjectsExplorerService {
     try {
       this.handelShowFileVersion(true);
       this.isLoadingVersion.set(true);
-      const version = await storageService.getFileVersion(file.bucket, file.fullName);
+      const version = await storageService.getFileVersion(file.bucket, file.prefix);
       if (version) {
         this.currentFileVersion.set(version);
       }

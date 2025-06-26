@@ -1,6 +1,7 @@
-import { getFileNameByPrefix } from "@share/helpers/fileNames.helper";
-import { FileDataInfo } from "@storage/models/fileDataInfo.model";
 import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { getFileNameByPrefix, getFolderNameByPrefix } from "@share/helpers/fileNames.helper";
+import { PolicyModel } from "@share/policy/model";
+import { TagModel } from "./tag.model";
 
 export enum BucketObjectType {
   Folder = 0,
@@ -9,25 +10,18 @@ export enum BucketObjectType {
 
 export abstract class BucketObjectModel {
   public type!: BucketObjectType;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   public static create(obj: any): BucketFolderModel | BucketFileModel | null {
     try {
       if (obj) {
-        if (obj.etag) {
-          return new BucketFileModel(
-            obj.etag,
-            obj.name,
-            obj.size,
-            obj.metadata["content-type"],
-            obj.lastModifiedDate,
-            obj.userName,
-            obj.createDate
-          );
-        } else if (
-          obj.prefix &&
-          String(obj.prefix).lastIndexOf("/") === String(obj.prefix).length - 1
-        ) {
-          return new BucketFolderModel(String(obj.prefix));
-        }
+        return new BucketFileModel(
+          obj.name,
+          obj.size,
+          obj.contentType,
+          obj.lastModifiedDate,
+          obj.userName,
+          obj.createDate
+        );
       }
       return null;
     } catch (e) {
@@ -41,38 +35,38 @@ export abstract class BucketObjectModel {
 export class BucketContainer {
   public folders!: BucketFolderModel[];
   public files!: BucketFileModel[];
+  public isPseudo!: boolean;
+  public isThereMore!: boolean;
   public isVersioning!: boolean;
+  public policy!: PolicyModel;
 }
 
-export class BucketFileModel extends BucketObjectModel implements FileDataInfo {
+export class BucketFileModel extends BucketObjectModel {
   constructor(
-    etag: string,
     name: string,
     size: number,
-    format: string,
+    contentType: string,
     lastModifiedDate: Date,
     userName: string,
     createDate: Date
   ) {
     super();
-    this.etag = etag;
     this.name = getFileNameByPrefix(name);
     this.size = size;
     this.type = BucketObjectType.File;
-    this.format = format;
+    this.contentType = contentType;
     this.lastModifiedDate = lastModifiedDate;
     this.userName = userName;
     this.createDate = createDate;
   }
 
-  public etag!: string;
   public name!: string;
   public prefix!: string;
   public size!: number;
-  public format!: string;
+  public contentType!: string;
   public lastModifiedDate!: Date;
   public userName?: string;
-  public createDate?: Date;
+  public createDate: Date;
 }
 
 export class BucketFolderModel extends BucketObjectModel {
@@ -89,22 +83,16 @@ export class BucketFolderModel extends BucketObjectModel {
 }
 
 export class BucketFileInfo {
+  public id!: string;
   public bucket!: string;
   public name!: string;
-  public etag!: string;
   public lastModifiedDate!: Date;
-  public fullName!: string;
+  public prefix!: string;
   public size!: number;
   public versionId!: string;
-  public tags!: Record<string, string>;
-  public metadata!: Record<string, string>;
+  public tags!: TagModel[];
   public userName!: string;
   public createDate!: Date;
   public versions!: string[];
-}
-
-function getFolderNameByPrefix(prefix: string) {
-  const parts = prefix.substring(0, prefix.length - 1).split("/");
-  const name = parts.length ? parts[parts.length - 1] : "";
-  return name;
+  public contentType!: string;
 }

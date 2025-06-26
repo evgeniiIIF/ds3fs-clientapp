@@ -1,10 +1,9 @@
-import React, { Dispatch, SetStateAction, useCallback, useEffect, useRef, useState } from "react";
+import React, { Dispatch, FormEvent, SetStateAction, useCallback, useEffect, useRef, useState } from "react";
 import { UILoader } from "@UIKit";
 import { BucketFileInfo } from "@storage/models";
 import { UplaodFileOptionsEnum, UploadFileWarningEnum, uploadFileProxyService } from "@storage/services";
 import { mediaProxyService } from "@storage/services/mediaProxy.service";
 import "./TextViewer.scss";
-import { DialogsService } from "@common/dialogs/dialogs.service";
 import { DocViewerModel, DocViewerType } from "@storage/models/docViewer.model";
 import { useObservable } from "@share/hooks";
 import { ViewerActionPanel } from "../ViewerActionPanel/ViewerActionPanel";
@@ -12,8 +11,10 @@ import { ViewerActionPanel } from "../ViewerActionPanel/ViewerActionPanel";
 interface TextViewerProps {
   previewUrl: string;
   fileInfo: BucketFileInfo;
-  mimeType: string;
   docViewerModel: DocViewerModel;
+  openFullscreen: () => Promise<void>;
+  showSaveConflictDialog: (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>) => Promise<void>;
+  showUnsavedChangesDialog: (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>) => Promise<boolean>
   content?: string;
   setContent: Dispatch<SetStateAction<string | undefined>>;
   initialTextContent?: string
@@ -23,8 +24,10 @@ interface TextViewerProps {
 export const TextViewer: React.FC<TextViewerProps> = ({
   previewUrl,
   fileInfo,
-  mimeType,
   docViewerModel,
+  showSaveConflictDialog,
+  showUnsavedChangesDialog,
+  openFullscreen,
   content,
   setContent,
   closeFullscreen,
@@ -41,17 +44,6 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   );
   const editorRef = useRef<HTMLDivElement>(null);
 
-  const openFullscreen = async () => {
-    await DialogsService.showDocFullscreenDialog(
-      previewUrl,
-      fileInfo,
-      mimeType,
-      docViewerModel,
-      content,
-      setContent
-    );
-  };
-
   const loadingTextContent = useCallback(async () => {
     await mediaProxyService.getTextContent(previewUrl)
       .then((data) => {
@@ -65,25 +57,25 @@ export const TextViewer: React.FC<TextViewerProps> = ({
       });
   }, [previewUrl, setContent, docViewerModel]);
 
-  const handleChange = () => {
+  const handleChange = (e: FormEvent<HTMLDivElement>) => {
+    const { innerText } = (e.target as HTMLDivElement);
     if (editorRef.current) {
-      docViewerModel.setDocModify(editorRef.current.innerHTML !== content);
-      editorRef.current.style.height = "auto";
+      docViewerModel.setDocModify(innerText !== content);
       editorRef.current.style.height = `${editorRef.current.scrollHeight}px`;
-      setContent(editorRef.current.innerHTML);
+      setContent(innerText);
     }
   };
 
   const handleSave = useCallback(async (option: UplaodFileOptionsEnum) => {
     if (editorRef.current && content) {
-      const { bucket, fullName, versionId } = fileInfo;
+      const { bucket, prefix, versionId } = fileInfo;
       const options = option;
 
       setLoading(true);
-      await uploadFileProxyService.saveTextContent(content, bucket, fullName, versionId, sessionDate, options)
+      await uploadFileProxyService.saveTextContent(content, bucket, prefix, versionId, sessionDate, options)
         .then(async (res) => {
           if (res.warning === UploadFileWarningEnum.FileModified) {
-            await DialogsService.showSaveConflictDialog(handleSave);
+            showSaveConflictDialog(handleSave);
           }
           setLoading(false);
           docViewerModel.setIsEdit(false);
@@ -97,7 +89,7 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   const handleIsEdit = async () => {
     if (isEdit) {
       if (docModify) {
-        const { needCancel } = await DialogsService.showUnsavedChangesDialog(handleSave);
+        const needCancel = await showUnsavedChangesDialog(handleSave);
         if (needCancel) {
           setContent(initialContent);
         }
@@ -121,8 +113,8 @@ export const TextViewer: React.FC<TextViewerProps> = ({
 
   useEffect(() => {
     docViewerModel.setVisibleActionsComponents(DocViewerType.txt);
-    docViewerModel.setDocName(fileInfo.fullName);
-  }, [isEdit, docViewerModel, fileInfo.fullName]);
+    docViewerModel.setDocName(fileInfo.prefix);
+  }, [isEdit, docViewerModel, fileInfo.prefix]);
 
   useEffect(() => {
     if (!content) {
@@ -132,8 +124,8 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   }, [previewUrl, loadingTextContent, content]);
 
   useEffect(() => {
-    if (editorRef.current && content && editorRef.current.innerHTML !== content && isEdit) {
-      editorRef.current.innerHTML = content;
+    if (editorRef.current && content && editorRef.current.innerText !== content && isEdit) {
+      editorRef.current.innerText = content;
       editorRef.current.style.height = `${editorRef.current.scrollHeight}px`;
     }
   }, [content, editorRef, isEdit]);
@@ -156,7 +148,6 @@ export const TextViewer: React.FC<TextViewerProps> = ({
       window.removeEventListener("keydown", keyDownHandler);
     };
   }, [isEdit, handleSave]);
-
   return (
     <div className="doc-container">
       <ViewerActionPanel

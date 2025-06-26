@@ -7,7 +7,7 @@ export const fileSizeTypeNames: transType[] = [
   "measure.MB",
   "measure.GB",
   "measure.TB",
-]
+];
 
 export const getFileSizeDisplayFormat = (bytes: number): string => {
   if (isNaN(bytes) || bytes === 0) return `0 ${fileSizeTypeNames[0]}`;
@@ -35,4 +35,26 @@ export const getDateDisplayFormat = (date: Date) => {
 
 export const getValueOrDashDisplayFormat = (value: string) => {
   return value ? `${value}` : " - ";
+};
+
+export const copyText = async (strToCopy: string, callback: (() => void) | undefined = undefined) => {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(strToCopy)
+      .then(() => {
+        if (callback !== undefined) {
+          callback();
+        }
+      });
+  } else {
+    const textArea = document.createElement("textarea");
+    textArea.value = strToCopy;
+    document.body.appendChild(textArea);
+    textArea.select();
+    document.execCommand("copy");
+    document.body.removeChild(textArea);
+
+    if (callback !== undefined) {
+      callback();
+    }
+  }
 };

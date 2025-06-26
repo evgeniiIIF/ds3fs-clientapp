@@ -19,15 +19,12 @@ import {
 } from "@storage/services";
 import {
   BucketObjectsTreeControl,
-  CreateFolderDialog,
-  ConfirmDeleteObjectsDialog,
   SelectedFilePanel
 } from "@storage/components";
 import { SplitPanel } from "@core/layout";
 import {
   getFileNameByPrefix,
-  getPathNameByFilePrefix,
-  joinPaths
+  getPathNameByFilePrefix
 } from "@share/helpers/fileNames.helper";
 import {
   exploreStateService,
@@ -40,16 +37,14 @@ import { FileVersionsModal } from "@storage/components/FileVersion/FileVersionMo
 import { ControlAction, StateType } from "@storage/states/model";
 import { useBucketName } from "@storage/hooks/useBucket";
 import { SearchObjectModel, searchService } from "@storage/services/search.service";
+import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.service";
 import { useTranslation } from "react-i18next";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import {
   clearSelected,
   deleteBucketObjects,
   loadBucketObjects as loadBucketObjectsAction,
-  toggleDeleteDialog,
   openFolder,
-  toggleCreateFolderDialog,
-  createBucketFolder,
   searchBucketObjects
 } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { BucketFile, BucketFolder, getSelectedFiles, getSelectedFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
@@ -73,9 +68,6 @@ export const BucketObjects: FC = () => {
   const {
     isRootInit,
     selected,
-    isOpenDeleteDialog,
-    isLoadingDelete,
-    isOpenCreateFolderDialog,
     search,
   } = useAppSelector(state => state.bucketObjects);
   const selectedFiles: BucketFile[] = useAppSelector(getSelectedFiles);
@@ -125,8 +117,6 @@ export const BucketObjects: FC = () => {
 
   const [bucketTree, setBucketTree] = useState<BucketTree>(initTree());
   const [selectedFolder, setSelectedFolder] = useState<BucketTreeFolder | null>(null);
-  const [isDeletingObjects, setIsDeletingObjects] = useState<boolean>(false);
-  const [isOpenDeleteSingleFileDialog, setIsOpenDeleteSingleFileDialog] = useState<boolean>(false);
   const isRootInitRef = useRef<boolean>(false);
   const [isRequestRunning] = useState<boolean>(false);
 
@@ -303,7 +293,6 @@ export const BucketObjects: FC = () => {
 
     let success = true;
     try {
-      setIsDeletingObjects(true);
       await storageService.removeObjects(bucketName, prefixes);
       runControlAction(ControlAction.FileDeleted);
     } catch {
@@ -312,8 +301,6 @@ export const BucketObjects: FC = () => {
     } finally {
       //
     }
-    setIsDeletingObjects(false);
-    setIsOpenDeleteSingleFileDialog(false);
 
     if (success) {
       if (currentState.hasStateType(StateType.Search)) {
@@ -322,18 +309,6 @@ export const BucketObjects: FC = () => {
         await refresh();
       }
       dispatch(clearSelected());
-    }
-  };
-
-  const handleCloseCreateFolderDialog = async (name: string) => {
-    dispatch(toggleCreateFolderDialog(false));
-    if (name) {
-      const folderPrefix = joinPaths([prefix, name]);
-      dispatch(createBucketFolder({
-        prefix: folderPrefix,
-        bucketName,
-        storageService
-      }));
     }
   };
 
@@ -367,6 +342,53 @@ export const BucketObjects: FC = () => {
     setIsShowMd(state);
   };
 
+  const showDeleteObjectsDialog = () => {
+    StorageDialogService.showConfirmDeleteObjectsDialog(
+      runDeleteObjects,
+      selectedFiles.map((t) => t.name),
+      selectedFolders.map((t) => t.name),
+    );
+  };
+
+  const showDeleteSingleFileDialog = () => {
+    if (selectedSingleFile?.fileInfo) {
+      StorageDialogService.showConfirmDeleteObjectsDialog(
+        runDeleteSelectedFile,
+        [selectedSingleFile.fileInfo.name],
+      );
+    }
+  };
+
+  const showMoveFolderDialog = async () => {
+    const moveFolder = selectedFolder?.prefix ?? "";
+
+    if (moveFolder) {
+      const result = await StorageDialogService.showMoveFolderDialog(bucketName, moveFolder);
+      if (result.isCompleted) {
+        alert("success");
+      }
+    }
+  };
+
+  const showCreateFolderDialog = async () => {
+    const result = await StorageDialogService.showCreateFolderDialog(
+      selectedFolder ?? bucketTree,
+      bucketName,
+      () => {}
+    );
+    if (result.isError) {
+      setLastErrorMessage({
+        key: `${result.folderName}createFolder`,
+        message: t("texts.createFolderError", {
+          folderName: result.folderName,
+        }),
+        status: "alert",
+      });
+    } else {
+      navigate(`?prefix=${result.folderPrefix}`);
+    }
+  };
+
   return (
     <div className="bucket-page">
       <SplitPanel isShowMd={isShowMd} toggleShowMd={toggleShowMd}>
@@ -379,8 +401,9 @@ export const BucketObjects: FC = () => {
           <div className="bucket-control__buttons">
             <SmallHeaderLogo />
             <BucketObjectsActionsControl
-              onCreateFolder={() => dispatch(toggleCreateFolderDialog(true))}
-              onDelete={() => dispatch(toggleDeleteDialog(true))}
+              onCreateFolder={showCreateFolderDialog}
+              onMoveFolder={showMoveFolderDialog}
+              onDelete={showDeleteObjectsDialog}
               uploadFiles={uploadFiles}
               toggleShowSideBar={toggleShowMd}
             ></BucketObjectsActionsControl>
@@ -401,56 +424,32 @@ export const BucketObjects: FC = () => {
             uploadFiles={uploadFiles}
           />
           <div className="bucket-control__selected-file">
-            <SelectedFilePanel onFileDelete={() => setIsOpenDeleteSingleFileDialog(true)} />
+            <SelectedFilePanel onFileDelete={showDeleteSingleFileDialog} />
           </div>
         </div>
       </SplitPanel>
 
       <FileVersionsModal isOpen={showFileVersions} onClose={closeFileVersion} />
-      <CreateFolderDialog
-        isOpen={isOpenCreateFolderDialog}
-        onClose={handleCloseCreateFolderDialog}
-        selectedFolder={selectedFolder ?? bucketTree}
-      ></CreateFolderDialog>
-      {isOpenDeleteDialog && (
-        <ConfirmDeleteObjectsDialog
-          isOpen={isOpenDeleteDialog}
-          isRequestRunning={isLoadingDelete}
-          files={selectedFiles.map((item) => item.name)}
-          folders={selectedFolders.map((t) => t.name)}
-          onClose={() => !isDeletingObjects ? dispatch(toggleDeleteDialog(false)) : null}
-          onDelete={() => runDeleteObjects()}
-        />
-      )}
-      {selectedSingleFile?.fileInfo && isOpenDeleteSingleFileDialog && (
-        <ConfirmDeleteObjectsDialog
-          isOpen={isOpenDeleteSingleFileDialog}
-          isRequestRunning={isDeletingObjects}
-          files={[selectedSingleFile.fileInfo.name]}
-          onClose={() => !isDeletingObjects ? setIsOpenDeleteSingleFileDialog(false) : null}
-          onDelete={() => runDeleteSelectedFile()}
-        />
-      )}
-      <div
-        style={{
-          display: "block",
-          position: "absolute",
-          right: "8px",
-          top: "8px",
-          zIndex: "100",
-          minWidth: "400px",
+  <div
+    style={{
+      display: "block",
+      position: "absolute",
+      right: "8px",
+      top: "8px",
+      zIndex: "100",
+      minWidth: "400px",
+    }}
+  >
+    {lastErrorMessage && (
+      <SnackBar
+        items={[lastErrorMessage]}
+        progressView="spinText"
+        onItemClose={() => {
+          onClearError();
         }}
-      >
-        {lastErrorMessage && (
-          <SnackBar
-            items={[lastErrorMessage]}
-            progressView="spinText"
-            onItemClose={() => {
-              onClearError();
-            }}
-          />
-        )}
-      </div>
-    </div>
+      />
+    )}
+  </div>
+    </div >
   );
 };

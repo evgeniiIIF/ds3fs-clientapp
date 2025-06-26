@@ -13,7 +13,7 @@ export enum UplaodFileOptionsEnum {
 }
 
 export interface PutObjectPayloadResult {
-  payload: (BucketFileModel & {versionId: string});
+  payload: (BucketFileModel & { versionId: string });
   sessionDate: string;
   warning: UploadFileWarningEnum;
 }
@@ -45,11 +45,11 @@ export class UploadFileProxyService extends ProxyBase {
           }
         });
         xhr.addEventListener("loadend", () => {
+          const response: PutObjectResponseModel = JSON.parse(xhr.responseText);
           if (xhr.responseText && xhr.status === 200) {
-            const result: PutObjectResponseModel = JSON.parse(xhr.responseText);
-            resolve(result);
+            resolve(response);
           } else {
-            resolve({ isSuccess: false, error: "error", payloadResult: result.payloadResult });
+            resolve(response ? response : ({ isSuccess: false, error: "error" } as PutObjectResponseModel));
           }
         });
 
@@ -64,9 +64,9 @@ export class UploadFileProxyService extends ProxyBase {
         xhr.setRequestHeader(authHeader.header, authHeader.value);
         xhr.send(fdata);
       });
+
       if (result.isSuccess) {
         uploadFile.state = UploadFileState.Success;
-        successFunc(uploadFile, result.payloadResult.payload);
         successFunc(uploadFile, result.payloadResult.payload);
       } else {
         if (uploadFile.state === UploadFileState.Progress) {

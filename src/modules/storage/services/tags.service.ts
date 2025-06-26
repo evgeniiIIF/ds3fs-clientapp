@@ -1,35 +1,43 @@
 import { ProxyBase } from "@core/api";
-import { TagsModel } from "@storage/models/tags.model";
 
 interface ActionResponseModel {
-  isSuccess: true;
-  error: null;
+  isSuccess: boolean;
+  error: string;
+  id: string;
+}
+
+interface CreateResponseModel {
+  fileId: string;
+  value: string;
+  id: string;
 }
 
 export class TagsService extends ProxyBase {
   async setTags(
-    bucketId: string,
-    fileName: string,
-    tags: TagsModel
-  ): Promise<ActionResponseModel> {
-    const options: RequestInit = this.createRequestOptions("PUT");
-    options.body = JSON.stringify(tags);
+    fileId: string,
+    value: string,
+    id?: string | undefined 
+  ): Promise<CreateResponseModel> {
+    const options: RequestInit = this.createRequestOptions("POST");
+    options.body = JSON.stringify({ 
+      fileId,
+      value,
+      id
+    });
     const response = await fetch(
-      this.createUrl(`objects/${bucketId}/tags/?fileName=${fileName}`),
+      this.createUrl("fileTags"),
       options
     );
     return await response.json();
   }
 
   async deleteTags(
-    bucketId: string,
-    fileName: string,
-    tags: TagsModel
+    tagIds: string[]
   ): Promise<ActionResponseModel> {
     const options: RequestInit = this.createRequestOptions("DELETE");
-    options.body = JSON.stringify(tags);
+    options.body = JSON.stringify(tagIds);
     const response = await fetch(
-      this.createUrl(`objects/${bucketId}/tags/?fileName=${fileName}`),
+      this.createUrl("fileTags"),
       options
     );
     return await response.json();

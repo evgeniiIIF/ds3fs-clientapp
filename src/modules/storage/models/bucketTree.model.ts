@@ -15,9 +15,8 @@ export type BucketTree = BucketTreeFolder;
 export interface BucketTreeFile {
   name: string;
   prefix: string;
-  etag: string;
   size: number;
-  format: string;
+  contentType: string;
   lastModifiedDate: Date;
 }
 
@@ -108,13 +107,4 @@ export function findTreeFolder(tree: BucketTreeFolder, folderPrefix: string): Bu
   }
 
   return null;
-}
-
-export function getFolderNameFromPrefix(prefix: string) {
-  const parts = prefix.split("/");
-  if (parts[parts.length - 1] === "") {
-    return parts[parts.length - 2];
-  } else {
-    return parts[parts.length - 1];
-  }
 }

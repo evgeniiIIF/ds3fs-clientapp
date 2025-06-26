@@ -13,16 +13,18 @@ import { useTranslation } from "react-i18next";
 import { BucketFileInfo } from "@storage/models";
 import { tagsService } from "@storage/services/tags.service";
 import { textValidator, ValidationIDs } from "@share/helpers/textValidator.helper";
+import { TagModel } from "@storage/models/tag.model";
 
 interface EditTagsDialogProps {
   isOpen: boolean;
   onClose: () => void;
   fileInfo: BucketFileInfo;
-  onTagsChange: (tags: Record<string, string>) => void;
+  onTagsChange: (tags: TagModel[]) => void;
 }
 
-interface TagsItemView {
-  tagValue: string;
+interface TagItemView {
+  id: string;
+  value: string;
 }
 
 export const EditTagsDialog: FC<EditTagsDialogProps> = ({
@@ -37,7 +39,7 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
   const [disabledTagInput, setDisabledTagInput] = useState<boolean>(false);
   const [tagSymbolsValidityError, setTagSymbolsValidityError] = useState<boolean>(false);
   const [tagDuplicateError, setTagDuplicateError] = useState<boolean>(false);
-  const [selectedTag, setSelectedTag] = useState<TagsItemView | null>(null);
+  const [selectedTag, setSelectedTag] = useState<TagItemView | null>(null);
   const [isOpenTooltip, setIsOpenTooltip] = useState<boolean>(false);
   const anchorRef = useRef<HTMLDivElement>(null);
 
@@ -51,13 +53,10 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
 
   const handleSetTags = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const result = await tagsService.setTags(fileInfo.bucket, fileInfo.fullName, {
-      [tagValue]: tagValue,
-    });
-    if (result.isSuccess) {
-      const updateTags = fileInfo.tags;
-      updateTags[tagValue] = tagValue;
-      onTagsChange(updateTags);
+    const result = await tagsService.setTags(fileInfo.id, tagValue, selectedTag ? selectedTag.id : undefined);
+    if (result.id) {
+      fileInfo.tags.push({ id: result.id, value: tagValue, key: tagValue });      
+      onTagsChange([...fileInfo.tags]);
       resetForm();
     }
   };
@@ -65,31 +64,28 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
   const handleChangeTagValue = (value: string) => {
     setTagSymbolsValidityError(textValidator(value, ValidationIDs.TagRule));
     setTagDuplicateError(
-      !!tagsItemsView.find(item => item.tagValue.toLowerCase() === value.toLowerCase())
+      !!tagsItemsView.find(item => item.value.toLowerCase() === value.toLowerCase())
     );
     setTagValue(value);
   };
 
-  const handleDeleteTags = async (item: TagsItemView, e: MouseEvent) => {
+  const handleDeleteTags = async (item: TagItemView, e: MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const result = await tagsService.deleteTags(fileInfo.bucket, fileInfo.fullName, {
-      [item.tagValue]: item.tagValue,
-    });
+    const result = await tagsService.deleteTags([item.id]);
     if (result.isSuccess) {
-      const updateTags = fileInfo.tags;
-      delete updateTags[item.tagValue];
-      onTagsChange(updateTags);
-      if (item.tagValue === tagValue) {
+      const updateTags = fileInfo.tags.filter(t => t.id !== item.id);
+      onTagsChange([...updateTags]);
+      if (item.value === tagValue) {
         resetForm();
       }
     }
   };
 
-  const handleClickTag = (value: TagsItemView) => {
+  const handleClickTag = (value: TagItemView) => {
     resetForm();
     setSelectedTag(value);
-    setTagValue(value.tagValue);
+    setTagValue(value.value);
   };
 
   const handleClose = () => {
@@ -105,17 +101,16 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
     return !!tagValue && !tagSymbolsValidityError && !tagDuplicateError;
   };
 
-  const tags = Object.keys(fileInfo.tags);
-
-  const tagsItemsView = useMemo<TagsItemView[]>(() => {
-    return tags.map(key => ({
-      tagValue: key
+  const tagsItemsView = useMemo<TagItemView[]>(() => {
+    return fileInfo.tags.map(tag => ({
+      id: tag.id,
+      value: tag.value
     }));
-  }, [tags]);
+  }, [fileInfo?.tags]);
 
   useEffect(() => {
-    setDisabledTagInput(tags.length >= 10);
-  }, [tags]);
+    setDisabledTagInput((fileInfo?.tags ?? []).length >= 10);
+  }, [fileInfo?.tags]);
 
   return (
     <UIModal isOpen={isOpen} onClose={handleClose}>
@@ -145,13 +140,13 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
               {tagsItemsView.map(item => {
                 return (
                   <ChipsItem
-                    key={item.tagValue}
-                    label={item.tagValue}
+                    key={item.value}
+                    label={item.value}
                     onClick={() => handleClickTag(item)}
                     iconRight={IconClose}
                     onRightIconClick={(e) => handleDeleteTags(item, e)}
                     size="s"
-                    active={item.tagValue === selectedTag?.tagValue}
+                    active={item.value === selectedTag?.value}
                     interactive
                   />
                 );
@@ -177,7 +172,7 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
                     <UIButton
                       label={t("buttons.toChange")}
                       type="submit"
-                      disabled={!isFormValid() || selectedTag?.tagValue === tagValue}
+                      disabled={!isFormValid() || selectedTag?.value === tagValue}
                       customVariant="green"
                     />
                   </> :

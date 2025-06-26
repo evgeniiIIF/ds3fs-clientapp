@@ -4,6 +4,7 @@ import { UIButton, UIDropdown } from "@UIKit";
 import { IconRevert } from "@consta/icons/IconRevert";
 import { IconTrash } from "@consta/icons/IconTrash";
 import { IconAdd } from "@consta/icons/IconAdd";
+import { IconFolderEmpty as IconMove } from "@consta/icons/IconFolderEmpty";
 import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
 import { IconClose } from "@consta/icons/IconClose";
 import { IconHamburger } from "@consta/icons/IconHamburger";
@@ -28,15 +29,19 @@ import "./BucketObjectsActionsControl.scss";
 export interface IBucketObjectsActionsControlProps {
   onDelete: () => void;
   onCreateFolder: () => void;
+  onMoveFolder: () => void;
   uploadFiles: (files: FileList) => void;
   toggleShowSideBar: (value: boolean) => void;
+  prefix: string;
 }
 
 export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> = ({
   onDelete,
   onCreateFolder,
+  onMoveFolder,
   uploadFiles,
   toggleShowSideBar,
+  prefix
 }) => {
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   const dispatch = useAppDispatch();
@@ -50,12 +55,16 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
 
   const currentSize = useObservable<DeviceSize>(globalService.deviceSize);
 
+  const userActions = useUserActions(prefix);
+
   const [createDisabled, setCreateDisabled] = useState<boolean>(false);
+  const [moveFolderDisabled, setMoveFolderDisabled] = useState<boolean>(false);
   const [uploadDisabled, setUploadDisabled] = useState<boolean>(false);
   const [openMobileMenu, setOpenMobileMenu] = useState<boolean>(false);
 
   const [deleteButtonVisibility, setDeleteButtonVisibility] = useState<boolean>(false);
   const [createFolderButtonVisibility, setCreateFolderButtonVisibility] = useState<boolean>(false);
+  const [moveFolderButtonVisibility, setMoveFolderButtonVisibility] = useState<boolean>(false);
   const [uploadButtonVisibility, setUploadButtonVisibility] = useState<boolean>(false);
 
   const { t } = useTranslation();
@@ -63,13 +72,13 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   const uploadFilesRef = useRef<HTMLInputElement | null>(null);
   const uploadDirRef = useRef<HTMLInputElement | null>(null);
 
-  const userActions = useUserActions();
-
   useEffect(() => {
     setCreateFolderButtonVisibility(userActions?.create ?? false);
+    setMoveFolderButtonVisibility(userActions?.moveFolder ?? false);
     setDeleteButtonVisibility(userActions?.delete ?? false);
     setUploadButtonVisibility(userActions?.upload ?? false);
-  }, [userActions]);
+    setMoveFolderDisabled(!prefix);
+  }, [userActions, prefix]);
 
   const uploadFile = () => {
     if (uploadFilesRef.current) {
@@ -126,6 +135,14 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
         onClick={() => onCreateFolder()}
         view="ghost"
         disabled={createDisabled}
+      />}
+
+      {moveFolderButtonVisibility && <UIButton
+        label={"Переместить"}
+        iconLeft={IconMove}
+        onClick={() => onMoveFolder()}
+        view="ghost"
+        disabled={moveFolderDisabled}
       />}
 
       {uploadButtonVisibility &&

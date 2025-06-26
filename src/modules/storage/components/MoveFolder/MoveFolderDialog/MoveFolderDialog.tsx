@@ -1,0 +1,69 @@
+import React, { useState } from "react";
+import { UIButton } from "@UIKit";
+import { IMoveFolderDialogProps } from "@storage/services/dialogs/storageDialogTypes";
+import { ModalWindow } from "@common/dialogs/modalWindow/ModalWindow";
+import { Text } from "@consta/uikit/Text";
+import { getFolderNameByPrefix, getFolderPrefixWithoutLastSlash } from "@share/helpers/fileNames.helper";
+import { MoveFolderObjectSelector } from "../MoveFolderObjectSelector/MoveFolderObjectSelector";
+import "./MoveFolderDialog.scss";
+
+export const MoveFolderDialog: React.FC<IMoveFolderDialogProps> = ({
+  moveFolderPrefix,
+  bucketName,
+  resolve
+}) => {
+
+  const [targetPrefix, setTargetPrefix] = useState<string>("");
+  const [actionDisabled, setActionDisabled] = useState<boolean>(true);
+
+  const close = () => {
+    resolve({ isCompleted: false, resultFolderName: "" });
+  };
+
+  const onClose = () => {
+    close();
+  };
+
+  const handleMoveAction = () => {
+    resolve({ isCompleted: true, resultFolderName: "" });
+  };
+
+  const folderSelectHandler = (folder: string) => {
+    setTargetPrefix(folder);
+    setActionDisabled(!folder || folder === moveFolderPrefix);
+  };
+
+  return (
+    <ModalWindow isOpen={true} onClose={onClose}>
+      <div className="modal-ui">
+        <Text size="xl" view="primary">
+          Перемещение папки
+        </Text>        
+        <div className="modal-ui__body" style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ height: "70px", marginTop: "4px" }}>
+            <Text size="s">Перемещаемая папка (что?): {getFolderNameByPrefix(moveFolderPrefix)}</Text>
+            <Text size="xs" view="primary">{getFolderPrefixWithoutLastSlash(moveFolderPrefix)}</Text>
+            <Text size="s" style={{ marginTop: "2px" }}>Перемещаем в (куда?): {targetPrefix ? getFolderNameByPrefix(targetPrefix) : "-"}</Text>
+            <Text size="xs" view="primary">{targetPrefix ? getFolderPrefixWithoutLastSlash(targetPrefix) : "-"}</Text>
+          </div>
+          <MoveFolderObjectSelector moveFolderPrefix="" bucketName={bucketName} onFolderSelect={folderSelectHandler}></MoveFolderObjectSelector>          
+        </div>
+        <div className="modal-ui__footer">
+          <UIButton
+            label={"Отмена"}
+            onClick={() => onClose()}
+            view="ghost"
+            customVariant="gray"
+          />
+          <UIButton
+            label={"Переместить"}
+            onClick={() => handleMoveAction()}
+            view="primary"
+            customVariant="green"
+            disabled={actionDisabled}
+          />
+        </div>
+      </div>
+    </ModalWindow>
+  );
+};

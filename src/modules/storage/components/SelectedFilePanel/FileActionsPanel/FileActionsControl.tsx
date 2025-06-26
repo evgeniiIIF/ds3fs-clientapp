@@ -14,7 +14,8 @@ import { runControlAction } from "@storage/states/exploreState.service";
 import { ControlAction } from "@storage/states/model";
 import { useUserActions } from "@storage/hooks/useUserActions";
 import "./FileActionsControl.scss";
-import { joinPaths } from "@share/helpers";
+import { getPathNameByFilePrefix, joinPaths } from "@share/helpers";
+import { copyText } from "@storage/helper/ui.helper";
 
 export interface IFileActionsControlProps {
   fileInfo: BucketFileInfo;
@@ -33,18 +34,21 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
 }) => {
 
   const [deleteButtonVisibility, setDeleteButtonVisibility] = useState<boolean>(false);
+  const [downloadButtonEnabled, setDownloadButtonEnabled] = useState<boolean>(false);
   const [tagsButtonVisibility, setTagsButtonVisibility] = useState<boolean>(false);
   const [isCopyLink, setIsCopyLink] = useState<boolean>(false);
 
-  const userActions = useUserActions();
+  const userActions = useUserActions(getPathNameByFilePrefix(fileInfo.prefix));
+  
   useEffect(() => {
-    setDeleteButtonVisibility(userActions?.delete ?? false);
-    setTagsButtonVisibility(userActions?.tags ?? false);
+    setDeleteButtonVisibility(userActions.delete);
+    setTagsButtonVisibility(userActions.tags);
+    setDownloadButtonEnabled(userActions.download);
   }, [userActions]);
 
   const isLoadingDownloadFile = useObservable<boolean>(downloadService.isLoadingDownloadFile);
   const handleDownloadClick = async () => {
-    await downloadService.downloadFile(fileInfo.bucket, fileInfo.name, fileInfo.fullName);
+    await downloadService.downloadFile(fileInfo.bucket, fileInfo.name, fileInfo.prefix);
   };
   const showFileVersionModal = useObservable<boolean>(objectsExplorerService.showFileVersionModal);
 
@@ -56,17 +60,16 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
   };
 
   const copyLinkHandler = () => {
-    const { bucket, fullName } = fileInfo;
-    const url = new URL(joinPaths([window.location.origin, "f", bucket, fullName], true));
+    const { bucket, prefix } = fileInfo;
+    const url = new URL(joinPaths([window.location.origin, "f", bucket, prefix], true)).toString();
 
-    navigator.clipboard.writeText(url.toString())
-      .then(() => {
-        setIsCopyLink(true);
+    copyText(url, () => {
+      setIsCopyLink(true);
 
-        setTimeout(() => {
-          setIsCopyLink(false);
-        }, 2000);
-      });
+      setTimeout(() => {
+        setIsCopyLink(false);
+      }, 2000);
+    });
   };
 
   const { t } = useTranslation();
@@ -81,6 +84,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
           iconLeft={IconDownload}
           customVariant="green"
           width="full"
+          disabled={!downloadButtonEnabled}
         />
       </li>
       {deleteButtonVisibility && <li className="file-actions-control__item">

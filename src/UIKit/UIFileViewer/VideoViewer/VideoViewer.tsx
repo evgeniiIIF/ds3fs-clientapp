@@ -54,7 +54,7 @@ export const VideoViewer: FC<VideoViewerProps> = ({
     (async () => {
       const link = await mediaProxyService.getVideoLinkUrl(
         sourceRef.current.bucket,
-        sourceRef.current.fullName,
+        sourceRef.current.prefix,
         sourceRef.current.versionId);
       setMinioVideoUrl(link);
     })();

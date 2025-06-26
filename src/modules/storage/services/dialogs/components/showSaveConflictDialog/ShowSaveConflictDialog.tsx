@@ -1,18 +1,18 @@
-import { FC } from "react"
-import "./ShowSaveConflictDialog.scss"
-import { UIButton } from "@UIKit"
+import { FC } from "react";
+import "./ShowSaveConflictDialog.scss";
+import { UIButton } from "@UIKit";
 import { IconDocAdd } from "@consta/icons/IconDocAdd";
 import { IconSave } from "@consta/icons/IconSave";
 import { IconClose } from "@consta/icons/IconClose";
 import { UplaodFileOptionsEnum } from "@storage/services";
-import { ISaveConflictDialogProps } from "../dialogTypes"
-import { ModalWindow } from "../modalWindow/ModalWindow"
+import { ModalWindow } from "../../../../../../common/dialogs/modalWindow/ModalWindow";
+import { ISaveConflictDialogProps } from "../../storageDialogTypes";
 
 export const ShowSaveConflictDialog: FC<ISaveConflictDialogProps> = ({ onSave, resolve }) => {
   const handleSave = (value: UplaodFileOptionsEnum) => {
-    onSave(value)
-    resolve()
-  }
+    onSave(value);
+    resolve();
+  };
 
   return (
     <ModalWindow>
@@ -52,5 +52,5 @@ export const ShowSaveConflictDialog: FC<ISaveConflictDialogProps> = ({ onSave, r
         </div>
       </div>
     </ModalWindow>
-  )
-}
+  );
+};

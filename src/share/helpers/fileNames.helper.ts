@@ -26,3 +26,18 @@ export function joinPaths(paths: string[], isRemoveLastSlah: boolean = false): s
     .filter(part => part !== "")
     .join("/");
 }
+
+export function getFolderNameByPrefix(prefix: string) {
+  const parts = prefix.substring(0, prefix.length - 1).split("/");
+  const name = parts.length ? parts[parts.length - 1] : "";
+  return name;
+}
+
+export function getFolderPrefixWithoutLastSlash(prefix: string) {
+  if (!prefix) {
+    return "";
+  }
+
+  const parts = prefix.substring(0, prefix.length - 1).split("/");
+  return parts.join("/");
+}

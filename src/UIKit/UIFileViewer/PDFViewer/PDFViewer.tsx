@@ -4,11 +4,9 @@ import "react-pdf/dist/esm/Page/AnnotationLayer.css";
 import "react-pdf/dist/esm/Page/TextLayer.css";
 import { useObservable } from "@share/hooks";
 import { DocViewerModel, DocViewerType } from "@storage/models/docViewer.model";
-import React, { Dispatch, SetStateAction, useCallback, useRef, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { ListItem, Virtuoso, VirtuosoHandle } from "react-virtuoso";
-import { DialogsService } from "@common/dialogs/dialogs.service";
 import { PageCallback } from "react-pdf/dist/cjs/shared/types";
-import { BucketFileInfo } from "@storage/models";
 import { UILoader } from "../../UILoader/UILoader";
 import { PDFPreview } from "../PDFPreview/PDFPreview";
 import { ViewerActionPanel } from "../ViewerActionPanel/ViewerActionPanel";
@@ -17,11 +15,8 @@ pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.js";
 
 interface PDFViewerProps {
   previewUrl: string;
-  fileInfo: BucketFileInfo;
-  mimeType: string;
   docViewerModel: DocViewerModel;
-  content?: string;
-  setContent: Dispatch<SetStateAction<string | undefined>>;
+  openFullscreen: () => Promise<void>
   closeFullscreen?: () => void;
 }
 
@@ -30,11 +25,8 @@ interface PDFViewerProps {
 const verticalPageIndentation = 20;
 export const PDFViewer: React.FC<PDFViewerProps> = ({
   previewUrl,
-  fileInfo,
-  mimeType,
   docViewerModel,
-  content,
-  setContent,
+  openFullscreen,
   closeFullscreen,
 }) => {
   const visiblePage = useObservable<number>(docViewerModel.visiblePage);
@@ -54,17 +46,6 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
     (items: Array<ListItem<unknown>>) => (listData.current = items),
     []
   );
-
-  const openFullscreen = () => {
-    DialogsService.showDocFullscreenDialog(
-      previewUrl,
-      fileInfo,
-      mimeType,
-      docViewerModel,
-      content,
-      setContent
-    );
-  };
 
   const getDocumentWidth = (previewOpen: boolean = false) => {
     if (closeFullscreen) {

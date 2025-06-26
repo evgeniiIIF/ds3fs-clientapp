@@ -1,18 +1,18 @@
-import { FC } from "react"
-import "./UnsavedChangesDialog.scss"
-import { UIButton } from "@UIKit"
-import { IconDocAdd } from "@consta/icons/IconDocAdd"
-import { IconSave } from "@consta/icons/IconSave"
-import { IconClose } from "@consta/icons/IconClose"
-import { UplaodFileOptionsEnum } from "@storage/services"
-import { IUnsavedChangesDialogProps } from "../dialogTypes"
-import { ModalWindow } from "../modalWindow/ModalWindow"
+import { FC } from "react";
+import "./UnsavedChangesDialog.scss";
+import { UIButton } from "@UIKit";
+import { IconDocAdd } from "@consta/icons/IconDocAdd";
+import { IconSave } from "@consta/icons/IconSave";
+import { IconClose } from "@consta/icons/IconClose";
+import { UplaodFileOptionsEnum } from "@storage/services";
+import { ModalWindow } from "@common/dialogs/modalWindow/ModalWindow";
+import { IUnsavedChangesDialogProps } from "../../storageDialogTypes";
 
 export const UnsavedChangesDialog: FC<IUnsavedChangesDialogProps> = ({ onSave, resolve }) => {
   const handleSave = (value: UplaodFileOptionsEnum) => {
-    onSave(value)
-    resolve({ needCancel: true, hasChangesSaved: true })
-  }
+    onSave(value);
+    resolve({ needCancel: true, hasChangesSaved: true });
+  };
 
   return (
     <ModalWindow onClose={() => resolve({ needCancel: false, hasChangesSaved: false })}>
@@ -52,5 +52,5 @@ export const UnsavedChangesDialog: FC<IUnsavedChangesDialogProps> = ({ onSave, r
         </div>
       </div>
     </ModalWindow>
-  )
-}
+  );
+};
