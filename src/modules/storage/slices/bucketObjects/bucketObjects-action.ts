@@ -42,25 +42,6 @@ export const deleteBucketObjects = createAsyncThunk("bucketObjects/deleteBucketO
   };
 });
 
-export const createBucketFolder = createAsyncThunk("bucketObjects/createBucketFolder", async (params: {
-  prefix: string,
-  bucketName: string
-  storageService: StorageService,
-}) => {
-  const {
-    prefix,
-    bucketName,
-    storageService,
-  } = params;
-
-  const result = await storageService.createFolder(bucketName, prefix);
-  
-  return {
-    isSuccess: result,
-    prefix,
-  };
-});
-
 export const searchBucketObjects = createAsyncThunk("bucketObjects/searchBucketObjects", async (params: {
   bucketName: string,
   search: ISearchParams,
@@ -87,8 +68,8 @@ export const changeSort = createAction<{ orderBy?: OrderBy, order?: SortDirectio
 export const resetObjects = createAction("bucketObjects/resetObjects");
 
 export const toggleDeleteDialog = createAction<boolean>("bucketObjects/toggleDeleteDialog");
-export const toggleCreateFolderDialog = createAction<boolean>("bucketObjects/toggleCreateFolderDialog");
 
+export const createBucketFolder = createAction<string>("bucketObjects/createBucketFolder");
 export const closeFolder = createAction<BucketFolder>("bucketObjects/closeFolder");
 export const openFolder = createAction<string>("bucketObjects/openFolder");
 

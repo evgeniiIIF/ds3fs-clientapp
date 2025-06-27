@@ -4,7 +4,7 @@ import { ConfirmDeleteObjectsDialog, CreateFolderDialog } from "@storage/compone
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { Dispatch, SetStateAction } from "react";
 import { MoveFolderDialog } from "@storage/components/MoveFolder/MoveFolderDialog";
-import { 
+import {
   IConfirmDeleteObjectsDialogProps,
   ICreateFolderDialogProps,
   ICreateFolderDialogResult,
@@ -131,9 +131,9 @@ export class StorageDialogService extends DialogsService {
     const data = await this.open<IMoveFolderDialogProps, IMoveFolderDialogResult>(
       dialogId,
       MoveFolderDialog,
-      { 
+      {
         bucketName: bucketName,
-        moveFolderPrefix: moveFolderPrefix 
+        moveFolderPrefix: moveFolderPrefix
       }
     );
     this.close(dialogId);

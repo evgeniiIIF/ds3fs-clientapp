@@ -1,6 +1,7 @@
 import { compareValues, SortDirection } from "@storage/helper/comparison.helper";
 import { joinPaths } from "@share/helpers";
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
+import { authService } from "@core/auth";
 import { BucketFileModel, BucketFolderModel } from "@storage/models";
 import {
   loadBucketObjects,
@@ -14,7 +15,6 @@ import {
   resetObjects,
   toggleDeleteDialog,
   deleteBucketObjects,
-  toggleCreateFolderDialog,
   createBucketFolder,
   searchBucketObjects,
   toggleSearchPanel,
@@ -97,7 +97,7 @@ export interface BucketObjectsSlice {
   isRootInit: boolean;
   isOpenDeleteDialog: boolean;
   isLoadingDelete: boolean;
-  isOpenCreateFolderDialog: boolean;
+  isSuccessCreateFolder?: boolean;
 }
 
 export const fileSizeTypeDefault = FileSizeType.KB;
@@ -138,7 +138,6 @@ export const initialBucketObjectsState: BucketObjectsSlice = {
   isRootInit: false,
   isOpenDeleteDialog: false,
   isLoadingDelete: false,
-  isOpenCreateFolderDialog: false,
 };
 
 /* Вспомогательная функция для поиска папки по префиксу */
@@ -366,8 +365,10 @@ export const bucketObjectsSlice = createSlice({
       })
       .addCase(loadBucketObjects.fulfilled, (state, action) => {
         const { list, hierarchy, bucketId } = action.payload;
-        const { folders, files, isVersioning } = list;
+        const { folders, files, isVersioning, policy } = list;
         const { prefix = "" } = action.meta.arg;
+
+        authService.addObjectPolicy(policy);
 
         /* Обнуление при смене бакета */
         if (state.bucketId !== bucketId) {
@@ -473,6 +474,29 @@ export const bucketObjectsSlice = createSlice({
         state.selected = initialBucketObjectsState.selected;
         targetFolder.isOpen = false;
       })
+      .addCase(createBucketFolder, (state, action) => {
+        const prefix = action.payload.endsWith("/") ? `${action.payload}/` : action.payload;
+        const parentPrefix = getParentPrefix(prefix);
+        const targetFolder = findFolderByPrefix(state.bucketTree, parentPrefix);
+        if (!targetFolder) return;
+
+        const newFolder: BucketFolder = {
+          id: `placeholder-${Date.now()}`,
+          name: joinPaths(prefix.split("/").slice(-1), true),
+          prefix,
+          folders: [],
+          files: [],
+          type: TreeTypes.folder,
+          isOpen: true,
+        };
+
+        targetFolder.folders = [
+          ...targetFolder.folders,
+          newFolder,
+        ].sort((a, b) => sortFolders(a, b, OrderBy.name, SortDirection.Asc)) ?? [];
+        
+        state.isSuccessCreateFolder = true;
+      })
 
       /* Sort */
       .addCase(changeSort, (state, action) => {
@@ -537,34 +561,6 @@ export const bucketObjectsSlice = createSlice({
       .addCase(deleteBucketObjects.rejected, (state) => {
         state.isOpenDeleteDialog = false;
         state.isLoadingDelete = false;
-      })
-
-      /* Create Folder */
-      .addCase(toggleCreateFolderDialog, (state, action) => {
-        state.isOpenCreateFolderDialog = action.payload;
-      })
-      .addCase(createBucketFolder.fulfilled, (state, action) => {
-        const { isSuccess, prefix } = action.payload;
-        if (!isSuccess) return;
-
-        const parentPrefix = getParentPrefix(prefix);
-        const targetFolder = findFolderByPrefix(state.bucketTree, parentPrefix);
-        if (!targetFolder) return;
-
-        const newFolder: BucketFolder = {
-          id: `placeholder-${Date.now()}`,
-          name: joinPaths(prefix.split("/").slice(-1), true),
-          prefix: prefix.endsWith("/") ? `${prefix}/` : prefix,
-          folders: [],
-          files: [],
-          type: TreeTypes.folder,
-          isOpen: true,
-        };
-
-        targetFolder.folders = [
-          ...targetFolder.folders,
-          newFolder,
-        ].sort((a, b) => sortFolders(a, b, OrderBy.name, SortDirection.Asc)) ?? [];;
       })
 
       /* Search */

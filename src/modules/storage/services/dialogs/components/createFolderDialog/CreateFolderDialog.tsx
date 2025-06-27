@@ -25,7 +25,6 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
   selectedFolder,
   resolve
 }) => {
-  // const selectedFolder = useAppSelector<BucketFolder | undefined>(getCurrentObject);
   const [folderName, setFolderName] = useState<string>("");
   const [symbolsValiditionError, setSymbolsValiditionError] = useState<boolean>(false);
   const [duplicateFolderError, setDuplicateFolderError] = useState<boolean>(false);
@@ -64,11 +63,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
             const folders = [...addFolderWithSort(selectedFolder.folders, createdFolder)];
             const files = [...selectedFolder.files];
             createFolder(folderPrefix, folders, files, createdFolder);
-            store.dispatch(createBucketFolder({
-              prefix: folderPrefix,
-              bucketName: bucketId,
-              storageService
-            }));
+            store.dispatch(createBucketFolder(folderPrefix));
             resolve({ folderName, folderPrefix, isError: false });
           } else {
             Promise.reject();
@@ -84,10 +79,10 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
   const isFormValid = () => {
     return !folderName || symbolsValiditionError || duplicateFolderError;
   };
-  
+
   const getParentFolder = (): string => {
     const prefix = selectedFolder.prefix;
-    return prefix ? prefix.slice(0, -1) : t("texts.rootFolder");
+    return prefix.length ? prefix.slice(0, -1) : t("texts.rootFolder");
   };
 
   const { t } = useTranslation();
@@ -106,7 +101,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
         </div>
         <div className="create-folder-card__text">
           <UIText {...primaryTextProps}>{t("texts.parentFolder")}:</UIText>
-          <input 
+          <input
             className="create-folder-card__text__parent-folder"
             value={getParentFolder()}
             disabled
@@ -123,11 +118,11 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
           <div className="create-folder-card__input__error">
             {symbolsValiditionError && (
               <>
-                <UIText {...smallTextProps} view= "warning">
+                <UIText {...smallTextProps} view="warning">
                   {t("texts.symbolsValidationError")}
                 </UIText>
                 <div ref={anchorRef}>
-                  <UIIconButton 
+                  <UIIconButton
                     iconLeft={IconQuestion}
                     onClick={() => setIsOpenTooltip(true)}
                     size="xs"
@@ -147,7 +142,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
               </>
             )}
             {duplicateFolderError && (
-              <UIText {...smallTextProps} view= "warning">
+              <UIText {...smallTextProps} view="warning">
                 {t("texts.folderDuplicate")}
               </UIText>
             )}

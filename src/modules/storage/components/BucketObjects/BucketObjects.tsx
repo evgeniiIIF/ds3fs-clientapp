@@ -47,7 +47,7 @@ import {
   openFolder,
   searchBucketObjects
 } from "@storage/slices/bucketObjects/bucketObjects-action";
-import { BucketFile, BucketFolder, getSelectedFiles, getSelectedFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { BucketFile, BucketFolder, getCurrentFolder, getSelectedFiles, getSelectedFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
 import { NavigationControl } from "../NavigationControl/NavigationControl";
@@ -72,6 +72,7 @@ export const BucketObjects: FC = () => {
   } = useAppSelector(state => state.bucketObjects);
   const selectedFiles: BucketFile[] = useAppSelector(getSelectedFiles);
   const selectedFolders: BucketFolder[] = useAppSelector(getSelectedFolders);
+  const selectedFolder: BucketFolder = useAppSelector(getCurrentFolder);
   const prefix = searchParams.get("prefix") ?? "";
   const searchString = searchParams.get("search") ?? undefined;
 
@@ -116,7 +117,7 @@ export const BucketObjects: FC = () => {
   };
 
   const [bucketTree, setBucketTree] = useState<BucketTree>(initTree());
-  const [selectedFolder, setSelectedFolder] = useState<BucketTreeFolder | null>(null);
+  const [, setSelectedFolder] = useState<BucketTreeFolder | null>(null);
   const isRootInitRef = useRef<boolean>(false);
   const [isRequestRunning] = useState<boolean>(false);
 
@@ -374,8 +375,11 @@ export const BucketObjects: FC = () => {
     const result = await StorageDialogService.showCreateFolderDialog(
       selectedFolder ?? bucketTree,
       bucketName,
-      () => {}
+      () => { }
     );
+
+    if (!result) return;
+
     if (result.isError) {
       setLastErrorMessage({
         key: `${result.folderName}createFolder`,
@@ -430,26 +434,26 @@ export const BucketObjects: FC = () => {
       </SplitPanel>
 
       <FileVersionsModal isOpen={showFileVersions} onClose={closeFileVersion} />
-  <div
-    style={{
-      display: "block",
-      position: "absolute",
-      right: "8px",
-      top: "8px",
-      zIndex: "100",
-      minWidth: "400px",
-    }}
-  >
-    {lastErrorMessage && (
-      <SnackBar
-        items={[lastErrorMessage]}
-        progressView="spinText"
-        onItemClose={() => {
-          onClearError();
+      <div
+        style={{
+          display: "block",
+          position: "absolute",
+          right: "8px",
+          top: "8px",
+          zIndex: "100",
+          minWidth: "400px",
         }}
-      />
-    )}
-  </div>
+      >
+        {lastErrorMessage && (
+          <SnackBar
+            items={[lastErrorMessage]}
+            progressView="spinText"
+            onItemClose={() => {
+              onClearError();
+            }}
+          />
+        )}
+      </div>
     </div >
   );
 };
