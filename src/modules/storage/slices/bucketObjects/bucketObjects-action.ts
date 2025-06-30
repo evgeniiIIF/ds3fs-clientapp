@@ -1,6 +1,7 @@
 import { createAction, createAsyncThunk } from "@reduxjs/toolkit";
 import { StorageService } from "@storage/services";
 import { SortDirection } from "@storage/helper/comparison.helper";
+import { BucketFileModel } from "@storage/models";
 import { BucketFolder, ISearchParams, OrderBy, TreeItem } from "./bucketObjects-slice";
 
 export const loadBucketObjects = createAsyncThunk("bucketObjects/loadBucketObjects", async (params: {
@@ -69,6 +70,7 @@ export const resetObjects = createAction("bucketObjects/resetObjects");
 
 export const toggleDeleteDialog = createAction<boolean>("bucketObjects/toggleDeleteDialog");
 
+export const createBucketFile = createAction<BucketFileModel>("bucketObjects/createBucketFile");
 export const createBucketFolder = createAction<string>("bucketObjects/createBucketFolder");
 export const closeFolder = createAction<BucketFolder>("bucketObjects/closeFolder");
 export const openFolder = createAction<string>("bucketObjects/openFolder");

@@ -22,6 +22,7 @@ import {
   cancelSearch,
   toggleFilterPanel,
   clearSearch,
+  createBucketFile,
 } from "./bucketObjects-action";
 import { RootState } from "../store";
 
@@ -162,13 +163,13 @@ export const findFolderByPrefix = (items: BucketFolder, prefix: string): BucketF
   return foundFolder;
 };
 
-export const mergeFolders = (
-  currentFolders: BucketFolder[],
-  newFolders: BucketFolder[]
+export const mergeTreeItems = (
+  currentItems: TreeItem[],
+  newItems: TreeItem[]
 ) => {
-  const result = (newFolders ?? []).map((t) => {
-    const exist = (currentFolders ?? []).find((f) => f.prefix === t.prefix);
-    return exist ? exist : t;
+  const result = (newItems ?? []).map((newItem) => {
+    const exist = (currentItems ?? []).find((currentItem) => currentItem.prefix === newItem.prefix);
+    return exist ? exist : newItem;
   });
   return result;
 };
@@ -398,10 +399,10 @@ export const bucketObjectsSlice = createSlice({
 
             if (targetFolder) {
               targetFolder.isOpen = true;
-              targetFolder.folders = mergeFolders(
+              targetFolder.folders = mergeTreeItems(
                 targetFolder.folders,
                 newFolder.folders
-              );
+              ) as BucketFolder[];
             }
           });
         }
@@ -495,8 +496,24 @@ export const bucketObjectsSlice = createSlice({
           ...targetFolder.folders,
           newFolder,
         ].sort((a, b) => sortFolders(a, b, OrderBy.name, SortDirection.Asc)) ?? [];
-        
+
         state.isSuccessCreateFolder = true;
+      })
+
+      /* File */
+      .addCase(createBucketFile, (state, action) => {
+        const file: BucketFile = { ...action.payload, type: TreeTypes.file };
+        const parentPrefix = getParentPrefix(file.prefix);
+        const targetFolder = findFolderByPrefix(state.bucketTree, parentPrefix);
+        if (!targetFolder) return;
+
+        const isExist = targetFolder.files.find(currentFile => currentFile.prefix === file.prefix);
+
+        if (!isExist) {
+          targetFolder.files.push(file);
+        }
+
+        targetFolder.files = targetFolder.files.sort((a, b) => sortFiles(a, b, state.orderBy, state.order));
       })
 
       /* Sort */

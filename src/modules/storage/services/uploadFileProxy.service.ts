@@ -1,5 +1,7 @@
 import { ProxyBase } from "@core/api";
 import { BucketFileModel, UploadFile, UploadFileState } from "@storage/models";
+import { createBucketFile } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { store } from "@storage/slices/store";
 
 export enum UploadFileWarningEnum {
   None = 0,
@@ -68,6 +70,7 @@ export class UploadFileProxyService extends ProxyBase {
       if (result.isSuccess) {
         uploadFile.state = UploadFileState.Success;
         successFunc(uploadFile, result.payloadResult.payload);
+        store.dispatch(createBucketFile(result.payloadResult.payload));
       } else {
         if (uploadFile.state === UploadFileState.Progress) {
           uploadFile.state = UploadFileState.Error;
