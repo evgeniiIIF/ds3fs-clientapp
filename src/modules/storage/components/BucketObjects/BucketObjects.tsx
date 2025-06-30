@@ -31,10 +31,10 @@ import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.s
 import { useTranslation } from "react-i18next";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import {
-  clearSelected,
   deleteBucketObjects,
   loadBucketObjects as loadBucketObjectsAction,
   openFolder,
+  removeBucketObjects,
   searchBucketObjects
 } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { BucketFile, BucketFolder, getCurrentFolder, getSelectedFiles, getSelectedFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
@@ -224,7 +224,7 @@ export const BucketObjects: FC = () => {
       } else {
         await refresh();
       }
-      dispatch(clearSelected());
+      dispatch(removeBucketObjects(prefixes));
     }
   };
 

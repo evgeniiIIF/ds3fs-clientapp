@@ -23,6 +23,7 @@ import {
   toggleFilterPanel,
   clearSearch,
   createBucketFile,
+  removeBucketObjects,
 } from "./bucketObjects-action";
 import { RootState } from "../store";
 
@@ -579,6 +580,15 @@ export const bucketObjectsSlice = createSlice({
       .addCase(deleteBucketObjects.rejected, (state) => {
         state.isOpenDeleteDialog = false;
         state.isLoadingDelete = false;
+      })
+      .addCase(removeBucketObjects, (state, action) => {
+        const selectedPrefixes = action.payload;
+
+        state.selected = [...state.selected].filter(item => !selectedPrefixes.find(prefix => prefix === item.prefix));
+
+        selectedPrefixes.forEach(prefix => {
+          deleteFromTree(state.bucketTree, prefix);
+        });
       })
 
       /* Search */
