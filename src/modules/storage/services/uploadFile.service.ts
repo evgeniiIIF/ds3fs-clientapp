@@ -105,6 +105,7 @@ export class UploadFileService {
 
       const fileName = file.name;
       const objectKey = joinPaths([prefix, file.path ? file.path : fileName]);
+      console.log({ fileName, prefix, file, objectKey });
 
       const uploadFile: UploadFile = {
         id: objectKey + new Date().getTime(),
