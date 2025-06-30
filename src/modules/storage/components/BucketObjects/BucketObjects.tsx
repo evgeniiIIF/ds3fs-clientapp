@@ -2,19 +2,11 @@
 import { FC, useState, useCallback, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { SnackBar } from "@consta/uikit/SnackBar";
-import {
-  BucketTree,
-  BucketTreeFile,
-  BucketTreeFolder,
-  findTreeFolder,
-  findFileTreePlacement,
-} from "@storage/models";
 import { useObservable } from "@share/hooks";
 import {
   ExplorerFileContent,
   objectsExplorerService,
   storageService,
-  UploadEvent,
   uploadFileService
 } from "@storage/services";
 import {
@@ -23,8 +15,7 @@ import {
 } from "@storage/components";
 import { SplitPanel } from "@core/layout";
 import {
-  getFileNameByPrefix,
-  getPathNameByFilePrefix
+  getFileNameByPrefix
 } from "@share/helpers/fileNames.helper";
 import {
   exploreStateService,
@@ -32,7 +23,6 @@ import {
   runControlAction
 } from "@storage/states/exploreState.service";
 import { globalService } from "@storage/services/globalService";
-import { createEmptyTreeFolderByPrefix } from "@storage/models/bucketFolderViewModel";
 import { FileVersionsModal } from "@storage/components/FileVersion/FileVersionModal/FileVersionModal";
 import { ControlAction, StateType } from "@storage/states/model";
 import { useBucketName } from "@storage/hooks/useBucket";
@@ -69,6 +59,7 @@ export const BucketObjects: FC = () => {
     isRootInit,
     selected,
     search,
+    bucketTree
   } = useAppSelector(state => state.bucketObjects);
   const selectedFiles: BucketFile[] = useAppSelector(getSelectedFiles);
   const selectedFolders: BucketFolder[] = useAppSelector(getSelectedFolders);
@@ -99,25 +90,11 @@ export const BucketObjects: FC = () => {
 
 
 
-  const initQueryState = useRef<URLSearchParams>(searchParams);
-
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
-  const uploadDataEvent = useObservable<UploadEvent>(uploadFileService.uploadDataEvent);
   const searchObject = useObservable<SearchObjectModel>(searchService.searchObject);
   const showFileVersions = useObservable<boolean>(objectsExplorerService.showFileVersion);
   const selectedSingleFile = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
 
-  const initTree = (): BucketTree => {
-    return {
-      name: "",
-      prefix: "",
-      files: [],
-      folders: [],
-    };
-  };
-
-  const [bucketTree, setBucketTree] = useState<BucketTree>(initTree());
-  const [, setSelectedFolder] = useState<BucketTreeFolder | null>(null);
   const isRootInitRef = useRef<boolean>(false);
   const [isRequestRunning] = useState<boolean>(false);
 
@@ -132,35 +109,6 @@ export const BucketObjects: FC = () => {
       globalService.clear();
     };
   }, []);
-
-  const initStateFunc = () => {
-    if (searchString) {
-      handleSearch();
-    } else {
-      const queryPrefix = initQueryState.current.get("prefix");
-      if (queryPrefix) {
-        let treeFolder = findTreeFolder(bucketTree, queryPrefix);
-        if (!treeFolder) {
-          treeFolder = createEmptyTreeFolderByPrefix(queryPrefix);
-        }
-
-        setSelectedFolder(treeFolder);
-        // loadBucketObjects(queryPrefix);
-      }
-    }
-  };
-
-  const initStateFuncRef = useRef(initStateFunc);
-
-  useEffect(() => {
-    if (!isRootInit) {
-      return;
-    }
-
-    (async () => {
-      initStateFuncRef.current();
-    })();
-  }, [isRootInit]);
 
   const handleSearch = () => {
     dispatch(searchBucketObjects({
@@ -242,39 +190,6 @@ export const BucketObjects: FC = () => {
       exploreStateService.bucketIsVersioning.get() ?? false
     );
   };
-
-  const fileUploaded = (file: BucketTreeFile) => {
-    if (!file) {
-      return;
-    }
-
-    const fileFolderPrefix = getPathNameByFilePrefix(file.prefix);
-
-    setSelectedFolder((prev: BucketTreeFolder | null) => {
-      if (!prev || prev.prefix !== fileFolderPrefix) {
-        return prev;
-      }
-      const result = {
-        ...prev,
-        files: [...prev.files.filter((t) => t.prefix !== file.prefix), file],
-      };
-      return result;
-    });
-
-    setBucketTree((prev: BucketTree) => {
-      const folder = findFileTreePlacement(prev, fileFolderPrefix);
-      if (folder) {
-        folder.files = [...folder.files.filter(t => t.prefix !== file.prefix), file];
-      }
-      return { ...prev };
-    });
-  };
-
-  useEffect(() => {
-    if (uploadDataEvent.file) {
-      fileUploaded(uploadDataEvent.file);
-    }
-  }, [uploadDataEvent]);
 
   const runDeleteObjects = async () => {
     const prefixes = selected.map((item) => item.prefix);
