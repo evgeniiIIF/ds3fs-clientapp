@@ -369,6 +369,7 @@ export const bucketObjectsSlice = createSlice({
         const { prefix = "" } = action.meta.arg;
 
         authService.addObjectPolicy(policy);
+        state.selected = initialBucketObjectsState.selected;
 
         /* Обнуление при смене бакета */
         if (state.bucketId !== bucketId) {
