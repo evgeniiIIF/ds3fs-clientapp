@@ -33,6 +33,7 @@ import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import {
   deleteBucketObjects,
   loadBucketObjects as loadBucketObjectsAction,
+  moveBucketFolder,
   openFolder,
   removeBucketObjects,
   searchBucketObjects
@@ -289,11 +290,10 @@ export const BucketObjects: FC = () => {
         });
       }
       if (result.isCompleted) {
-        /**
-         * TODO:
-         * Обработать состояние дерева в редаксе
-         * После перемещения
-         */
+        dispatch(moveBucketFolder({
+          from: moveFolder,
+          to: result.resultFolderName,
+        }));
         navigate(`?prefix=${result.resultFolderName}`);
       }
     }
@@ -328,7 +328,7 @@ export const BucketObjects: FC = () => {
       selectedFolder
     );
   };
-  
+
   return (
     <div className="bucket-page">
       <SplitPanel isShowMd={isShowMd} toggleShowMd={toggleShowMd}>

@@ -72,6 +72,7 @@ export const toggleDeleteDialog = createAction<boolean>("bucketObjects/toggleDel
 
 export const createBucketFile = createAction<BucketFileModel>("bucketObjects/createBucketFile");
 export const createBucketFolder = createAction<string>("bucketObjects/createBucketFolder");
+export const moveBucketFolder = createAction<{from: string, to: string}>("bucketObjects/moveBucketFolder");
 export const removeBucketObjects = createAction<string[]>("bucketObjects/removeBucketObjects");
 
 export const closeFolder = createAction<BucketFolder>("bucketObjects/closeFolder");

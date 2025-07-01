@@ -24,6 +24,7 @@ import {
   clearSearch,
   createBucketFile,
   removeBucketObjects,
+  moveBucketFolder,
 } from "./bucketObjects-action";
 import { RootState } from "../store";
 
@@ -499,6 +500,18 @@ export const bucketObjectsSlice = createSlice({
         ].sort((a, b) => sortFolders(a, b, OrderBy.name, SortDirection.Asc)) ?? [];
 
         state.isSuccessCreateFolder = true;
+      })
+      .addCase(moveBucketFolder, (state, action) => {
+        const { from, to } = action.payload;
+        const fromParentFolder = findFolderByPrefix(state.bucketTree, getParentPrefix(from));
+        const fromFolder = findFolderByPrefix(state.bucketTree, from);
+        const toFolder = findFolderByPrefix(state.bucketTree, to);
+
+        if (!fromParentFolder || !fromFolder || !toFolder) return;
+
+        fromParentFolder.folders = [...fromParentFolder.folders].filter(folder => folder.prefix !== from);
+        toFolder.folders.push(fromFolder);
+        toFolder.folders.sort((a, b) => sortFolders(a, b, state.orderBy, state.order));
       })
 
       /* File */
