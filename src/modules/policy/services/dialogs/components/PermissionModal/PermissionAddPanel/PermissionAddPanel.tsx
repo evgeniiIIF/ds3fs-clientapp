@@ -1,0 +1,211 @@
+/* eslint-disable no-console */
+import { FC, useCallback, useEffect, useRef, useState } from "react";
+import { Table, TableColumn } from "@consta/uikit/Table";
+import { Text } from "@consta/uikit/Text";
+import { ModalWindow } from "@common/dialogs/modalWindow/ModalWindow";
+import { UIButton } from "@UIKit";
+import { IconUser } from "@consta/icons/IconUser";
+import { Pagination } from "@consta/uikit/Pagination";
+import { SearchInput } from "./SearchInput/SearchInput";
+import { IAddParticipantsDialogProps } from "../../../policyDialogTypes";
+import { accessRightsService } from "../../../../accessRights.service";
+import { IGroupItem, IUserItem, PrincipalType } from "../../../../../models/policy.model";
+import { CustomHeader } from "./components/CustomHeader";
+import "./PermissionAddPanel.scss";
+
+interface SelectableItem {
+  isSelected: boolean;
+}
+interface ItemRow extends IUserItem, SelectableItem { }
+
+interface GroupRow extends IGroupItem, SelectableItem { }
+
+type Row = ItemRow | GroupRow;
+
+export const PermissionAddPanel: FC<IAddParticipantsDialogProps> = ({
+  bucketId,
+  folderId,
+  principalType,
+  resolve
+}) => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [searchValue, setSearchValue] = useState<string>("");
+  const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
+  const [rows, setRows] = useState<(Row)[]>([]);
+
+  const onSearch = useCallback(async (): Promise<void> => {
+    const response = await accessRightsService.searchPrincipals(
+      principalType,
+      searchValue,
+      currentPage
+    );
+    if (response) {
+      setRows(response.items.map(t => {
+        const item: Row = {
+          ...t,
+          isSelected: selectedMembers.some(s => s === t.id)
+        };
+        return item;
+      }));
+      setTotalPages(response.totalPages);
+    }
+  }, [currentPage, principalType, searchValue, selectedMembers]);
+
+  const searchFunc = useRef(onSearch);
+  useEffect(() => {
+    searchFunc.current = onSearch;
+  }, [onSearch]);  
+
+  useEffect(() => {
+    searchFunc.current();
+  }, [currentPage]);
+
+  const handleSelectParticipantsClick = async (id: string) => {    
+    if (selectedMembers.includes(id)) {
+      setSelectedMembers(selectedMembers.filter(item => item !== id));
+    } else {
+      setSelectedMembers([...selectedMembers, id]);
+    }
+
+    const row = rows.find(t => t.id === id);
+    if (row) {
+      row.isSelected = !(selectedMembers.includes(id));
+      setRows([...rows]);
+    }
+  };
+
+  const handleApply = async () => {
+    const hasMembers = selectedMembers.length > 0;
+    if (hasMembers) {
+      try {
+        await accessRightsService.addingMembersToGrantAccessRights(selectedMembers, principalType, bucketId, folderId);
+      } catch (err) {
+        console.error("Error while assigning rights:", err);
+      }
+    }
+    resolve({ needReload: hasMembers });
+  };
+
+  const CustomFirstColumnCell: FC<{ value: string; row: SelectableItem }> = ({
+    value,
+    row,
+  }) => {
+    return (
+      <div className="first-column-cell">
+        <span className="first-column-cell__icon">
+          <IconUser size="s" view={!row.isSelected ? "disabled" : "success"} />
+        </span>
+        <span className="first-column-cell__value">{value}</span>
+      </div>
+    );
+  };
+
+  const groupColumns: TableColumn<GroupRow>[] = [
+    {
+      title: null,
+      accessor: "name",
+      control: () => (
+        <CustomHeader
+          title={"Наименование группы"}
+        />
+      ),
+      renderCell: (row: GroupRow) => <CustomFirstColumnCell value={row.name} row={row} />,
+    },
+  ];
+
+  const userColumns: TableColumn<ItemRow>[] = [
+    {
+      title: null,
+      accessor: "name",
+      control: () => (
+        <CustomHeader
+          title={"Логин"}
+        />
+      ),
+      renderCell: (row: ItemRow) => <CustomFirstColumnCell value={row.name} row={row} />,
+    },
+    {
+      title: null,
+      accessor: "lastName",
+      control: () => (
+        <CustomHeader
+          title={"Фамилия"}
+        />
+      ),
+    },
+    {
+      title: null,
+      accessor: "firstName",
+      control: () => (
+        <CustomHeader
+          title={"Имя"}
+        />
+      ),
+    },
+    {
+      title: null,
+      accessor: "email",
+      width: 150,
+      control: () => (
+        <CustomHeader
+          title={"email"}
+        />
+      ),
+    },
+  ];
+
+  const createTableByPrincipal = (type: PrincipalType) => {
+    return <>
+      {(type === PrincipalType.User) && <Table
+        rows={rows as ItemRow[]}
+        columns={userColumns}
+        stickyHeader
+        isResizable
+        size="m"
+        onRowClick={(item) => handleSelectParticipantsClick(item.id)}
+        className=""
+      />}
+      {(type === PrincipalType.Group) && <Table
+        rows={rows as GroupRow[]}
+        columns={groupColumns}
+        stickyHeader
+        isResizable
+        size="m"
+        onRowClick={(item) => handleSelectParticipantsClick(item.id)}
+      />}
+    </>;
+  };
+
+  return (
+    <ModalWindow onClose={resolve}>
+      <div className="permission-add-panel">
+        <div className="permission-add-panel__title">
+          <Text view="secondary" size="l">{principalType === PrincipalType.User ? "Пользователи" : "Группы"}</Text>
+        </div>
+        <div className="permission-add-panel__controls">
+          <div className="permission-add-panel__controls-search-input">
+            <SearchInput searchValue={searchValue} setSearchValue={setSearchValue} onSearch={onSearch} />
+          </div>
+          <div className="permission-add-panel__controls-button">
+            <UIButton disabled={selectedMembers.length === 0} customVariant="green" label="Применить" onClick={handleApply} />
+          </div>
+        </div>
+        <div className="permission-add-panel__table">
+          <Text view="primary" size="xs" style={{ marginBottom: "0.5rem" }}>Выбрано пользователей: {selectedMembers.length}</Text>
+          {createTableByPrincipal(principalType)}
+        </div>
+        <div className="permission-add-panel__pagination">
+          <Pagination
+            value={currentPage}
+            onChange={setCurrentPage}
+            items={totalPages}
+            visibleCount={5}
+            arrows={[true, true]}
+            outerMostArrows={[currentPage > 1, currentPage < 5]}
+          />
+        </div>
+      </div>
+    </ModalWindow>
+  );
+};

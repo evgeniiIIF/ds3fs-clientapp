@@ -1,0 +1,66 @@
+import { PolicyActions } from "../../../../models/model";
+
+export enum PermissionTableColumnType {
+  action,
+  permission,
+  expiredDate
+}
+
+export interface ColumnDef {
+  header: string;
+  fieldName: string | PolicyActions;
+  type: PermissionTableColumnType;
+  width?: number;
+}
+
+const defaultColumns: ColumnDef[] = [  
+  { header: "Скачивание", fieldName: PolicyActions.Download, type: PermissionTableColumnType.permission },
+  { header: "Просмотр", fieldName: PolicyActions.GetListObject, type: PermissionTableColumnType.permission },
+  { header: "Редактирование", fieldName: PolicyActions.EditFolder, type: PermissionTableColumnType.permission },
+  { header: "Удаление", fieldName: PolicyActions.DeleteFolder, type: PermissionTableColumnType.permission },
+  { header: "Просмотр версий", fieldName: PolicyActions.GetFileVersions, type: PermissionTableColumnType.permission },
+  { header: "Назначение прав", fieldName: PolicyActions.SetPermissions, type: PermissionTableColumnType.permission },
+  { header: "Дата", fieldName: "date", type: PermissionTableColumnType.expiredDate, width: 200 },
+];
+
+export function getUserColumns(forBucket: boolean) {  
+  return forBucket ? getUserBucketColumns : getUserFolderColumns;
+}
+
+export function getGroupColumns(forBucket: boolean) {  
+  return forBucket ? getGroupBucketColumns : getGroupFolderColumns;
+}
+
+function getUserBucketColumns() {
+  const columns: ColumnDef[] = [
+    { header: "ФИО", fieldName: "name", type: PermissionTableColumnType.action, width: 300 },
+    { header: "Перемещение", fieldName: PolicyActions.MovingObjects, type: PermissionTableColumnType.permission },
+    ...defaultColumns
+  ];
+  return columns;
+}
+
+function getUserFolderColumns() {
+  const columns: ColumnDef[] = [
+    { header: "ФИО", fieldName: "name", type: PermissionTableColumnType.action, width: 300 },
+    ...defaultColumns
+  ];
+  return columns;
+}
+
+export function getGroupBucketColumns() {
+  const columns: ColumnDef[] = [
+    { header: "Наименование", fieldName: "name", type: PermissionTableColumnType.action, width: 300 },
+    { header: "Перемещение", fieldName: PolicyActions.MovingObjects, type: PermissionTableColumnType.permission },
+    ...defaultColumns
+  ];
+  return columns;
+}
+
+export function getGroupFolderColumns() {
+  const columns: ColumnDef[] = [
+    { header: "Наименование", fieldName: "name", type: PermissionTableColumnType.action, width: 300 },
+    ...defaultColumns
+  ];
+  return columns;
+}

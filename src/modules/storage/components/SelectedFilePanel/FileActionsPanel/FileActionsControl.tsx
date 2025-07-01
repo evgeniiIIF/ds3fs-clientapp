@@ -42,7 +42,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
   
   useEffect(() => {
     setDeleteButtonVisibility(userActions.delete);
-    setTagsButtonVisibility(userActions.tags);
+    setTagsButtonVisibility(userActions.addTags);
     setDownloadButtonEnabled(userActions.download);
   }, [userActions]);
 

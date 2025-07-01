@@ -47,6 +47,7 @@ import { SearchObjectModel, searchService } from "@storage/services/search.servi
 import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.service";
 import { authService } from "@core/auth";
 import { useTranslation } from "react-i18next";
+import { PolicyDialogService } from "../../../policy/services/dialogs/policyDialogs.service";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
 import { NavigationControl } from "../NavigationControl/NavigationControl";
@@ -75,6 +76,7 @@ export const BucketObjects: FC = () => {
 
   const initTree = (): BucketTree => {
     return {
+      id: "",
       name: "",
       prefix: "",
       files: [],
@@ -164,11 +166,12 @@ export const BucketObjects: FC = () => {
     ? { ...searchResults }
     : (selectedFolder ? selectedFolder : bucketTree);
 
-  const updateObjects = (prefix: string, folders: BucketTreeFolder[], files: BucketTreeFile[]) => {
+  const updateObjects = (prefix: string, id: string, folders: BucketTreeFolder[], files: BucketTreeFile[]) => {
     if (!prefix) {
       setBucketTree((prev: BucketTree) => {
         const lBucketTree: BucketTree = {
           ...prev,
+          id: id,
           folders: [...mergeFolders(prev.folders, folders)],
           files: files,
         };
@@ -186,11 +189,11 @@ export const BucketObjects: FC = () => {
         return { ...prev };
       });
     }
-
     setSelectedFolder((prev: BucketTreeFolder | null) => {
       if (prev) {
         return {
           ...prev,
+          id: id,
           files: [...files],
           folders: [
             ...mergeFolders(prev.folders, folders),
@@ -210,7 +213,7 @@ export const BucketObjects: FC = () => {
       const files = container.files.map(t => createBucketTreeFile(t as BucketFileModel));
       authService.addObjectPolicy(container.policy);
       exploreStateService.setBucketVersioning(container.isVersioning);
-      updateObjects(prefix, folders, files);
+      updateObjects(prefix, container.folderId ?? container.id, folders, files);
 
     } catch (err) {
       console.error("Error in list objects", err);
@@ -366,10 +369,12 @@ export const BucketObjects: FC = () => {
   // Возможно такая папка есть в дерево и уже с файлами. Можно на нее перевести ВЫбор
   const handleLocationClick = (folderPrefix: string) => {
     const folder = createFolderByPrefix(folderPrefix);
+    // ToDocurrent плохо ли то что я сделал id пустой строкой
     const treeFolder: BucketTreeFolder | null = folderPrefix
       ? {
         files: [],
         folders: [],
+        id: "",
         name: folder.name,
         prefix: folder.prefix,
       }
@@ -411,7 +416,6 @@ export const BucketObjects: FC = () => {
     }
 
     const fileFolderPrefix = getPathNameByFilePrefix(file.prefix);
-
     setSelectedFolder((prev: BucketTreeFolder | null) => {
       if (!prev || prev.prefix !== fileFolderPrefix) {
         return prev;
@@ -508,7 +512,7 @@ export const BucketObjects: FC = () => {
     files: BucketTreeFile[],
     createdFolder: BucketTreeFolder
   ) => {
-    updateObjects(folderPrefix, folders, files);
+    updateObjects(folderPrefix, "", folders, files);
     handleTreeFolderClick(createdFolder);
   };
 
@@ -605,27 +609,42 @@ export const BucketObjects: FC = () => {
 
     if (moveFolder) {
       const result = await StorageDialogService.showMoveFolderDialog(bucketName.current, moveFolder);
+      if (!result.isCompleted && result.resultFolderName) {
+        setLastErrorMessage({
+          key: `${Date()}createFolder`,
+          message: "Ошибка перемещения папки",
+          status: "alert",
+        });
+      }
       if (result.isCompleted) {
-        alert("success");
+        handleAnyFolderSelection(result.resultFolderName);
       }
     }
   };
 
-  const showCreateFolderDialog = async () => {    
+  const showCreateFolderDialog = async () => {
     const result = await StorageDialogService.showCreateFolderDialog(
       selectedFolder ?? bucketTree,
       bucketName.current,
       createFolder
     );
-    if (result.isError) {
+    if (result?.isError) {
       setLastErrorMessage({
         key: `${result.folderName}createFolder`,
         message: t("texts.createFolderError", {
-						folderName: result.folderName,
-					}),
+          folderName: result.folderName,
+        }),
         status: "alert",
       });
     }
+  };
+
+  const showAccessRightsDialog = async () => {
+    await PolicyDialogService.showAccessRightsDialog(
+      bucketTree.id,
+      bucketName.current,
+      selectedFolder
+    );
   };
   
   return (
@@ -655,6 +674,7 @@ export const BucketObjects: FC = () => {
               selectedBucketObjectsCount={selectedBucketObjectsCount}
               uploadFiles={uploadFiles}
               toggleShowSideBar={toggleShowMd}
+              onAccessRights={showAccessRightsDialog}
             ></BucketObjectsActionsControl>
           </div>
           <div className="bucket-control__navigation">
