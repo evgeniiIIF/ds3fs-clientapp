@@ -28,20 +28,20 @@ import {
 import { RootState } from "../store";
 
 export interface BucketFile {
+  id: string;
   prefix: string;
   name: string;
   size: number;
   contentType: string;
   lastModifiedDate: Date;
   versionId?: string;
-  id?: string;
   type?: TreeTypes;
 }
 
 export interface BucketFolder {
-  id?: string;
-  name: string;
+  id: string;
   prefix: string;
+  name: string;
   folders: BucketFolder[];
   files: BucketFile[];
   type?: TreeTypes;
@@ -164,9 +164,9 @@ export const findFolderByPrefix = (items: BucketFolder, prefix: string): BucketF
   return foundFolder;
 };
 
-export const mergeTreeItems = (
-  currentItems: TreeItem[],
-  newItems: TreeItem[]
+export const mergeTreeItems = <R extends TreeItem>(
+  currentItems: R[],
+  newItems: R[]
 ) => {
   const result = (newItems ?? []).map((newItem) => {
     const exist = (currentItems ?? []).find((currentItem) => currentItem.prefix === newItem.prefix);
@@ -400,10 +400,10 @@ export const bucketObjectsSlice = createSlice({
 
             if (targetFolder) {
               targetFolder.isOpen = true;
-              targetFolder.folders = mergeTreeItems(
+              targetFolder.folders = mergeTreeItems<BucketFolder>(
                 targetFolder.folders,
-                newFolder.folders
-              ) as BucketFolder[];
+                getNormalizedFolders(newFolder.folders, state.bucketTree)
+              );
             }
           });
         }
@@ -417,7 +417,7 @@ export const bucketObjectsSlice = createSlice({
 
           /* Удаляем временный ID если был */
           if (targetFolder.id?.startsWith("placeholder-")) {
-            targetFolder.id = undefined;
+            targetFolder.id = list.id;
           }
         }
       })
