@@ -22,7 +22,7 @@
     display: flex;
     padding: 8px 12px;
     cursor: pointer;
-    border-bottom: 1px solid var(--control-default-bg-border);
+    border-bottom: 2px solid var(--control-default-bg-border);
 
     &--active {
       border-bottom: 2px solid var(--ui-color-control-bg-1);
@@ -55,6 +55,8 @@
     max-height: 415px;
     overflow: auto;
     position: relative;
+    margin-right: -10px;
+    padding-right: 4px;
 
     /* Sticky header */
     table {

@@ -9,7 +9,6 @@
     align-items: center;
   }
 
-  /* .permission-table-row-item-name__button */
   &__button {
     position: absolute;
     left: 0;
@@ -20,11 +19,7 @@
     cursor: pointer;
   }
 
-  /* .permission-table-row-item-name__icon */
   &__icon {
     padding: 0px 10px;
   }
-
-  /* .permission-table-row-item-name__text */
-  &__text {}
 }

@@ -1,21 +1,26 @@
-.permission-table-row-groupe-top {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  padding: 0 10px;
-}
+.permission-table-row-groupe {
+  &__top {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 0 10px;
+    &-icon {
+      display: flex;
+    }
+  }
 
-.permission-table-row-groupe-space {
-  display: block;
-  height: 5px;
-  padding: 0 !important;
-  pointer-events: none;
-}
+  &__space {
+    display: block;
+    height: 5px;
+    padding: 0 !important;
+    pointer-events: none;
+  }
 
-.permission-table-row-groupe-bg {
-  background: #00426908;
-}
+  &__bg {
+    background: #00426908;
+  }
 
-tr.permission-table-row-groupe-header {
-  pointer-events: none;
+  &__header {
+    pointer-events: none;
+  }
 }

@@ -1,7 +1,8 @@
 import { FC, useCallback, useRef, useState } from "react";
 import { UICheckbox } from "@UIKit";
 import { DatePicker } from "@consta/uikit/DatePicker";
-import { IconCalendar } from "@consta/icons/IconCalendar";
+import { createClassName } from "@share/helpers/styles.helper";
+import { ReactComponent as IconCalendar } from "../../../../../../../../assets/images/calendar.svg";
 import { PermissionTableRowItemName } from "./PermissionTableRowItemName/PermissionTableRowItemName";
 import { ColumnDef, PermissionTableColumnType } from "../../PermissionModal.constants";
 import { PolicyActions } from "../../../../../../models/model";
@@ -20,6 +21,11 @@ interface PermissionTableRowProps {
   setExpirationDate: (date: Date | null) => void;
 }
 
+const cssRootName = "permission-table-row";
+const cn = (el: string = "", mod: string = "") => {
+  return createClassName(cssRootName, el, mod);
+};
+
 export const PermissionTableRow: FC<PermissionTableRowProps> = ({
   isReadonly,
   columns,
@@ -34,21 +40,27 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
 }) => {
   const [isDateSelectorOpen, setIsDateSelectorOpen] = useState<boolean>(false);
   const ref = useRef<HTMLDivElement>(null);
+  const onDropdownOpen = useCallback((open: boolean) => {
+    setIsDateSelectorOpen(open);
+    if (open) {
+      ref.current?.focus();
+    }
+  }, []);
 
-  const handleCalendarOpen = useCallback(() => {
-    setIsDateSelectorOpen(!isDateSelectorOpen);
-  }, [isDateSelectorOpen]);
+  const handleCalendarOpen = () => {
+    setIsDateSelectorOpen(true);
+  };
 
   const setExpirationDateValue = useCallback((value: Date | null) => {
     setExpirationDate(value);
   }, [setExpirationDate]);
 
   return (
-    <tr>
+    <tr className={cn()}>
       {columns.map((col) => {
         return (
           <td
-            className={`${isReadonly ? "permission-table-row-groupe-bg" : ""}`}
+            className={`${isReadonly ? "permission-table-row-groupe__bg" : ""}`}
             key={col.fieldName}
             data-label={col.fieldName}
           >
@@ -60,20 +72,23 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
                   );
                 case PermissionTableColumnType.expiredDate:
                   return (
-                    <div className="permission-table-row-date">
+                    <div className={cn("date")}>
                       <div onClick={handleCalendarOpen} style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center", position: "relative", cursor: "pointer" }}>
-                        {!expirationDate && !isReadonly && <div className="permission-table-row-date__icon">
-                          <IconCalendar view="secondary" size="s" />
+                        {!expirationDate && !isReadonly && <div className={cn("date-icon")}>
+                          <IconCalendar />
                         </div>}
                         <DatePicker
-                          className={!expirationDate ? "display-none" : "permission-table-row__date-value"}
+                          className={!expirationDate ? "display-none" : cn("date-value")}
                           dropdownClassName="z-index-1001"
                           ref={ref}
                           value={expirationDate}
+                          onClick={(e) => e.stopPropagation()}
                           onChange={setExpirationDateValue}
                           dropdownOpen={isDateSelectorOpen}
+                          onDropdownOpen={onDropdownOpen}
                           view="clear"
                           disabled={isReadonly}
+                          minDate={new Date()}
                         />
                       </div>
                     </div>

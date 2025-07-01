@@ -43,9 +43,13 @@ export const PermissionModal: FC<IAccessRightsDialogProps> = ({
               <Text view="secondary" size="s">{objectName}</Text>
             </div>
             <div className={cn("info-path")}>
-              <Text view="primary" size="s">
-                {description}
-              </Text>
+              {description.split(/(\/)/).map((item, index) => {
+                return (
+                  <Text key={index} view="primary" size="s">
+                    {item}
+                  </Text>
+                );
+              })}
             </div>
           </div>
         </div>
