@@ -5,10 +5,11 @@ import { IconClose } from "@consta/icons/IconClose";
 interface ModalWindowProps {
   onClose?: () => void;
   children: ReactNode;
+  className?: string;
   isOpen?: boolean;
 }
 
-export const ModalWindow: FC<ModalWindowProps> = ({ isOpen = true, onClose, children }) => {
+export const ModalWindow: FC<ModalWindowProps> = ({ isOpen = true, onClose, className, children }) => {
   if (!isOpen) return null;
 
   const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -18,7 +19,7 @@ export const ModalWindow: FC<ModalWindowProps> = ({ isOpen = true, onClose, chil
   };
 
   return (
-    <div className="modal-window" onClick={handleOverlayClick}>
+    <div className={`modal-window ${className ? className : ""}`} onClick={handleOverlayClick}>
       <div className="modal-window__content">
         {onClose && (
           <button className="modal-window__close" onClick={onClose}>

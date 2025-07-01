@@ -8,6 +8,7 @@
   --ui-color-bg-2: #fafafa;
   --ui-color-bg-2-hover: #fff;
   --ui-color-bg-3: #f0f0f099;
+  --ui-color-bg-3-no-opacity: #f0f0f0;
   --ui-color-bg-file-version: #F4F4F4;
   --ui-color-bg-4: #00426912;
   --ui-color-bg-4-hover: #00426933;
@@ -72,6 +73,7 @@
   --color-bg-tone: rgb(47 94 123 / 50%); /* Цвет паранджи */
   --color-bg-soft: rgb(255 255 255 / 90%); /* Цвет молока */
   --color-bg-system: var(--ui-color-bg-3); /* Цвет фона системнный */
+  --color-bg-system-no-opacity: var(--ui-color-bg-3-no-opacity); /* Цвет фона системнный */
   --color-bg-normal: #56b9f2; /* Цвет фона нейтральный */
   --color-bg-success: #22c38e; /* Цвет фона успеха */
   --color-bg-caution: #f2c94c; /* Цвет фона осторожности */

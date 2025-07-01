@@ -72,6 +72,7 @@
   --color-bg-tone: rgb(000 000 000 / 60%); /* Цвет паранджи */
   --color-bg-soft: rgb(255 255 255 / 90%); /* Цвет молока */
   --color-bg-system: var(--ui-color-bg-1); /* Цвет фона системнный */
+  --color-bg-system-no-opacity: var(--ui-color-typo-on-acent); /* Цвет фона системнный */
   --color-bg-normal: #0aa5ff; /* Цвет фона нейтральный */
   --color-bg-success: #22c38e; /* Цвет фона успеха */
   --color-bg-caution: #f2c94c; /* Цвет фона осторожности */

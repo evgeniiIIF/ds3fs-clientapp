@@ -51,6 +51,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
         .then(res => {
           if (res.ok) {
             const createdFolder: BucketTreeFolder = {
+              id: "",
               name: folderName,
               prefix: folderPrefix,
               folders: [],

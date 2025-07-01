@@ -6,6 +6,7 @@ export interface IBucketObjectsSource {
   files: BucketTreeFile[];
 }
 export interface BucketTreeFolder extends IBucketObjectsSource {
+  id: string
   name: string;
   prefix: string;
 }
@@ -24,6 +25,7 @@ export function createBucketTreeFolder(
   item: BucketFolderModel
 ): BucketTreeFolder {
   return {
+    id: item.id,
     name: item.name,
     prefix: item.prefix,
     files: [],

@@ -14,6 +14,9 @@ import { BucketFileInfo } from "@storage/models";
 import { tagsService } from "@storage/services/tags.service";
 import { textValidator, ValidationIDs } from "@share/helpers/textValidator.helper";
 import { TagModel } from "@storage/models/tag.model";
+import { useBucketName } from "@storage/hooks/useBucket";
+import { useUserActions } from "@storage/hooks/useUserActions";
+import { getPathNameByFilePrefix } from "@share/helpers";
 
 interface EditTagsDialogProps {
   isOpen: boolean;
@@ -31,9 +34,11 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
   isOpen,
   onClose,
   fileInfo,
-  onTagsChange,
+  onTagsChange
 }) => {
   const { t } = useTranslation();
+
+  const bucketName = useBucketName();
 
   const [tagValue, setTagValue] = useState<string>("");
   const [disabledTagInput, setDisabledTagInput] = useState<boolean>(false);
@@ -42,7 +47,10 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
   const [selectedTag, setSelectedTag] = useState<TagItemView | null>(null);
   const [isOpenTooltip, setIsOpenTooltip] = useState<boolean>(false);
   const anchorRef = useRef<HTMLDivElement>(null);
+  const [deleteButtonVisibility, setDeleteTagsButtonVisibility] = useState<boolean>(false);
 
+  const userActions = useUserActions(getPathNameByFilePrefix(fileInfo.prefix));
+  
   const resetForm = () => {
     setTagValue("");
     setTagSymbolsValidityError(false);
@@ -51,9 +59,13 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
     setSelectedTag(null);
   };
 
+  useEffect(() => {    
+    setDeleteTagsButtonVisibility(userActions.deleteTags);
+  }, [userActions]);  
+
   const handleSetTags = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const result = await tagsService.setTags(fileInfo.id, tagValue, selectedTag ? selectedTag.id : undefined);
+    const result = await tagsService.setTags(bucketName, fileInfo.prefix, fileInfo.id, tagValue, selectedTag ? selectedTag.id : undefined);
     if (result.id) {
       fileInfo.tags.push({ id: result.id, value: tagValue, key: tagValue });      
       onTagsChange([...fileInfo.tags]);
@@ -69,9 +81,10 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
     setTagValue(value);
   };
 
-  const handleDeleteTags = async (item: TagItemView, e: MouseEvent) => {
+  const handleDeleteTags = async (item: TagItemView, e: MouseEvent) => {    
     e.preventDefault();
     e.stopPropagation();
+
     const result = await tagsService.deleteTags([item.id]);
     if (result.isSuccess) {
       const updateTags = fileInfo.tags.filter(t => t.id !== item.id);
@@ -82,10 +95,10 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
     }
   };
 
-  const handleClickTag = (value: TagItemView) => {
+  const handleClickTag = (tag: TagItemView) => {
     resetForm();
-    setSelectedTag(value);
-    setTagValue(value.value);
+    setSelectedTag(tag);
+    setTagValue(tag.value);
   };
 
   const handleClose = () => {
@@ -143,7 +156,7 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
                     key={item.value}
                     label={item.value}
                     onClick={() => handleClickTag(item)}
-                    iconRight={IconClose}
+                    iconRight={deleteButtonVisibility ? IconClose : undefined}
                     onRightIconClick={(e) => handleDeleteTags(item, e)}
                     size="s"
                     active={item.value === selectedTag?.value}

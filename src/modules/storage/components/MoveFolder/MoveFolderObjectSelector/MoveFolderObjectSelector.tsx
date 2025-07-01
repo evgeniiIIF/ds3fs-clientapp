@@ -19,6 +19,7 @@ interface MoveFolderObjectSelectorProps {
 }
 
 const defaultTree: BucketTree = {
+  id: "",
   folders: [],
   files: [],
   name: "",
