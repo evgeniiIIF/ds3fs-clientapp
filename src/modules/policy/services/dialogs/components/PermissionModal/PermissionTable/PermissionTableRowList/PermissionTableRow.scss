@@ -1,5 +1,40 @@
-.permission-table-row-date {
-  cursor: pointer;
+.permission-table-row {
+  height: 38px;
+  &__date {
+    cursor: pointer;
+    .TextField-InputContainer {
+      min-height: unset;
+    }
+    input {
+      height: unset;
+    }
+    &-value {
+      input {
+        cursor: pointer;
+        font-size: 14px;
+        text-align: center;
+      }
+    }
+    &-icon svg {
+      width: 16px;
+      height: 16px;
+      display: flex;
+      path {
+        stroke: var(--ui-color-icon-4);
+      }
+    }
+  }
+}
+
+.permission-table__table .permission-table-row td {
+  position: relative;
+  label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translateY(-50%) translateX(-50%);
+    margin: 0 auto;
+  }
 }
 
 .z-index-1001 {
@@ -8,22 +43,7 @@
 
 .display-none {
   width: 0px;
-}
-
-.display-none input {
-  display: none;
-}
-
-.permission-table-row-date .TextField-InputContainer {
-  min-height: unset;
-}
-
-.permission-table-row-date input {
-  height: unset;
-}
-
-.permission-table-row__date-value input {
-  cursor: pointer;
-  font-size: 14px;
-  text-align: center;
+  input {
+    display: none;
+  }
 }

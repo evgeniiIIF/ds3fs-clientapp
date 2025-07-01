@@ -3,6 +3,7 @@ import { IconClose } from "@consta/icons/IconClose";
 import { IconTeam } from "@consta/icons/IconTeam";
 import { UIText } from "@UIKit";
 import { primaryTextProps } from "@share/textProps";
+import { createClassName } from "@share/helpers/styles.helper";
 import "./PermissionTableRowItemName.scss";
 
 interface PermissionTableRowItemNameProps {
@@ -12,20 +13,25 @@ interface PermissionTableRowItemNameProps {
   onDeleteMember: (id: string) => void;
 }
 
+const cssRootName = "permission-table-row-item-name";
+const cn = (el: string = "", mod: string = "") => {
+  return createClassName(cssRootName, el, mod);
+};
+
 export const PermissionTableRowItemName: FC<
   PermissionTableRowItemNameProps
 > = ({ onDeleteMember, itemId, isReadonly, text }) => {
   return (
-    <div className="permission-table-row-item-name">
+    <div className={cn()}>
       {!isReadonly && (
-        <div className="permission-table-row-item-name__button" onClick={() => onDeleteMember(itemId)}>
+        <div className={cn("button")} onClick={() => onDeleteMember(itemId)}>
           <IconClose size="s" view="secondary" />
         </div>
       )}
-      <div className="permission-table-row-item-name__icon">
-        <IconTeam size="s" view="ghost" />
+      <div className={cn("icon")}>
+        <IconTeam size="s" view={isReadonly ? "disabled" : "ghost"} />
       </div>
-      <div className="permission-table-row-item-name__text">
+      <div className={cn("text")}>
         <UIText {...primaryTextProps}>{text}</UIText>
       </div>
     </div>

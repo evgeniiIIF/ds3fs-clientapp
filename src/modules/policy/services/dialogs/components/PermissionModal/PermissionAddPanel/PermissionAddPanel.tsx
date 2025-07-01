@@ -6,6 +6,7 @@ import { ModalWindow } from "@common/dialogs/modalWindow/ModalWindow";
 import { UIButton } from "@UIKit";
 import { IconUser } from "@consta/icons/IconUser";
 import { Pagination } from "@consta/uikit/Pagination";
+import { createClassName } from "@share/helpers/styles.helper";
 import { SearchInput } from "./SearchInput/SearchInput";
 import { IAddParticipantsDialogProps } from "../../../policyDialogTypes";
 import { accessRightsService } from "../../../../accessRights.service";
@@ -21,6 +22,11 @@ interface ItemRow extends IUserItem, SelectableItem { }
 interface GroupRow extends IGroupItem, SelectableItem { }
 
 type Row = ItemRow | GroupRow;
+
+const cssRootName = "permission-add-panel";
+const cn = (el: string = "", mod: string = "") => {
+  return createClassName(cssRootName, el, mod);
+};
 
 export const PermissionAddPanel: FC<IAddParticipantsDialogProps> = ({
   bucketId,
@@ -146,7 +152,6 @@ export const PermissionAddPanel: FC<IAddParticipantsDialogProps> = ({
     {
       title: null,
       accessor: "email",
-      width: 150,
       control: () => (
         <CustomHeader
           title={"email"}
@@ -179,23 +184,23 @@ export const PermissionAddPanel: FC<IAddParticipantsDialogProps> = ({
 
   return (
     <ModalWindow onClose={resolve}>
-      <div className="permission-add-panel">
-        <div className="permission-add-panel__title">
+      <div className={cn()}>
+        <div className={cn("title")}>
           <Text view="secondary" size="l">{principalType === PrincipalType.User ? "Пользователи" : "Группы"}</Text>
         </div>
-        <div className="permission-add-panel__controls">
-          <div className="permission-add-panel__controls-search-input">
+        <div className={cn("controls")}>
+          <div className={cn("controls-search-input")}>
             <SearchInput searchValue={searchValue} setSearchValue={setSearchValue} onSearch={onSearch} />
           </div>
-          <div className="permission-add-panel__controls-button">
+          <div className={cn("controls-button")}>
             <UIButton disabled={selectedMembers.length === 0} customVariant="green" label="Применить" onClick={handleApply} />
           </div>
         </div>
-        <div className="permission-add-panel__table">
+        <div className={cn("table")}>
           <Text view="primary" size="xs" style={{ marginBottom: "0.5rem" }}>Выбрано пользователей: {selectedMembers.length}</Text>
           {createTableByPrincipal(principalType)}
         </div>
-        <div className="permission-add-panel__pagination">
+        <div className={cn("pagination")}>
           <Pagination
             value={currentPage}
             onChange={setCurrentPage}

@@ -220,6 +220,7 @@ export const PermissionTable: FC<PermissionTableProps> = ({
           <UIButton
             label={"Добавить"}
             iconLeft={IconAdd}
+            iconSize="s"
             onClick={openAddPanel}
             view="primary"
           />

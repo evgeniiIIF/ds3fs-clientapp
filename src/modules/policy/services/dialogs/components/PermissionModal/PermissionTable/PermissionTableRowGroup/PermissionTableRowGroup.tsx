@@ -1,6 +1,7 @@
 import { FC } from "react";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { primaryTextProps } from "@share/textProps";
+import { createClassName } from "@share/helpers/styles.helper";
 import { UIText } from "@UIKit";
 import { PermissionTableRow } from "../PermissionTableRowList/PermissionTableRow";
 import { ITableDataItem } from "../../../../../accessRights.service";
@@ -18,6 +19,11 @@ interface PermissionTableRowGroupProps {
   setExpirationDate: (value: Date | null, item: ITableDataItem) => void;
 }
 
+const cssRootName = "permission-table-row-groupe";
+const cn = (el: string = "", mod: string = "") => {
+  return createClassName(cssRootName, el, mod);
+};
+
 export const PermissionTableRowGroup: FC<PermissionTableRowGroupProps> = ({
   isActive,
   folderName,
@@ -29,14 +35,14 @@ export const PermissionTableRowGroup: FC<PermissionTableRowGroupProps> = ({
 }) => {
   return (
     <>
-      <tr className="permission-table-row-groupe-space"></tr>
-      <tr className={`permission-table-row-groupe-header ${!isActive ? "permission-table-row-groupe-bg" : ""}`}>
+      <tr className={cn("space")}></tr>
+      <tr className={`${cn("header")} ${!isActive ? cn("bg") : ""}`}>
         <td colSpan={8}>
-          <div className="permission-table-row-groupe-top">
-            <div className="permission-table-row-groupe-top__icon">
-              <IconFolderClosed view="ghost" size="s" />
+          <div className={cn("top")}>
+            <div className={cn("top-icon")}>
+              <IconFolderClosed view={!isActive ? "disabled" : "ghost"} size="s" />
             </div>
-            <div className="permission-table-row-groupe-top__text">
+            <div className={cn("top-text")}>
               <UIText {...primaryTextProps}>{folderName}</UIText>
             </div>
           </div>
@@ -60,7 +66,7 @@ export const PermissionTableRowGroup: FC<PermissionTableRowGroupProps> = ({
         );
       })}
       <tr>
-        <td className="permission-table-row-groupe-space" colSpan={8}></td>
+        <td className={cn("space")} colSpan={8}></td>
       </tr>
     </>
   );
