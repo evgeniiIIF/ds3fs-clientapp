@@ -19,6 +19,7 @@ export const UIModal: FC<UIModalProps> = ({ isOpen, onClose, children, className
         hasOverlay
         onClickOutside={onClose}
         onEsc={onClose}
+        width="auto"
       >
         <button className="ui-modal__close" onClick={onClose}>
           <IconClose view="primary" size="s" />

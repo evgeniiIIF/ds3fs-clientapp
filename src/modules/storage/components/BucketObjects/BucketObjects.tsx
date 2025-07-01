@@ -38,6 +38,7 @@ import {
   searchBucketObjects
 } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { BucketFile, BucketFolder, getCurrentFolder, getSelectedFiles, getSelectedFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { PolicyDialogService } from "../../../policy/services/dialogs/policyDialogs.service";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
 import { NavigationControl } from "../NavigationControl/NavigationControl";
@@ -280,8 +281,20 @@ export const BucketObjects: FC = () => {
 
     if (moveFolder) {
       const result = await StorageDialogService.showMoveFolderDialog(bucketName, moveFolder);
+      if (!result.isCompleted && result.resultFolderName) {
+        setLastErrorMessage({
+          key: `${Date()}createFolder`,
+          message: "Ошибка перемещения папки",
+          status: "alert",
+        });
+      }
       if (result.isCompleted) {
-        alert("success");
+        /**
+         * TODO:
+         * Обработать состояние дерева в редаксе
+         * После перемещения
+         */
+        navigate(`?prefix=${result.resultFolderName}`);
       }
     }
   };
@@ -308,6 +321,14 @@ export const BucketObjects: FC = () => {
     }
   };
 
+  const showAccessRightsDialog = async () => {
+    await PolicyDialogService.showAccessRightsDialog(
+      bucketTree.id, /* TODO: Сделать нормальный ID из redux */
+      bucketName,
+      selectedFolder
+    );
+  };
+  
   return (
     <div className="bucket-page">
       <SplitPanel isShowMd={isShowMd} toggleShowMd={toggleShowMd}>
@@ -325,6 +346,7 @@ export const BucketObjects: FC = () => {
               onDelete={showDeleteObjectsDialog}
               uploadFiles={uploadFiles}
               toggleShowSideBar={toggleShowMd}
+              onAccessRights={showAccessRightsDialog}
             ></BucketObjectsActionsControl>
           </div>
           <div className="bucket-control__navigation">

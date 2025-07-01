@@ -1,9 +1,10 @@
 import React, { ChangeEvent, FC, useEffect, useRef, useState } from "react";
 import { globalService } from "@storage/services/globalService";
-import { UIButton, UIDropdown } from "@UIKit";
+import { UIButton, UIDropdown, UIIconButton } from "@UIKit";
 import { IconRevert } from "@consta/icons/IconRevert";
 import { IconTrash } from "@consta/icons/IconTrash";
 import { IconAdd } from "@consta/icons/IconAdd";
+import { IconLock } from "@consta/icons/IconLock";
 import { IconFolderEmpty as IconMove } from "@consta/icons/IconFolderEmpty";
 import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
 import { IconClose } from "@consta/icons/IconClose";
@@ -32,6 +33,7 @@ export interface IBucketObjectsActionsControlProps {
   onMoveFolder: () => void;
   uploadFiles: (files: FileList) => void;
   toggleShowSideBar: (value: boolean) => void;
+  onAccessRights: () => void;
 }
 
 export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> = ({
@@ -40,6 +42,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   onMoveFolder,
   uploadFiles,
   toggleShowSideBar,
+  onAccessRights,
 }) => {
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   const dispatch = useAppDispatch();
@@ -64,6 +67,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   const [createFolderButtonVisibility, setCreateFolderButtonVisibility] = useState<boolean>(false);
   const [moveFolderButtonVisibility, setMoveFolderButtonVisibility] = useState<boolean>(false);
   const [uploadButtonVisibility, setUploadButtonVisibility] = useState<boolean>(false);
+  const [policyButtonVisibility, setPolicyButtonVisibility] = useState<boolean>(false);
 
   const { t } = useTranslation();
 
@@ -75,6 +79,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
     setMoveFolderButtonVisibility(userActions?.moveFolder ?? false);
     setDeleteButtonVisibility(userActions?.delete ?? false);
     setUploadButtonVisibility(userActions?.upload ?? false);
+    setPolicyButtonVisibility(userActions?.policy ?? false);
     setMoveFolderDisabled(!prefix);
   }, [userActions, prefix]);
 
@@ -185,6 +190,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
       />
 
       <FilesUploadButton />
+      {policyButtonVisibility && <UIIconButton iconLeft={IconLock} onClick={() => onAccessRights()} />}
     </>;
   };
 
@@ -203,7 +209,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
             customVariant="gray"
             className="button-md"
           />
-          {currentSize === DeviceSize.MD || currentSize === DeviceSize.SM ?
+          {currentSize === DeviceSize.MD || currentSize === DeviceSize.SM ? (
             <>
               <UIButton
                 iconLeft={IconHamburger}
@@ -219,17 +225,18 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
                 hasOverlay={false}
                 className="modal-ui mobil-menu"
               >
-                <button className="ui-modal__close" onClick={() => setOpenMobileMenu(false)}>
+                <button
+                  className="ui-modal__close"
+                  onClick={() => setOpenMobileMenu(false)}
+                >
                   <IconClose view="primary" size="s" />
                 </button>
                 {allDefBtn()}
               </Modal>
             </>
-            :
-            <>
-              {allDefBtn()}
-            </>
-          }
+          ) : (
+            <>{allDefBtn()}</>
+          )}
         </div>
       )}
       <div className="bucket-control__items mod-flex-grow">

@@ -1,0 +1,29 @@
+.permission-table-row-date {
+  cursor: pointer;
+}
+
+.z-index-1001 {
+  z-index: 1001;
+}
+
+.display-none {
+  width: 0px;
+}
+
+.display-none input {
+  display: none;
+}
+
+.permission-table-row-date .TextField-InputContainer {
+  min-height: unset;
+}
+
+.permission-table-row-date input {
+  height: unset;
+}
+
+.permission-table-row__date-value input {
+  cursor: pointer;
+  font-size: 14px;
+  text-align: center;
+}

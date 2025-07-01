@@ -1,0 +1,64 @@
+import { FC } from "react";
+import { Text } from "@consta/uikit/Text";
+import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
+import { IconDataNull } from "@consta/icons/IconDataNull";
+import { getFolderPrefixWithoutLastSlash } from "@share/helpers";
+import { createClassName } from "@share/helpers/styles.helper";
+import { ModalWindow } from "@common/dialogs/modalWindow/ModalWindow";
+import { IAccessRightsDialogProps } from "../../policyDialogTypes";
+import { PermissionTable } from "./PermissionTable/PermissionTable";
+import "./PermissionModal.scss";
+
+const cssRootName = "permission-modal";
+const cn = (el: string = "", mod: string = "") => {
+  return createClassName(cssRootName, el, mod);
+};
+
+export const PermissionModal: FC<IAccessRightsDialogProps> = ({
+  bucketId,
+  bucketName,
+  folder,
+  resolve,
+}) => {
+  const folderId = folder?.id ?? "";
+  const wrongData = !folderId && folder?.prefix;
+  const objectName = folder ? folder.name : "Права на бакет";
+  const description = folder ? getFolderPrefixWithoutLastSlash(folder.prefix) : bucketName;
+
+  return (
+    <ModalWindow onClose={resolve}>
+      <div className={cn()}>
+        <div className={cn("title")}>
+          <Text view="secondary" size="l">Назначение прав</Text>
+        </div>
+        <div className={cn("info")}>
+          <div className={cn("info-icon")}>
+            {folderId
+              ? <IconFolderClosed view="ghost" size="l" />
+              : <IconDataNull view="ghost" size="l" />
+            } 
+          </div>
+          <div className={cn("info-texts")}>
+            <div className={cn("info-name")}>
+              <Text view="secondary" size="s">{objectName}</Text>
+            </div>
+            <div className={cn("info-path")}>
+              <Text view="primary" size="s">
+                {description}
+              </Text>
+            </div>
+          </div>
+        </div>
+        <div className={cn("body")}>
+          {!wrongData ? <PermissionTable
+            bucketId={bucketId}
+            folderId={folderId}
+            isActive={true}
+          /> :
+            <>Некорретные данные о папке</>
+          }
+        </div>
+      </div>
+    </ModalWindow>
+  );
+};
