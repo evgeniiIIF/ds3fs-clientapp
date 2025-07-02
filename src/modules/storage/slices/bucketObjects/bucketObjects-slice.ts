@@ -107,7 +107,7 @@ export const fileSizeTypeDefault = FileSizeType.KB;
 
 export const initialBucketObjectsState: BucketObjectsSlice = {
   bucketTree: {
-    id: `root-${Date.now()}`,
+    id: "",
     name: "",
     prefix: "/",
     folders: [],
@@ -386,6 +386,7 @@ export const bucketObjectsSlice = createSlice({
 
         /* Помечаем корень как инициализированный */
         if (!prefix) {
+          state.bucketTree.id = list.id;
           state.bucketTree.folders = [...normalizedFolders];
           state.bucketTree.files = [...normalizedFiles];
           state.isRootInit = true;
