@@ -10,18 +10,33 @@
   }
 
   &__title {
-    padding: 28px 31px;
+    padding: 24px 32px 16px;
+
+    .Text {
+      line-height: 150%;
+    }
   }
   
   &__info {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 16px 31px;
+    padding: 16px 32px;
     background: var(--ui-color-bg-file-version);
     &-path {
       display: flex;
       gap: 5px;
+
+      .Text {
+        line-height: 150%;
+      }
+    }
+
+    &-name {
+      padding-bottom: 1px;
+      .Text {
+        line-height: 150%;
+      }
     }
   }
 

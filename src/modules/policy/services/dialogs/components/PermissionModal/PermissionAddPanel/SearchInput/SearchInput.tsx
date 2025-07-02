@@ -19,7 +19,7 @@ export const SearchInput: FC<ISearchProps> = ({ searchValue, setSearchValue, onS
   return (
     <div className="search-input">
       <div className="search-input__icon">
-        <IconSearchStroked size={size} />
+        <IconSearchStroked size={size} view="primary" />
       </div>
       <div className="search-input__input">
         <UIInput

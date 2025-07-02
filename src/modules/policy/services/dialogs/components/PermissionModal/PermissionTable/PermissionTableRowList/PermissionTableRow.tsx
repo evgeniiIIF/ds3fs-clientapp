@@ -1,7 +1,9 @@
 import { FC, useCallback, useRef, useState } from "react";
 import { UICheckbox } from "@UIKit";
 import { DatePicker } from "@consta/uikit/DatePicker";
+import { IconClose } from "@consta/icons/IconClose";
 import { createClassName } from "@share/helpers/styles.helper";
+import { PrincipalType } from "modules/policy/models/policy.model";
 import { ReactComponent as IconCalendar } from "../../../../../../../../assets/images/calendar.svg";
 import { PermissionTableRowItemName } from "./PermissionTableRowItemName/PermissionTableRowItemName";
 import { ColumnDef, PermissionTableColumnType } from "../../PermissionModal.constants";
@@ -15,6 +17,7 @@ interface PermissionTableRowProps {
   columns: ColumnDef[];
   itemId: string;
   principalId: string;
+  principalType: PrincipalType,
   onDeleteMember: (id: string) => void;
   onAccessRightsClick: (value: PolicyActions, memberItemId: string, memberId: string) => Promise<void>;
   expirationDate: Date | null;
@@ -34,6 +37,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
   expirationDate,
   itemId,
   principalId,
+  principalType,
   onDeleteMember,
   onAccessRightsClick,
   setExpirationDate
@@ -55,12 +59,18 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
     setExpirationDate(value);
   }, [setExpirationDate]);
 
+  const handleClearExpirationDate = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    setExpirationDateValue(null);
+  };
+
   return (
     <tr className={cn()}>
       {columns.map((col) => {
         return (
           <td
             className={`${isReadonly ? "permission-table-row-groupe__bg" : ""}`}
+            style={{ maxWidth: col.width ?? "auto", width: col.width ?? "auto" }}
             key={col.fieldName}
             data-label={col.fieldName}
           >
@@ -68,7 +78,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
               switch (col.type) {
                 case PermissionTableColumnType.action:
                   return (
-                    <PermissionTableRowItemName isReadonly={isReadonly} text={principalName} onDeleteMember={onDeleteMember} itemId={itemId} />
+                    <PermissionTableRowItemName isReadonly={isReadonly} principalType={principalType} text={principalName} onDeleteMember={onDeleteMember} itemId={itemId} />
                   );
                 case PermissionTableColumnType.expiredDate:
                   return (
@@ -90,6 +100,11 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
                           disabled={isReadonly}
                           minDate={new Date()}
                         />
+                        {expirationDate && !isReadonly && (
+                          <button className={cn("date-clear")} onClick={handleClearExpirationDate}>
+                            <IconClose view="primary" size="s" />
+                          </button>
+                        )}
                       </div>
                     </div>
                   );

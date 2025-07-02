@@ -94,7 +94,7 @@
   --color-typo-brand: var(--ui-color-icon-1); /* Цвет брендового текста */
   --color-typo-system: #97b2c4; /* Цвет текста системнный */
   --color-typo-normal: #002033; /* Цвет текста нейтральный */
-  --color-typo-success: #09b37b; /* Цвет текста успеха */
+  --color-typo-success: #08dd7a; /* Цвет текста успеха */
   --color-typo-caution: #ffa30c; /* Цвет текста осторожности */
   --color-typo-warning: #e77602; /* Цвет текста предупреждения */
   --color-typo-alert: #eb3434; /* Цвет текста ошибки */

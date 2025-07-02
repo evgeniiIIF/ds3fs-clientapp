@@ -50,7 +50,7 @@ class AccessRightsService {
     principalType: PrincipalType,
     searchString: string,
     pageIndex: number,
-    pageSize: number = 10
+    pageSize: number = 12
   ): Promise<TableItemsData<T> | null> {
     const searchObject = {
       searchString,

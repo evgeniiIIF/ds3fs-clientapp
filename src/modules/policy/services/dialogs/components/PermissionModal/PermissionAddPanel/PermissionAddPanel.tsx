@@ -3,8 +3,9 @@ import { FC, useCallback, useEffect, useRef, useState } from "react";
 import { Table, TableColumn } from "@consta/uikit/Table";
 import { Text } from "@consta/uikit/Text";
 import { ModalWindow } from "@common/dialogs/modalWindow/ModalWindow";
-import { UIButton } from "@UIKit";
+import { UIButton, UILoader } from "@UIKit";
 import { IconUser } from "@consta/icons/IconUser";
+import { IconTeam } from "@consta/icons/IconTeam";
 import { Pagination } from "@consta/uikit/Pagination";
 import { createClassName } from "@share/helpers/styles.helper";
 import { SearchInput } from "./SearchInput/SearchInput";
@@ -39,6 +40,7 @@ export const PermissionAddPanel: FC<IAddParticipantsDialogProps> = ({
   const [searchValue, setSearchValue] = useState<string>("");
   const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
   const [rows, setRows] = useState<(Row)[]>([]);
+  const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
 
   const onSearch = useCallback(async (): Promise<void> => {
     const response = await accessRightsService.searchPrincipals(
@@ -82,12 +84,15 @@ export const PermissionAddPanel: FC<IAddParticipantsDialogProps> = ({
   };
 
   const handleApply = async () => {
+    setIsRequestRunning(true);
     const hasMembers = selectedMembers.length > 0;
     if (hasMembers) {
       try {
         await accessRightsService.addingMembersToGrantAccessRights(selectedMembers, principalType, bucketId, folderId);
       } catch (err) {
         console.error("Error while assigning rights:", err);
+      } finally {
+        setIsRequestRunning(false);
       }
     }
     resolve({ needReload: hasMembers });
@@ -97,10 +102,12 @@ export const PermissionAddPanel: FC<IAddParticipantsDialogProps> = ({
     value,
     row,
   }) => {
+    const IconPrincipal = principalType === PrincipalType.User ? IconUser : IconTeam;
+
     return (
       <div className="first-column-cell">
         <span className="first-column-cell__icon">
-          <IconUser size="s" view={!row.isSelected ? "disabled" : "success"} />
+          <IconPrincipal size="s" view={!row.isSelected ? "disabled" : "success"} />
         </span>
         <span className="first-column-cell__value">{value}</span>
       </div>
@@ -183,34 +190,40 @@ export const PermissionAddPanel: FC<IAddParticipantsDialogProps> = ({
   };
 
   return (
-    <ModalWindow onClose={resolve}>
-      <div className={cn()}>
-        <div className={cn("title")}>
-          <Text view="secondary" size="l">{principalType === PrincipalType.User ? "Пользователи" : "Группы"}</Text>
-        </div>
-        <div className={cn("controls")}>
-          <div className={cn("controls-search-input")}>
-            <SearchInput searchValue={searchValue} setSearchValue={setSearchValue} onSearch={onSearch} />
+    <>
+      <ModalWindow onClose={resolve}>
+        <div className={cn()}>
+          <div className={cn("title")}>
+            <Text view="secondary" size="l">{principalType === PrincipalType.User ? "Пользователи" : "Группы"}</Text>
           </div>
-          <div className={cn("controls-button")}>
-            <UIButton disabled={selectedMembers.length === 0} customVariant="green" label="Применить" onClick={handleApply} />
+          <div className={cn("controls")}>
+            <div className={cn("controls-search-input")}>
+              <SearchInput searchValue={searchValue} setSearchValue={setSearchValue} onSearch={onSearch} />
+            </div>
+            <div className={cn("controls-button")}>
+              <UIButton disabled={selectedMembers.length === 0} customVariant="green" label="Применить" onClick={handleApply} />
+            </div>
+          </div>
+          <div className={cn("table")}>
+            <Text view="primary" size="xs" style={{ marginBottom: "0.5rem" }}>Выбрано пользователей: {selectedMembers.length}</Text>
+            {createTableByPrincipal(principalType)}
+          </div>
+          <div className={cn("pagination")}>
+            <Pagination
+              value={currentPage}
+              onChange={setCurrentPage}
+              items={totalPages}
+              visibleCount={5}
+              arrows={[true, true]}
+              outerMostArrows={[currentPage > 1, currentPage < 5]}
+              size="s"
+            />
           </div>
         </div>
-        <div className={cn("table")}>
-          <Text view="primary" size="xs" style={{ marginBottom: "0.5rem" }}>Выбрано пользователей: {selectedMembers.length}</Text>
-          {createTableByPrincipal(principalType)}
-        </div>
-        <div className={cn("pagination")}>
-          <Pagination
-            value={currentPage}
-            onChange={setCurrentPage}
-            items={totalPages}
-            visibleCount={5}
-            arrows={[true, true]}
-            outerMostArrows={[currentPage > 1, currentPage < 5]}
-          />
-        </div>
-      </div>
-    </ModalWindow>
+      </ModalWindow>
+      {isRequestRunning && <div className={cn("spinner-container")}>
+        <UILoader />
+      </div>}
+    </>
   );
 };
