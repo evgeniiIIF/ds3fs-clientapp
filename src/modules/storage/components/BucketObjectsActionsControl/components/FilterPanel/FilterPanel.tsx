@@ -234,7 +234,6 @@ export const FilterPanel: FC<FilterPanelProps> = ({
                 value={searchObject.fileSizeStart?.toString() ?? ""}
                 onChange={(value) => {
                   changeField({ fileSizeStart: Number(value ?? undefined) });
-                  // debouncedChangeField({ fileSizeStart: Number(value ?? undefined) });
                 }}
                 type="number"
                 incrementButtons={false}

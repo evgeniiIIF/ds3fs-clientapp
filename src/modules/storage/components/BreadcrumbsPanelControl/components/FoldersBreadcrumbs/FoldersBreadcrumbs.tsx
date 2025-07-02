@@ -27,13 +27,21 @@ export const FoldersBreadcrumbs: FC<IFoldersBreadcrumbsProps> = ({
     }
   };
 
+  const folderClickHandler = (folder: BucketFolder) => {
+    navigate(`?prefix=${folder.prefix}`);
+  };
+  
+  const rootClickHandler = () => {
+    navigate("?");
+  };
+
   const separator = <div className="breadcrumb-folders__separator">
     <IconArrowRight view="primary" size="xs" />
   </div>;
 
   return (
     <>
-      <div className="breadcrumb-folders__home" onClick={() => navigate("?")}>
+      <div className="breadcrumb-folders__home" onClick={rootClickHandler}>
         <IconHome view="primary" size="s" />
       </div>
       <div style={{ display: "flex", flexDirection: "row" }}>
@@ -42,7 +50,7 @@ export const FoldersBreadcrumbs: FC<IFoldersBreadcrumbsProps> = ({
       {folders.map((folder, index) => (
         <div key={index} style={{ display: "flex", flexDirection: "row" }}>
           {index !== 0 && separator}
-          <div className="breadcrumb-folders__item" onClick={() => navigate(`?prefix=${folder.prefix}`, { state: { targetFolder: folder } })}>
+          <div className="breadcrumb-folders__item" onClick={() => folderClickHandler(folder)}>
             <Text size="s" view="primary">{folder.name}</Text>
           </div>
         </div>

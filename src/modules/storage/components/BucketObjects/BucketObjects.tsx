@@ -49,14 +49,9 @@ import "./BucketObjects.scss";
 export const BucketObjects: FC = () => {
   const bucketName = useBucketName();
   const { t } = useTranslation();
-
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-
-
-
-  /* NEW VERSION */
   const dispatch = useAppDispatch();
+  const [searchParams, setSearchParams] = useSearchParams();
   const {
     isRootInit,
     selected,
@@ -88,9 +83,6 @@ export const BucketObjects: FC = () => {
       prefix: prefix,
     }));
   }, [prefix, dispatch, bucketName]);
-  /* !NEW VERSION */
-
-
 
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   const searchObject = useObservable<SearchObjectModel>(searchService.searchObject);
@@ -102,9 +94,7 @@ export const BucketObjects: FC = () => {
 
   const viewFileVersion = currentState.stateType === StateType.FileView && currentState.hasStateParam("FileVerisons");
 
-  /*
-  "Конструктор"
-  */
+  /* Конструктор */
   useEffect(() => {
     return () => {
       exploreStateService.clear();
@@ -323,7 +313,7 @@ export const BucketObjects: FC = () => {
 
   const showAccessRightsDialog = async () => {
     await PolicyDialogService.showAccessRightsDialog(
-      bucketTree.id, /* TODO: Сделать нормальный ID из redux */
+      bucketTree.id,
       bucketName,
       selectedFolder
     );
@@ -391,6 +381,6 @@ export const BucketObjects: FC = () => {
           />
         )}
       </div>
-    </div >
+    </div>
   );
 };

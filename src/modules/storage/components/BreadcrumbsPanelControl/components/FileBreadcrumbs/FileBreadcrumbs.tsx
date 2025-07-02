@@ -30,6 +30,10 @@ export const FileBreadcrumbs: FC<IFileBreadcrumbsProps> = ({
     }
   };
 
+  const rootClickHandler = () => {
+    navigate("?");
+  };
+
   const separator = <div className="breadcrumb-folders__separator">
     <IconArrowRight view="primary" size="xs" />
   </div>;
@@ -39,7 +43,7 @@ export const FileBreadcrumbs: FC<IFileBreadcrumbsProps> = ({
       {hasBackAction && <div className="breadcrumb-folders__home" onClick={() => onReturnClick ? onReturnClick() : {}}>
         <IconBackward view="primary" size="xs" />
       </div>}
-      {hasRootAction && <div className="breadcrumb-folders__home" onClick={() => navigate("?")}>
+      {hasRootAction && <div className="breadcrumb-folders__home" onClick={rootClickHandler}>
         <IconHome view="primary" size="xs" />
       </div>}
       <div style={{ display: "flex", flexDirection: "row" }}>

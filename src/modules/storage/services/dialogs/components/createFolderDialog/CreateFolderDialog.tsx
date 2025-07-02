@@ -9,8 +9,6 @@ import "./CreateFolderDialog.scss";
 import { useTranslation } from "react-i18next";
 import { textValidator, ValidationIDs } from "@share/helpers/textValidator.helper";
 import { IconQuestion } from "@consta/icons/IconQuestion";
-// import { useAppSelector } from "@storage/slices/store";
-// import { BucketFolder, getCurrentObject } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { storageService } from "@storage/services/storage.service";
 import { addFolderWithSort, BucketTreeFolder } from "@storage/models";
 import { store } from "@storage/slices/store";

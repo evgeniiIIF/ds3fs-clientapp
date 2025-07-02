@@ -24,9 +24,13 @@ export const SearchBreadcrumbs: FC = () => {
     }
   };
 
+  const returnClickHandler = () => {
+    navigate("?");
+  };
+
   return (
     <>
-      <div className="search-breadcrumbs__return" onClick={() => navigate("?")}>
+      <div className="search-breadcrumbs__return" onClick={returnClickHandler}>
         <IconHome view="primary" size="s" />
       </div>
       <div className="search-breadcrumbs__search-result">
