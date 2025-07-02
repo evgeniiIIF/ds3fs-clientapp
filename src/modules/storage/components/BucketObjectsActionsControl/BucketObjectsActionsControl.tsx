@@ -16,10 +16,11 @@ import { Modal } from "@consta/uikit/Modal";
 import { useObservable } from "@share/hooks";
 import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
 import { DeviceSize, StateType } from "@storage/states/model";
-import { SearchObjectModel } from "@storage/services/search.service";
 import { useUserActions } from "@storage/hooks/useUserActions";
 import { useTranslation } from "react-i18next";
-import { uploadFileService } from "@storage/services";
+import { loadBucketObjects } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { useAppDispatch, useAppSelector } from "@storage/slices/store";
+import { storageService, uploadFileService } from "@storage/services";
 import { SearchPanel } from "./components/SearchPanel/SearchPanel";
 import { FilesUploadButton } from "./components/FilesUploadButton";
 import { LanguageSelect } from "../LanguageSelect/LanguageSelect";
@@ -27,35 +28,27 @@ import { SettingsMenu } from "../SettingsMenu/SettingsMenu";
 import "./BucketObjectsActionsControl.scss";
 
 export interface IBucketObjectsActionsControlProps {
-  selectedBucketObjectsCount: number;
-  toggleSearch: () => void;
-  onSearch: (searchObject: SearchObjectModel) => void;
-  onRefresh: () => void;
   onDelete: () => void;
   onCreateFolder: () => void;
   onMoveFolder: () => void;
   uploadFiles: (files: FileList) => void;
   toggleShowSideBar: (value: boolean) => void;
   onAccessRights: () => void;
-  prefix: string;
 }
 
 export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> = ({
-  selectedBucketObjectsCount,
-  toggleSearch,
-  onSearch,
-  onRefresh,
   onDelete,
   onCreateFolder,
   onMoveFolder,
   uploadFiles,
   toggleShowSideBar,
   onAccessRights,
-  prefix
 }) => {
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
+  const dispatch = useAppDispatch();
+  const { selected, bucketId, prefix, search } = useAppSelector(state => state.bucketObjects);
+
   useEffect(() => {
-    setIsSearchPanelOpen(currentState.hasStateType(StateType.Search));
     const isExploreInvisible = currentState.hasStateType(StateType.FileView) && currentState.hasStateParam("FileVerisons");
     setCreateDisabled(isExploreInvisible);
     setUploadDisabled(isExploreInvisible);
@@ -68,7 +61,6 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   const [createDisabled, setCreateDisabled] = useState<boolean>(false);
   const [moveFolderDisabled, setMoveFolderDisabled] = useState<boolean>(false);
   const [uploadDisabled, setUploadDisabled] = useState<boolean>(false);
-  const [isSearchPanelOpen, setIsSearchPanelOpen] = useState<boolean>(false);
   const [openMobileMenu, setOpenMobileMenu] = useState<boolean>(false);
 
   const [deleteButtonVisibility, setDeleteButtonVisibility] = useState<boolean>(false);
@@ -119,25 +111,24 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
     uploadFiles(await uploadFileService.getDataTransferFiles(dataTransfer, "drop") as FileList);
   };
 
-  const toggleSearchHandle = () => {
-    setIsSearchPanelOpen(!isSearchPanelOpen);
-    toggleSearch();
-  };
-
   const allDefBtn = () => {
     return <>
       {<UIButton
-        label={`${t("buttons.delete")} ${deleteButtonVisibility && selectedBucketObjectsCount ? ` (${selectedBucketObjectsCount})` : ""}`}
+        label={`${t("buttons.delete")} ${deleteButtonVisibility && selected.length > 0 ? ` (${selected.length})` : ""}`}
         iconLeft={IconTrash}
         onClick={() => onDelete()}
-        disabled={!selectedBucketObjectsCount || !deleteButtonVisibility}
+        disabled={!selected.length || !deleteButtonVisibility}
         customVariant="gray"
       />}
 
       <UIButton
         label={t("buttons.update")}
         iconLeft={IconRevert}
-        onClick={() => onRefresh()}
+        onClick={() => dispatch(loadBucketObjects({
+          storageService,
+          bucketId: bucketId ?? "",
+          prefix
+        }))}
         view="ghost"
       />
 
@@ -209,7 +200,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
 
   return (
     <>
-      {!isSearchPanelOpen && (
+      {!search.isOpen && (
         <div className="bucket-control__items">
           <UIButton
             iconLeft={IconPanelLeft}
@@ -249,11 +240,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
         </div>
       )}
       <div className="bucket-control__items mod-flex-grow">
-        <SearchPanel
-          showSearch={isSearchPanelOpen}
-          toggleSearch={toggleSearchHandle}
-          onSearch={onSearch}
-        />
+        <SearchPanel />
         <LanguageSelect />
         <SettingsMenu />
       </div>

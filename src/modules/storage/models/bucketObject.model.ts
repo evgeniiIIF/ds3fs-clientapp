@@ -13,9 +13,10 @@ export class BucketContainer {
 }
 
 export class BucketFolderModel {
+  public id!: string;
   public prefix!: string;
   public name!: string;
-  public id!: string;
+  public folders!: BucketFolderModel[];
 }
 
 export class BucketFileModel {

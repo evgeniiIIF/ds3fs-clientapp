@@ -11,15 +11,27 @@
   box-shadow: 1px 2px 10px 0px var(--ui-color-shadow-1);
   position: relative;
   top: -2px;
+
+  .ui-modal__close {
+    position: absolute;
+    background: unset;
+    border: unset;
+    outline: none;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+  }
+
   &__container {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     grid-template-rows: max-content;
     justify-items: flex-start;
     align-items: flex-start;
-    column-gap: 76px;
+    column-gap: 20px;
     row-gap: 31px;
-    @media screen and (max-width: 970px){
+
+    @media screen and (max-width: 970px) {
       grid-template-columns: repeat(1, 1fr);
     }
   }
@@ -29,49 +41,60 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+
     .TextField-Input {
       color: var(--ui-color-typo-2);
       font-size: 14px;
     }
+
     &__title {
       display: flex;
       gap: 5px;
       font-size: 12px;
       line-height: 18px;
       color: var(--ui-color-typo-1);
+
       svg {
         width: 18px;
         height: 18px;
+
         path {
           stroke: var(--ui-color-icon-3);
         }
       }
     }
+
     .DatePickerMixRangeField-Fields {
       gap: 20px;
+
       .TextField-InputContainer {
         border: 1px solid var(--control-default-bg-border);
         border-radius: 4px;
+
         &:hover {
           border-color: var(--color-control-bg-border-default-hover);
         }
+
         &_focus {
           box-shadow: none;
           border-color: var(--color-control-bg-border-focus)
         }
       }
     }
+
     .TextField-InputContainer {
       .TextField-Side_type_string {
         font-size: 14px;
-        color:  var(--ui-color-typo-1);
+        color: var(--ui-color-typo-1);
       }
+
       .TextField-Side_type_icon {
         svg path {
           stroke: var(--ui-color-icon-3)
         }
       }
     }
+
     .Select .Select-ControlValueContainer {
       font-size: 14px;
     }
@@ -81,7 +104,8 @@
     display: grid;
     grid-template-columns: 2fr 2fr 1fr;
     column-gap: 10px;
-    @media screen and (max-width: 600px){
+
+    @media screen and (max-width: 600px) {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -94,7 +118,8 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     column-gap: 10px;
-    @media screen and (max-width: 600px){
+
+    @media screen and (max-width: 600px) {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -111,12 +136,20 @@
     flex-wrap: wrap;
     align-items: center;
     margin-top: 20px;
+
+    &-wrapper {
+      display: flex;
+      align-items: inherit;
+      column-gap: inherit;
+    }
+
     &__group {
       display: flex;
       gap: 10px;
       align-items: center;
       flex-wrap: wrap;
     }
+
     .ChipsItem {
       font-size: 14px;
       line-height: 21px;
@@ -125,10 +158,12 @@
       padding: 0 10px;
       background-color: var(--ui-color-bg-5);
       color: var(--ui-color-typo-4);
+
       svg path {
         stroke: var(--ui-color-typo-4);
       }
     }
+
     svg path {
       stroke: var(--ui-color-icon-4);
     }
@@ -138,16 +173,21 @@
     display: flex;
     justify-content: flex-end;
     gap: 10px;
-    @media screen and (max-width: 420px){
+
+    @media screen and (max-width: 420px) {
       gap: 10px;
       flex-direction: column;
     }
-    .ui-button,.Button {
+
+    .ui-button,
+    .Button {
       padding: 0 16px;
     }
+
     &__close-btn {
       background-color: var(--ui-color-bg-4);
       color: var(--ui-color-typo-3);
+
       &.Button:hover {
         background-color: #000;
       }
@@ -160,12 +200,15 @@
     align-items: center;
     gap: 10px;
     position: relative;
+
     .ui-text {
       position: absolute;
       top: 40px;
     }
+
     &__button {
       background-color: var(--ui-color-bg-4);
+
       &:hover {
         background-color: var(--ui-color-bg-4-hover);
       }

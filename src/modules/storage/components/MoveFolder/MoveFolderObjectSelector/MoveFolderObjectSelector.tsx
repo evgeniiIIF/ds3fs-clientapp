@@ -3,14 +3,13 @@ import { BucketObjectsTreeNode } from "@storage/components/BucketObjectsTreeCont
 import {
   BucketContainer,
   BucketFolderModel,
-  BucketTree,
-  BucketTreeFolder,
   createBucketTreeFolder,
   findTreeFolder,
   mergeFolders
 } from "@storage/models";
 import { bucketObjectsLoaderService } from "@storage/services";
 import "./MoveFolderObjectSelector.scss";
+import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-slice";
 
 interface MoveFolderObjectSelectorProps {
   bucketName: string;
@@ -18,7 +17,7 @@ interface MoveFolderObjectSelectorProps {
   onFolderSelect(folderPrefix: string): void;
 }
 
-const defaultTree: BucketTree = {
+const defaultTree: BucketFolder = {
   id: "",
   folders: [],
   files: [],
@@ -29,13 +28,13 @@ const defaultTree: BucketTree = {
 export const MoveFolderObjectSelector: React.FC<MoveFolderObjectSelectorProps> = ({
   bucketName,
   onFolderSelect
-}) => {	
-  const [bucketTree, setBucketTree] = useState<BucketTree>(defaultTree);
-  const [selectedFolder, setSelectedFolder] = useState<BucketTreeFolder | null>(null);
+}) => {
+  const [bucketTree, setBucketTree] = useState<BucketFolder>(defaultTree);
+  const [selectedFolder, setSelectedFolder] = useState<BucketFolder | null>(null);
 
-  const updateObjects = (prefix: string, container: BucketContainer) => {    
+  const updateObjects = (prefix: string, container: BucketContainer) => {
     const folders = container.folders.map(t => createBucketTreeFolder(t as BucketFolderModel));
-    setBucketTree((prev: BucketTree) => {
+    setBucketTree((prev: BucketFolder) => {
       const treeFolder = findTreeFolder(prev, prefix);
       if (treeFolder) {
         treeFolder.folders = [
@@ -47,7 +46,7 @@ export const MoveFolderObjectSelector: React.FC<MoveFolderObjectSelectorProps> =
   };
 
   const loadBucketObjects = useCallback(async (prefix: string) => {
-    try {      
+    try {
       const container = await bucketObjectsLoaderService.listObjects(bucketName, prefix);
       updateObjects(prefix, container);
     } catch (err) {
@@ -57,34 +56,38 @@ export const MoveFolderObjectSelector: React.FC<MoveFolderObjectSelectorProps> =
       //
     }
   }, [bucketName]);
-    
+
   useEffect(() => {
     (async () => {
       await loadBucketObjects("");
     })();
-  }, [loadBucketObjects]);  
+  }, [loadBucketObjects]);
 
-  const folderClick = async (folder: BucketTreeFolder) => {
+  const folderClick = async (folder: BucketFolder) => {
     setSelectedFolder(folder);
     onFolderSelect(folder.prefix);
+    folder.isLoading = true;
     await loadBucketObjects(folder.prefix);
+
+    folder.isLoading = false;
+    folder.isOpen = true;
   };
 
   const folders = bucketTree.folders;
 
-	return (
+  return (
     <div className="bucket-objects-tree__items js-scroll-container">
       {folders.map((t, i) => {
         return (
           <div key={i} className="bucket-objects-tree__item">
             <BucketObjectsTreeNode
               selectedFolder={selectedFolder}
-              onFolderClick={folderClick}
+              onOpen={folderClick}
               folder={t}
             ></BucketObjectsTreeNode>
           </div>
         );
       })}
-  </div>
-	);
+    </div>
+  );
 };

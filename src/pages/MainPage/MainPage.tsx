@@ -1,24 +1,21 @@
-import { bucketsService } from "@storage/services";
-import { FC, useState, useEffect } from "react";
+import { FC, useEffect } from "react";
 import { Link } from "react-router";
 import { IconDataNull } from "@consta/icons/IconDataNull";
 import { Text } from "@consta/uikit/Text";
-import { Bucket } from "@storage/models/bucket.model";
 import "./MainPage.scss";
+import { useAppDispatch, useAppSelector } from "@storage/slices/store";
+import { loadBuckets } from "@storage/slices/buckets/bucket-action";
+import { bucketsService } from "@storage/services";
 
 export type IMainPageProps = object;
 
 export const MainPage: FC<IMainPageProps> = () => {
-  const [buckets, setBuckets] = useState<Bucket[]>([]);
-
-  const getBuckets = async () => {
-    const buckets = await bucketsService.getBuckets();
-    setBuckets(buckets);
-  };
+  const dispatch = useAppDispatch();
+  const buckets = useAppSelector(state => state.buckets.items);
 
   useEffect(() => {
-    getBuckets();
-  }, []);
+    dispatch(loadBuckets(bucketsService));
+  }, [dispatch]);
 
   return (
     <>

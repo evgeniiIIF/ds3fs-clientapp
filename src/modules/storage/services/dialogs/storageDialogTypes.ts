@@ -21,6 +21,7 @@ export interface IConfirmDeleteObjectsDialogProps extends IDialogPropsBase {
 
 export interface ICreateFolderDialogResult {
   folderName: string;
+  folderPrefix?: string;
   isError: boolean;
 };
 

@@ -11,6 +11,8 @@ import { textValidator, ValidationIDs } from "@share/helpers/textValidator.helpe
 import { IconQuestion } from "@consta/icons/IconQuestion";
 import { storageService } from "@storage/services/storage.service";
 import { addFolderWithSort, BucketTreeFolder } from "@storage/models";
+import { store } from "@storage/slices/store";
+import { createBucketFolder } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { ModalWindow } from "../../../../../../common/dialogs/modalWindow/ModalWindow";
 import { ICreateFolderDialogProps } from "../../storageDialogTypes";
 
@@ -36,7 +38,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
 
   const handleChangeFolderName = (value: string) => {
     setDuplicateFolderError(
-      !!selectedFolder.folders.find(item => item.name.toLowerCase() === value.toLowerCase())
+      !!selectedFolder?.folders.find(item => item.name.toLowerCase() === value.toLowerCase())
     );
     setSymbolsValiditionError(textValidator(value, ValidationIDs.FolderRule));
     setFolderName(value);
@@ -60,7 +62,8 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
             const folders = [...addFolderWithSort(selectedFolder.folders, createdFolder)];
             const files = [...selectedFolder.files];
             createFolder(folderPrefix, folders, files, createdFolder);
-            resolve({ folderName: folderName, isError: false });
+            store.dispatch(createBucketFolder(folderPrefix));
+            resolve({ folderName, folderPrefix, isError: false });
           } else {
             Promise.reject();
           }
@@ -75,10 +78,10 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
   const isFormValid = () => {
     return !folderName || symbolsValiditionError || duplicateFolderError;
   };
-  
+
   const getParentFolder = (): string => {
     const prefix = selectedFolder.prefix;
-    return prefix ? prefix.slice(0, -1) : t("texts.rootFolder");
+    return prefix.length ? prefix.slice(0, -1) : t("texts.rootFolder");
   };
 
   const { t } = useTranslation();
@@ -97,7 +100,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
         </div>
         <div className="create-folder-card__text">
           <UIText {...primaryTextProps}>{t("texts.parentFolder")}:</UIText>
-          <input 
+          <input
             className="create-folder-card__text__parent-folder"
             value={getParentFolder()}
             disabled
@@ -114,11 +117,11 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
           <div className="create-folder-card__input__error">
             {symbolsValiditionError && (
               <>
-                <UIText {...smallTextProps} view= "warning">
+                <UIText {...smallTextProps} view="warning">
                   {t("texts.symbolsValidationError")}
                 </UIText>
                 <div ref={anchorRef}>
-                  <UIIconButton 
+                  <UIIconButton
                     iconLeft={IconQuestion}
                     onClick={() => setIsOpenTooltip(true)}
                     size="xs"
@@ -138,7 +141,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
               </>
             )}
             {duplicateFolderError && (
-              <UIText {...smallTextProps} view= "warning">
+              <UIText {...smallTextProps} view="warning">
                 {t("texts.folderDuplicate")}
               </UIText>
             )}

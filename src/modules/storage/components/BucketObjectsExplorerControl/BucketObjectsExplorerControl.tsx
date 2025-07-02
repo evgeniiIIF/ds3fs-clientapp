@@ -1,7 +1,6 @@
 import { FC, useEffect, useRef, useState, DragEvent, useMemo } from "react";
 import { useObservable } from "@share/hooks";
 import { WindowSize, globalService } from "@storage/services/globalService";
-import { BucketTreeFolder, IBucketObjectsSource } from "@storage/models";
 import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
 import { StateType } from "@storage/states/model";
 import { FileWithPath, uploadFileService } from "@storage/services";
@@ -10,25 +9,11 @@ import { primaryTextProps, secondaryTextProps } from "@share/textProps";
 import { Trans } from "react-i18next";
 import { t } from "i18next";
 import { BucketObjectsList } from "../BucketObjectsControl/BucketObjectsList";
-import { IFileStateData } from "../BucketObjectsControl/model";
 import { FileVersion } from "../FileVersion/FileVersion";
 
 export interface IBucketObjectsExplorerControlProps {
-  selectedFolders: BucketTreeFolder[];
-  dataSource: IBucketObjectsSource;
   singleSelectedFile: string;
-  isLoading: boolean;
-  onFolderClick(folder: BucketTreeFolder): void;
-  onFileSelectionChanged(data: IFileStateData[]): void;
   onSelectSingleFile(fileFullName: string): void;
-  onLocationClick(fileFullName: string): void;
-  handleFolderSelectionClick(
-    folder: BucketTreeFolder,
-    isChecked: boolean
-  ): void;
-  selectAllFolders: (isChecked: boolean) => void;
-  setAllSelected: (value: boolean) => void;
-  allSelected: boolean;
   emptyFolderCaption: string;
   uploadFiles(fileList: FileList): void;
 }
@@ -39,19 +24,9 @@ enum ExplorePanels {
 }
 
 export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps> = ({
-  dataSource,
-  selectedFolders,
   singleSelectedFile,
-  isLoading,
-  allSelected,
-  onFolderClick,
-  onFileSelectionChanged,
   onSelectSingleFile,
-  handleFolderSelectionClick,
-  selectAllFolders,
-  setAllSelected,
   emptyFolderCaption,
-  onLocationClick,
   uploadFiles
 }) => {
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -237,21 +212,10 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
         onDrop={(e) => onDrop(e)}
       ></div>
       {type === ExplorePanels.Folders && <BucketObjectsList
-        selectedFolders={selectedFolders}
         singleSelectedFile={singleSelectedFile}
-        onFileSelectionChanged={onFileSelectionChanged}
-        dataSource={dataSource}
-        isLoading={isLoading}
-        onFolderClick={onFolderClick}
         onSelectSingleFile={onSelectSingleFile}
-        handleFolderSelectionClick={handleFolderSelectionClick}
-        selectAllFolders={selectAllFolders}
-        allSelected={allSelected}
-        setAllSelected={setAllSelected}
         emptyFolderCaption={emptyFolderCaption}
         showFileLocation={showFileLocation}
-        onLocationClick={onLocationClick}
-        withSelection={currentState.hasStateType(StateType.Explore)}
       />}
       {type === ExplorePanels.FileVersions && <FileVersion />}
 

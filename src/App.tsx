@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { RouterProvider } from "react-router";
 import { globalService } from "@storage/services/globalService";
-import { router } from "./router";
 import "./App.scss";
+import { router } from "./router";
 
 function App() {
   const handleResize = () => {
@@ -14,6 +14,7 @@ function App() {
   useEffect(() => {
     window.addEventListener("resize", () => handleResize());
     handleResize();
+
     return () => {
       window.removeEventListener("resize", () => handleResize());
     };
