@@ -1,5 +1,5 @@
 import { Observable } from "@share/hooks/observable";
-import { FoldersPolicy, PolicyModel } from "@share/policy/model";
+import { FoldersPolicy, PolicyModel } from "../modules/policy/models/model";
 import { UserSettings } from "./model/userSettings";
 import { AuthData } from "./model/authData";
 import { AuthProxyService } from "./authProxy.service";
