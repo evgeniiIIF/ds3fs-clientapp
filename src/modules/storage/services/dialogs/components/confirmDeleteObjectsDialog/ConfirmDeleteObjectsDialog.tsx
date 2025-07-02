@@ -63,7 +63,7 @@ export const ConfirmDeleteObjectsDialog: FC<IConfirmDeleteObjectsDialogProps> = 
   const handleDelete = async() => {
     setIsRequestRunning(true);
     await onDelete()
-      .finally(() => {
+    .finally(() => {
         setIsRequestRunning(false);
         resolve();
       });

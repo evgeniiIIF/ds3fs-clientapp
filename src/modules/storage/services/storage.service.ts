@@ -4,7 +4,7 @@ import { dateConverting } from "@share/helpers";
 import { BucketContainer, BucketFileInfo } from "@storage/models";
 import { BaseResponseModel } from "@storage/models/response/baseResponseModel";
 import { CheckFileExistsResult } from "@storage/models/response/checkFileExistsResult";
-import { SearchObjectModel } from "./search.service";
+import { fileSizeTypeDefault, ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-slice";
 
 export class StorageService extends ProxyBase {
 
@@ -17,11 +17,24 @@ export class StorageService extends ProxyBase {
     return await (response !== null ? response.json() : { isSuccess: false });
   }
 
+  async hierarchyObjects(bucketId: string, prefix: string): Promise<BucketContainer> {
+    await keyCloakService.checkAuth();
+
+    const options: RequestInit = this.createRequestOptions();
+    const response = await fetch(this.createUrl(`objects/hierarchy/${bucketId}?prefix=${prefix}`), options)
+      .then(async res => this.processResponse(res));
+
+    return await (response !== null ? response.json() : { isSuccess: false });
+  }
+
   async removeObjects(bucketId: string, objects: string[]) {
     const options: RequestInit = this.createRequestOptions("POST");
     options.body = JSON.stringify({ objects });
-    await fetch(this.createUrl(`objects/removeObjects/${bucketId}`), options)
+    const response = await fetch(this.createUrl(`objects/removeObjects/${bucketId}`), options)
       .then(async res => this.processResponse(res));
+
+    const result = await (response !== null ? response.json() : { isSuccess: false });
+    return result.isSuccess;
   }
 
   async checkFileExists(bucket: string, fileFullName: string): Promise<CheckFileExistsResult> {
@@ -93,8 +106,12 @@ export class StorageService extends ProxyBase {
     return file;
   }
 
-  async searchObjects(bucketId: string, searchObject: SearchObjectModel): Promise<BucketContainer> {
+  async searchObjects(bucketId: string, searchObject: ISearchParams): Promise<BucketContainer> {
     await keyCloakService.checkAuth();
+
+    if (searchObject.fileSizeType === undefined) {
+      searchObject.fileSizeType = fileSizeTypeDefault;
+    }
 
     const options: RequestInit = this.createRequestOptions();
 
@@ -111,7 +128,7 @@ export class StorageService extends ProxyBase {
     if (searchObject.fileSizeStart) {
       params.append("FileSizeStart", (searchObject.fileSizeStart * searchObject.fileSizeType).toString());
     }
-    if (searchObject.fileSizeEnd) {
+    if (searchObject.fileSizeEnd !== undefined) {
       params.append("FileSizeEnd", (searchObject.fileSizeEnd * searchObject.fileSizeType).toString());
     }
     searchObject.tagNames?.forEach(tag => params.append("tagNames", tag));

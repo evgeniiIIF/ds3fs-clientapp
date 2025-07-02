@@ -4,30 +4,33 @@ import { IconArrowRight } from "@consta/icons/IconArrowRight";
 import { IconHome } from "@consta/icons/IconHome";
 import { Trans } from "react-i18next";
 import "./SearchBreadcrumbs.scss";
-import { useObservable } from "@share/hooks";
-import { SearchObjectModel, searchService } from "@storage/services/search.service";
+import { useNavigate } from "react-router";
+import { useAppSelector } from "@storage/slices/store";
+import { getHasFilter } from "@storage/slices/bucketObjects/bucketObjects-slice";
 
-export interface ISearchBreadcrumbsProps {
-  onReturnClick(): void;
-}
-
-export const SearchBreadcrumbs: FC<ISearchBreadcrumbsProps> = ({ onReturnClick }) => {
-  const searchObject = useObservable<SearchObjectModel>(searchService.searchObject);
+export const SearchBreadcrumbs: FC = () => {
+  const navigate = useNavigate();
+  const searchObject = useAppSelector(state => state.bucketObjects.search.params);
+  const hasFilter = useAppSelector(getHasFilter);
   const { searchString } = searchObject;
 
   const getTextBreadcrumbs = () => {
-    if (searchString && searchObject.hasFilter()) {
-      return "search.searchResultWithFilters"
-    } else if (searchObject.hasFilter()) {
-      return "search.filterSearchResult"
+    if (searchString && hasFilter) {
+      return "search.searchResultWithFilters";
+    } else if (hasFilter) {
+      return "search.filterSearchResult";
     } else {
-      return "search.breadcrumbs"
+      return "search.breadcrumbs";
     }
-  }
+  };
+
+  const returnClickHandler = () => {
+    navigate("?");
+  };
 
   return (
     <>
-      <div className="search-breadcrumbs__return" onClick={() => onReturnClick()}>
+      <div className="search-breadcrumbs__return" onClick={returnClickHandler}>
         <IconHome view="primary" size="s" />
       </div>
       <div className="search-breadcrumbs__search-result">

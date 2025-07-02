@@ -4,71 +4,66 @@ import { IconSearchStroked } from "@consta/icons/IconSearchStroked";
 import { Button } from "@consta/uikit/Button";
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SearchObjectModel, searchService } from "@storage/services/search.service";
-import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
-import { useObservable } from "@share/hooks";
 import "./SearchPanel.scss";
 import { UIPopover } from "@UIKit";
+import { useAppDispatch, useAppSelector } from "@storage/slices/store";
+import { cancelSearch, searchBucketObjects, toggleFilterPanel, toggleSearchPanel, updateSearchParams } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { storageService } from "@storage/services";
+import { getHasFilter } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { useDebouncedCallback } from "use-debounce";
 import { FilterPanel } from "../FilterPanel/FilterPanel";
 
-type Props = {
-  toggleSearch: () => void;
-  showSearch: boolean;
-  onSearch: (searchObject: SearchObjectModel) => void;
-};
-
-export const SearchPanel: React.FC<Props> = ({
-  toggleSearch,
-  showSearch,
-  onSearch,
-}) => {
+export const SearchPanel: React.FC = () => {
+  const dispatch = useAppDispatch();
+  const { search, bucketId } = useAppSelector(state => state.bucketObjects);
+  const hasFilter: boolean = useAppSelector((state) => getHasFilter(state));
   const { t } = useTranslation();
-  const currentState = useObservable<NavigationState>(exploreStateService.currentState);
-  const searchObjectModel = useObservable<SearchObjectModel>(searchService.searchObject);
-  const [searchObject, setSearchObject] = useState<SearchObjectModel>(searchObjectModel);
-  const [isOpenFilterPanel, setIsOpenFilterPanel] = useState(false);
+  const [searchString, setSearchString] = useState<string>(search.params.searchString ?? "");
   const anchorRef = useRef<HTMLDivElement>(null);
 
   const onClear = () => {
-    handleSearchValue("");
+    setSearchString("");
+    dispatch(updateSearchParams({ ...search.params, searchString }));
+    handleOnSearch();
   };
 
-  const handleSearchValue = (value: string) => {
-    setSearchObject(searchObject.update({ searchString: value }));
+  const handleOnSearch = () => {
+    if (bucketId === null) return;
+    dispatch(searchBucketObjects({
+      bucketName: bucketId,
+      search: search.params,
+      storageService,
+    }));
   };
 
-  const handleOnSearch = (searchObject: SearchObjectModel) => {
-    onSearch(searchObject);
-    setIsOpenFilterPanel(false);
-  };
+  const debouncedChange = useDebouncedCallback(() => {
+    dispatch(updateSearchParams({ ...search.params, searchString }));
+  }, 1000);
 
   useEffect(() => {
-    setSearchObject(searchObjectModel);
-  }, [searchObjectModel]);
-
-  useEffect(() => {
-    if (searchService.needCleanSearchObject(currentState.stateType)) {
-      searchService.clearSearchObject();
-    }
-  }, [currentState]);
+    setSearchString(search.params.searchString ?? "");
+  }, [search.params.searchString]);
 
   return (
     <div className="search-panel">
-      {showSearch && (
+      {search.isOpen && (
         <>
           <div className="search-panel__input" ref={anchorRef}>
             <input
               placeholder={t("iconButtons.search")}
               type="text"
-              value={searchObject.searchString}
-              onChange={(e) => handleSearchValue(e.target.value)}
+              value={searchString}
+              onInput={(e) => {
+                setSearchString((e.target as HTMLInputElement).value ?? undefined);
+              }}
+              onChange={debouncedChange}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && (searchObject.hasFilter() || searchObject.searchString)) {
-                  handleOnSearch(searchObject);
+                if (e.key === "Enter" && (hasFilter || searchString)) {
+                  handleOnSearch();
                 }
               }}
             />
-            {searchObject.searchString && (
+            {searchString && (
               <Button
                 onlyIcon
                 label={t("texts.clearField")}
@@ -79,49 +74,47 @@ export const SearchPanel: React.FC<Props> = ({
                 onClick={onClear}
               />
             )}
-            <Button 
-              className={`search-panel__filter-btn ${searchObjectModel.hasFilter() ? "indicator" : ""} ${isOpenFilterPanel ? "filter-open" : ""}`}
+            <Button
+              className={`search-panel__filter-btn ${hasFilter ? "indicator" : ""} ${search.isOpenFilter ? "filter-open" : ""}`}
               iconRight={IconFilter}
-              onClick={() => setIsOpenFilterPanel(!isOpenFilterPanel)}
+              onClick={() => dispatch(toggleFilterPanel(!search.isOpenFilter))}
               size="s"
               onlyIcon
               view="clear"
               form="round"
             />
           </div>
-          {isOpenFilterPanel && (
+          {search.isOpenFilter && (
             <UIPopover
               direction="downCenter"
               offset="3xs"
               arrowOffset={0}
-              onClickOutside={() => setIsOpenFilterPanel(false)}
+              onClickOutside={() => dispatch(toggleFilterPanel(false))}
               isInteractive={true}
               anchorRef={anchorRef}
               equalAnchorWidth={true}
               className="search-panel__filter-popover"
               style={{ width: anchorRef.current?.clientWidth }}
             >
-              <button className="ui-modal__close" onClick={() => setIsOpenFilterPanel(false)}>
-                <IconClose view="primary" size="s" />
-              </button>
-              <FilterPanel
-                setSearchObject={setSearchObject}
-                searchObject={searchObject}
-                onSearch={() => handleOnSearch(searchObject)}
-              />
+              <FilterPanel onSearch={handleOnSearch} />
             </UIPopover>
           )}
         </>
       )}
       <Button
         onlyIcon
-        className={`search-panel__search-btn ${(searchObjectModel.hasFilter() && !showSearch) ? "indicator" : ""}`}
+        className={`search-panel__search-btn ${(hasFilter && !search.isOpen) ? "indicator" : ""}`}
         label={t("iconButtons.settings")}
         view="ghost"
-        iconRight={showSearch ? IconClose : IconSearchStroked}
+        iconRight={search.isOpen ? IconClose : IconSearchStroked}
         size="s"
         form="round"
-        onClick={toggleSearch}
+        onClick={() => {
+          dispatch(toggleSearchPanel(!search.isOpen));
+          if (search.isOpen) {
+            dispatch(cancelSearch());
+          }
+        }}
       />
     </div>
   );

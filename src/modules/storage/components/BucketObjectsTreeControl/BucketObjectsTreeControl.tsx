@@ -1,51 +1,37 @@
-import { FC, useEffect, useState } from "react";
+import { FC } from "react";
 import { BucketObjectsTreeNode } from "@storage/components";
-import { BucketTree, BucketTreeFolder } from "@storage/models";
+import { useAppDispatch, useAppSelector } from "@storage/slices/store";
+import { BucketFolder, getCurrentFolder, getFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { IconDataNull } from "@consta/icons/IconDataNull";
 import { Text } from "@consta/uikit/Text";
 import { Loader } from "@consta/uikit/Loader";
 import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
 import { UIButton } from "@UIKit";
-import { exploreStateService } from "@storage/states/exploreState.service";
-import { useObservable } from "@share/hooks";
-import { HeaderLogo } from "../Layout/HeaderLogo";
+import { useNavigate, useParams } from "react-router";
 import "./BucketObjectsTreeControl.scss";
+import { closeFolder, openFolder, resetObjects } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { HeaderLogo } from "../Layout/HeaderLogo";
 
 export interface IBucketObjectsTreeControlProps {
-  treeCaption: string;
-  bucketTree: BucketTree;
-  selectedFolder: BucketTreeFolder | null;
-  isBucketTreeInitialized: boolean;
-  onFolderClick(folder: BucketTreeFolder | null): void;
   toggleShowMd: (state: boolean) => void;
 }
 
 export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
-  treeCaption,
-  bucketTree,
-  selectedFolder,
-  isBucketTreeInitialized,
-  onFolderClick,
   toggleShowMd,
 }) => {
-  const folderClick = (folder: BucketTreeFolder) => {
-    onFolderClick(folder);
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const { bucketId } = useParams();
+  const folders: BucketFolder[] = useAppSelector(getFolders);
+  const selectedFolder: BucketFolder | null = useAppSelector(getCurrentFolder);
+  const { prefix, isRootInit } = useAppSelector(state => state.bucketObjects);
+  const { isLoading } = useAppSelector(state => state.bucketObjects.bucketTree);
+  const isVersioning = useAppSelector(state => state.bucketObjects);
+
+  const clickBucketHandler = () => {
+    dispatch(resetObjects());
+    navigate("?");
   };
-
-  const folders = bucketTree.folders ?? [];
-
-  const [isReload, setIsReload] = useState<boolean>(false);
-
-  const rootClick = () => {
-    setIsReload(true);
-    onFolderClick(null);
-  };
-
-  useEffect(() => {
-    setIsReload(false);
-  }, [bucketTree]);
-
-  const bucketIsVersioning = useObservable<boolean | undefined>(exploreStateService.bucketIsVersioning);
 
   return (
     <div className="bucket-objects-tree">
@@ -58,11 +44,13 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
           customVariant="gray"
           className="button-md"
         />
-        <div className="bucket-objects-tree__top-controls" onClick={() => rootClick()}>
+        <div className="bucket-objects-tree__top-controls" onClick={clickBucketHandler}>
           <div className="bucket-objects-tree__top-control">
-            <IconDataNull size="s" view="ghost" />
-            <Text view="primary" size="s" weight="regular">{treeCaption}</Text>
-            {bucketIsVersioning && <Text size="xs" view="primary" style={{ opacity: "0.5" }}>(v)</Text>}
+            {isLoading
+              ? <Loader size="xs" type="circle" />
+              : <IconDataNull size="s" view="ghost" />}
+            <Text view="primary" size="s" weight="regular">{bucketId}</Text>
+            {isVersioning && <Text size="xs" view="primary" style={{ opacity: "0.5" }}>(v)</Text>}
           </div>
           <div className="bucket-objects-tree__top-control">
             {/* <Text view="primary" size="s" weight="regular">Все</Text>
@@ -71,24 +59,33 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
         </div>
       </div>
       <div className="bucket-objects-tree__items js-scroll-container">
-        {!isBucketTreeInitialized || isReload ? (
+        {!isRootInit && isLoading ? (
           <div className="bucket-objects-tree__items-loader">
             <Loader />
           </div>
         ) : (
-          folders.map((t, i) => {
+          folders.map((folder, i) => {
             return (
               <div key={i} className="bucket-objects-tree__item">
                 <BucketObjectsTreeNode
                   selectedFolder={selectedFolder}
-                  onFolderClick={folderClick}
-                  folder={t}
-                ></BucketObjectsTreeNode>
+                  folder={folder}
+                  onOpen={(f) => {
+                    navigate(`?prefix=${f.prefix}`, {
+                      state: { targetFolder: f }
+                    });
+                    dispatch(openFolder(f.prefix));
+                  }}
+                  onClose={(f) => {
+                    dispatch(closeFolder(f));
+                  }}
+                  prefix={prefix}
+                />
               </div>
             );
           })
         )}
-        {isBucketTreeInitialized && folders.length === 0 && !isReload && (
+        {isRootInit && folders.length === 0 && !isLoading && (
           <div className="bucket-objects-tree__items-loader">Папок нет</div>
         )}
       </div>
