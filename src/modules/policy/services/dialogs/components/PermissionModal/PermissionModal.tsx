@@ -5,6 +5,7 @@ import { IconDataNull } from "@consta/icons/IconDataNull";
 import { getFolderPrefixWithoutLastSlash } from "@share/helpers";
 import { createClassName } from "@share/helpers/styles.helper";
 import { ModalWindow } from "@common/dialogs/modalWindow/ModalWindow";
+import { BucketTreeFolder } from "@storage/models";
 import { IAccessRightsDialogProps } from "../../policyDialogTypes";
 import { PermissionTable } from "./PermissionTable/PermissionTable";
 import "./PermissionModal.scss";
@@ -14,16 +15,21 @@ const cn = (el: string = "", mod: string = "") => {
   return createClassName(cssRootName, el, mod);
 };
 
+const objectIsBucket = (folder: BucketTreeFolder | null) => {
+  return !folder || folder.prefix === "/";
+};
+
 export const PermissionModal: FC<IAccessRightsDialogProps> = ({
   bucketId,
   bucketName,
   folder,
   resolve,
 }) => {
+  const isBucket = objectIsBucket(folder);
   const folderId = folder?.id ?? "";
   const wrongData = !folderId && folder?.prefix;
-  const objectName = folder ? folder.name : "Права на бакет";
-  const description = folder ? getFolderPrefixWithoutLastSlash(folder.prefix) : bucketName;
+  const objectName = !isBucket ? (folder?.name ?? "") : "Права на бакет";
+  const description = !isBucket ? getFolderPrefixWithoutLastSlash(folder?.prefix ?? "") : bucketName;
 
   return (
     <ModalWindow onClose={resolve}>
@@ -36,7 +42,7 @@ export const PermissionModal: FC<IAccessRightsDialogProps> = ({
             {folderId
               ? <IconFolderClosed view="ghost" size="l" />
               : <IconDataNull view="ghost" size="l" />
-            } 
+            }
           </div>
           <div className={cn("info-texts")}>
             <div className={cn("info-name")}>
