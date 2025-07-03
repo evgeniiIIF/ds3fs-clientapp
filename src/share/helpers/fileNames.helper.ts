@@ -15,7 +15,7 @@ export function getPathNameByFilePrefix(filePrefix: string) {
 }
 
 export function joinPaths(paths: string[], isRemoveLastSlah: boolean = false): string {
-  return paths
+  const fullpath = paths
     .map((path, i) => {
       if (i === paths.length - 1 && !isRemoveLastSlah) {
         return path.replace(/^(?:\.?\/)+/g, "");
@@ -25,6 +25,8 @@ export function joinPaths(paths: string[], isRemoveLastSlah: boolean = false): s
     })
     .filter(part => part !== "" && part !== ".")
     .join("/");
+
+  return !isRemoveLastSlah && !fullpath.endsWith("/") ? `${fullpath}/` : fullpath;
 }
 
 export function getFolderNameByPrefix(prefix: string) {

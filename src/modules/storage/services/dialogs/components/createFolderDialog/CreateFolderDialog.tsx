@@ -13,6 +13,7 @@ import { storageService } from "@storage/services/storage.service";
 import { addFolderWithSort, BucketTreeFolder } from "@storage/models";
 import { store } from "@storage/slices/store";
 import { createBucketFolder } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { joinPaths } from "@share/helpers";
 import { ModalWindow } from "../../../../../../common/dialogs/modalWindow/ModalWindow";
 import { ICreateFolderDialogProps } from "../../storageDialogTypes";
 
@@ -47,7 +48,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
   const create = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (folderName) {
-      const folderPrefix = `${selectedFolder.prefix}${folderName}/`;
+      const folderPrefix = joinPaths([selectedFolder.prefix, folderName]);
       setIsLoading(true);
       await storageService.createFolder(bucketId, folderPrefix)
         .then(res => {
