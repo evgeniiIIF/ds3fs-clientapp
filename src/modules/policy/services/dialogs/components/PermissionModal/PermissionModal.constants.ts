@@ -14,6 +14,7 @@ export interface ColumnDef {
 }
 
 const defaultColumns: ColumnDef[] = [  
+  { header: "Загрузка", fieldName: PolicyActions.AddFilesOrFolders, type: PermissionTableColumnType.permission },
   { header: "Скачивание", fieldName: PolicyActions.Download, type: PermissionTableColumnType.permission },
   { header: "Просмотр", fieldName: PolicyActions.GetListObject, type: PermissionTableColumnType.permission },
   { header: "Редактирование", fieldName: PolicyActions.EditFolder, type: PermissionTableColumnType.permission },
