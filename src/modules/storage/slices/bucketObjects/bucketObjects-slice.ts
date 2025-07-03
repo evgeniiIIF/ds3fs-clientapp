@@ -397,17 +397,25 @@ export const bucketObjectsSlice = createSlice({
 
         /* Создаем структуру папок если нужно */
         if (prefix && hierarchy) {
-          hierarchy.folders.forEach((newFolder) => {
-            const targetFolder = findFolderByPrefix(state.bucketTree, newFolder.prefix);
+          const recursiveCreateFolders = (folders: BucketFolderModel[]) => {
+            folders.forEach((newFolder) => {
+              const targetFolder = findFolderByPrefix(state.bucketTree, newFolder.prefix);
 
-            if (targetFolder) {
-              targetFolder.isOpen = true;
-              targetFolder.folders = mergeTreeItems<BucketFolder>(
-                targetFolder.folders,
-                getNormalizedFolders(newFolder.folders, state.bucketTree)
-              );
-            }
-          });
+              if (targetFolder) {
+                targetFolder.isOpen = true;
+                targetFolder.folders = mergeTreeItems<BucketFolder>(
+                  targetFolder.folders,
+                  getNormalizedFolders(newFolder.folders, state.bucketTree)
+                );
+              }
+
+              if (newFolder.folders.length) {
+                recursiveCreateFolders(newFolder.folders);
+              }
+            });
+          };
+
+          recursiveCreateFolders(hierarchy.folders);
         }
 
         /* Находим целевую папку и обновляем ее */
