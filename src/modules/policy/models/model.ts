@@ -36,7 +36,7 @@ export class FoldersPolicy {
 
     const actions = this.policies.find(t => t.prefix === prefix)?.actions ?? [];
     const res: ObjectPolicyRules = {
-      create: actions.some(t => t === PolicyActions.EditFoldersOrFilesInFolder),
+      create: actions.some(t => t === PolicyActions.AddFilesOrFolders),
       delete: actions.some(t => t === PolicyActions.DeleteFolder),
       download: actions.some(t => t === PolicyActions.Download),
       moveFolder: actions.some(t => t === PolicyActions.MovingObjects),
