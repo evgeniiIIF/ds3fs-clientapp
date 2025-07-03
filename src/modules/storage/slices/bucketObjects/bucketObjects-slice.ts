@@ -504,11 +504,11 @@ export const bucketObjectsSlice = createSlice({
       })
       .addCase(moveBucketFolder, (state, action) => {
         const { from, to } = action.payload;
-        const fromParentFolder = findFolderByPrefix(state.bucketTree, getParentPrefix(from));
+        const fromParentFolder = findFolderByPrefix(state.bucketTree, getParentPrefix(from)) ?? state.bucketTree;
         const fromFolder = findFolderByPrefix(state.bucketTree, from);
         const toFolder = findFolderByPrefix(state.bucketTree, to);
 
-        if (!fromParentFolder || !fromFolder || !toFolder) return;
+        if (!fromFolder || !toFolder) return;
 
         fromParentFolder.folders = [...fromParentFolder.folders].filter(folder => folder.prefix !== from);
         toFolder.folders.push(fromFolder);
