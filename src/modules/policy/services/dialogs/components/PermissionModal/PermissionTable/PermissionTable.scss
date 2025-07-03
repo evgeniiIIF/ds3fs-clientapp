@@ -31,7 +31,6 @@
 
   .Text {
     line-height: 150%;
-    white-space: nowrap;
   }
 
   &__empty-data {
@@ -79,6 +78,7 @@
       background: var(--ui-color-bg-3);
       backdrop-filter: blur(8px);
       pointer-events: none;
+
     }
 
     tr {
