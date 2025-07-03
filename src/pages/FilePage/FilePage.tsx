@@ -10,7 +10,7 @@ import { HeaderLogo } from "@storage/components/Layout/HeaderLogo";
 import { t } from "i18next";
 import { IconDownload } from "@consta/icons/IconDownload";
 import { useObservable } from "@share/hooks";
-import { globalService } from "@storage/services/globalService";
+import { globalService } from "@share/services/globalService";
 import { DeviceSize } from "@storage/states/model";
 import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.service";
 import { DocViewerModel } from "@storage/models/docViewer.model";

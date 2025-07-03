@@ -1,3 +1,4 @@
+import { DialogsService } from "@common/dialogs/dialogs.service";
 import { Observable } from "@share/hooks";
 import { DeviceSize } from "@storage/states/model";
 
@@ -34,6 +35,15 @@ class GlobalService {
 
     this.watchDeviceSize(window.innerWidth);
   };
+
+  public showGlobalLoader() {
+    DialogsService.showGlobalLoader();
+  }
+
+  public hideGlobalLoader() {
+    DialogsService.hideGlobalLoader();
+  }
+  
 }
 
 export const globalService = new GlobalService();

@@ -1,6 +1,6 @@
 import { FC, useEffect, useRef, useState, DragEvent, useMemo } from "react";
 import { useObservable } from "@share/hooks";
-import { WindowSize, globalService } from "@storage/services/globalService";
+import { WindowSize, globalService } from "@share/services/globalService";
 import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
 import { StateType } from "@storage/states/model";
 import { FileWithPath, uploadFileService } from "@storage/services";

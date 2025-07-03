@@ -2,8 +2,11 @@ import { createElement, FC } from "react";
 import ReactDOM from "react-dom/client";
 import { IDialogPropsBase, ISessionExpiredDialogProps, SessionExpiredDialogResult } from "./dialogTypes";
 import { SessionExpiredDialog } from "./sessionExpiredDialog/SessionExpiredDialog";
+import { GlobalLoader } from "./globalLoader/globalLoader";
 
 export abstract class DialogsService {
+  private static globalLoaderId = "globalLoader";
+
   protected static close(dialogId: string) {
     const dialog = document.getElementById(dialogId);
     const container = document.querySelector(".app");
@@ -44,5 +47,13 @@ export abstract class DialogsService {
     this.close(dialogId);
 
     return data;
+  }
+
+  public static showGlobalLoader() {
+   this.open(this.globalLoaderId, GlobalLoader);
+  }
+
+  public static hideGlobalLoader() {
+    this.close(this.globalLoaderId);
   }
 }

@@ -1,0 +1,12 @@
+.global-loader {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--ui-color-bg-4);
+  backdrop-filter: blur(5px);
+}
