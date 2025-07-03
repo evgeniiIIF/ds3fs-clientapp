@@ -28,5 +28,9 @@
     border: none;
     background: transparent;
     cursor: pointer;
+    
+    path {
+      fill: var(--ui-color-icon-upload-close);
+    }
   }
 }

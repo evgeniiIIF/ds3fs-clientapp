@@ -1,5 +1,5 @@
 import React, { ChangeEvent, FC, useEffect, useRef, useState } from "react";
-import { globalService } from "@storage/services/globalService";
+import { globalService } from "@share/services/globalService";
 import { UIButton, UIDropdown, UIIconButton } from "@UIKit";
 import { IconRevert } from "@consta/icons/IconRevert";
 import { IconTrash } from "@consta/icons/IconTrash";

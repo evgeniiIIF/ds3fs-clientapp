@@ -3,6 +3,7 @@ import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { primaryTextProps } from "@share/textProps";
 import { createClassName } from "@share/helpers/styles.helper";
 import { UIText } from "@UIKit";
+import { PrincipalType } from "modules/policy/models/policy.model";
 import { PermissionTableRow } from "../PermissionTableRowList/PermissionTableRow";
 import { ITableDataItem } from "../../../../../accessRights.service";
 import { PolicyActions } from "../../../../../../models/model";
@@ -14,6 +15,7 @@ interface PermissionTableRowGroupProps {
   folderName?: string;
   items: ITableDataItem[];
   columns: ColumnDef[];
+  principalType: PrincipalType,
   onDeleteMember: (id: string) => void;
   onAccessRightsClick: (value: PolicyActions, memberItemId: string, memberId: string) => Promise<void>;
   setExpirationDate: (value: Date | null, item: ITableDataItem) => void;
@@ -29,6 +31,7 @@ export const PermissionTableRowGroup: FC<PermissionTableRowGroupProps> = ({
   folderName,
   items,
   columns,
+  principalType,
   onDeleteMember,
   onAccessRightsClick,
   setExpirationDate
@@ -59,6 +62,7 @@ export const PermissionTableRowGroup: FC<PermissionTableRowGroupProps> = ({
             columns={columns}
             itemId={item.id}
             principalId={item.principalId}
+            principalType={principalType}
             onDeleteMember={onDeleteMember}
             onAccessRightsClick={onAccessRightsClick}
             setExpirationDate={(value) => setExpirationDate(value, item)}

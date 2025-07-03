@@ -21,7 +21,7 @@ const defaultColumns: ColumnDef[] = [
   { header: "Удаление", fieldName: PolicyActions.DeleteFolder, type: PermissionTableColumnType.permission },
   { header: "Просмотр версий", fieldName: PolicyActions.GetFileVersions, type: PermissionTableColumnType.permission },
   { header: "Назначение прав", fieldName: PolicyActions.SetPermissions, type: PermissionTableColumnType.permission },
-  { header: "Дата", fieldName: "date", type: PermissionTableColumnType.expiredDate, width: 200 },
+  { header: "Дата", fieldName: "date", type: PermissionTableColumnType.expiredDate, width: 130 },
 ];
 
 export function getUserColumns(forBucket: boolean) {  
@@ -34,7 +34,7 @@ export function getGroupColumns(forBucket: boolean) {
 
 function getUserBucketColumns() {
   const columns: ColumnDef[] = [
-    { header: "ФИО", fieldName: "name", type: PermissionTableColumnType.action, width: 300 },
+    { header: "ФИО", fieldName: "name", type: PermissionTableColumnType.action, width: 270 },
     { header: "Перемещение", fieldName: PolicyActions.MovingObjects, type: PermissionTableColumnType.permission },
     ...defaultColumns
   ];
@@ -43,7 +43,7 @@ function getUserBucketColumns() {
 
 function getUserFolderColumns() {
   const columns: ColumnDef[] = [
-    { header: "ФИО", fieldName: "name", type: PermissionTableColumnType.action, width: 300 },
+    { header: "ФИО", fieldName: "name", type: PermissionTableColumnType.action, width: 270 },
     ...defaultColumns
   ];
   return columns;
@@ -51,7 +51,7 @@ function getUserFolderColumns() {
 
 export function getGroupBucketColumns() {
   const columns: ColumnDef[] = [
-    { header: "Наименование", fieldName: "name", type: PermissionTableColumnType.action, width: 300 },
+    { header: "Наименование", fieldName: "name", type: PermissionTableColumnType.action, width: 270 },
     { header: "Перемещение", fieldName: PolicyActions.MovingObjects, type: PermissionTableColumnType.permission },
     ...defaultColumns
   ];
@@ -60,7 +60,7 @@ export function getGroupBucketColumns() {
 
 export function getGroupFolderColumns() {
   const columns: ColumnDef[] = [
-    { header: "Наименование", fieldName: "name", type: PermissionTableColumnType.action, width: 300 },
+    { header: "Наименование", fieldName: "name", type: PermissionTableColumnType.action, width: 270 },
     ...defaultColumns
   ];
   return columns;

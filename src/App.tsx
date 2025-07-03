@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { RouterProvider } from "react-router";
-import { globalService } from "@storage/services/globalService";
+import { globalService } from "@share/services/globalService";
 import "./App.scss";
 import { router } from "./router";
 

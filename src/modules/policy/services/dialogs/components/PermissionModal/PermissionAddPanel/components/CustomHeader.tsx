@@ -8,7 +8,7 @@ export const CustomHeader = (props: ICustomHeaderProps) => {
   return (
     <div className="custom-header">
       <span className="custom-header__title">
-        <Text view="primary">{props.title}</Text>
+        <Text view="primary" weight="regular">{props.title}</Text>
       </span> 
     </div>
   );

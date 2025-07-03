@@ -22,7 +22,7 @@ import {
   NavigationState,
   runControlAction
 } from "@storage/states/exploreState.service";
-import { globalService } from "@storage/services/globalService";
+import { globalService } from "@share/services/globalService";
 import { FileVersionsModal } from "@storage/components/FileVersion/FileVersionModal/FileVersionModal";
 import { ControlAction, StateType } from "@storage/states/model";
 import { useBucketName } from "@storage/hooks/useBucket";

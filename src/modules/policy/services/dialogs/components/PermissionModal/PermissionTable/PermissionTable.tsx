@@ -232,8 +232,8 @@ export const PermissionTable: FC<PermissionTableProps> = ({
             <tr>
               {columns.map(column => {
                 return (
-                  <th key={column.fieldName} style={{ width: column.width ?? "auto" }}>
-                    <Text view="primary" size="xs" weight="regular">
+                  <th key={column.fieldName} style={{ maxWidth: column.width ?? "auto", width: column.width ?? "auto" }}>
+                    <Text  view="primary" size="xs" weight="regular">
                       {column.header}
                     </Text>
                   </th>
@@ -263,6 +263,7 @@ export const PermissionTable: FC<PermissionTableProps> = ({
                                 onDeleteMember={handleDeleteMember}
                                 onAccessRightsClick={handleAccessRightsClick}
                                 setExpirationDate={(value) => handleChangeExpirationDate(value, item)}
+                                principalType={principalType}
                               />
                             );
                           })}
@@ -283,6 +284,7 @@ export const PermissionTable: FC<PermissionTableProps> = ({
                           onAccessRightsClick={handleAccessRightsClick}
                           columns={columns}
                           setExpirationDate={handleChangeExpirationDate}
+                          principalType={principalType}
                         />
                       );
                     })}
