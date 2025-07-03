@@ -10,7 +10,6 @@ import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { cancelSearch, searchBucketObjects, toggleFilterPanel, toggleSearchPanel, updateSearchParams } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { storageService } from "@storage/services";
 import { getHasFilter } from "@storage/slices/bucketObjects/bucketObjects-slice";
-import { useDebouncedCallback } from "use-debounce";
 import { FilterPanel } from "../FilterPanel/FilterPanel";
 
 export const SearchPanel: React.FC = () => {
@@ -31,14 +30,10 @@ export const SearchPanel: React.FC = () => {
     if (bucketId === null) return;
     dispatch(searchBucketObjects({
       bucketName: bucketId,
-      search: search.params,
+      search: { ...search.params, searchString },
       storageService,
     }));
   };
-
-  const debouncedChange = useDebouncedCallback(() => {
-    dispatch(updateSearchParams({ ...search.params, searchString }));
-  }, 1000);
 
   useEffect(() => {
     setSearchString(search.params.searchString ?? "");
@@ -56,7 +51,6 @@ export const SearchPanel: React.FC = () => {
               onInput={(e) => {
                 setSearchString((e.target as HTMLInputElement).value ?? undefined);
               }}
-              onChange={debouncedChange}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && (hasFilter || searchString)) {
                   handleOnSearch();

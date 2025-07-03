@@ -634,8 +634,11 @@ export const bucketObjectsSlice = createSlice({
         state.search.results.isLoading = true;
       })
       .addCase(searchBucketObjects.fulfilled, (state, action) => {
-        state.search.results.files = getNormalizedFiles(action.payload.files);
-        state.search.results.folders = getNormalizedFolders(action.payload.folders, state.search.results);
+        const { response, params } = action.payload;
+
+        state.search.results.files = getNormalizedFiles(response.files);
+        state.search.results.folders = getNormalizedFolders(response.folders, state.search.results);
+        state.search.params = params;
         state.search.results.isLoading = false;
         state.search.isOpenFilter = false;
       })

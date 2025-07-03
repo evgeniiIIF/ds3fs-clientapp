@@ -54,7 +54,10 @@ export const searchBucketObjects = createAsyncThunk("bucketObjects/searchBucketO
     storageService,
   } = params;
 
-  const result = await storageService.searchObjects(bucketName, search);
+  const result = {
+    response: await storageService.searchObjects(bucketName, search),
+    params: search
+  };
 
   return result;
 });
