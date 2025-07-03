@@ -41,23 +41,29 @@ export const PermissionAddPanel: FC<IAddParticipantsDialogProps> = ({
   const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
   const [rows, setRows] = useState<(Row)[]>([]);
   const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
+  const [dataLoading, setDataLoading] = useState<boolean>(false);
 
   const onSearch = useCallback(async (): Promise<void> => {
-    const response = await accessRightsService.searchPrincipals(
-      principalType,
-      searchValue,
-      currentPage
-    );
-    if (response) {
-      setRows(response.items.map(t => {
-        const item: Row = {
-          ...t,
-          isSelected: selectedMembers.some(s => s === t.id)
-        };
-        return item;
-      }));
-      setTotalPages(response.totalPages);
-    }
+    setDataLoading(true);
+    try {
+      const response = await accessRightsService.searchPrincipals(
+        principalType,
+        searchValue,
+        currentPage
+      );
+      if (response) {
+        setRows(response.items.map(t => {
+          const item: Row = {
+            ...t,
+            isSelected: selectedMembers.some(s => s === t.id)
+          };
+          return item;
+        }));
+        setTotalPages(response.totalPages);
+      }
+    } finally {
+      setDataLoading(false);
+    }   
   }, [currentPage, principalType, searchValue, selectedMembers]);
 
   const searchFunc = useRef(onSearch);
@@ -201,29 +207,45 @@ export const PermissionAddPanel: FC<IAddParticipantsDialogProps> = ({
               <SearchInput searchValue={searchValue} setSearchValue={setSearchValue} onSearch={onSearch} />
             </div>
             <div className={cn("controls-button")}>
-              <UIButton disabled={selectedMembers.length === 0} customVariant="green" label="Применить" onClick={handleApply} />
+              {!isRequestRunning ? (
+                <UIButton
+                  disabled={selectedMembers.length === 0}
+                  customVariant="green"
+                  label="Применить"
+                  onClick={handleApply}
+                />
+              ) : (
+                <div className={cn("apply-spinner")}>
+                  <UILoader />
+                </div>
+              )}
             </div>
           </div>
-          <div className={cn("table")}>
-            <Text view="primary" size="xs" style={{ marginBottom: "0.5rem" }}>Выбрано пользователей: {selectedMembers.length}</Text>
-            {createTableByPrincipal(principalType)}
-          </div>
-          <div className={cn("pagination")}>
-            <Pagination
-              value={currentPage}
-              onChange={setCurrentPage}
-              items={totalPages}
-              visibleCount={5}
-              arrows={[true, true]}
-              outerMostArrows={[currentPage > 1, currentPage < 5]}
-              size="s"
-            />
-          </div>
+            <div className={cn("table")}>
+              <Text view="primary" size="xs" style={{ marginBottom: "0.5rem" }}>Выбрано пользователей: {selectedMembers.length}</Text>
+              {dataLoading ? (
+                <div className={cn("table-spinner")}>
+                  <UILoader />
+                </div>
+              ) : (
+                <>
+                  {createTableByPrincipal(principalType)}
+                </>
+              )}
+            </div>
+            <div className={cn("pagination")}>
+              <Pagination
+                value={currentPage}
+                onChange={setCurrentPage}
+                items={totalPages}
+                visibleCount={5}
+                arrows={[true, true]}
+                outerMostArrows={[currentPage > 1, currentPage < 5]}
+                size="s"
+              />
+            </div>          
         </div>
       </ModalWindow>
-      {isRequestRunning && <div className={cn("spinner-container")}>
-        <UILoader />
-      </div>}
     </>
   );
 };
