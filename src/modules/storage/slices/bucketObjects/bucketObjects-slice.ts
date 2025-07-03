@@ -519,9 +519,7 @@ export const bucketObjectsSlice = createSlice({
       .addCase(createBucketFile, (state, action) => {
         const file: BucketFile = { ...action.payload, type: TreeTypes.file };
         const parentPrefix = getParentPrefix(file.prefix);
-        const targetFolder = findFolderByPrefix(state.bucketTree, parentPrefix);
-        if (!targetFolder) return;
-
+        const targetFolder = findFolderByPrefix(state.bucketTree, parentPrefix) ?? state.bucketTree;
         const isExist = targetFolder.files.find(currentFile => currentFile.prefix === file.prefix);
 
         if (!isExist) {
