@@ -480,14 +480,13 @@ export const bucketObjectsSlice = createSlice({
         targetFolder.isOpen = false;
       })
       .addCase(createBucketFolder, (state, action) => {
-        const prefix = action.payload.endsWith("/") ? `${action.payload}/` : action.payload;
+        const prefix = action.payload.endsWith("/") ? action.payload : `${action.payload}/`;
         const parentPrefix = getParentPrefix(prefix);
-        const targetFolder = findFolderByPrefix(state.bucketTree, parentPrefix);
-        if (!targetFolder) return;
-
+        const targetFolder = findFolderByPrefix(state.bucketTree, parentPrefix) ?? state.bucketTree;
+        const name = joinPaths(prefix.split("/").filter(Boolean).slice(-1), true);
         const newFolder: BucketFolder = {
           id: `placeholder-${Date.now()}`,
-          name: joinPaths(prefix.split("/").slice(-1), true),
+          name,
           prefix,
           folders: [],
           files: [],
