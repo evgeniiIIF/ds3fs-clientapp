@@ -36,7 +36,7 @@ export class BucketFileInfo {
   public lastModifiedDate!: Date;
   public prefix!: string;
   public size!: number;
-  public versionId!: string;
+  public fileVersionId!: string;
   public tags!: TagModel[];
   public userName!: string;
   public createDate!: Date;

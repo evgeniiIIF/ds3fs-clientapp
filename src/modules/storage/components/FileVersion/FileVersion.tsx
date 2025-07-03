@@ -134,7 +134,7 @@ export const FileVersion: React.FC = () => {
                       <div className="file-version__list__item__column column-first">
                         <span className="file-version__list__item__column__title">
                           {`${t("fileVersion.version")} ${currentFileVersion.length - i}`}
-                          {selectedFileVersion.versionId === item.versionId && (
+                          {selectedFileVersion.fileVersionId === item.fileVersionId && (
                             <span className="file-version__list__item__column__title__mark">{t("fileVersion.current_version")}</span>
                           )}
                         </span>
@@ -152,22 +152,22 @@ export const FileVersion: React.FC = () => {
                         <UIButton
                           label={t("fileVersion.view")}
                           iconLeft={IconEye}
-                          onClick={() => handleShowFile(item.versionId)}
+                          onClick={() => handleShowFile(item.fileVersionId)}
                           customVariant="green"
                           view="primary"
                         />
                         <UIButton
                           label={t("fileVersion.download")}
                           iconLeft={IconDownload}
-                          onClick={() => handleDownloadClick(selectedFileVersion.bucket, selectedFileVersion.name, item.versionId)}
+                          onClick={() => handleDownloadClick(selectedFileVersion.bucket, selectedFileVersion.name, item.fileVersionId)}
                           view="ghost"
                           customVariant="gray"
                         />
                         <UIButton
                           label={t("fileVersion.make_main")}
                           iconLeft={IconRevert}
-                          disabled={selectedFileVersion?.versionId === item.versionId}
-                          onClick={() => handleChangeVersion(currentFileVersion.length - i, item.versionId)}
+                          disabled={selectedFileVersion?.fileVersionId === item.fileVersionId}
+                          onClick={() => handleChangeVersion(currentFileVersion.length - i, item.fileVersionId)}
                           view="ghost"
                           customVariant="gray"
                           className="mod-not-compact"

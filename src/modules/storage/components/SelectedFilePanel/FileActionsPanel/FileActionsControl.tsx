@@ -105,7 +105,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
           width="full"
         />
       )}
-      {fileInfo.versionId && (
+      {fileInfo.fileVersionId && (
         <li className="file-actions-control__item">
           <UIButton
             label={t("buttons.showVersions")}
