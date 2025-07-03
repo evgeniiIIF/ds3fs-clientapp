@@ -1,7 +1,7 @@
 .permission-table-row-item-name {
   position: relative;
   display: flex;
-  padding-left: 37px;
+  padding-left: 48px;
 
   &>* {
     display: flex;
@@ -14,12 +14,21 @@
     left: 0;
     top: 0;
     bottom: 0;
-    width: 37px;
+    padding-left: 10px;
     height: 100%;
     cursor: pointer;
+    svg path {
+      fill: var(--ui-color-icon-4);
+    }
   }
 
   &__icon {
-    padding: 0px 10px;
+    padding: 0px 10px 0 0;
   }
+}
+
+.permission-table 
+.permission-table-row-item-name__text 
+.Text {
+  white-space: wrap;
 }

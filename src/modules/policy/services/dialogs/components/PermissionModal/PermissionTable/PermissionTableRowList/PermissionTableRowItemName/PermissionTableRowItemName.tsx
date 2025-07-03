@@ -5,11 +5,14 @@ import { UIText } from "@UIKit";
 import { primaryTextProps } from "@share/textProps";
 import { createClassName } from "@share/helpers/styles.helper";
 import "./PermissionTableRowItemName.scss";
+import { IconUser } from "@consta/icons/IconUser";
+import { PrincipalType } from "../../../../../../../models/policy.model";
 
 interface PermissionTableRowItemNameProps {
   isReadonly: boolean;
   text: string;
   itemId: string;
+  principalType: PrincipalType,
   onDeleteMember: (id: string) => void;
 }
 
@@ -20,16 +23,17 @@ const cn = (el: string = "", mod: string = "") => {
 
 export const PermissionTableRowItemName: FC<
   PermissionTableRowItemNameProps
-> = ({ onDeleteMember, itemId, isReadonly, text }) => {
+> = ({ onDeleteMember, itemId, isReadonly, text, principalType }) => {
+  const IconPrincipal = principalType === PrincipalType.User ? IconUser : IconTeam;
   return (
     <div className={cn()}>
       {!isReadonly && (
         <div className={cn("button")} onClick={() => onDeleteMember(itemId)}>
-          <IconClose size="s" view="secondary" />
+          <IconClose size="s" view="primary" />
         </div>
       )}
       <div className={cn("icon")}>
-        <IconTeam size="s" view={isReadonly ? "disabled" : "ghost"} />
+        <IconPrincipal size="s" view={isReadonly ? "disabled" : "ghost"} />
       </div>
       <div className={cn("text")}>
         <UIText {...primaryTextProps}>{text}</UIText>
