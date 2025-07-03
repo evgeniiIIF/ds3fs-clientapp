@@ -26,8 +26,8 @@ export const PermissionModal: FC<IAccessRightsDialogProps> = ({
   resolve,
 }) => {
   const isBucket = objectIsBucket(folder);
-  const folderId = folder?.id ?? "";
-  const wrongData = !folderId && folder?.prefix;
+  const folderId = isBucket ? "" : folder?.id ?? "";
+  const wrongData = !isBucket && !folderId && folder?.prefix;
   const objectName = !isBucket ? (folder?.name ?? "") : "Права на бакет";
   const description = !isBucket ? getFolderPrefixWithoutLastSlash(folder?.prefix ?? "") : bucketName;
 
