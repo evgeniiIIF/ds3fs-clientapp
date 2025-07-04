@@ -47,7 +47,8 @@ export interface BucketFolder {
   files: BucketFile[];
   type?: TreeTypes;
   isOpen?: boolean;
-  isLoading?: boolean
+  isLoading?: boolean;
+  isLoaded?: boolean;
 }
 
 export enum TreeTypes {
@@ -171,7 +172,17 @@ export const mergeTreeItems = <R extends TreeItem>(
 ) => {
   const result = (newItems ?? []).map((newItem) => {
     const exist = (currentItems ?? []).find((currentItem) => currentItem.prefix === newItem.prefix);
-    return exist ? exist : newItem;
+    if (exist) {
+      // if (exist.type === TreeTypes.folder && newItem.type === TreeTypes.folder) {
+      //   (exist as BucketFolder).folders = mergeTreeItems(
+      //     (exist as BucketFolder).folders,
+      //     (newItem as BucketFolder).folders,
+      //   );
+      // }
+
+      return exist;
+    }
+    return newItem;
   });
   return result;
 };
@@ -230,15 +241,14 @@ const getNormalizedFiles = (files: BucketFileModel[]): BucketFile[] => (
     .sort((a, b) => sortFiles(a, b, OrderBy.name, SortDirection.Asc)) ?? []
 );
 
-const getNormalizedFolders = (folders: BucketFolderModel[], tree: BucketFolder): BucketFolder[] => (
+const getNormalizedFolders = (folders: BucketFolderModel[]): BucketFolder[] => (
   folders
     .map(folder => {
-      const oldFolder = findFolderByPrefix(tree, folder.prefix);
       return {
         ...folder,
         type: TreeTypes.folder,
-        isOpen: oldFolder?.isOpen ?? false,
-        folders: oldFolder?.folders.length ? oldFolder.folders : [],
+        isOpen: false,
+        folders: [],
         files: []
       };
     })
@@ -381,7 +391,7 @@ export const bucketObjectsSlice = createSlice({
           state.bucketId = bucketId;
         }
 
-        const normalizedFolders = getNormalizedFolders(folders, state.bucketTree);
+        const normalizedFolders = getNormalizedFolders(folders);
         const normalizedFiles = getNormalizedFiles(files);
 
         /* Помечаем корень как инициализированный */
@@ -391,6 +401,7 @@ export const bucketObjectsSlice = createSlice({
           state.bucketTree.files = [...normalizedFiles];
           state.isRootInit = true;
           state.bucketTree.isLoading = false;
+          state.bucketTree.isLoaded = true;
           state.isVersioning = isVersioning;
           return;
         }
@@ -400,13 +411,15 @@ export const bucketObjectsSlice = createSlice({
           const recursiveCreateFolders = (folders: BucketFolderModel[]) => {
             folders.forEach((newFolder) => {
               const targetFolder = findFolderByPrefix(state.bucketTree, newFolder.prefix);
-
               if (targetFolder) {
-                targetFolder.isOpen = true;
-                targetFolder.folders = mergeTreeItems<BucketFolder>(
-                  targetFolder.folders,
-                  getNormalizedFolders(newFolder.folders, state.bucketTree)
-                );
+                if (prefix.includes(newFolder.prefix)) {
+                  targetFolder.folders = mergeTreeItems<BucketFolder>(
+                    targetFolder.folders,
+                    getNormalizedFolders(newFolder.folders)
+                  );
+                }
+
+                if (targetFolder.folders.length) targetFolder.isOpen = true;
               }
 
               if (newFolder.folders.length) {
@@ -424,6 +437,7 @@ export const bucketObjectsSlice = createSlice({
           targetFolder.folders = normalizedFolders;
           targetFolder.files = normalizedFiles;
           targetFolder.isLoading = false;
+          targetFolder.isLoaded = true;
 
           /* Удаляем временный ID если был */
           if (targetFolder.id?.startsWith("placeholder-")) {
@@ -436,9 +450,12 @@ export const bucketObjectsSlice = createSlice({
 
         if (!prefix) {
           state.bucketTree.isLoading = false;
+          state.bucketTree.isLoaded = false;
         } else {
           const targetFolder = findFolderByPrefix(state.bucketTree, prefix);
-          if (targetFolder) targetFolder.isLoading = false;
+          if (!targetFolder) return;
+          targetFolder.isLoading = false;
+          targetFolder.isLoaded = false;
         }
       })
 
@@ -642,13 +659,15 @@ export const bucketObjectsSlice = createSlice({
         const { response, params } = action.payload;
 
         state.search.results.files = getNormalizedFiles(response.files);
-        state.search.results.folders = getNormalizedFolders(response.folders, state.search.results);
+        state.search.results.folders = getNormalizedFolders(response.folders);
         state.search.params = params;
         state.search.results.isLoading = false;
+        state.search.results.isLoaded = true;
         state.search.isOpenFilter = false;
       })
       .addCase(searchBucketObjects.rejected, (state) => {
         state.search.results.isLoading = false;
+        state.search.results.isLoaded = false;
         state.search.isOpenFilter = false;
       });
   }
