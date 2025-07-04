@@ -74,7 +74,7 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
         </div>
         <div className="item-objects-tree__icon">
           {isLoading
-            ? <Loader size="xs" type="circle" />
+            ? <Loader size="s" type="circle" />
             : isOpen
               ?
               <IconFolderOpen size="s" view="ghost" />
