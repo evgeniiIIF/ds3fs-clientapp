@@ -85,6 +85,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
           customVariant="green"
           width="full"
           disabled={!downloadButtonEnabled}
+          onlyIcon={viewMode}
         />
       </li>
       {deleteButtonVisibility && <li className="file-actions-control__item">
@@ -94,6 +95,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
           iconLeft={IconTrash}
           customVariant="gray"
           width="full"
+          onlyIcon={viewMode}
         />
       </li>}
       {!viewMode && enableViewMode && (
