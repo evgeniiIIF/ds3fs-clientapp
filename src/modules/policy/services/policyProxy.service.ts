@@ -6,7 +6,6 @@ import {
   PrincipalType,
   TableItemsData,
   PermissionModel,
-  HierarchicalPermissionModel,
 } from "../models/policy.model";
 
 export class PolicyProxyService extends ProxyBase {
@@ -114,17 +113,17 @@ export class PolicyProxyService extends ProxyBase {
       .then(async res => this.processResponse(res));
   }
 
-  async getInheritedPermissions(type: PrincipalType, bucketId: string, folderId: string): Promise<ResponseResult<HierarchicalPermissionModel[]>> {
+  async getInheritedPermissions(type: PrincipalType, bucketId: string, folderId: string): Promise<ResponseResult<PermissionModel[]>> {
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions();
     const response = await fetch(
       this.policyUrl(`${this.principalUrl(type)}inherited${this.bucketUrl(bucketId)}${this.folderUrl(folderId)}`), options)
       .then(res => {
-        return this.getResponseData<HierarchicalPermissionModel[]>(res);
+        return this.getResponseData<PermissionModel[]>(res);
       })
       .catch(e => {
-        return this.getErrorResult<HierarchicalPermissionModel[]>(e.message);
+        return this.getErrorResult<PermissionModel[]>(e.message);
       });
 
     return response;

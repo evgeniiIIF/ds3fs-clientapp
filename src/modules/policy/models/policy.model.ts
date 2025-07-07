@@ -11,9 +11,6 @@ export interface PermissionModel extends ObjectPermissions {
   objectId: string;
   objectName: string;
   principalName: string;
-}
-
-export interface HierarchicalPermissionModel extends PermissionModel {
   objectPrefix: string;
 }
 

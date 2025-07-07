@@ -34,15 +34,13 @@ export interface ITableData {
 
 class AccessRightsService {
   public async getMembersAccessRight(principalType: PrincipalType, bucketId: string, folderId?: string): Promise<ResponseResult<ITableData[]>> {
-    const response = await policyProxyService.getPrincipalPermissions(principalType, bucketId, folderId);
+    const { data, success, resultType } = await policyProxyService.getPrincipalPermissions(principalType, bucketId, folderId);
     const result: ResponseResult<ITableData[]> = {
-      data: undefined,
-      success: response.success,
-      resultType: response.resultType
+      data: data ? this.transformServerResponseToTableData(data.items) : undefined,
+      success: success,
+      resultType: resultType
     };
-    if (response.data) {
-      result.data = this.transformServerResponseToTableData(response.data?.items);
-    }
+    
     return result;
   }
 
@@ -119,15 +117,13 @@ class AccessRightsService {
   }
 
   public async getInheritedPermissions(principalType: PrincipalType, bucketId: string, folderId: string): Promise<ResponseResult<ITableData[]>> {    
-    const response = await policyProxyService.getInheritedPermissions(principalType, bucketId, folderId);
+    const { data, success, resultType } = await policyProxyService.getInheritedPermissions(principalType, bucketId, folderId);
     const result: ResponseResult<ITableData[]> = {
-      data: undefined,
-      success: response.success,
-      resultType: response.resultType
+      data: data ? this.transformServerResponseToTableData(data) : undefined,
+      success: success,
+      resultType: resultType
     };
-    if (response.data) {
-      result.data = this.transformServerResponseToTableData(response.data);
-    }
+
     return result;
   }
 
@@ -150,7 +146,7 @@ class AccessRightsService {
         groupedData[item.objectId] = {
           folderName: item.objectName,
           folderId: item.objectId,
-          folderPrefix: (item as any).objectPrefix ?? "/",
+          folderPrefix: item.objectPrefix,
           items: []
         };
       }
@@ -164,17 +160,15 @@ class AccessRightsService {
       });
     });
 
-    const resultArray = Object.values(groupedData);
-
-    resultArray.sort((a, b) => {
-      const depthA = a.folderPrefix.split("/").filter(Boolean).length;
-      const depthB = b.folderPrefix.split("/").filter(Boolean).length;
-
-      if (depthA !== depthB) return depthA - depthB;
-      return a.folderPrefix.localeCompare(b.folderPrefix);
+      return Object.values(groupedData)
+    .sort((a, b) => {
+      const depthDiff = this.getFolderDepth(a.folderPrefix) - this.getFolderDepth(b.folderPrefix);
+      return depthDiff !== 0 ? depthDiff : a.folderPrefix.localeCompare(b.folderPrefix);
     });
+  }
 
-    return resultArray;
+  private getFolderDepth(prefix: string): number {
+    return prefix.split("/").filter(Boolean).length;
   }
 }
 
