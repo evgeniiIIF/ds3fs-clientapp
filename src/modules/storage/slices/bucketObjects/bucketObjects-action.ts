@@ -8,34 +8,21 @@ export const loadBucketObjects = createAsyncThunk("bucketObjects/loadBucketObjec
   prefix?: string,
   bucketId: string,
   storageService: StorageService,
+  updateHierarchy?: boolean,
 }) => {
   const {
     prefix = "",
     bucketId,
     storageService,
+    updateHierarchy = false,
   } = params;
 
   const result = {
     bucketId,
     list: await storageService.listObjects(bucketId, prefix),
+    hierarchy: updateHierarchy && prefix.length ? await storageService.hierarchyObjects(bucketId, prefix) : undefined,
   };
 
-  return result;
-});
-
-
-export const loadHierachy = createAsyncThunk("bucketObjects/loadHierachy", async (params: {
-  prefix: string,
-  bucketId: string,
-  storageService: StorageService,
-}) => {
-  const {
-    prefix,
-    bucketId,
-    storageService,
-  } = params;
-
-  const result = await storageService.hierarchyObjects(bucketId, prefix);
   return result;
 });
 

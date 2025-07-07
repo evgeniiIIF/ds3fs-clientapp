@@ -33,13 +33,12 @@ import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import {
   deleteBucketObjects,
   loadBucketObjects as loadBucketObjectsAction,
-  loadHierachy,
   moveBucketFolder,
   openFolder,
   removeBucketObjects,
   searchBucketObjects
 } from "@storage/slices/bucketObjects/bucketObjects-action";
-import { BucketFile, BucketFolder, findFolderByPrefix, getCurrentFolder, getSelectedFiles, getSelectedFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { BucketFile, BucketFolder, getCurrentFolder, getSelectedFiles, getSelectedFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { PolicyDialogService } from "../../../policy/services/dialogs/policyDialogs.service";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
@@ -61,8 +60,7 @@ export const BucketObjects: FC = () => {
   } = useAppSelector(state => state.bucketObjects);
   const selectedFiles: BucketFile[] = useAppSelector(getSelectedFiles);
   const selectedFolders: BucketFolder[] = useAppSelector(getSelectedFolders);
-  const selectedFolder: BucketFolder | null = useAppSelector(getCurrentFolder);
-
+  const selectedFolder: BucketFolder = useAppSelector(getCurrentFolder);
   const prefix = searchParams.get("prefix") ?? "";
   const searchString = searchParams.get("search") ?? undefined;
 
@@ -76,20 +74,6 @@ export const BucketObjects: FC = () => {
     }
   }, [isRootInit, bucketName, dispatch]);
 
-  /* Загрузка иерархии */
-  useEffect(() => {
-    if (!prefix.length) return;
-    
-    const currentFolder = findFolderByPrefix(bucketTree, prefix);
-    if (currentFolder) return;
-
-    dispatch(loadHierachy({
-      storageService,
-      bucketId: bucketName,
-      prefix: prefix,
-    }));
-  }, [prefix, dispatch, bucketName, bucketTree]);
-
   /* Загрузка текущей директории */
   useEffect(() => {
     dispatch(openFolder(prefix));
@@ -97,6 +81,7 @@ export const BucketObjects: FC = () => {
       storageService,
       bucketId: bucketName,
       prefix: prefix,
+      updateHierarchy: true,
     }));
   }, [prefix, dispatch, bucketName]);
 
