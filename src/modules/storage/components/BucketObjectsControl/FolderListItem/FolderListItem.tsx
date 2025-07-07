@@ -6,7 +6,7 @@ import { useNavigate } from "react-router";
 import { BucketFolder, getIsSelected } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import "./FolderListItem.scss";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
-import { addSelected, removeSelected } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { addSelected, cancelSearch, removeSelected } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { ObjectLocationTemplate } from "../ObjectLocationTemplate/ObjectLocationTemplate";
 
 export interface IFolderListItemProps {
@@ -23,11 +23,11 @@ export const FolderListItem: FC<IFolderListItemProps> = ({
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const isSelected = useAppSelector((state) => getIsSelected(state, folder));
+  const { isSearch } = useAppSelector(state => state.bucketObjects.search);
 
   const clickHandler = () => {
-    navigate(`?prefix=${folder.prefix}`, {
-      state: { targetFolder: folder }
-    });
+    if (isSearch) dispatch(cancelSearch());
+    navigate(`?prefix=${folder.prefix}`);
   };
 
   const selectHandler = () => {

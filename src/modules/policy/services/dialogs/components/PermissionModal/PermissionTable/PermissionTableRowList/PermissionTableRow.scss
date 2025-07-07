@@ -24,16 +24,20 @@
       }
     }
     &-clear {
-      z-index: 10;
-      margin-left: -15px;
+      position: absolute;
+      top: 50%;
+      right: 0;
+      transform: translateY(-50%);
+      z-index: 1;
       width: 16px;
       height: 16px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
       border: none;
       background: transparent;
       cursor: pointer;
+      opacity: .7;
+      &:hover {
+        opacity: 1;
+      }
       
       path {
         fill: var(--ui-color-icon-4);
