@@ -39,7 +39,7 @@ import {
   removeBucketObjects,
   searchBucketObjects
 } from "@storage/slices/bucketObjects/bucketObjects-action";
-import { BucketFile, BucketFolder, getCurrentFolder, getSelectedFiles, getSelectedFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { BucketFile, BucketFolder, findFolderByPrefix, getCurrentFolder, getSelectedFiles, getSelectedFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { PolicyDialogService } from "../../../policy/services/dialogs/policyDialogs.service";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
@@ -76,6 +76,20 @@ export const BucketObjects: FC = () => {
     }
   }, [isRootInit, bucketName, dispatch]);
 
+  /* Загрузка иерархии */
+  useEffect(() => {
+    if (!prefix.length) return;
+    
+    const currentFolder = findFolderByPrefix(bucketTree, prefix);
+    if (currentFolder) return;
+
+    dispatch(loadHierachy({
+      storageService,
+      bucketId: bucketName,
+      prefix: prefix,
+    }));
+  }, [prefix, dispatch, bucketName, bucketTree]);
+
   /* Загрузка текущей директории */
   useEffect(() => {
     dispatch(openFolder(prefix));
@@ -85,17 +99,6 @@ export const BucketObjects: FC = () => {
       prefix: prefix,
     }));
   }, [prefix, dispatch, bucketName]);
-
-  /* Загрузка иерархии */
-  useEffect(() => {
-    if (selectedFolder || !prefix.length) return;
-
-    dispatch(loadHierachy({
-      storageService,
-      bucketId: bucketName,
-      prefix: prefix,
-    }));
-  }, [prefix, dispatch, bucketName, selectedFolder]);
 
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   const searchObject = useObservable<SearchObjectModel>(searchService.searchObject);
