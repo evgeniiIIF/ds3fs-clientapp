@@ -42,28 +42,28 @@ export const PermissionAddPanel: FC<IAddParticipantsDialogProps> = ({
   const [rows, setRows] = useState<(Row)[]>([]);
   const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
   const [dataLoading, setDataLoading] = useState<boolean>(false);
+  const [dataError, setDataError] = useState<boolean>(false);
 
   const onSearch = useCallback(async (): Promise<void> => {
     setDataLoading(true);
-    try {
-      const response = await accessRightsService.searchPrincipals(
-        principalType,
-        searchValue,
-        currentPage
-      );
-      if (response) {
-        setRows(response.items.map(t => {
-          const item: Row = {
-            ...t,
-            isSelected: selectedMembers.some(s => s === t.id)
-          };
-          return item;
-        }));
-        setTotalPages(response.totalPages);
-      }
-    } finally {
-      setDataLoading(false);
-    }   
+
+    const response = await accessRightsService.searchPrincipals(
+      principalType,
+      searchValue,
+      currentPage
+    );
+    setDataError(!response.success);
+
+    setRows(response.data?.items.map(t => {
+      const item: Row = {
+        ...t,
+        isSelected: selectedMembers.some(s => s === t.id)
+      };
+      return item;
+    }) ?? []);
+    setTotalPages(response.data?.totalPages ?? 0);
+
+    setDataLoading(false);
   }, [currentPage, principalType, searchValue, selectedMembers]);
 
   const searchFunc = useRef(onSearch);
@@ -173,6 +173,16 @@ export const PermissionAddPanel: FC<IAddParticipantsDialogProps> = ({
     },
   ];
 
+  const customPlaceHolder = () => {
+    return (
+      dataError ? (
+        <Text view="alert">Ошибка получения данных</Text>
+      ) : (
+        <Text view="secondary">Нет данных</Text>
+      )
+    );
+  }
+
   const createTableByPrincipal = (type: PrincipalType) => {
     return <>
       {(type === PrincipalType.User) && <Table
@@ -182,15 +192,17 @@ export const PermissionAddPanel: FC<IAddParticipantsDialogProps> = ({
         isResizable
         size="m"
         onRowClick={(item) => handleSelectParticipantsClick(item.id)}
+        emptyRowsPlaceholder={customPlaceHolder()}
         className=""
       />}
       {(type === PrincipalType.Group) && <Table
-        rows={rows as GroupRow[]}
+        rows={[]}
         columns={groupColumns}
         stickyHeader
         isResizable
         size="m"
         onRowClick={(item) => handleSelectParticipantsClick(item.id)}
+        emptyRowsPlaceholder={customPlaceHolder()}
       />}
     </>;
   };

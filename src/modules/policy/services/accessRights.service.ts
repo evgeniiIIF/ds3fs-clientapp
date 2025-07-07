@@ -1,3 +1,4 @@
+import { ResponseResult } from "@core/api";
 import { PolicyActions } from "../models/model";
 import {  
   IGroupItem,
@@ -32,18 +33,17 @@ export interface ITableData {
 }
 
 class AccessRightsService {
-  public async getMembersAccessRight(principalType: PrincipalType, bucketId: string, folderId?: string): Promise<ITableData[] | null> {
-    try {
-      const data = await policyProxyService.getPrincipalPermissions(principalType, bucketId, folderId);
-      if (data) {
-        const tableData = this.transformServerResponseToTableData(data.items);
-        return tableData;
-      }
-      return null;
-    } catch (err) {
-      console.log(err);
-      return null;
+  public async getMembersAccessRight(principalType: PrincipalType, bucketId: string, folderId?: string): Promise<ResponseResult<ITableData[]>> {
+    const response = await policyProxyService.getPrincipalPermissions(principalType, bucketId, folderId);
+    const result: ResponseResult<ITableData[]> = {
+      data: undefined,
+      success: response.success,
+      resultType: response.resultType
+    };
+    if (response.data) {
+      result.data = this.transformServerResponseToTableData(response.data?.items);
     }
+    return result;
   }
 
   public async searchPrincipals<T = IGroupItem | IUserItem>(
@@ -51,7 +51,7 @@ class AccessRightsService {
     searchString: string,
     pageIndex: number,
     pageSize: number = 12
-  ): Promise<TableItemsData<T> | null> {
+  ): Promise<ResponseResult<TableItemsData<T>>> {
     const searchObject = {
       searchString,
       pageIndex,
@@ -118,9 +118,17 @@ class AccessRightsService {
     policyProxyService.savePrincipalPermissions(principalType, principalId, permissions, bucketId, folderId);
   }
 
-  public async getInheritedPermissions(principalType: PrincipalType, bucketId: string, folderId: string): Promise<ITableData[] | null> {    
-    const items = await policyProxyService.getInheritedPermissions(principalType, bucketId, folderId);
-    return this.transformServerResponseToTableData(items);
+  public async getInheritedPermissions(principalType: PrincipalType, bucketId: string, folderId: string): Promise<ResponseResult<ITableData[]>> {    
+    const response = await policyProxyService.getInheritedPermissions(principalType, bucketId, folderId);
+    const result: ResponseResult<ITableData[]> = {
+      data: undefined,
+      success: response.success,
+      resultType: response.resultType
+    };
+    if (response.data) {
+      result.data = this.transformServerResponseToTableData(response.data);
+    }
+    return result;
   }
 
   public async deletingMembersToGrantAccessRights(data: ITableData[], rightsObjectId: string, bucketId: string, folderId: string) {

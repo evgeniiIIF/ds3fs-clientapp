@@ -56,6 +56,7 @@ export const PermissionTable: FC<PermissionTableProps> = ({
   const [showInheritedRights, setShowInheritedRights] = useState<boolean>(false);
   const [principalType, setPrincipalType] = useState<PrincipalType>(PrincipalType.User);
   const [tableData, setTableData] = useState<ITableData[]>([]);
+  const [tableDataError, setTableDataError] = useState<boolean>(false);
   const [dataLoading, setDataLoading] = useState<boolean>(true);
   const [columns, setColumns] = useState<ColumnDef[]>([]);
 
@@ -68,35 +69,27 @@ export const PermissionTable: FC<PermissionTableProps> = ({
 
   const getObjectAccessRights = useCallback(async (type: PrincipalType, token: CancelationToken) => {
     setDataLoading(true);
-    try {
-      const data = await accessRightsService.getMembersAccessRight(type, bucketId, folderId);
-      if (token.cancel) {
-        return;
-      }
-      if (data) {
-        setTableData(data);
-      }
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.error(e);
-    } finally {
-      setDataLoading(false);
+  
+    const response = await accessRightsService.getMembersAccessRight(type, bucketId, folderId);
+    if (token.cancel) {
+      return;
     }
+    setTableDataError(!response.success);
+    setTableData(response.data ?? []);
+
+    setDataLoading(false);
   }, [bucketId, folderId]);
 
   const getObjectInheritedAccessRights = useCallback(async (type: PrincipalType, token: CancelationToken) => {
     setDataLoading(true);
-    try {
-      const data = await accessRightsService.getInheritedPermissions(type, bucketId, folderId);
-      if (token.cancel) {
-        return;
-      }
-      if (data && !token.cancel) {
-        setTableData(data);
-      }
-    } finally {
-      setDataLoading(false);
+    const response = await accessRightsService.getInheritedPermissions(type, bucketId, folderId);
+    if (token.cancel) {
+      return;
     }
+    setTableDataError(!response.success);
+    setTableData(response.data ?? []);
+
+    setDataLoading(false);
   }, [bucketId, folderId]);
 
   useEffect(() => {
@@ -299,9 +292,14 @@ export const PermissionTable: FC<PermissionTableProps> = ({
         {dataLoading && <div className={cn("spinner-container")}>
           <UILoader />
         </div>}
-        {!dataLoading && noData && (
+        {!dataLoading && noData && !tableDataError && (
           <div className={cn("empty-data")}>
-            Пусто
+            Нет данных
+          </div>
+        )}
+        {!dataLoading && tableDataError && (
+          <div className={cn("error-data")}>
+            <Text view="alert">Ошибка получения данных</Text>
           </div>
         )}
       </div>
