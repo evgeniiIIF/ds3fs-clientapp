@@ -9,10 +9,11 @@ import { storageService } from "@storage/services";
 interface ChangeFileVersionProps {
   onClose: (result: boolean) => void;
   file: BucketFileInfo;
+  currentVersion: number;
   changeVersionId: { index: number, id: string } | undefined;
 }
 
-export const ChangeFileVersion: React.FC<ChangeFileVersionProps> = ({ onClose, file, changeVersionId }) => {
+export const ChangeFileVersion: React.FC<ChangeFileVersionProps> = ({ onClose, file, currentVersion, changeVersionId }) => {
 
   const { t } = useTranslation();
   const isOpen = changeVersionId ? true : false;
@@ -40,7 +41,7 @@ export const ChangeFileVersion: React.FC<ChangeFileVersionProps> = ({ onClose, f
       <div className="modal-ui__body">
         <div className="modal-ui__body__text">
           {t("fileVersion.change_version_dialog", {
-            curVersion: file.versions.length,
+            curVersion: currentVersion,
             newVersion: changeVersionId?.index,
           })}
         </div>

@@ -85,7 +85,7 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
     e.preventDefault();
     e.stopPropagation();
 
-    const result = await tagsService.deleteTags([item.id]);
+    const result = await tagsService.deleteTags([item.id], bucketName, fileInfo.prefix);
     if (result.isSuccess) {
       const updateTags = fileInfo.tags.filter(t => t.id !== item.id);
       onTagsChange([...updateTags]);

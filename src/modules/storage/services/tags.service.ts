@@ -34,12 +34,14 @@ export class TagsService extends ProxyBase {
   }
 
   async deleteTags(
-    tagIds: string[]
+    tagIds: string[],
+    bucketId: string,
+    filePrefix: string
   ): Promise<ActionResponseModel> {
     const options: RequestInit = this.createRequestOptions("DELETE");
     options.body = JSON.stringify(tagIds);
     const response = await fetch(
-      this.createUrl("fileTags"),
+      this.createUrl(`fileTags/${bucketId}?filePrefix=${filePrefix}`),
       options
     );
     return await response.json();
