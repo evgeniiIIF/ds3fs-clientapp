@@ -47,7 +47,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
         <div className="bucket-objects-tree__top-controls" onClick={clickBucketHandler}>
           <div className="bucket-objects-tree__top-control">
             {isLoading
-              ? <Loader size="xs" type="circle" />
+              ? <Loader size="s" type="circle" />
               : <IconDataNull size="s" view="ghost" />}
             <Text view="primary" size="s" weight="regular">{bucketId}</Text>
             {isVersioning && <Text size="xs" view="primary" style={{ opacity: "0.5" }}>(v)</Text>}
