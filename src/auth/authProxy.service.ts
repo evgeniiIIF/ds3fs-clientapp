@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
-import { BASE_URL, ProxyBase } from "@core/api";
+import { ProxyBase } from "@core/api";
 import { AuthData } from "@core/auth";
-import { UserSettings } from "./model/userSettings";
+import { UserData, UserSettings } from "./model/userSettings";
 
 interface AppSettingsDto {
   keycloakUrl: string;
@@ -11,7 +11,7 @@ interface AppSettingsDto {
 
 export class AuthProxyService extends ProxyBase {
   public async getAuthData(): Promise<AuthData | null> {
-    return await fetch(this.createUrl("app"), {
+    return await fetch(this.createUrl("app", false), {
       method: "GET",
     }).then((response) => {
       return this.getResponseData<AppSettingsDto>(response);
@@ -34,7 +34,7 @@ export class AuthProxyService extends ProxyBase {
 
   public async getUserSettings(): Promise<UserSettings | null> {
     const options: RequestInit = this.createRequestOptions();
-    return await fetch(this.createUrl("app/userSettings"), options)
+    return await fetch(this.createUrl("app/userSettings", false), options)
       .then((response) => {
         return this.getResponseData<UserSettings>(response);
       })
@@ -50,13 +50,11 @@ export class AuthProxyService extends ProxyBase {
       });
   }
 
-  override createUrl(url: string) {
-    if (!url.startsWith("/")) {
-      url = `/${url}`;
-    }
-
-    return `${BASE_URL}${url}`;
-  }
+  public async saveUserData(userData: UserData): Promise<void> {
+    const options: RequestInit = this.createRequestOptions("PUT");    
+    options.body = JSON.stringify(userData);    
+    await fetch(this.createUrl("users/me"), options);
+  };
 
   private static _instance: AuthProxyService | null = null;
   public static get instance(): AuthProxyService {
