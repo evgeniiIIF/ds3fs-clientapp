@@ -25,6 +25,7 @@ import {
   createBucketFile,
   removeBucketObjects,
   moveBucketFolder,
+  loadHierachy,
 } from "./bucketObjects-action";
 import { RootState } from "../store";
 
@@ -297,7 +298,7 @@ export const bucketObjectsSlice = createSlice({
         (state: BucketObjectsSlice) => state.prefix,
       ],
       (tree, prefix) => {
-        return !prefix ? tree : findFolderByPrefix(tree, prefix) ?? null;
+        return !prefix ? tree : findFolderByPrefix(tree, prefix);
       }
     ),
     getFolders: (state) => state.bucketTree.folders,
@@ -377,7 +378,7 @@ export const bucketObjectsSlice = createSlice({
         if (targetFolder) targetFolder.isLoading = true;
       })
       .addCase(loadBucketObjects.fulfilled, (state, action) => {
-        const { list, hierarchy, bucketId } = action.payload;
+        const { list, bucketId } = action.payload;
         const { folders, files, isVersioning, policy } = list;
         const { prefix = "" } = action.meta.arg;
 
@@ -406,31 +407,6 @@ export const bucketObjectsSlice = createSlice({
           return;
         }
 
-        /* Создаем структуру папок если нужно */
-        if (prefix && hierarchy) {
-          const recursiveCreateFolders = (folders: BucketFolderModel[]) => {
-            folders.forEach((newFolder) => {
-              const targetFolder = findFolderByPrefix(state.bucketTree, newFolder.prefix);
-              if (targetFolder) {
-                if (prefix.includes(newFolder.prefix)) {
-                  targetFolder.folders = mergeTreeItems<BucketFolder>(
-                    targetFolder.folders,
-                    getNormalizedFolders(newFolder.folders)
-                  );
-                }
-
-                if (targetFolder.folders.length) targetFolder.isOpen = true;
-              }
-
-              if (newFolder.folders.length) {
-                recursiveCreateFolders(newFolder.folders);
-              }
-            });
-          };
-
-          recursiveCreateFolders(hierarchy.folders);
-        }
-
         /* Находим целевую папку и обновляем ее */
         const targetFolder = findFolderByPrefix(state.bucketTree, prefix);
         if (targetFolder) {
@@ -457,6 +433,31 @@ export const bucketObjectsSlice = createSlice({
           targetFolder.isLoading = false;
           targetFolder.isLoaded = false;
         }
+      })
+      .addCase(loadHierachy.fulfilled, (state, action) => {
+        const { prefix } = action.meta.arg;
+        
+        const recursiveCreateFolders = (folders: BucketFolderModel[]) => {
+          folders.forEach((newFolder) => {
+            const targetFolder = findFolderByPrefix(state.bucketTree, newFolder.prefix);
+            if (targetFolder) {
+              if (prefix.includes(newFolder.prefix)) {
+                targetFolder.folders = mergeTreeItems<BucketFolder>(
+                  targetFolder.folders,
+                  getNormalizedFolders(newFolder.folders)
+                );
+              }
+
+              if (targetFolder.folders.length) targetFolder.isOpen = true;
+            }
+
+            if (newFolder.folders.length) {
+              recursiveCreateFolders(newFolder.folders);
+            }
+          });
+        };
+
+        recursiveCreateFolders(action.payload.folders);
       })
 
       /* Folder */

@@ -33,6 +33,7 @@ import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import {
   deleteBucketObjects,
   loadBucketObjects as loadBucketObjectsAction,
+  loadHierachy,
   moveBucketFolder,
   openFolder,
   removeBucketObjects,
@@ -60,7 +61,8 @@ export const BucketObjects: FC = () => {
   } = useAppSelector(state => state.bucketObjects);
   const selectedFiles: BucketFile[] = useAppSelector(getSelectedFiles);
   const selectedFolders: BucketFolder[] = useAppSelector(getSelectedFolders);
-  const selectedFolder: BucketFolder = useAppSelector(getCurrentFolder);
+  const selectedFolder: BucketFolder | null = useAppSelector(getCurrentFolder);
+
   const prefix = searchParams.get("prefix") ?? "";
   const searchString = searchParams.get("search") ?? undefined;
 
@@ -81,9 +83,19 @@ export const BucketObjects: FC = () => {
       storageService,
       bucketId: bucketName,
       prefix: prefix,
-      updateHierarchy: true,
     }));
   }, [prefix, dispatch, bucketName]);
+
+  /* Загрузка иерархии */
+  useEffect(() => {
+    if (selectedFolder || !prefix.length) return;
+
+    dispatch(loadHierachy({
+      storageService,
+      bucketId: bucketName,
+      prefix: prefix,
+    }));
+  }, [prefix, dispatch, bucketName, selectedFolder]);
 
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   const searchObject = useObservable<SearchObjectModel>(searchService.searchObject);
