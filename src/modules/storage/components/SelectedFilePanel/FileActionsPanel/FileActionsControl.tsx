@@ -56,7 +56,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
     if (!showFileVersionModal) {
       runControlAction(ControlAction.ShowFileVersions);
     }
-    objectsExplorerService.getFileVersion(fileInfo);
+    objectsExplorerService.getFileVersions(fileInfo);
   };
 
   const copyLinkHandler = () => {

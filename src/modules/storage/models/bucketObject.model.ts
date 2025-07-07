@@ -40,6 +40,18 @@ export class BucketFileInfo {
   public tags!: TagModel[];
   public userName!: string;
   public createDate!: Date;
-  public versions!: string[];
   public contentType!: string;
+}
+
+export class BucketFileVersionInfo {
+  public id!: string;
+  public name!: string;
+  public lastModifiedDate!: Date;
+  public prefix!: string;
+  public size!: number;
+  public fileId!: string;
+  public createDate!: Date;
+  public contentType!: string;
+  public extension!: string;
+  public userName!: string;
 }

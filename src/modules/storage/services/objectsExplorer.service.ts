@@ -1,4 +1,4 @@
-import { BucketFileInfo } from "@storage/models";
+import { BucketFileInfo, BucketFileVersionInfo } from "@storage/models";
 import { Observable } from "@share/hooks";
 import { ResponseResult } from "@core/api";
 import { TagModel } from "@storage/models/tag.model";
@@ -23,7 +23,7 @@ class ObjectsExplorerService {
   public showFileVersion = new Observable<boolean>(false);
   public isLoadingVersion = new Observable<boolean>(false);
   public showFileVersionModal = new Observable<boolean>(this.getVersionMod());
-  public currentFileVersion = new Observable<BucketFileInfo[] | undefined>(undefined);
+  public fileVersions = new Observable<BucketFileVersionInfo[] | undefined>(undefined);
 
   public async selectSingleFile(bucket: string, fullFileName: string) {
     try {
@@ -104,13 +104,13 @@ class ObjectsExplorerService {
     this.selectedSingleFile.set(undefined);
   }
 
-  public async getFileVersion(file: BucketFileInfo) {
+  public async getFileVersions(file: BucketFileInfo) {
     try {
       this.handelShowFileVersion(true);
       this.isLoadingVersion.set(true);
-      const version = await storageService.getFileVersion(file.bucket, file.prefix);
-      if (version) {
-        this.currentFileVersion.set(version);
+      const fileVersions = await storageService.getFileVersions(file.bucket, file.prefix);
+      if (fileVersions) {
+        this.fileVersions.set(fileVersions);
       }
     } catch (error) {
       // eslint-disable-next-line no-console
@@ -124,7 +124,7 @@ class ObjectsExplorerService {
   public async refreshFileVersion() {
     const actualFile = this.selectedSingleFile.get();
     if (actualFile?.fileInfo) {
-      this.getFileVersion(actualFile.fileInfo);
+      this.getFileVersions(actualFile.fileInfo);
     }
   }
 

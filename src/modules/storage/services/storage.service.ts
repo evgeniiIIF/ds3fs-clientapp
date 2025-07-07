@@ -1,7 +1,7 @@
 import { ProxyBase, ResponseResult } from "@core/api";
 import { keyCloakService } from "@core/auth";
 import { dateConverting } from "@share/helpers";
-import { BucketContainer, BucketFileInfo } from "@storage/models";
+import { BucketContainer, BucketFileInfo, BucketFileVersionInfo } from "@storage/models";
 import { BaseResponseModel } from "@storage/models/response/baseResponseModel";
 import { CheckFileExistsResult } from "@storage/models/response/checkFileExistsResult";
 import { fileSizeTypeDefault, ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-slice";
@@ -92,7 +92,7 @@ export class StorageService extends ProxyBase {
       .then(async res => this.processResponse(res));
   }
 
-  async getFileVersion(bucket: string, fileFullName: string): Promise<BucketFileInfo[]> {
+  async getFileVersions(bucket: string, fileFullName: string): Promise<BucketFileVersionInfo[]> {
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions();
@@ -102,7 +102,7 @@ export class StorageService extends ProxyBase {
     )
       .then(async res => this.processResponse(res));
 
-    const file: BucketFileInfo[] = await response.json();
+    const file: BucketFileVersionInfo[] = await response.json();
     return file;
   }
 

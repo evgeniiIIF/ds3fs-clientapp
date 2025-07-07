@@ -2,7 +2,7 @@ import React, { Dispatch, SetStateAction, useState } from "react";
 import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { useObservable } from "@share/hooks";
 import { downloadService, ExplorerFileContent, objectsExplorerService, UplaodFileOptionsEnum } from "@storage/services";
-import { BucketFileInfo } from "@storage/models";
+import { BucketFileInfo, BucketFileVersionInfo } from "@storage/models";
 import { getDateDisplayFormat, getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
 import { UIButton, UILoader } from "@UIKit";
 import { IconEye } from "@consta/icons/IconEye";
@@ -21,7 +21,7 @@ export const FileVersion: React.FC = () => {
   const [changeVersionDialog, setChangeVersionDialog] = useState<{ index: number, id: string } | undefined>(undefined);
   const file = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
   const selectedFileVersion = file?.fileInfo;
-  const currentFileVersion = useObservable<BucketFileInfo[] | undefined>(objectsExplorerService.currentFileVersion);
+  const fileVersions = useObservable<BucketFileVersionInfo[] | undefined>(objectsExplorerService.fileVersions);
   const isLoadingVersion = useObservable<boolean>(objectsExplorerService.isLoadingVersion);
   const [showFileVersion, setShowFileVersion] = useState<string | undefined>(undefined);
 
@@ -65,7 +65,7 @@ export const FileVersion: React.FC = () => {
   const handleCloseChangeDialog = (isSuccessRevert: boolean) => {
     if (isSuccessRevert && selectedFileVersion) {
       objectsExplorerService.selectSingleFile(selectedFileVersion.bucket, selectedFileVersion.prefix);
-      objectsExplorerService.getFileVersion(selectedFileVersion);
+      objectsExplorerService.getFileVersions(selectedFileVersion);
     }
 
     setChangeVersionDialog(undefined);
@@ -106,7 +106,7 @@ export const FileVersion: React.FC = () => {
         </div>
       ) : (
         <>
-          {(selectedFileVersion && currentFileVersion) && (
+          {(selectedFileVersion && fileVersions) && (
             <>
               <div className="file-version">
                 <div className="file-version__header">
@@ -117,7 +117,7 @@ export const FileVersion: React.FC = () => {
                     <div className="file-version__header__file__text">
                       <span className="file-version__header__file__text__title">{selectedFileVersion.name}</span>
                       <div className="file-version__header__file__text__info">
-                        <span className="file-version__header__file__text__info__versions">{countVersionText(selectedFileVersion.versions.length)}</span>
+                        <span className="file-version__header__file__text__info__versions">{countVersionText(fileVersions.length)}</span>
                         <span className="file-version__header__file__text__info__size">{getFileSizeDisplayFormat(selectedFileVersion.size)}</span>
                       </div>
                     </div>
@@ -125,7 +125,7 @@ export const FileVersion: React.FC = () => {
                   <div className="file-version__header__filter"></div>
                 </div>
                 <div className="file-version__list">
-                  {currentFileVersion && currentFileVersion.map((item, i) => (
+                  {fileVersions && fileVersions.map((item, i) => (
                     <div key={i} className="file-version__list__item">
                       <div className="file-version__list__item__icon">
                         <div className="file-version__list__item__icon__line"></div>
@@ -133,8 +133,8 @@ export const FileVersion: React.FC = () => {
                       </div>
                       <div className="file-version__list__item__column column-first">
                         <span className="file-version__list__item__column__title">
-                          {`${t("fileVersion.version")} ${currentFileVersion.length - i}`}
-                          {selectedFileVersion.fileVersionId === item.fileVersionId && (
+                          {`${t("fileVersion.version")} ${fileVersions.length - i}`}
+                          {selectedFileVersion.fileVersionId === item.id && (
                             <span className="file-version__list__item__column__title__mark">{t("fileVersion.current_version")}</span>
                           )}
                         </span>
@@ -152,22 +152,22 @@ export const FileVersion: React.FC = () => {
                         <UIButton
                           label={t("fileVersion.view")}
                           iconLeft={IconEye}
-                          onClick={() => handleShowFile(item.fileVersionId)}
+                          onClick={() => handleShowFile(item.id)}
                           customVariant="green"
                           view="primary"
                         />
                         <UIButton
                           label={t("fileVersion.download")}
                           iconLeft={IconDownload}
-                          onClick={() => handleDownloadClick(selectedFileVersion.bucket, selectedFileVersion.name, item.fileVersionId)}
+                          onClick={() => handleDownloadClick(selectedFileVersion.bucket, selectedFileVersion.name, item.id)}
                           view="ghost"
                           customVariant="gray"
                         />
                         <UIButton
                           label={t("fileVersion.make_main")}
                           iconLeft={IconRevert}
-                          disabled={selectedFileVersion?.fileVersionId === item.fileVersionId}
-                          onClick={() => handleChangeVersion(currentFileVersion.length - i, item.fileVersionId)}
+                          disabled={selectedFileVersion?.fileVersionId === item.id}
+                          onClick={() => handleChangeVersion(fileVersions.length - i, item.id)}
                           view="ghost"
                           customVariant="gray"
                           className="mod-not-compact"
@@ -185,7 +185,7 @@ export const FileVersion: React.FC = () => {
                 showSaveConflictDialog={showSaveConflictDialog}
                 showUnsavedChangesDialog={showUnsavedChangesDialog}
               />
-              <ChangeFileVersion onClose={handleCloseChangeDialog} file={selectedFileVersion} changeVersionId={changeVersionDialog} />
+              <ChangeFileVersion onClose={handleCloseChangeDialog} file={selectedFileVersion} currentVersion={fileVersions.length} changeVersionId={changeVersionDialog} />
             </>
           )}
         </>
