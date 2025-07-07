@@ -173,17 +173,7 @@ export const mergeTreeItems = <R extends TreeItem>(
 ) => {
   const result = (newItems ?? []).map((newItem) => {
     const exist = (currentItems ?? []).find((currentItem) => currentItem.prefix === newItem.prefix);
-    if (exist) {
-      // if (exist.type === TreeTypes.folder && newItem.type === TreeTypes.folder) {
-      //   (exist as BucketFolder).folders = mergeTreeItems(
-      //     (exist as BucketFolder).folders,
-      //     (newItem as BucketFolder).folders,
-      //   );
-      // }
-
-      return exist;
-    }
-    return newItem;
+    return exist ?? newItem;
   });
   return result;
 };
