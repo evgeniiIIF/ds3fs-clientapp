@@ -9,7 +9,7 @@ import { UIPopover } from "@UIKit";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { cancelSearch, searchBucketObjects, toggleFilterPanel, toggleSearchPanel, updateSearchParams } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { storageService } from "@storage/services";
-import { getHasFilter } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { getHasFilter, ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { FilterPanel } from "../FilterPanel/FilterPanel";
 
 export const SearchPanel: React.FC = () => {
@@ -23,14 +23,14 @@ export const SearchPanel: React.FC = () => {
   const onClear = () => {
     setSearchString("");
     dispatch(updateSearchParams({ ...search.params, searchString }));
-    handleOnSearch();
+    handleOnSearch({ ...search.params, searchString });
   };
 
-  const handleOnSearch = () => {
+  const handleOnSearch = (params: ISearchParams) => {
     if (bucketId === null) return;
     dispatch(searchBucketObjects({
       bucketName: bucketId,
-      search: { ...search.params, searchString },
+      search: { ...params, searchString },
       storageService,
     }));
   };
@@ -53,7 +53,7 @@ export const SearchPanel: React.FC = () => {
               }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && (hasFilter || searchString)) {
-                  handleOnSearch();
+                  handleOnSearch(search.params);
                 }
               }}
             />

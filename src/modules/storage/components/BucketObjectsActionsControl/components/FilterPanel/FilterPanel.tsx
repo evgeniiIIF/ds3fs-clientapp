@@ -11,8 +11,7 @@ import { TextField } from "@consta/uikit/TextField";
 import { primaryTextProps } from "@share/textProps";
 import { Button } from "@consta/uikit/Button";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
-import { useDebouncedCallback } from "use-debounce";
-import { clearSearch, toggleFilterPanel, updateSearchParams } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { clearSearch, toggleFilterPanel } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { FileSizeType, initialBucketObjectsState, ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { ReactComponent as IconFile } from "../../../../../../assets/images/file.svg";
 import { ReactComponent as IconTag } from "../../../../../../assets/images/tag.svg";
@@ -34,7 +33,7 @@ type SizeTypes = {
 }
 
 interface FilterPanelProps {
-  onSearch: () => void;
+  onSearch: (params: ISearchParams) => void;
 }
 
 export const FilterPanel: FC<FilterPanelProps> = ({
@@ -73,9 +72,9 @@ export const FilterPanel: FC<FilterPanelProps> = ({
   const [tagDuplicateError, setTagDuplicateError] = useState<boolean>(false);
   const [extensionDuplicateError, setExtensionDuplicateError] = useState<boolean>(false);
 
-  const debouncedChangeField = useDebouncedCallback(<K extends keyof ISearchParams>(param: { [key: string]: ISearchParams[K] }) => {
-    dispatch(updateSearchParams(param));
-  }, 300);
+  // const debouncedChangeField = useDebouncedCallback(<K extends keyof ISearchParams>(param: { [key: string]: ISearchParams[K] }) => {
+  //   dispatch(updateSearchParams(param));
+  // }, 300);
 
   const changeField = <K extends keyof ISearchParams>(param: { [key: string]: ISearchParams[K] }) => {
     for (let key of Object.keys(param)) {
@@ -83,7 +82,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
     }
 
     setSearchObject({ ...searchObject, ...param });
-    debouncedChangeField(param);
+    // debouncedChangeField(param);
   };
 
   const handleSelectSizeType = (value: SizeTypes | null) => {
@@ -171,7 +170,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
     if (extensionValue && !extensionDuplicateError) {
       searchObject.extensionFiles = [...searchObject.extensionFiles ?? [], extensionValue];
     }
-    onSearch();
+    onSearch(searchObject);
   };
 
   const tagsItemsView = useMemo<TagsItemView[]>(() => {
