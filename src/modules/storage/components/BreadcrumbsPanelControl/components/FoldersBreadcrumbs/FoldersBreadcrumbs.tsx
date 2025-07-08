@@ -6,6 +6,8 @@ import "./FoldersBreadcrumbs.scss";
 import { useAppSelector } from "@storage/slices/store";
 import { BucketFolder, getBreadcrumbsFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { useNavigate } from "react-router";
+import { runControlAction } from "@storage/states/exploreState.service";
+import { ControlAction } from "@storage/states/model";
 
 export interface IFoldersBreadcrumbsProps {
   selectedFileName: string;
@@ -28,6 +30,7 @@ export const FoldersBreadcrumbs: FC<IFoldersBreadcrumbsProps> = ({
   };
 
   const folderClickHandler = (folder: BucketFolder) => {
+    runControlAction(ControlAction.CloseFileProperties);
     navigate(`?prefix=${folder.prefix}`);
   };
   
