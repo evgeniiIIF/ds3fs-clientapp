@@ -172,17 +172,7 @@ export const mergeTreeItems = <R extends TreeItem>(
 ) => {
   const result = (newItems ?? []).map((newItem) => {
     const exist = (currentItems ?? []).find((currentItem) => currentItem.prefix === newItem.prefix);
-    if (exist) {
-      // if (exist.type === TreeTypes.folder && newItem.type === TreeTypes.folder) {
-      //   (exist as BucketFolder).folders = mergeTreeItems(
-      //     (exist as BucketFolder).folders,
-      //     (newItem as BucketFolder).folders,
-      //   );
-      // }
-
-      return exist;
-    }
-    return newItem;
+    return exist ? exist : newItem;
   });
   return result;
 };
@@ -397,8 +387,8 @@ export const bucketObjectsSlice = createSlice({
         /* Помечаем корень как инициализированный */
         if (!prefix) {
           state.bucketTree.id = list.id;
-          state.bucketTree.folders = [...normalizedFolders];
-          state.bucketTree.files = [...normalizedFiles];
+          state.bucketTree.folders = mergeTreeItems(state.bucketTree.folders, normalizedFolders);
+          state.bucketTree.files = mergeTreeItems(state.bucketTree.files, normalizedFiles);
           state.isRootInit = true;
           state.bucketTree.isLoading = false;
           state.bucketTree.isLoaded = true;
@@ -434,8 +424,8 @@ export const bucketObjectsSlice = createSlice({
         /* Находим целевую папку и обновляем ее */
         const targetFolder = findFolderByPrefix(state.bucketTree, prefix);
         if (targetFolder) {
-          targetFolder.folders = normalizedFolders;
-          targetFolder.files = normalizedFiles;
+          targetFolder.folders = mergeTreeItems(targetFolder.folders, normalizedFolders);
+          targetFolder.files = mergeTreeItems(targetFolder.files, normalizedFiles);
           targetFolder.isLoading = false;
           targetFolder.isLoaded = true;
 
