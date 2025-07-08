@@ -1,3 +1,4 @@
+import { ResponseResult } from "@core/api";
 import { PolicyActions } from "../models/model";
 import {  
   IGroupItem,
@@ -32,18 +33,15 @@ export interface ITableData {
 }
 
 class AccessRightsService {
-  public async getMembersAccessRight(principalType: PrincipalType, bucketId: string, folderId?: string): Promise<ITableData[] | null> {
-    try {
-      const data = await policyProxyService.getPrincipalPermissions(principalType, bucketId, folderId);
-      if (data) {
-        const tableData = this.transformServerResponseToTableData(data.items);
-        return tableData;
-      }
-      return null;
-    } catch (err) {
-      console.log(err);
-      return null;
-    }
+  public async getMembersAccessRight(principalType: PrincipalType, bucketId: string, folderId?: string): Promise<ResponseResult<ITableData[]>> {
+    const { data, success, resultType } = await policyProxyService.getPrincipalPermissions(principalType, bucketId, folderId);
+    const result: ResponseResult<ITableData[]> = {
+      data: data ? this.transformServerResponseToTableData(data.items) : undefined,
+      success: success,
+      resultType: resultType
+    };
+    
+    return result;
   }
 
   public async searchPrincipals<T = IGroupItem | IUserItem>(
@@ -51,7 +49,7 @@ class AccessRightsService {
     searchString: string,
     pageIndex: number,
     pageSize: number = 12
-  ): Promise<TableItemsData<T> | null> {
+  ): Promise<ResponseResult<TableItemsData<T>>> {
     const searchObject = {
       searchString,
       pageIndex,
@@ -118,9 +116,15 @@ class AccessRightsService {
     policyProxyService.savePrincipalPermissions(principalType, principalId, permissions, bucketId, folderId);
   }
 
-  public async getInheritedPermissions(principalType: PrincipalType, bucketId: string, folderId: string): Promise<ITableData[] | null> {    
-    const items = await policyProxyService.getInheritedPermissions(principalType, bucketId, folderId);
-    return this.transformServerResponseToTableData(items);
+  public async getInheritedPermissions(principalType: PrincipalType, bucketId: string, folderId: string): Promise<ResponseResult<ITableData[]>> {    
+    const { data, success, resultType } = await policyProxyService.getInheritedPermissions(principalType, bucketId, folderId);
+    const result: ResponseResult<ITableData[]> = {
+      data: data ? this.transformServerResponseToTableData(data) : undefined,
+      success: success,
+      resultType: resultType
+    };
+
+    return result;
   }
 
   public async deletingMembersToGrantAccessRights(data: ITableData[], rightsObjectId: string, bucketId: string, folderId: string) {
@@ -142,7 +146,7 @@ class AccessRightsService {
         groupedData[item.objectId] = {
           folderName: item.objectName,
           folderId: item.objectId,
-          folderPrefix: (item as any).objectPrefix ?? "/",
+          folderPrefix: item.objectPrefix,
           items: []
         };
       }
@@ -156,17 +160,15 @@ class AccessRightsService {
       });
     });
 
-    const resultArray = Object.values(groupedData);
-
-    resultArray.sort((a, b) => {
-      const depthA = a.folderPrefix.split("/").filter(Boolean).length;
-      const depthB = b.folderPrefix.split("/").filter(Boolean).length;
-
-      if (depthA !== depthB) return depthA - depthB;
-      return a.folderPrefix.localeCompare(b.folderPrefix);
+      return Object.values(groupedData)
+    .sort((a, b) => {
+      const depthDiff = this.getFolderDepth(a.folderPrefix) - this.getFolderDepth(b.folderPrefix);
+      return depthDiff !== 0 ? depthDiff : a.folderPrefix.localeCompare(b.folderPrefix);
     });
+  }
 
-    return resultArray;
+  private getFolderDepth(prefix: string): number {
+    return prefix.split("/").filter(Boolean).length;
   }
 }
 

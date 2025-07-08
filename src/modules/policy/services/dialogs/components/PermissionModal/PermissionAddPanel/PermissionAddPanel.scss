@@ -36,6 +36,15 @@
     flex: 1 1 auto;
     overflow: hidden;
     position: relative;
+    
+    .Table {
+      &.Table_withBorderBottom {
+        border: none;
+      }
+      .Table-EmptyCell {
+        padding: 220px 0;
+      }
+    }
   }
 
   &__pagination {

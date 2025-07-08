@@ -1,4 +1,4 @@
-import { ProxyBase } from "@core/api";
+import { ProxyBase, ResponseResult } from "@core/api";
 import { keyCloakService } from "../../../auth/keyCloak.service";
 import { 
   SearchParamsObject,
@@ -6,7 +6,6 @@ import {
   PrincipalType,
   TableItemsData,
   PermissionModel,
-  HierarchicalPermissionModel,
 } from "../models/policy.model";
 
 export class PolicyProxyService extends ProxyBase {
@@ -14,7 +13,7 @@ export class PolicyProxyService extends ProxyBase {
     type: PrincipalType,
     bucketId: string,
     folderId?: string
-  ): Promise<TableItemsData<PermissionModel> | null> {
+  ): Promise<ResponseResult<TableItemsData<PermissionModel>>> {
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions();
@@ -28,12 +27,11 @@ export class PolicyProxyService extends ProxyBase {
       .catch(e => {
         return this.getErrorResult<TableItemsData<PermissionModel>>(e.message);
       });
-    const data = response.success && response.data ? response.data : null;
 
-    return data;
+    return response;
   }
 
-  async searchPrincipals<T>(type: PrincipalType, searchObject: SearchParamsObject): Promise<TableItemsData<T> | null> {
+  async searchPrincipals<T>(type: PrincipalType, searchObject: SearchParamsObject): Promise<ResponseResult<TableItemsData<T>>> {
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions();
@@ -47,9 +45,7 @@ export class PolicyProxyService extends ProxyBase {
         return this.getErrorResult<TableItemsData<T>>(e.message);
       });
 
-    const data = response.success && response.data ? response.data : null;
-
-    return data;
+    return response;
   }
 
   private createSearchParams(searchObject: SearchParamsObject): URLSearchParams {
@@ -117,21 +113,20 @@ export class PolicyProxyService extends ProxyBase {
       .then(async res => this.processResponse(res));
   }
 
-  async getInheritedPermissions(type: PrincipalType, bucketId: string, folderId: string): Promise<HierarchicalPermissionModel[]> {
+  async getInheritedPermissions(type: PrincipalType, bucketId: string, folderId: string): Promise<ResponseResult<PermissionModel[]>> {
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions();
     const response = await fetch(
       this.policyUrl(`${this.principalUrl(type)}inherited${this.bucketUrl(bucketId)}${this.folderUrl(folderId)}`), options)
       .then(res => {
-        return this.getResponseData<HierarchicalPermissionModel[]>(res);
+        return this.getResponseData<PermissionModel[]>(res);
       })
       .catch(e => {
-        return this.getErrorResult<HierarchicalPermissionModel[]>(e.message);
+        return this.getErrorResult<PermissionModel[]>(e.message);
       });
 
-    const data = response.success && response.data ? response.data : [];
-    return data;
+    return response;
   }
 
   async assigningGroupRights(groupId: string, bucketId: string, objectPermissions: ObjectPermissions | null, folderId?: string) {
