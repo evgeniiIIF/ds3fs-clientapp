@@ -127,7 +127,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
         onClick={() => dispatch(loadBucketObjects({
           storageService,
           bucketId: bucketId ?? "",
-          prefix
+          prefix: prefix
         }))}
         view="ghost"
       />
