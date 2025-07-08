@@ -409,7 +409,7 @@ export const bucketObjectsSlice = createSlice({
                   );
                 }
 
-                if (targetFolder.folders.length) targetFolder.isOpen = true;
+                if (prefix.includes(targetFolder.prefix)) targetFolder.isOpen = true;
               }
 
               if (newFolder.folders.length) {
