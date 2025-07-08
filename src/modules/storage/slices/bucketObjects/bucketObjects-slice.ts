@@ -590,9 +590,7 @@ export const bucketObjectsSlice = createSlice({
         state.isLoadingDelete = true;
       })
       .addCase(deleteBucketObjects.fulfilled, (state, action) => {
-        const { isSuccess, selectedPrefixes } = action.payload;
-
-        if (!isSuccess) return;
+        const selectedPrefixes = action.payload;
 
         state.selected = [...state.selected].filter(item => !selectedPrefixes.find(prefix => prefix === item.prefix));
 
