@@ -51,3 +51,17 @@ export enum PrincipalType {
   User = 0,
   Group = 1
 }
+
+export interface ObjectPermissonsModel {
+  id: string;
+  principalId: string;
+  principalName: string;
+
+  objectId: string;  
+  ObjectName: string;
+  objectPrefix: string;
+
+  validityPeriod: string;
+
+  actions: number[];
+}

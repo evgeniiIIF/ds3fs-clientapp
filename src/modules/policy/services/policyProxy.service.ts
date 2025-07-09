@@ -1,4 +1,4 @@
-import { ProxyBase } from "@core/api";
+import { ProxyBase, ResponseResult } from "@core/api";
 import { keyCloakService } from "../../../auth/keyCloak.service";
 import { 
   SearchParamsObject,
@@ -7,6 +7,7 @@ import {
   TableItemsData,
   PermissionModel,
   HierarchicalPermissionModel,
+  ObjectPermissonsModel,
 } from "../models/policy.model";
 
 export class PolicyProxyService extends ProxyBase {
@@ -155,6 +156,18 @@ export class PolicyProxyService extends ProxyBase {
       options
     )
       .then(async res => this.processResponse(res));
+  }
+
+  async getUserObjectPermissons(userId: string, pageIndex: number, pageSize: number = 10): Promise<ResponseResult<TableItemsData<ObjectPermissonsModel>>> {
+    const res = await fetch(this.createUrl(`buckets/users/${userId}?pageIndex=${pageIndex}&pageSize=${pageSize}`))
+      .then(res => {
+        return this.getResponseData<TableItemsData<ObjectPermissonsModel>>(res);
+      })
+      .catch(e => {
+        return this.getErrorResult<TableItemsData<ObjectPermissonsModel>>(e.message);
+      });
+
+    return res;
   }
 
   private policyUrl(url: string) {
