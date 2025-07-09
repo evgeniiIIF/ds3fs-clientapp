@@ -37,7 +37,7 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
   };
 
   const handleGetPreviewUrl = useCallback(async () => {
-    const provider = PreviewProviderFactory.getProvider(fileInfo.contentType);
+    const provider = PreviewProviderFactory.getProvider(fileInfo.contentType, fileInfo.extension);
 
     if (provider) {
       setLoading(true);

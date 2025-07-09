@@ -37,7 +37,7 @@ export const FileViewModal: React.FC<ChangeFileVersionProps> = ({
   const [isShow, setIsShow] = useState<boolean>(false);
 
   const handleGetPreviewUrl = useCallback(async () => {
-    const provider = PreviewProviderFactory.getProvider(file.contentType);
+    const provider = PreviewProviderFactory.getProvider(file.contentType, file.extension);
     if (provider) {
       setLoading(true);
       const url = await provider.getPreviewUrl(file, version);

@@ -41,6 +41,7 @@ export class BucketFileInfo {
   public userName!: string;
   public createDate!: Date;
   public contentType!: string;
+  public extension!: string;
 }
 
 export class BucketFileVersionInfo {
