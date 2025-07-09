@@ -23,6 +23,8 @@ interface FileViewerProps {
   showUnsavedChangesDialog: (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>) => Promise<boolean>;
 }
 
+const GENERIC_BINARY_MIME_TYPE = "application/octet-stream";
+
 export const FileViewer: FC<FileViewerProps> = ({
   fileInfo,
   previewUrl,
@@ -30,7 +32,7 @@ export const FileViewer: FC<FileViewerProps> = ({
   showSaveConflictDialog,
   showUnsavedChangesDialog
 }) => {
-  const mimeType = fileInfo.contentType === "application/octet-stream" 
+  const mimeType = fileInfo.contentType === GENERIC_BINARY_MIME_TYPE 
     ? getFileTypeByExtension(fileInfo.extension)
     : fileInfo.contentType;
 
