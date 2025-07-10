@@ -1,10 +1,12 @@
-import { FC, useEffect, useState } from "react";
+import { FC, useCallback, useEffect, useState } from "react";
 import { Text } from "@consta/uikit/Text";
 import { IconUser } from "@consta/icons/IconUser";
 import { ModalWindow } from "@common/dialogs/modalWindow/ModalWindow";
 import { createClassName } from "@share/helpers/styles.helper";
 import { policyProxyService } from "../../../../services/policyProxy.service";
 import { IUserPermissionsDialogProps } from "../../policyDialogTypes";
+import { PrincipalPermissionsTable } from "../../../../components/PrincipalPermissions/PrincipalPermissionsTable";
+import { ObjectPermissonsModel, TableItemsData } from "../../../../models/policy.model";
 
 const cssRootName = "user-permissions-dialog";
 
@@ -20,21 +22,28 @@ export const UserPermissionsDialog: FC<IUserPermissionsDialogProps> = ({
 }) => {
 
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(0);
+  const [data, setData] = useState<TableItemsData<ObjectPermissonsModel> | null>(null);
+  const [dataLoading, setDataLoading] = useState(false);
+
+  const handleChangePage = useCallback((page: number) => {
+    setCurrentPage(page);
+  }, []);
     
   useEffect(() => {
+    setDataLoading(true);
     (async () => {
       const res = await policyProxyService.getUserObjectPermissons(userId, currentPage);
       if (res.success)
       {
         if (res.data) {
-          setTotalPages(res.data.totalPages);
+          setData(res.data);
         }
       } else {
-        //
+        setData(null);
       }
+      setDataLoading(false);
     })();
-  }, [currentPage]);
+  }, [currentPage, userId]);
   
   return (
     <ModalWindow onClose={resolve}>
@@ -56,6 +65,7 @@ export const UserPermissionsDialog: FC<IUserPermissionsDialogProps> = ({
           </div>
         </div>
         <div className={cn("body")}>
+          <PrincipalPermissionsTable data={data} dataLoading={dataLoading} onPageChanged={handleChangePage}></PrincipalPermissionsTable>
         </div>
       </div>
     </ModalWindow>

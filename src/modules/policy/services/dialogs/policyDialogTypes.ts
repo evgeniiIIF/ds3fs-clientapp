@@ -19,8 +19,6 @@ export interface IAddParticipantsDialogResult {
 }
 
 export interface IUserPermissionsDialogProps extends IDialogPropsBase {
-  bucketId: string,
-  folderId: string | undefined,  
   userId: string;
   userName: string;
   userLogin: string

@@ -1,9 +1,10 @@
 import { DialogsService } from "@common/dialogs/dialogs.service";
 import { BucketTreeFolder } from "@storage/models";
-import { IAccessRightsDialogProps, IAddParticipantsDialogProps, IAddParticipantsDialogResult } from "./policyDialogTypes";
+import { IAccessRightsDialogProps, IAddParticipantsDialogProps, IAddParticipantsDialogResult, IUserPermissionsDialogProps } from "./policyDialogTypes";
 import { PermissionModal } from "./components/PermissionModal/PermissionModal";
 import { PermissionAddPanel } from "./components/PermissionModal/PermissionAddPanel/PermissionAddPanel";
 import { PrincipalType } from "../../../policy/models/policy.model";
+import { UserPermissionsDialog } from "./components/UserPermissionsDialog/UserPermissionsDialog";
 
 export class PolicyDialogService extends DialogsService {
   public static async showAccessRightsDialog(
@@ -39,6 +40,26 @@ export class PolicyDialogService extends DialogsService {
         bucketId: bucketId,
         folderId: folderId,
         principalType: principalType
+      }
+    );
+    DialogsService.close(dialogId);
+
+    return data;
+  }
+
+  public static async showUserPermissionsDialog(
+    userId: string,
+    userName: string,
+    userLogin: string
+  ) {
+    const dialogId = "userPermissionsDialog";
+    const data = await DialogsService.open<IUserPermissionsDialogProps>(
+      dialogId,
+      UserPermissionsDialog,
+      {
+        userId,
+        userName,
+        userLogin
       }
     );
     DialogsService.close(dialogId);

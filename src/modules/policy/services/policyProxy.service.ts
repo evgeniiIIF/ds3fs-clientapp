@@ -159,7 +159,9 @@ export class PolicyProxyService extends ProxyBase {
   }
 
   async getUserObjectPermissons(userId: string, pageIndex: number, pageSize: number = 10): Promise<ResponseResult<TableItemsData<ObjectPermissonsModel>>> {
-    const res = await fetch(this.createUrl(`buckets/users/${userId}?pageIndex=${pageIndex}&pageSize=${pageSize}`))
+    const options: RequestInit = this.createRequestOptions();
+
+    const res = await fetch(this.policyUrl(`folders/users?principalId=${userId}&pageIndex=${pageIndex}&pageSize=${pageSize}`), options)
       .then(res => {
         return this.getResponseData<TableItemsData<ObjectPermissonsModel>>(res);
       })

@@ -58,7 +58,7 @@ export interface ObjectPermissonsModel {
   principalName: string;
 
   objectId: string;  
-  ObjectName: string;
+  objectName: string;
   objectPrefix: string;
 
   validityPeriod: string;
