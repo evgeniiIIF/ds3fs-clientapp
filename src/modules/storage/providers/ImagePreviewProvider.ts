@@ -2,12 +2,8 @@ import { storageService } from "@storage/services";
 import { BucketFileInfo } from "@storage/models";
 import { PreviewProvider } from "./PreviewProvider";
 
-export class ImagePreviewProvider implements PreviewProvider {
-  isValid(mimeType: string): boolean {
-    return ["image/jpeg", "image/png", "image/gif", "image/webp"].includes(
-      mimeType
-    );
-  }
+export class ImagePreviewProvider extends PreviewProvider {
+  protected allowedMimeTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
 
   async getPreviewUrl(fileInfo: BucketFileInfo, version?: string): Promise<string> {
     const response = await storageService.downloadFile(
