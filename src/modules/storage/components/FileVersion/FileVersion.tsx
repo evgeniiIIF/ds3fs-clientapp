@@ -13,6 +13,8 @@ import { ChangeFileVersion } from "@storage/components";
 import "./FileVersion.scss";
 import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.service";
 import { DocViewerModel } from "@storage/models/docViewer.model";
+import { useUserActions } from "@storage/hooks/useUserActions";
+import { getPathNameByFilePrefix } from "@share/helpers";
 import { FileViewModal } from "../../../../UIKit/UIModal/FileViewModal/FileViewModal";
 
 export const FileVersion: React.FC = () => {
@@ -24,6 +26,7 @@ export const FileVersion: React.FC = () => {
   const fileVersions = useObservable<BucketFileVersionInfo[] | undefined>(objectsExplorerService.fileVersions);
   const isLoadingVersion = useObservable<boolean>(objectsExplorerService.isLoadingVersion);
   const [showFileVersion, setShowFileVersion] = useState<string | undefined>(undefined);
+  const userActions = useUserActions(selectedFileVersion ? getPathNameByFilePrefix(selectedFileVersion.prefix) : undefined);
 
   const handleShowFile = (version: string) => {
     setShowFileVersion(version);
@@ -160,6 +163,7 @@ export const FileVersion: React.FC = () => {
                           label={t("fileVersion.download")}
                           iconLeft={IconDownload}
                           onClick={() => handleDownloadClick(selectedFileVersion.bucket, selectedFileVersion.name, selectedFileVersion.prefix, item.id)}
+                          disabled={!userActions.download}
                           view="ghost"
                           customVariant="gray"
                         />
