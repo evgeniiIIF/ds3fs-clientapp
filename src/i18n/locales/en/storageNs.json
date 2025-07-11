@@ -99,7 +99,7 @@
     "tagsLimitReached": "The tag limit has been reached",
     "tagKey": "Tag key",
     "tagLabel": "Tag label",
-    "allowedTagsСharacters": "Allowed characters: A-Za-z, 0-9, _, @, -, /",
+    "allowedTagsСharacters": "Allowed characters: space, A-Za-z,А-Яа-я, 0-9, _, @, -, /, #",
     "allowedFoldersСharacters": "Allowed characters: A-Za-z, А-Яа-я, 0-9, @, -, _, {}, ()",
     "tagsFor": "Tags for:",
     "tagDuplicate": "An tag with this value already exists",

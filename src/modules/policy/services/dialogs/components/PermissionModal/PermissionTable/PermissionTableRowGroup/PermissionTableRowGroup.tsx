@@ -38,9 +38,9 @@ export const PermissionTableRowGroup: FC<PermissionTableRowGroupProps> = ({
 }) => {
   return (
     <>
-      <tr className={cn("space")}></tr>
+      <tr className={cn("space")} />
       <tr className={`${cn("header")} ${!isActive ? cn("bg") : ""}`}>
-        <td colSpan={8}>
+        <td colSpan={columns.length}>
           <div className={cn("top")}>
             <div className={cn("top-icon")}>
               <IconFolderClosed view={!isActive ? "disabled" : "ghost"} size="s" />
@@ -69,9 +69,7 @@ export const PermissionTableRowGroup: FC<PermissionTableRowGroupProps> = ({
           />
         );
       })}
-      <tr>
-        <td className={cn("space")} colSpan={8}></td>
-      </tr>
+      <tr className={cn("space")} />
     </>
   );
 };

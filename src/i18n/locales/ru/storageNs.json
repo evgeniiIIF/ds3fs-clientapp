@@ -107,7 +107,7 @@
     "tagsLimitReached": "Достигнут лимит тегов",
     "tagKey": "Ключ тега",
     "tagLabel": "Значение тега",
-    "allowedTagsСharacters": "Разрешенные символы: A-Za-z, 0-9, _, @, -, /",
+    "allowedTagsСharacters": "Разрешенные символы: пробел, A-Za-z, А-Яа-я, 0-9, _, @, -, /, #",
     "allowedFoldersСharacters": "Разрешенные символы: A-Za-z, А-Яа-я, 0-9, @, -, _, {}, ()",
     "tagsFor": "Теги для:",
     "tagDuplicate": "Тег с таким значением уже существует",
