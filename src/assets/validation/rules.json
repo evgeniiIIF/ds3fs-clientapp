@@ -4,7 +4,7 @@
       "id": "tagRule",
       "name": "Разрешенные символы для тэгов",
       "description": "Значение используется в хелпере textValidation.helper.ts для выявления запрещенных символов в строке",
-      "regexValue": "[\\w@/-]"
+      "regexValue": "[\\w@/а-яА-ЯёЁ #-]"
     },
     {
       "id": "folderRule",

@@ -10,7 +10,7 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
-    padding-bottom: var(--dialog-padding);
+    padding-bottom: 32px;
     margin-bottom: var(--dialog-padding);
     position: relative;
 
@@ -53,7 +53,9 @@
   }
 
   /* .edit-tags-dialog__inputs */
-  &__inputs {}
+  &__inputs {
+    position: relative;
+  }
 
   /* .edit-tags-dialog__input-key */
   &__input-key {
@@ -74,6 +76,13 @@
     flex-direction: row;
     position: absolute;
     column-gap: 10px;
+    top: calc(100% + 3px);
+
+    .MixFocus:not(.MixFocus_before):focus {
+      animation: none;
+      box-shadow: none;
+      border: 3px solid rgb(0 22 41 / 30%);
+    }
   }
 
   /* .edit-tags-dialog__buttons */

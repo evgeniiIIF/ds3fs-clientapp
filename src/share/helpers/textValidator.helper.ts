@@ -1,4 +1,4 @@
-import validationRules from "../../assets/validation/rules.json"
+import validationRules from "../../assets/validation/rules.json";
 
 export enum ValidationIDs {
   FolderRule = "folderRule",
@@ -10,4 +10,4 @@ export const textValidator = (value: string, type: ValidationIDs) => {
     validationRules.rules.find(rule => rule.id === type)?.regexValue ?? "", "g"
   );
   return !!value.split("").find(item => !item.match(regex));
-}
+};

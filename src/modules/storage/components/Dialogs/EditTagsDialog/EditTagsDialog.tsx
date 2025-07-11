@@ -228,6 +228,7 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
                   </div>
                   <UITooltip
                     isOpen={isOpenTooltip}
+                    style={{ zIndex: 1 }}
                     size='s'
                     anchorRef={anchorRef}
                     onClickOutside={() => setIsOpenTooltip(false)}

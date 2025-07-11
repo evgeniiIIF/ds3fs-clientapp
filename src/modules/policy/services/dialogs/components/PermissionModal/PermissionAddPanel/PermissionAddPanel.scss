@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  width: 1200px;
+  width: 1250px;
   height: 680px;
 
   .Text {
@@ -97,6 +97,10 @@
 
   .PaginationList-Item.Button.PaginationItem {
     border-radius: 50%;
+  }
+
+  .Table-CellsRow {
+    cursor: pointer;
   }
 }
 
