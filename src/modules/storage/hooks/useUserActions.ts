@@ -4,7 +4,7 @@ import { FoldersPolicy, ObjectPolicyRules } from "@share/policy/model";
 import { authService } from "../../../auth/auth.service";
 import { useBucketName } from "./useBucket";
 
-export function useUserActions(prefix: string | undefined) {
+export function useUserActions(prefix: string) {
   const bucketName = useBucketName();
   const foldersPolicy = useObservable<FoldersPolicy>(authService.foldersPolicy);
   const [userActions, setUserActions] = useState<ObjectPolicyRules>(foldersPolicy.getPolicy(prefix));

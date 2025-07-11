@@ -15,6 +15,7 @@ import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.s
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { useUserActions } from "@storage/hooks/useUserActions";
 import { getPathNameByFilePrefix } from "@share/helpers";
+import { useAppSelector } from "@storage/slices/store";
 import { FileViewModal } from "../../../../UIKit/UIModal/FileViewModal/FileViewModal";
 
 export const FileVersion: React.FC = () => {
@@ -26,7 +27,8 @@ export const FileVersion: React.FC = () => {
   const fileVersions = useObservable<BucketFileVersionInfo[] | undefined>(objectsExplorerService.fileVersions);
   const isLoadingVersion = useObservable<boolean>(objectsExplorerService.isLoadingVersion);
   const [showFileVersion, setShowFileVersion] = useState<string | undefined>(undefined);
-  const userActions = useUserActions(selectedFileVersion ? getPathNameByFilePrefix(selectedFileVersion.prefix) : undefined);
+  const { prefix } = useAppSelector(state => state.bucketObjects);
+  const userActions = useUserActions(getPathNameByFilePrefix(prefix));
 
   const handleShowFile = (version: string) => {
     setShowFileVersion(version);

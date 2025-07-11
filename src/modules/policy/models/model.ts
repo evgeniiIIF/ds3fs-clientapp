@@ -29,9 +29,7 @@ export class FoldersPolicy {
     }
   }
 
-  public getPolicy(prefix: string | undefined): ObjectPolicyRules {
-    if (prefix === undefined) return this.getDefaultUserActions();
-
+  public getPolicy(prefix: string): ObjectPolicyRules {
     if (!prefix || prefix === "/") {
       prefix = "*";
     }
@@ -55,19 +53,6 @@ export class FoldersPolicy {
     const res = new FoldersPolicy();
     res.policies = [...this.policies];
     return res;
-  }
-
-  private getDefaultUserActions(): ObjectPolicyRules {
-    return {
-      create:  false,
-      delete:  false,
-      download:  false,
-      moveFolder:  false,
-      upload:  false,
-      addTags:  false,
-      deleteTags:  false,
-      policy:  false
-    };
   }
 }
 
