@@ -37,8 +37,9 @@ export const FileVersion: React.FC = () => {
     objectsExplorerService.handelShowFileVersion(state);
   };
 
-  const handleDownloadClick = async (bucket: string, fileName: string, fileVersion: string) => {
-    await downloadService.downloadFile(bucket, fileName, fileVersion);
+  const handleDownloadClick = async (bucket: string, fileName: string, filePrefix: string, fileVersion: string) => {
+    console.log(bucket, fileName, fileVersion);
+    await downloadService.downloadFile(bucket, fileName, filePrefix, fileVersion);
   };
 
   const countVersionText = (num: number) => {
@@ -159,7 +160,7 @@ export const FileVersion: React.FC = () => {
                         <UIButton
                           label={t("fileVersion.download")}
                           iconLeft={IconDownload}
-                          onClick={() => handleDownloadClick(selectedFileVersion.bucket, selectedFileVersion.name, item.id)}
+                          onClick={() => handleDownloadClick(selectedFileVersion.bucket, selectedFileVersion.name, selectedFileVersion.prefix, item.id)}
                           view="ghost"
                           customVariant="gray"
                         />
