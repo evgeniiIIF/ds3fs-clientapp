@@ -38,7 +38,6 @@ export const FileVersion: React.FC = () => {
   };
 
   const handleDownloadClick = async (bucket: string, fileName: string, filePrefix: string, fileVersion: string) => {
-    console.log(bucket, fileName, fileVersion);
     await downloadService.downloadFile(bucket, fileName, filePrefix, fileVersion);
   };
 
