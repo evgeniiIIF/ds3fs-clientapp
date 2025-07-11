@@ -5,11 +5,11 @@ import { IconAdd } from "@consta/icons/IconAdd";
 import { createClassName } from "@share/helpers/styles.helper";
 import { ObjectPermissions, PrincipalType } from "../../../../../models/policy.model";
 import { PolicyActions } from "../../../../../models/model";
-import { ITableData, ITableDataItem, accessRightsService } from "../../../../accessRights.service";
+import { ITableData, ITableDataItem, PermissionUpdateParams, accessRightsService } from "../../../../accessRights.service";
 import { PolicyDialogService } from "../../../policyDialogs.service";
 import { PermissionTableRowGroup } from "./PermissionTableRowGroup/PermissionTableRowGroup";
 import { PermissionTableRow } from "./PermissionTableRowList/PermissionTableRow";
-import { ColumnDef, getGroupColumns, getUserColumns } from "../PermissionModal.constants";
+import { ColumnDef, getGroupColumns, getUserColumns, PermissionTableColumnType } from "../PermissionModal.constants";
 import "./PermissionTable.scss";
 
 interface PermissionTableProps {
@@ -127,16 +127,36 @@ export const PermissionTable: FC<PermissionTableProps> = ({
   }, []);
 
   const handleAccessRightsClick = async (value: PolicyActions, memberItemId: string, memberId: string) => {
+    const updateParams: PermissionUpdateParams = {
+      itemId: memberItemId,
+      memberId: memberId,
+      principalType: principalType,
+      bucketId: bucketId,
+      folderId: folderId
+    };
     const newData = await accessRightsService.assigningAccessRightsToMembers(
       tableData,
       value,
-      memberItemId,
-      memberId,
-      principalType,
-      bucketId,
-      folderId
+      updateParams
     );
 
+    setTableData(newData);
+  };
+
+  const toggleSelectAll = async (memberItemId: string, memberId: string) => {
+    const valueActions = columns.filter(col => col.type === PermissionTableColumnType.permission).map(col => col.fieldName as PolicyActions);
+    const updateParams: PermissionUpdateParams = {
+      itemId: memberItemId,
+      memberId: memberId,
+      principalType: principalType,
+      bucketId: bucketId,
+      folderId: folderId
+    };
+    const newData = await accessRightsService.toggleSelectAll(
+      tableData,
+      valueActions,
+      updateParams
+    );
     setTableData(newData);
   };
 
@@ -255,6 +275,7 @@ export const PermissionTable: FC<PermissionTableProps> = ({
                                 itemId={item.id}
                                 onDeleteMember={handleDeleteMember}
                                 onAccessRightsClick={handleAccessRightsClick}
+                                toggleSelectAll={toggleSelectAll}
                                 setExpirationDate={(value) => handleChangeExpirationDate(value, item)}
                                 principalType={principalType}
                               />
@@ -275,6 +296,7 @@ export const PermissionTable: FC<PermissionTableProps> = ({
                           items={folder.items}
                           onDeleteMember={handleDeleteMember}
                           onAccessRightsClick={handleAccessRightsClick}
+                          toggleSelectAll={toggleSelectAll}
                           columns={columns}
                           setExpirationDate={handleChangeExpirationDate}
                           principalType={principalType}

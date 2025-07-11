@@ -22,6 +22,7 @@ interface PermissionTableRowProps {
   onAccessRightsClick: (value: PolicyActions, memberItemId: string, memberId: string) => Promise<void>;
   expirationDate: Date | null;
   setExpirationDate: (date: Date | null) => void;
+  toggleSelectAll: (memberItemId: string, memberId: string) => void;
 }
 
 const cssRootName = "permission-table-row";
@@ -40,6 +41,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
   principalType,
   onDeleteMember,
   onAccessRightsClick,
+  toggleSelectAll,
   setExpirationDate
 }) => {
   const [isDateSelectorOpen, setIsDateSelectorOpen] = useState<boolean>(false);
@@ -64,6 +66,12 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
     setExpirationDateValue(null);
   };
 
+  const requiredActions = columns
+    .filter(col => col.type === PermissionTableColumnType.permission)
+    .map(col => col.fieldName as PolicyActions);
+
+  const allSelected = requiredActions.every(action => actions.includes(action));
+
   return (
     <tr className={cn()}>
       {columns.map((col) => {
@@ -78,7 +86,16 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
               switch (col.type) {
                 case PermissionTableColumnType.action:
                   return (
-                    <PermissionTableRowItemName isReadonly={isReadonly} principalType={principalType} text={principalName} onDeleteMember={onDeleteMember} itemId={itemId} />
+                    <PermissionTableRowItemName
+                      getUserInfo={() => console.log("Открытие модалки")}
+                      allSelected={allSelected}
+                      isReadonly={isReadonly}
+                      principalType={principalType}
+                      text={principalName}
+                      onDeleteMember={onDeleteMember}
+                      toggleSelectAll={() => toggleSelectAll(itemId, principalId)}
+                      itemId={itemId}
+                    />
                   );
                 case PermissionTableColumnType.expiredDate:
                   return (
