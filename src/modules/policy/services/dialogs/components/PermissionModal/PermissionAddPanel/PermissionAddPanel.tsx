@@ -196,7 +196,7 @@ export const PermissionAddPanel: FC<IAddParticipantsDialogProps> = ({
         className=""
       />}
       {(type === PrincipalType.Group) && <Table
-        rows={[]}
+        rows={rows as GroupRow[]}
         columns={groupColumns}
         stickyHeader
         isResizable

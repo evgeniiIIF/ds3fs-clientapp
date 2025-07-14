@@ -25,6 +25,32 @@
   &__icon {
     padding: 0px 10px 0 0;
   }
+
+  &__menu {
+    width: 240px;
+    background-color: #FFFFFF;
+    border: 1px solid #00416633;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 0;
+    border-radius: 4px;
+    z-index: 1000;
+    .menu-item {
+      .Button-Label {
+        text-align: start;
+      }
+      &.red {
+        svg {
+          fill: #ff605a;
+        }
+      }
+    }
+    &-divider {
+      border-bottom: 1px solid #00416633;
+      margin: 0 10px;
+    }
+  }
 }
 
 .permission-table 

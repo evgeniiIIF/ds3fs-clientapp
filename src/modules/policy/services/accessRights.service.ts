@@ -32,6 +32,16 @@ export interface ITableData {
   items: ITableDataItem[];
 }
 
+export interface PermissionUpdateParams {
+  itemId: string;
+  memberId: string;
+  principalType: PrincipalType;
+  bucketId: string;
+  folderId?: string;
+}
+
+export type ActionsUpdater = (currentActions: PolicyActions[]) => PolicyActions[];
+
 class AccessRightsService {
   public async getMembersAccessRight(principalType: PrincipalType, bucketId: string, folderId?: string): Promise<ResponseResult<ITableData[]>> {
     const { data, success, resultType } = await policyProxyService.getPrincipalPermissions(principalType, bucketId, folderId);
@@ -70,40 +80,6 @@ class AccessRightsService {
     } catch (err) {
       console.log(err);
     }
-  }
-
-  public async assigningAccessRightsToMembers(
-    data: ITableData[],
-    valueAction: PolicyActions,
-    itemId: string,
-    memberId: string,
-    principalType: PrincipalType,
-    bucketId: string,
-    folderId: string | undefined,
-  ): Promise<ITableData[]> {
-    const newData = data.map(folder => {
-      folder.items = folder.items.map((item) => {
-        if (item.id === itemId) {
-          item.actions = item.actions.includes(valueAction)
-            ? item.actions.filter(item => item !== valueAction)
-            : [...item.actions, valueAction];
-          const objectPermissions: ObjectPermissions = {
-            validityPeriod: item.validityPeriod,
-            actions: item.actions,
-          };
-          
-          if (principalType === PrincipalType.User) {
-            policyProxyService.assigningUserRights(memberId, bucketId, objectPermissions, folderId);
-          } else {
-            policyProxyService.assigningGroupRights(memberId, bucketId, objectPermissions, folderId);
-          }
-        }
-        return item;
-      });
-      return folder;
-    });
-
-    return newData;
   }
 
   public async savePrincipalPermissions(

@@ -19,9 +19,10 @@ interface PermissionTableRowProps {
   principalId: string;
   principalType: PrincipalType,
   onDeleteMember: (id: string) => void;
-  onAccessRightsClick: (value: PolicyActions, memberItemId: string, memberId: string) => Promise<void>;
+  onAccessRightsClick: (value: PolicyActions) => Promise<void>;
   expirationDate: Date | null;
   setExpirationDate: (date: Date | null) => void;
+  handleToggleAllAccessRights: (memberItemId: string, memberId: string) => void;
 }
 
 const cssRootName = "permission-table-row";
@@ -40,6 +41,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
   principalType,
   onDeleteMember,
   onAccessRightsClick,
+  handleToggleAllAccessRights,
   setExpirationDate
 }) => {
   const [isDateSelectorOpen, setIsDateSelectorOpen] = useState<boolean>(false);
@@ -64,6 +66,12 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
     setExpirationDateValue(null);
   };
 
+  const requiredActions = columns
+    .filter(col => col.type === PermissionTableColumnType.permission)
+    .map(col => col.fieldName as PolicyActions);
+
+  const allSelected = requiredActions.every(action => actions.includes(action));
+
   return (
     <tr className={cn()}>
       {columns.map((col) => {
@@ -78,7 +86,16 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
               switch (col.type) {
                 case PermissionTableColumnType.action:
                   return (
-                    <PermissionTableRowItemName isReadonly={isReadonly} principalType={principalType} text={principalName} onDeleteMember={onDeleteMember} itemId={itemId} />
+                    <PermissionTableRowItemName
+                      getUserInfo={() => console.log("Открытие модалки")}
+                      allSelected={allSelected}
+                      isReadonly={isReadonly}
+                      principalType={principalType}
+                      text={principalName}
+                      onDeleteMember={onDeleteMember}
+                      handleToggleAllAccessRights={() => handleToggleAllAccessRights(itemId, principalId)}
+                      itemId={itemId}
+                    />
                   );
                 case PermissionTableColumnType.expiredDate:
                   return (
@@ -113,7 +130,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
                   return (
                     <UICheckbox
                       checked={actions.includes(action)}
-                      onChange={() => { onAccessRightsClick(action, itemId, principalId); }}
+                      onChange={() => onAccessRightsClick(action)}
                       size="xs"
                       disabled={isReadonly}
                     />
