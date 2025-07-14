@@ -5,11 +5,13 @@ import { IconHome } from "@consta/icons/IconHome";
 import { Trans } from "react-i18next";
 import "./SearchBreadcrumbs.scss";
 import { useNavigate } from "react-router";
-import { useAppSelector } from "@storage/slices/store";
+import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { getHasFilter } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { cancelSearch, toggleSearchPanel } from "@storage/slices/bucketObjects/bucketObjects-action";
 
 export const SearchBreadcrumbs: FC = () => {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const searchObject = useAppSelector(state => state.bucketObjects.search.params);
   const hasFilter = useAppSelector(getHasFilter);
   const { searchString } = searchObject;
@@ -25,6 +27,8 @@ export const SearchBreadcrumbs: FC = () => {
   };
 
   const returnClickHandler = () => {
+    dispatch(toggleSearchPanel(false));
+    dispatch(cancelSearch());
     navigate("?");
   };
 

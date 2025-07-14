@@ -71,9 +71,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
                   selectedFolder={selectedFolder}
                   folder={folder}
                   onOpen={(f) => {
-                    navigate(`?prefix=${f.prefix}`, {
-                      state: { targetFolder: f }
-                    });
+                    navigate(`?prefix=${f.prefix}`);
                     dispatch(openFolder(f.prefix));
                   }}
                   onClose={(f) => {
