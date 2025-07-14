@@ -361,8 +361,11 @@ export const BucketObjects: FC = () => {
           </div>
         </div>
       </SplitPanel>
-
-      <FileVersionsModal isOpen={showFileVersions} onClose={closeFileVersion} />
+      {selectedSingleFile?.fileInfo && <FileVersionsModal
+        isOpen={showFileVersions}
+        selectedSingleFile={selectedSingleFile.fileInfo}
+        onClose={closeFileVersion}
+      />}
       <div
         style={{
           display: "block",

@@ -3,6 +3,7 @@ import { BucketFileInfo } from "@storage/models";
 import { UnknownFileTypeViewer, ImageViewer, PDFViewer } from "@UIKit";
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { UplaodFileOptionsEnum } from "@storage/services";
+import { getFileTypeByExtension } from "@share/helpers/fileType.helper";
 import { VideoViewer } from "./VideoViewer/VideoViewer";
 import "./UIFileViewer.scss";
 import { TextViewer } from "./TextViewer/TextViewer";
@@ -21,6 +22,9 @@ interface FileViewerProps {
   showSaveConflictDialog: (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>) => Promise<void>;
   showUnsavedChangesDialog: (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>) => Promise<boolean>;
 }
+
+const GENERIC_BINARY_MIME_TYPE = "application/octet-stream";
+
 export const FileViewer: FC<FileViewerProps> = ({
   fileInfo,
   previewUrl,
@@ -28,7 +32,9 @@ export const FileViewer: FC<FileViewerProps> = ({
   showSaveConflictDialog,
   showUnsavedChangesDialog
 }) => {
-  const mimeType = fileInfo.contentType;
+  const mimeType = fileInfo.contentType === GENERIC_BINARY_MIME_TYPE 
+    ? getFileTypeByExtension(fileInfo.extension)
+    : fileInfo.contentType;
 
   const [docViewerModel] = useState<DocViewerModel>(new DocViewerModel());
   const [content, setContent] = useState<string | undefined>(undefined);
