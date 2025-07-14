@@ -22,7 +22,7 @@ interface PermissionTableRowProps {
   onAccessRightsClick: (value: PolicyActions) => Promise<void>;
   expirationDate: Date | null;
   setExpirationDate: (date: Date | null) => void;
-  toggleAllAccessRights: (memberItemId: string, memberId: string) => void;
+  handleToggleAllAccessRights: (memberItemId: string, memberId: string) => void;
 }
 
 const cssRootName = "permission-table-row";
@@ -41,7 +41,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
   principalType,
   onDeleteMember,
   onAccessRightsClick,
-  toggleAllAccessRights,
+  handleToggleAllAccessRights,
   setExpirationDate
 }) => {
   const [isDateSelectorOpen, setIsDateSelectorOpen] = useState<boolean>(false);
@@ -93,7 +93,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
                       principalType={principalType}
                       text={principalName}
                       onDeleteMember={onDeleteMember}
-                      toggleAllAccessRights={() => toggleAllAccessRights(itemId, principalId)}
+                      handleToggleAllAccessRights={() => handleToggleAllAccessRights(itemId, principalId)}
                       itemId={itemId}
                     />
                   );

@@ -18,7 +18,7 @@ interface PermissionTableRowItemNameProps {
   principalType: PrincipalType;
   allSelected: boolean;
   onDeleteMember: (id: string) => void;
-  toggleAllAccessRights: () => void;
+  handleToggleAllAccessRights: () => void;
   getUserInfo: () => void
 }
 
@@ -29,7 +29,7 @@ const cn = (el: string = "", mod: string = "") => {
 
 export const PermissionTableRowItemName: FC<
   PermissionTableRowItemNameProps
-> = ({ onDeleteMember, toggleAllAccessRights, getUserInfo, allSelected, itemId, isReadonly, text, principalType }) => {
+> = ({ onDeleteMember, handleToggleAllAccessRights, getUserInfo, allSelected, itemId, isReadonly, text, principalType }) => {
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const ref = useRef<HTMLDivElement>(null);
   const IconPrincipal = principalType === PrincipalType.User ? IconUser : IconTeam;
@@ -69,7 +69,7 @@ export const PermissionTableRowItemName: FC<
                 size="s"
                 iconSize="s"
                 iconLeft={IconAllDone}
-                onClick={toggleAllAccessRights}
+                onClick={handleToggleAllAccessRights}
               />
               <Button
                 className={`${cn("menu-item")}`}
