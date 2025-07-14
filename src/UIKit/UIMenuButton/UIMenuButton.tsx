@@ -12,7 +12,7 @@ interface UIMenuItemProps {
 export const UIMenuButton: FC<UIMenuItemProps> = ({ label, icon, className = "", onClick }) => {
   return (
     <Button
-      className={className}
+      className={`menu-item ${className}`}
       label={label}
       view="clear"
       size="s"

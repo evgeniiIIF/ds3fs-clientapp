@@ -62,20 +62,18 @@ export const PermissionTableRowItemName: FC<
               className={cn("menu")}
             >
               <UIMenuButton
-                className={cn("menu-item")}
                 label={allSelected ? "Снять все" : "Выбрать все"}
                 icon={IconAllDone}
                 onClick={handleToggleAllAccessRights}
               />
               {principalType === PrincipalType.User && <UIMenuButton
-                className={cn("menu-item")}
                 label="Пользователь"
                 icon={IconUser}
                 onClick={handleClickUserInfo}
               />}
               <div className={cn("menu-divider")} />
               <UIMenuButton
-                className={`${cn("menu-item")} red`}
+                className="red"
                 label="Удалить"
                 icon={IconTrash}
                 onClick={handleDeleteMember}
