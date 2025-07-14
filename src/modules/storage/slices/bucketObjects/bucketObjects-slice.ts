@@ -250,6 +250,30 @@ export const getParentPrefix = (prefix: string): string => {
   return `${joinPaths(folderNames.slice(0, folderNames.length - 1), true)}/`;
 };
 
+export const recursiveCreateFolder = (parts: string[], currentFolders: BucketFolder[], currentPrefix: string = "") => {
+  if (parts.length === 0) return currentFolders;
+
+  const [folderName, ...remainingParts] = parts;
+  const newPrefix = joinPaths([currentPrefix, folderName]);
+
+  let folder = currentFolders.find(f => f.name === folderName);
+  if (!folder) {
+    folder = {
+      id: `placeholder-${Date.now()}`,
+      name: folderName,
+      prefix: newPrefix,
+      folders: [],
+      files: [],
+      type: TreeTypes.folder,
+    };
+    currentFolders.push(folder);
+  }
+
+  folder.folders = recursiveCreateFolder(remainingParts, folder.folders, newPrefix);
+
+  return currentFolders;
+};
+
 export const bucketObjectsSlice = createSlice({
   name: "bucketObjects",
   initialState: initialBucketObjectsState,
@@ -496,25 +520,7 @@ export const bucketObjectsSlice = createSlice({
       })
       .addCase(createBucketFolder, (state, action) => {
         const prefix = action.payload.endsWith("/") ? action.payload : `${action.payload}/`;
-        const parentPrefix = getParentPrefix(prefix);
-        const targetFolder = findFolderByPrefix(state.bucketTree, parentPrefix) ?? state.bucketTree;
-        const name = joinPaths(prefix.split("/").filter(Boolean).slice(-1), true);
-        const newFolder: BucketFolder = {
-          id: `placeholder-${Date.now()}`,
-          name,
-          prefix,
-          folders: [],
-          files: [],
-          type: TreeTypes.folder,
-          isOpen: true,
-        };
-
-        targetFolder.folders = [
-          ...targetFolder.folders,
-          newFolder,
-        ].sort((a, b) => sortFolders(a, b, OrderBy.name, SortDirection.Asc)) ?? [];
-
-        state.isSuccessCreateFolder = true;
+        recursiveCreateFolder(prefix.split("/").filter(Boolean), state.bucketTree.folders);
       })
       .addCase(moveBucketFolder, (state, action) => {
         const { from, to } = action.payload;
@@ -532,15 +538,12 @@ export const bucketObjectsSlice = createSlice({
       /* File */
       .addCase(createBucketFile, (state, action) => {
         const file: BucketFile = { ...action.payload, type: TreeTypes.file };
-        const parentPrefix = getParentPrefix(file.prefix);
-        const targetFolder = findFolderByPrefix(state.bucketTree, parentPrefix) ?? state.bucketTree;
-        const isExist = targetFolder.files.find(currentFile => currentFile.prefix === file.prefix);
+        const targetFolderPrefix = getParentPrefix(file.prefix);
+        recursiveCreateFolder(targetFolderPrefix.split("/").filter(Boolean), state.bucketTree.folders);
 
-        if (!isExist) {
-          targetFolder.files.push(file);
-        }
-
-        targetFolder.files = targetFolder.files.sort((a, b) => sortFiles(a, b, state.orderBy, state.order));
+        const targetFolder = findFolderByPrefix(state.bucketTree, targetFolderPrefix);
+        if (!targetFolder) return;
+        targetFolder.files.push(file);
       })
 
       /* Sort */
