@@ -1,15 +1,13 @@
 import { FC, useRef, useState } from "react";
 import { IconKebab } from "@consta/icons/IconKebab";
 import { IconTeam } from "@consta/icons/IconTeam";
-import { UIPopover, UIText } from "@UIKit";
+import { UIPopover, UIText, UIMenuButton } from "@UIKit";
 import { primaryTextProps } from "@share/textProps";
 import { createClassName } from "@share/helpers/styles.helper";
 import "./PermissionTableRowItemName.scss";
 import { IconUser } from "@consta/icons/IconUser";
 import { IconAllDone } from "@consta/icons/IconAllDone";
-import { Button } from "@consta/uikit/Button";
 import { IconTrash } from "@consta/icons/IconTrash";
-import { IconComponent } from "@consta/icons/Icon";
 import { PrincipalType } from "../../../../../../../models/policy.model";
 
 interface PermissionTableRowItemNameProps {
@@ -21,13 +19,6 @@ interface PermissionTableRowItemNameProps {
   onDeleteMember: (id: string) => void;
   handleToggleAllAccessRights: () => void;
   getUserInfo: () => void
-}
-
-interface MenuButtonProps {
-  label: string;
-  icon: IconComponent;
-  onClick: () => void;
-  iconColor?: string;
 }
 
 const cssRootName = "permission-table-row-item-name";
@@ -51,20 +42,6 @@ export const PermissionTableRowItemName: FC<
     onDeleteMember(itemId);
   };
 
-  const MenuButton: FC<MenuButtonProps> = ({ label, icon, iconColor = "",  onClick })=> {
-    return (
-      <Button
-        className={`${cn("menu-item")} ${iconColor}`}
-        label={label}
-        view="clear"
-        size="s"
-        iconSize="s"
-        iconLeft={icon}
-        onClick={onClick}
-      />
-    );
-  };
-
   return (
     <div className={cn()}>
       {!isReadonly && (
@@ -84,20 +61,22 @@ export const PermissionTableRowItemName: FC<
               equalAnchorWidth={true}
               className={cn("menu")}
             >
-              <MenuButton
+              <UIMenuButton
+                className={cn("menu-item")}
                 label={allSelected ? "Снять все" : "Выбрать все"}
                 icon={IconAllDone}
                 onClick={handleToggleAllAccessRights}
               />
-              {principalType === PrincipalType.User && <MenuButton
+              {principalType === PrincipalType.User && <UIMenuButton
+                className={cn("menu-item")}
                 label="Пользователь"
                 icon={IconUser}
                 onClick={handleClickUserInfo}
               />}
               <div className={cn("menu-divider")} />
-              <MenuButton
+              <UIMenuButton
+                className={`${cn("menu-item")} red`}
                 label="Удалить"
-                iconColor="red"
                 icon={IconTrash}
                 onClick={handleDeleteMember}
               />
