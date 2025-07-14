@@ -82,34 +82,6 @@ class AccessRightsService {
     }
   }
 
-  public async toggleSelectAll(
-    data: ITableData[],
-    valueActions: PolicyActions[],
-    params: PermissionUpdateParams
-  ): Promise<ITableData[]> {
-    return this.updatePermissions(
-      data,
-      params,
-      currentActions => valueActions.every(num => currentActions.includes(num)) 
-        ? [] 
-        : valueActions
-    );
-  }
-
-  public async assigningAccessRightsToMembers(
-    data: ITableData[],
-    valueAction: PolicyActions,
-    params: PermissionUpdateParams
-  ): Promise<ITableData[]> {
-    return this.updatePermissions(
-      data,
-      params,
-      currentActions => currentActions.includes(valueAction)
-        ? currentActions.filter(item => item !== valueAction)
-        : [...currentActions, valueAction]
-    );
-  }
-
   public async savePrincipalPermissions(
     principalId: string,
     principalType: PrincipalType,
@@ -140,34 +112,6 @@ class AccessRightsService {
       return folder;
     });
     return newData;
-  }
-
-  private async updatePermissions(
-    data: ITableData[],
-    params: PermissionUpdateParams,
-    updateActions: ActionsUpdater
-  ): Promise<ITableData[]> {
-    const { itemId, memberId, principalType, bucketId, folderId } = params;
-
-    return data.map(folder => {
-      folder.items = folder.items.map(item => {
-        if (item.id === itemId) {
-          item.actions = updateActions(item.actions);
-          const objectPermissions: ObjectPermissions = {
-            validityPeriod: item.validityPeriod,
-            actions: item.actions,
-          };
-
-          if (principalType === PrincipalType.User) {
-            policyProxyService.assigningUserRights(memberId, bucketId, objectPermissions, folderId);
-          } else {
-            policyProxyService.assigningGroupRights(memberId, bucketId, objectPermissions, folderId);
-          }
-        }
-        return item;
-      });
-      return folder;
-    });
   }
 
   private transformServerResponseToTableData(serverData: PermissionModel[]): ITableData[] {

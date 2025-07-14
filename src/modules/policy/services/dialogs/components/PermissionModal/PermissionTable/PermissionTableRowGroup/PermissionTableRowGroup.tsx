@@ -17,9 +17,9 @@ interface PermissionTableRowGroupProps {
   columns: ColumnDef[];
   principalType: PrincipalType,
   onDeleteMember: (id: string) => void;
-  onAccessRightsClick: (value: PolicyActions, memberItemId: string, memberId: string) => Promise<void>;
+  onAccessRightsClick: (value: PolicyActions, item: ITableDataItem) => Promise<void>;
   setExpirationDate: (value: Date | null, item: ITableDataItem) => void;
-  toggleSelectAll: (memberItemId: string, memberId: string) => void;
+  toggleAllAccessRights: (item: ITableDataItem) => void;
 }
 
 const cssRootName = "permission-table-row-groupe";
@@ -36,7 +36,7 @@ export const PermissionTableRowGroup: FC<PermissionTableRowGroupProps> = ({
   onDeleteMember,
   onAccessRightsClick,
   setExpirationDate,
-  toggleSelectAll
+  toggleAllAccessRights
 }) => {
   return (
     <>
@@ -66,8 +66,8 @@ export const PermissionTableRowGroup: FC<PermissionTableRowGroupProps> = ({
             principalId={item.principalId}
             principalType={principalType}
             onDeleteMember={onDeleteMember}
-            onAccessRightsClick={onAccessRightsClick}
-            toggleSelectAll={toggleSelectAll}
+            onAccessRightsClick={(value) => onAccessRightsClick(value, item)}
+            toggleAllAccessRights={() => toggleAllAccessRights(item)}
             setExpirationDate={(value) => setExpirationDate(value, item)}
           />
         );

@@ -19,10 +19,10 @@ interface PermissionTableRowProps {
   principalId: string;
   principalType: PrincipalType,
   onDeleteMember: (id: string) => void;
-  onAccessRightsClick: (value: PolicyActions, memberItemId: string, memberId: string) => Promise<void>;
+  onAccessRightsClick: (value: PolicyActions) => Promise<void>;
   expirationDate: Date | null;
   setExpirationDate: (date: Date | null) => void;
-  toggleSelectAll: (memberItemId: string, memberId: string) => void;
+  toggleAllAccessRights: (memberItemId: string, memberId: string) => void;
 }
 
 const cssRootName = "permission-table-row";
@@ -41,7 +41,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
   principalType,
   onDeleteMember,
   onAccessRightsClick,
-  toggleSelectAll,
+  toggleAllAccessRights,
   setExpirationDate
 }) => {
   const [isDateSelectorOpen, setIsDateSelectorOpen] = useState<boolean>(false);
@@ -93,7 +93,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
                       principalType={principalType}
                       text={principalName}
                       onDeleteMember={onDeleteMember}
-                      toggleSelectAll={() => toggleSelectAll(itemId, principalId)}
+                      toggleAllAccessRights={() => toggleAllAccessRights(itemId, principalId)}
                       itemId={itemId}
                     />
                   );
@@ -130,7 +130,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
                   return (
                     <UICheckbox
                       checked={actions.includes(action)}
-                      onChange={() => { onAccessRightsClick(action, itemId, principalId); }}
+                      onChange={() => onAccessRightsClick(action)}
                       size="xs"
                       disabled={isReadonly}
                     />
