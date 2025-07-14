@@ -1,6 +1,6 @@
 import { ProxyBase, ResponseResult } from "@core/api";
 import { keyCloakService } from "@core/auth";
-import { dateConverting } from "@share/helpers";
+import { formatDateToYMD } from "@share/helpers";
 import { BucketContainer, BucketFileInfo, BucketFileVersionInfo } from "@storage/models";
 import { BaseResponseModel } from "@storage/models/response/baseResponseModel";
 import { CheckFileExistsResult } from "@storage/models/response/checkFileExistsResult";
@@ -120,10 +120,10 @@ export class StorageService extends ProxyBase {
       params.append("searchString", searchObject.searchString);
     }
     if (searchObject.createdDateStart) {
-      params.append("createdDateStart", dateConverting(searchObject.createdDateStart));
+      params.append("createdDateStart", formatDateToYMD(searchObject.createdDateStart));
     }
     if (searchObject.createdDateEnd) {
-      params.append("createdDateEnd", dateConverting(searchObject.createdDateEnd));
+      params.append("createdDateEnd", formatDateToYMD(searchObject.createdDateEnd));
     }
     if (searchObject.fileSizeStart) {
       params.append("FileSizeStart", (searchObject.fileSizeStart * searchObject.fileSizeType).toString());

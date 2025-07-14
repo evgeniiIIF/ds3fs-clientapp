@@ -3,6 +3,7 @@ import { UICheckbox } from "@UIKit";
 import { DatePicker } from "@consta/uikit/DatePicker";
 import { IconClose } from "@consta/icons/IconClose";
 import { createClassName } from "@share/helpers/styles.helper";
+import { DialogsService } from "@common/dialogs/dialogs.service";
 import { PrincipalType } from "modules/policy/models/policy.model";
 import { ReactComponent as IconCalendar } from "../../../../../../../../assets/images/calendar.svg";
 import { PermissionTableRowItemName } from "./PermissionTableRowItemName/PermissionTableRowItemName";
@@ -87,7 +88,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
                 case PermissionTableColumnType.action:
                   return (
                     <PermissionTableRowItemName
-                      getUserInfo={() => console.log("Открытие модалки")}
+                      getUserInfo={() => DialogsService.showUserInfoDialog(principalId)}
                       allSelected={allSelected}
                       isReadonly={isReadonly}
                       principalType={principalType}
