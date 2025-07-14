@@ -71,7 +71,7 @@ export const PermissionTableRowItemName: FC<
                 iconLeft={IconAllDone}
                 onClick={handleToggleAllAccessRights}
               />
-              <Button
+              {principalType === PrincipalType.User && <Button
                 className={`${cn("menu-item")}`}
                 label={"Пользователь"}
                 view="clear"
@@ -79,7 +79,7 @@ export const PermissionTableRowItemName: FC<
                 iconSize="s"
                 iconLeft={IconUser}
                 onClick={handleClickUserInfo}
-              />
+              />}
               <div className={cn("menu-divider")} />
               <Button
                 className={`${cn("menu-item")} delete`}
