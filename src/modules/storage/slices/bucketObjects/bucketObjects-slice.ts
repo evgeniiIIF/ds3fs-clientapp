@@ -524,8 +524,11 @@ export const bucketObjectsSlice = createSlice({
 
         if (!fromFolder || !toFolder) return;
 
+        const folderName = from.split("/").filter(Boolean).slice(-1)[0];
+        const newPrefix = joinPaths([to, folderName]);
+
         fromParentFolder.folders = [...fromParentFolder.folders].filter(folder => folder.prefix !== from);
-        toFolder.folders.push(fromFolder);
+        toFolder.folders.push({ ...fromFolder, prefix: newPrefix });
         toFolder.folders.sort((a, b) => sortFolders(a, b, state.orderBy, state.order));
       })
 
