@@ -549,7 +549,7 @@ export const bucketObjectsSlice = createSlice({
       /* Sort */
       .addCase(changeSort, (state, action) => {
         const { orderBy, order } = action.payload;
-        
+
         if (order !== undefined) state.order = order;
         if (orderBy !== undefined) state.orderBy = orderBy;
       })
