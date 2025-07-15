@@ -29,6 +29,7 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
   const {
     isOpen = false,
     isLoading = false,
+    isLoaded = false,
     prefix: folderPrefix,
   } = folder;
 
@@ -64,10 +65,8 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
           onClick={(e) => handleExpandClick(e)}
           style={{
             transform: isOpen ? "rotate(0deg)" : "rotate(-90deg)",
-            // TODO у конечных папок не должно быть стрелок, там нечему раскрываться (нет подпапок).
-            // folder.folders при инициализации === []
-            // opacity: folders.length ? 1 : 0,
-            // pointerEvents: folders.length ? 'auto': 'none'
+            opacity: folders.length || !isLoaded ? 1 : 0,
+            pointerEvents: folders.length || !isLoaded ? "auto": "none"
           }}
         >
           <IconArrowDown view="primary" size="s" />

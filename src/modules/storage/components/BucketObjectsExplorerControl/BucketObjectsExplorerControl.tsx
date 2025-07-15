@@ -3,7 +3,7 @@ import { useObservable } from "@share/hooks";
 import { WindowSize, globalService } from "@share/services/globalService";
 import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
 import { StateType } from "@storage/states/model";
-import { FileWithPath, uploadFileService } from "@storage/services";
+import { ExplorerFileContent, FileWithPath, objectsExplorerService, uploadFileService } from "@storage/services";
 import { UIMessage, UIText } from "@UIKit";
 import { primaryTextProps, secondaryTextProps } from "@share/textProps";
 import { Trans } from "react-i18next";
@@ -32,6 +32,8 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
+  const file = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
+  const selectedSingleFile = file?.fileInfo;
 
   const [type, setType] = useState<ExplorePanels>(ExplorePanels.Folders);
   const [showFileLocation, setShowFileLocation] = useState<boolean>(false);
@@ -217,7 +219,7 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
         emptyFolderCaption={emptyFolderCaption}
         showFileLocation={showFileLocation}
       />}
-      {type === ExplorePanels.FileVersions && <FileVersion />}
+      {(type === ExplorePanels.FileVersions && selectedSingleFile) && <FileVersion selectedSingleFile={selectedSingleFile} />}
 
       <UIMessage
         isOpen={isModalOpen}

@@ -5,20 +5,22 @@ import { BucketFileModel } from "@storage/models";
 import { BucketFolder, ISearchParams, OrderBy, TreeItem } from "./bucketObjects-slice";
 
 export const loadBucketObjects = createAsyncThunk("bucketObjects/loadBucketObjects", async (params: {
-  storageService: StorageService,
-  bucketId: string,
   prefix?: string,
+  bucketId: string,
+  storageService: StorageService,
+  updateHierarchy?: boolean,
 }) => {
   const {
-    bucketId,
     prefix = "",
-    storageService
+    bucketId,
+    storageService,
+    updateHierarchy = false,
   } = params;
 
   const result = {
     bucketId,
     list: await storageService.listObjects(bucketId, prefix),
-    hierarchy: prefix.length ? await storageService.hierarchyObjects(bucketId, prefix) : undefined,
+    hierarchy: updateHierarchy && prefix.length ? await storageService.hierarchyObjects(bucketId, prefix) : undefined,
   };
 
   return result;

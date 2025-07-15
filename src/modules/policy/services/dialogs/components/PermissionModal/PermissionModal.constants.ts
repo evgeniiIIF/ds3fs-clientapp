@@ -17,6 +17,7 @@ const defaultColumns: ColumnDef[] = [
   { header: "Загрузка", fieldName: PolicyActions.AddFilesOrFolders, type: PermissionTableColumnType.permission },
   { header: "Скачивание", fieldName: PolicyActions.Download, type: PermissionTableColumnType.permission },
   { header: "Просмотр", fieldName: PolicyActions.GetListObject, type: PermissionTableColumnType.permission },
+  { header: "Просмотр файлов", fieldName: PolicyActions.GetObject, type: PermissionTableColumnType.permission },
   { header: "Редактирование", fieldName: PolicyActions.EditFolder, type: PermissionTableColumnType.permission },
   { header: "Удаление", fieldName: PolicyActions.DeleteFolder, type: PermissionTableColumnType.permission },
   { header: "Просмотр версий", fieldName: PolicyActions.GetFileVersions, type: PermissionTableColumnType.permission },

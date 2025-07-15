@@ -67,7 +67,14 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
     event.preventDefault();
     const result = await tagsService.setTags(bucketName, fileInfo.prefix, fileInfo.id, tagValue, selectedTag ? selectedTag.id : undefined);
     if (result.id) {
-      fileInfo.tags.push({ id: result.id, value: tagValue, key: tagValue });      
+      if (selectedTag) {
+        const tagIndex = fileInfo.tags.findIndex(tag => tag.id === selectedTag.id);
+        if (tagIndex !== -1) {
+          fileInfo.tags[tagIndex] = { ...fileInfo.tags[tagIndex], value: tagValue, key: tagValue };
+        }
+      } else {
+      fileInfo.tags.push({ id: result.id, value: tagValue, key: tagValue });
+      }
       onTagsChange([...fileInfo.tags]);
       resetForm();
     }
@@ -221,6 +228,7 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
                   </div>
                   <UITooltip
                     isOpen={isOpenTooltip}
+                    style={{ zIndex: 1 }}
                     size='s'
                     anchorRef={anchorRef}
                     onClickOutside={() => setIsOpenTooltip(false)}

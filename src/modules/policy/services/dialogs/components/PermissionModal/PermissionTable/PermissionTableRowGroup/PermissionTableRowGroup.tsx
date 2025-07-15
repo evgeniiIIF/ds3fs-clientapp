@@ -17,8 +17,9 @@ interface PermissionTableRowGroupProps {
   columns: ColumnDef[];
   principalType: PrincipalType,
   onDeleteMember: (id: string) => void;
-  onAccessRightsClick: (value: PolicyActions, memberItemId: string, memberId: string) => Promise<void>;
+  onAccessRightsClick: (value: PolicyActions, item: ITableDataItem) => Promise<void>;
   setExpirationDate: (value: Date | null, item: ITableDataItem) => void;
+  handleToggleAllAccessRights: (item: ITableDataItem) => void;
 }
 
 const cssRootName = "permission-table-row-groupe";
@@ -34,13 +35,14 @@ export const PermissionTableRowGroup: FC<PermissionTableRowGroupProps> = ({
   principalType,
   onDeleteMember,
   onAccessRightsClick,
-  setExpirationDate
+  setExpirationDate,
+  handleToggleAllAccessRights
 }) => {
   return (
     <>
-      <tr className={cn("space")}></tr>
+      <tr className={cn("space")} />
       <tr className={`${cn("header")} ${!isActive ? cn("bg") : ""}`}>
-        <td colSpan={8}>
+        <td colSpan={columns.length}>
           <div className={cn("top")}>
             <div className={cn("top-icon")}>
               <IconFolderClosed view={!isActive ? "disabled" : "ghost"} size="s" />
@@ -64,14 +66,13 @@ export const PermissionTableRowGroup: FC<PermissionTableRowGroupProps> = ({
             principalId={item.principalId}
             principalType={principalType}
             onDeleteMember={onDeleteMember}
-            onAccessRightsClick={onAccessRightsClick}
+            onAccessRightsClick={(value) => onAccessRightsClick(value, item)}
+            handleToggleAllAccessRights={() => handleToggleAllAccessRights(item)}
             setExpirationDate={(value) => setExpirationDate(value, item)}
           />
         );
       })}
-      <tr>
-        <td className={cn("space")} colSpan={8}></td>
-      </tr>
+      <tr className={cn("space")} />
     </>
   );
 };

@@ -1,19 +1,24 @@
-import { FC } from "react";
-import { IconClose } from "@consta/icons/IconClose";
+import { FC, useRef, useState } from "react";
+import { IconKebab } from "@consta/icons/IconKebab";
 import { IconTeam } from "@consta/icons/IconTeam";
-import { UIText } from "@UIKit";
+import { UIPopover, UIText, UIMenuButton } from "@UIKit";
 import { primaryTextProps } from "@share/textProps";
 import { createClassName } from "@share/helpers/styles.helper";
 import "./PermissionTableRowItemName.scss";
 import { IconUser } from "@consta/icons/IconUser";
+import { IconAllDone } from "@consta/icons/IconAllDone";
+import { IconTrash } from "@consta/icons/IconTrash";
 import { PrincipalType } from "../../../../../../../models/policy.model";
 
 interface PermissionTableRowItemNameProps {
   isReadonly: boolean;
   text: string;
   itemId: string;
-  principalType: PrincipalType,
+  principalType: PrincipalType;
+  allSelected: boolean;
   onDeleteMember: (id: string) => void;
+  handleToggleAllAccessRights: () => void;
+  getUserInfo: () => void
 }
 
 const cssRootName = "permission-table-row-item-name";
@@ -23,14 +28,59 @@ const cn = (el: string = "", mod: string = "") => {
 
 export const PermissionTableRowItemName: FC<
   PermissionTableRowItemNameProps
-> = ({ onDeleteMember, itemId, isReadonly, text, principalType }) => {
+> = ({ onDeleteMember, handleToggleAllAccessRights, getUserInfo, allSelected, itemId, isReadonly, text, principalType }) => {
+  const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
+  const ref = useRef<HTMLDivElement>(null);
   const IconPrincipal = principalType === PrincipalType.User ? IconUser : IconTeam;
+
+  const handleClickUserInfo = () => {
+    setIsMenuOpen(false);
+    getUserInfo();
+  };
+
+  const handleDeleteMember = () => {
+    onDeleteMember(itemId);
+  };
+
   return (
     <div className={cn()}>
       {!isReadonly && (
-        <div className={cn("button")} onClick={() => onDeleteMember(itemId)}>
-          <IconClose size="s" view="primary" />
-        </div>
+        <>
+          <div className={cn("button")} ref={ref} onClick={() => setIsMenuOpen(!isMenuOpen)}>
+            <IconKebab size="s" view="primary" />
+          </div>
+          {isMenuOpen && (
+            <UIPopover
+              direction="downStartLeft" 
+              style={{ zIndex: 10000 }}
+              offset="3xs"
+              arrowOffset={0}
+              onClickOutside={() => setIsMenuOpen(false)}
+              isInteractive={true}
+              anchorRef={ref}
+              equalAnchorWidth={true}
+              className={cn("menu")}
+            >
+              <UIMenuButton
+                label={allSelected ? "Снять все" : "Выбрать все"}
+                icon={IconAllDone}
+                onClick={handleToggleAllAccessRights}
+              />
+              {principalType === PrincipalType.User && <UIMenuButton
+                label="Пользователь"
+                icon={IconUser}
+                onClick={handleClickUserInfo}
+              />}
+              <div className={cn("menu-divider")} />
+              <UIMenuButton
+                className="red"
+                label="Удалить"
+                icon={IconTrash}
+                onClick={handleDeleteMember}
+              />
+            </UIPopover>
+          )}
+        </>
       )}
       <div className={cn("icon")}>
         <IconPrincipal size="s" view={isReadonly ? "disabled" : "ghost"} />

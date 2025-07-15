@@ -29,7 +29,7 @@ export const FilePage = () => {
       return;
     }
 
-    const provider = PreviewProviderFactory.getProvider(file.contentType);
+    const provider = PreviewProviderFactory.getProvider(file.contentType, file.extension);
 
     if (provider) {
       setLoading(true);

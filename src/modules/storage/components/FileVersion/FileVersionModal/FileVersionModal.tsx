@@ -3,18 +3,21 @@ import { IconClose } from "@consta/icons/IconClose";
 import { FileVersion } from "@storage/components";
 import { Modal } from "@consta/uikit/Modal";
 import { useObservable } from "@share/hooks";
-import { ExplorerFileContent, objectsExplorerService } from "@storage/services";
+import { objectsExplorerService } from "@storage/services";
 import { UIButton } from "@UIKit";
 import { useTranslation } from "react-i18next";
 import "./FileVersionModal.scss";
+import { BucketFileInfo } from "@storage/models";
 
 interface FileVersionsModalProps {
   isOpen: boolean;
+  selectedSingleFile: BucketFileInfo;
   onClose: () => void;
 }
 
 export const FileVersionsModal: React.FC<FileVersionsModalProps> = ({
   isOpen,
+  selectedSingleFile,
   onClose,
 }) => {
 
@@ -24,8 +27,6 @@ export const FileVersionsModal: React.FC<FileVersionsModalProps> = ({
   const showModal = useObservable<boolean>(
     objectsExplorerService.showFileVersionModal
   );
-  const file = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
-  const selectedFileVersion = file?.fileInfo;
   const { t } = useTranslation();
 
   return (
@@ -37,13 +38,13 @@ export const FileVersionsModal: React.FC<FileVersionsModalProps> = ({
       className="modal-ui"
     >
       <div className="modal-ui__header">
-        <span className="modal-ui__header__title">{t("fileVersion.modal_title")} {selectedFileVersion?.name}</span>
+        <span className="modal-ui__header__title">{t("fileVersion.modal_title")} {selectedSingleFile.name}</span>
         <button className="ui-modal__close" onClick={onClose}>
           <IconClose view="primary" size="s" />
         </button>
       </div>
       <div className="modal-ui__body">
-        <FileVersion />
+        <FileVersion selectedSingleFile={selectedSingleFile}/>
       </div>
       <div className="modal-ui__footer">
         <UIButton

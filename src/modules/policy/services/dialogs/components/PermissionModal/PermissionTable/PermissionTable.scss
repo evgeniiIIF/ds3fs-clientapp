@@ -33,7 +33,7 @@
     line-height: 150%;
   }
 
-  &__empty-data {
+  &__empty-data, &__error-data {
     width: 100%;
     display: flex;
     justify-content: center;
@@ -41,6 +41,10 @@
     height: 80%;
     text-align: center;
     position: absolute;
+  }
+
+  &__error-data {
+    color: #FF605A;
   }
 
   &__spinner-container {

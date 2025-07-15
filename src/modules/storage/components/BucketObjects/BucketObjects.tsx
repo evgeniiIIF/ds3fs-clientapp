@@ -64,8 +64,8 @@ export const BucketObjects: FC = () => {
   const prefix = searchParams.get("prefix") ?? "";
   const searchString = searchParams.get("search") ?? undefined;
 
+  /* Загрузка корневой директории */
   useEffect(() => {
-    /* Загрузка корневой директории */
     if (!isRootInit) {
       dispatch(loadBucketObjectsAction({
         storageService,
@@ -74,13 +74,15 @@ export const BucketObjects: FC = () => {
     }
   }, [isRootInit, bucketName, dispatch]);
 
+  /* Загрузка текущей директории */
   useEffect(() => {
-    /* Загрузка текущей директории */
+    runControlAction(ControlAction.CloseFileProperties);
     dispatch(openFolder(prefix));
     dispatch(loadBucketObjectsAction({
       storageService,
       bucketId: bucketName,
       prefix: prefix,
+      updateHierarchy: true,
     }));
   }, [prefix, dispatch, bucketName]);
 
@@ -359,8 +361,11 @@ export const BucketObjects: FC = () => {
           </div>
         </div>
       </SplitPanel>
-
-      <FileVersionsModal isOpen={showFileVersions} onClose={closeFileVersion} />
+      {selectedSingleFile?.fileInfo && <FileVersionsModal
+        isOpen={showFileVersions}
+        selectedSingleFile={selectedSingleFile.fileInfo}
+        onClose={closeFileVersion}
+      />}
       <div
         style={{
           display: "block",
