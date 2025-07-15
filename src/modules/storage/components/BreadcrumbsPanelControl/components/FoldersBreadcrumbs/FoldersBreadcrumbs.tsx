@@ -35,6 +35,7 @@ export const FoldersBreadcrumbs: FC<IFoldersBreadcrumbsProps> = ({
   };
   
   const rootClickHandler = () => {
+    runControlAction(ControlAction.CloseFileProperties);
     navigate("?");
   };
 
