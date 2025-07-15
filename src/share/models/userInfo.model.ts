@@ -1,9 +1,9 @@
 export interface UserInfoModel {
-  email: string | null;
-  firstName: string | null;
+  email: string;
+  firstName: string;
   id: string;
-  lastName: string | null;
+  lastName: string;
   login: string;
   timezoneOffset: number;
-  cultureInfo: string | null;
+  cultureInfo: string;
 }

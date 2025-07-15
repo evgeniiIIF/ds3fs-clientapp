@@ -1,12 +1,13 @@
 import { FC, useEffect, useState } from "react";
 import { formatTimeHHMMSS } from "@share/helpers";
 import { createClassName } from "@share/helpers/styles.helper";
+import "./DynamicTimeDisplay.scss";
 
 interface IDynamicTimeDisplayProps {
   timezoneOffset: number;
 }
 
-const cssRootName = "user-info-dialog";
+const cssRootName = "dynamic-time-display";
 const cn = (el: string = "", mod: string = "") => {
   return createClassName(cssRootName, el, mod);
 };
@@ -33,9 +34,9 @@ export const DynamicTimeDisplay: FC<IDynamicTimeDisplayProps> = ({
   }, []);
 
   return (
-    <>
+    <div className={cn()}>
       <div className={cn("time")}>{formatTimeHHMMSS(userLocalTime(timezoneOffset))}</div>
-      <div className={cn("time-zone")}>{`UTC ${timezoneOffset >= 0 ? "+" : ""}${timezoneOffset / 60}`}</div>
-    </>
+      <div className={cn("zone")}>{`UTC ${timezoneOffset >= 0 ? "+" : ""}${timezoneOffset / 60}`}</div>
+    </div>
   );
 };
