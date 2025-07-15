@@ -52,7 +52,7 @@ export const UserInfoDialog: FC<IUserInfoDialogProps> = ({ userId, resolve }) =>
             {createAttributeControl("Логин", userInfo.login)}
             {createAttributeControl("Email", userInfo.email)}
             {createAttributeControl(
-              "Время у пользователя (Time Zona)",
+              "Время у пользователя (Time zone)",
               <DynamicTimeDisplay timezoneOffset={userInfo.timezoneOffset} />
             )}
           </div>
