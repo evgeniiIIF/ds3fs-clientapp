@@ -1,4 +1,4 @@
-import React, { Dispatch, FormEvent, SetStateAction, useCallback, useEffect, useRef, useState } from "react";
+import React, { Dispatch, FormEvent, SetStateAction, useCallback, useEffect, useState } from "react";
 import { UILoader } from "@UIKit";
 import { BucketFileInfo } from "@storage/models";
 import { UplaodFileOptionsEnum, UploadFileWarningEnum, uploadFileProxyService } from "@storage/services";
@@ -42,7 +42,6 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   const [sessionDate, setSessionDate] = useState<string>(
     new Date().toISOString().replace("Z", "+00:00")
   );
-  const editorRef = useRef<HTMLDivElement>(null);
 
   const loadingTextContent = useCallback(async () => {
     await mediaProxyService.getTextContent(previewUrl)
@@ -57,17 +56,14 @@ export const TextViewer: React.FC<TextViewerProps> = ({
       });
   }, [previewUrl, setContent, docViewerModel]);
 
-  const handleChange = (e: FormEvent<HTMLDivElement>) => {
-    const { innerText } = (e.target as HTMLDivElement);
-    if (editorRef.current) {
-      docViewerModel.setDocModify(innerText !== content);
-      editorRef.current.style.height = `${editorRef.current.scrollHeight}px`;
-      setContent(innerText);
-    }
+  const handleChange = (e: FormEvent<HTMLTextAreaElement>) => {
+    const { value } = (e.target as HTMLTextAreaElement);
+    docViewerModel.setDocModify(initialContent !== value);
+    setContent(value);
   };
 
   const handleSave = useCallback(async (option: UplaodFileOptionsEnum) => {
-    if (editorRef.current && content) {
+    if (content) {
       const { bucket, prefix, fileVersionId } = fileInfo;
       const options = option;
 
@@ -124,13 +120,6 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   }, [previewUrl, loadingTextContent, content]);
 
   useEffect(() => {
-    if (editorRef.current && content && editorRef.current.innerText !== content && isEdit) {
-      editorRef.current.innerText = content;
-      editorRef.current.style.height = `${editorRef.current.scrollHeight}px`;
-    }
-  }, [content, editorRef, isEdit]);
-
-  useEffect(() => {
     const keyDownHandler = (e: KeyboardEvent) => {
       if (e.ctrlKey === true && e.code === "KeyS") {
         e.preventDefault();
@@ -148,6 +137,7 @@ export const TextViewer: React.FC<TextViewerProps> = ({
       window.removeEventListener("keydown", keyDownHandler);
     };
   }, [isEdit, handleSave]);
+
   return (
     <div className="doc-container">
       <ViewerActionPanel
@@ -158,6 +148,7 @@ export const TextViewer: React.FC<TextViewerProps> = ({
         handleSave={handleSave}
         handleEditOpen={handleIsEdit}
       />
+
       <div className="text-viewer">
         {loading && (
           <div className="text-viewer__loader">
@@ -169,19 +160,15 @@ export const TextViewer: React.FC<TextViewerProps> = ({
         ) : (
           <>
             {isEdit ? (
-              <div
+              <textarea
+                id="text-editor"
                 className="text-viewer__text"
-                ref={editorRef}
-                contentEditable={true}
-                onInput={handleChange}
                 style={{
-                  minHeight: "100%",
-                  outline: "none",
-                  overflow: "hidden",
-                  whiteSpace: "pre-wrap",
-                  transform: `scale(${scale})`,
+                  transform: `scale(${scale})`
                 }}
-              />
+                onChange={handleChange}
+                value={content}
+              ></textarea>
             ) : (
               <pre className="text-viewer__text" style={{ width: `calc(100% * ${scale})`, transform: `scale(${scale})`, cursor: "default" }}>{content}</pre>
             )}
