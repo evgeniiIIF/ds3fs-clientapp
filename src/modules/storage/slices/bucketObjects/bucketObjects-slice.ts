@@ -290,8 +290,8 @@ export const bucketObjectsSlice = createSlice({
       (tree, prefix, orderBy, order, search) => {
         if (search.isSearch) {
           return {
-            folders: [...search.results.folders],
-            files: [...search.results.files],
+            folders: [...search.results.folders].sort((a, b) => sortFolders(a, b, orderBy, order)),
+            files: [...search.results.files].sort((a, b) => sortFiles(a, b, orderBy, order)),
           };
         }
 
@@ -549,7 +549,7 @@ export const bucketObjectsSlice = createSlice({
       /* Sort */
       .addCase(changeSort, (state, action) => {
         const { orderBy, order } = action.payload;
-
+        
         if (order !== undefined) state.order = order;
         if (orderBy !== undefined) state.orderBy = orderBy;
       })
