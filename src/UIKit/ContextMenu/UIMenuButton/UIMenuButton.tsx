@@ -1,6 +1,7 @@
+import { FC } from "react";
 import { IconComponent } from "@consta/icons/Icon";
 import { Button } from "@consta/uikit/Button";
-import { FC } from "react";
+import "./UIMenuButton.scss";
 
 interface UIMenuItemProps {
   label: string;
@@ -12,7 +13,7 @@ interface UIMenuItemProps {
 export const UIMenuButton: FC<UIMenuItemProps> = ({ label, icon, className = "", onClick }) => {
   return (
     <Button
-      className={`menu-item ${className}`}
+      className={`ui-menu-button ${className}`}
       label={label}
       view="clear"
       size="s"

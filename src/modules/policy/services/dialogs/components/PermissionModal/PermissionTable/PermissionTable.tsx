@@ -107,13 +107,6 @@ export const PermissionTable: FC<PermissionTableProps> = ({
   }, [principalType, showInheritedRights, getObjectAccessRights, getObjectInheritedAccessRights]);
 
   const openAddPanel = async () => {
-
-    if (tableData?.length && tableData[0].items?.length) {
-      const item = tableData[0].items[0];
-      const res2 = await PolicyDialogService.showUserPermissionsDialog(item.principalId, item.principalName, "");
-      return;
-    }
-
     const res = await PolicyDialogService.showAddParticipantsDialog(principalType, bucketId, folderId);
     if (!res?.needReload) {
       return;

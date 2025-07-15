@@ -11,4 +11,5 @@ export * from "./UITooltip/UITooltip";
 export * from "./UIPopover/UIPopover";
 export * from "./UIDropdown/UIDropdown";
 export * from "./UIMessage/UIMessage";
-export * from "./UIMenuButton/UIMenuButton";
+export * from "./ContextMenu/UIMenuButton/UIMenuButton";
+export * from "./ContextMenu/MenuDivider/MenuDivider";

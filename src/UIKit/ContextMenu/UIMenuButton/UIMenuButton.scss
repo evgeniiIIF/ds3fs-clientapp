@@ -1,0 +1,11 @@
+.ui-menu-button {
+  .Button-Label {
+    text-align: start;
+  }
+
+  &.red {
+    svg {
+      fill: #ff605a;
+    }
+  }
+}
