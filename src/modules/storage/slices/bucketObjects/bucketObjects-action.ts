@@ -37,12 +37,9 @@ export const deleteBucketObjects = createAsyncThunk("bucketObjects/deleteBucketO
     bucketName,
   } = params;
 
-  const result = await storageService.removeObjects(bucketName, selectedPrefixes);
-  
-  return {
-    isSuccess: result,
-    selectedPrefixes,
-  };
+  await storageService.removeObjects(bucketName, selectedPrefixes);
+
+  return selectedPrefixes;
 });
 
 export const searchBucketObjects = createAsyncThunk("bucketObjects/searchBucketObjects", async (params: {
