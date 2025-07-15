@@ -8,6 +8,7 @@ import { ReactComponent as IconCalendar } from "../../../../../../../../assets/i
 import { PermissionTableRowItemName } from "./PermissionTableRowItemName/PermissionTableRowItemName";
 import { ColumnDef, PermissionTableColumnType } from "../../PermissionModal.constants";
 import { PolicyActions } from "../../../../../../models/model";
+import { PolicyDialogService } from "../../../../../../services/dialogs/policyDialogs.service";
 import "./PermissionTableRow.scss";
 
 interface PermissionTableRowProps {
@@ -72,6 +73,10 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
 
   const allSelected = requiredActions.every(action => actions.includes(action));
 
+  const handleShowUserFoldersAccess = useCallback(async (userId: string, viewName: string) => {  
+    await PolicyDialogService.showUserPermissionsDialog(userId, viewName, "");
+  }, []);
+
   return (
     <tr className={cn()}>
       {columns.map((col) => {
@@ -95,6 +100,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
                       onDeleteMember={onDeleteMember}
                       handleToggleAllAccessRights={() => handleToggleAllAccessRights(itemId, principalId)}
                       itemId={itemId}
+                      onShowPrincipleFoldersAccessClick={() => handleShowUserFoldersAccess(principalId, principalName)}
                     />
                   );
                 case PermissionTableColumnType.expiredDate:

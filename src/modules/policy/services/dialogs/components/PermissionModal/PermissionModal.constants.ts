@@ -25,6 +25,10 @@ const defaultColumns: ColumnDef[] = [
   { header: "Дата", fieldName: "date", type: PermissionTableColumnType.expiredDate, width: 130 },
 ];
 
+export function getPermissionColumns() {
+  return [...defaultColumns];
+}
+
 export function getUserColumns(forBucket: boolean) {  
   return forBucket ? getUserBucketColumns : getUserFolderColumns;
 }
