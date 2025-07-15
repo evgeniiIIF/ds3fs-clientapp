@@ -385,18 +385,7 @@ export const bucketObjectsSlice = createSlice({
     builder
       /* Load */
       .addCase(loadBucketObjects.pending, (state, action) => {
-        const { prefix = "" } = action.meta.arg;
-
-        const targetFolder = findFolderByPrefix(state.bucketTree, prefix);
-        if (targetFolder) targetFolder.isLoading = true;
-      })
-      .addCase(loadBucketObjects.fulfilled, (state, action) => {
-        const { list, hierarchy, bucketId } = action.payload;
-        const { folders, files, isVersioning, policy } = list;
-        const { prefix = "" } = action.meta.arg;
-
-        authService.addObjectPolicy(policy);
-        state.selected = initialBucketObjectsState.selected;
+        const { prefix = "", bucketId } = action.meta.arg;
 
         /* Обнуление при смене бакета */
         if (state.bucketId !== bucketId) {
@@ -404,6 +393,17 @@ export const bucketObjectsSlice = createSlice({
           state.bucketTree.folders = initialBucketObjectsState.bucketTree.folders;
           state.bucketId = bucketId;
         }
+
+        const targetFolder = findFolderByPrefix(state.bucketTree, prefix);
+        if (targetFolder) targetFolder.isLoading = true;
+      })
+      .addCase(loadBucketObjects.fulfilled, (state, action) => {
+        const { list, hierarchy } = action.payload;
+        const { folders, files, isVersioning, policy } = list;
+        const { prefix = "" } = action.meta.arg;
+
+        authService.addObjectPolicy(policy);
+        state.selected = initialBucketObjectsState.selected;
 
         const normalizedFolders = getNormalizedFolders(folders);
         const normalizedFiles = getNormalizedFiles(files);
