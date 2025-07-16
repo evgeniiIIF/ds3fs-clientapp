@@ -1,8 +1,9 @@
 import { createElement, FC } from "react";
 import ReactDOM from "react-dom/client";
-import { IDialogPropsBase, ISessionExpiredDialogProps, SessionExpiredDialogResult } from "./dialogTypes";
+import { IDialogPropsBase, ISessionExpiredDialogProps, IUserInfoDialogProps, SessionExpiredDialogResult } from "./dialogTypes";
 import { SessionExpiredDialog } from "./sessionExpiredDialog/SessionExpiredDialog";
 import { GlobalLoader } from "./globalLoader/globalLoader";
+import { UserInfoDialog } from "./userInfoDialog/UserInfoDialog";
 
 export abstract class DialogsService {
   private static globalLoaderId = "globalLoader";
@@ -44,6 +45,14 @@ export abstract class DialogsService {
   public static async showSessionExpiredDialog() {
     const dialogId = "sessionExpiredDialog";
     const data = await this.open<ISessionExpiredDialogProps, SessionExpiredDialogResult>(dialogId, SessionExpiredDialog);
+    this.close(dialogId);
+
+    return data;
+  }
+
+  public static async showUserInfoDialog(userId: string) {
+    const dialogId = "UserInfoDialog";
+    const data = await this.open<IUserInfoDialogProps>(dialogId, UserInfoDialog, { userId });
     this.close(dialogId);
 
     return data;

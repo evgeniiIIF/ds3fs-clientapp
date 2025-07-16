@@ -1,15 +1,17 @@
 import { FC, ReactNode } from "react";
 import "./ModalWindow.scss";
 import { IconClose } from "@consta/icons/IconClose";
+import { UILoader } from "@UIKit";
 
 interface ModalWindowProps {
   onClose?: () => void;
   children: ReactNode;
+  isLoading?: boolean;
   className?: string;
   isOpen?: boolean;
 }
 
-export const ModalWindow: FC<ModalWindowProps> = ({ isOpen = true, onClose, className, children }) => {
+export const ModalWindow: FC<ModalWindowProps> = ({ isOpen = true, onClose, isLoading = false, className, children }) => {
   if (!isOpen) return null;
 
   const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -20,14 +22,18 @@ export const ModalWindow: FC<ModalWindowProps> = ({ isOpen = true, onClose, clas
 
   return (
     <div className={`modal-window ${className ? className : ""}`} onClick={handleOverlayClick}>
-      <div className="modal-window__content">
-        {onClose && (
-          <button className="modal-window__close" onClick={onClose}>
-            <IconClose view="primary" size="s" />
-          </button>
-        )}
-        {children}
-      </div>
+      {isLoading ? (
+        <UILoader /> 
+      ) : (
+        <div className="modal-window__content">
+          {onClose && (
+            <button className="modal-window__close" onClick={onClose}>
+              <IconClose view="primary" size="s" />
+            </button>
+          )}
+          {children}
+        </div>
+      )}
     </div>
   );
 };

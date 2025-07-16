@@ -1,0 +1,7 @@
+.dynamic-time-display {
+  display: flex;
+  gap: 8px;
+  &__time {
+    width: 70px;
+  }
+}

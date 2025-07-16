@@ -6,6 +6,7 @@ import {
   PrincipalType,
   TableItemsData,
   PermissionModel,
+  ObjectPermissonsModel,
 } from "../models/policy.model";
 
 export class PolicyProxyService extends ProxyBase {
@@ -150,6 +151,20 @@ export class PolicyProxyService extends ProxyBase {
       options
     )
       .then(async res => this.processResponse(res));
+  }
+
+  async getUserObjectPermissons(userId: string, pageIndex: number, pageSize: number = 10): Promise<ResponseResult<TableItemsData<ObjectPermissonsModel>>> {
+    const options: RequestInit = this.createRequestOptions();
+
+    const res = await fetch(this.policyUrl(`folders/users?principalId=${userId}&pageIndex=${pageIndex}&pageSize=${pageSize}`), options)
+      .then(res => {
+        return this.getResponseData<TableItemsData<ObjectPermissonsModel>>(res);
+      })
+      .catch(e => {
+        return this.getErrorResult<TableItemsData<ObjectPermissonsModel>>(e.message);
+      });
+
+    return res;
   }
 
   private policyUrl(url: string) {

@@ -3,11 +3,13 @@ import { UICheckbox } from "@UIKit";
 import { DatePicker } from "@consta/uikit/DatePicker";
 import { IconClose } from "@consta/icons/IconClose";
 import { createClassName } from "@share/helpers/styles.helper";
+import { DialogsService } from "@common/dialogs/dialogs.service";
 import { PrincipalType } from "modules/policy/models/policy.model";
 import { ReactComponent as IconCalendar } from "../../../../../../../../assets/images/calendar.svg";
 import { PermissionTableRowItemName } from "./PermissionTableRowItemName/PermissionTableRowItemName";
 import { ColumnDef, PermissionTableColumnType } from "../../PermissionModal.constants";
 import { PolicyActions } from "../../../../../../models/model";
+import { PolicyDialogService } from "../../../../../../services/dialogs/policyDialogs.service";
 import "./PermissionTableRow.scss";
 
 interface PermissionTableRowProps {
@@ -72,6 +74,10 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
 
   const allSelected = requiredActions.every(action => actions.includes(action));
 
+  const handleShowUserFoldersAccess = useCallback(async (userId: string, viewName: string) => {  
+    await PolicyDialogService.showUserPermissionsDialog(userId, viewName, "");
+  }, []);
+
   return (
     <tr className={cn()}>
       {columns.map((col) => {
@@ -87,7 +93,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
                 case PermissionTableColumnType.action:
                   return (
                     <PermissionTableRowItemName
-                      getUserInfo={() => console.log("Открытие модалки")}
+                      getUserInfo={() => DialogsService.showUserInfoDialog(principalId)}
                       allSelected={allSelected}
                       isReadonly={isReadonly}
                       principalType={principalType}
@@ -95,6 +101,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
                       onDeleteMember={onDeleteMember}
                       handleToggleAllAccessRights={() => handleToggleAllAccessRights(itemId, principalId)}
                       itemId={itemId}
+                      onShowPrincipleFoldersAccessClick={() => handleShowUserFoldersAccess(principalId, principalName)}
                     />
                   );
                 case PermissionTableColumnType.expiredDate:
