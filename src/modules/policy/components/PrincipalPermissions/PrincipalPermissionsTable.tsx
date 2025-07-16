@@ -28,7 +28,6 @@ function getColumn(): ColumnDef[] {
   const res: ColumnDef[] = permissionColumns.map(t => {
     return {
       headerName: t.header,
-      width: 100,
       fieldName: "actions",
       renderCell: (row: ObjectPermissonsModel) => {
         return <CheckboxTableCell value={row.actions.some(p => p === t.fieldName)} />;
@@ -84,68 +83,25 @@ export const PrincipalPermissionsTable: FC<PrincipalPermissionsTableProps> = ({
 
   return (
     <div className={cn()}>
-      <div className={cn("table")} style={{ position: "relative", height: "750px" }}>
+      <div className={cn("table")}>
         <STable
           columns={columns}
           data={data}
         ></STable>
-        {/* <table>
-          <thead>
-            <tr>
-              {columns.map((column, i) => {
-                return (
-                  <th key={`${column.fieldName}${i}`} style={{ maxWidth: column.width ?? "auto", width: column.width ?? "auto" }}>
-                    <Text view="primary" size="xs" weight="regular">
-                      {column.headerName}
-                    </Text>
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody>
-            {(data?.items ?? []).map((item: ObjectPermissonsModel) => {
-              return <tr key={item.id}>
-                {columns.map((column, i) => {
-                  let value: string | number[] = "";
-                  if (!column.renderCell && column.fieldName) {
-                    const key: keyof ObjectPermissonsModel = column.fieldName;
-                    value = item[key] ?? "";
-                  }
-                  return (
-                    <td
-                      style={{ maxWidth: column.width ?? "auto", width: column.width ?? "auto" }}
-                      key={`${column.fieldName}${i}`}
-                    >
-                      {value}
-                      {column.renderCell ? column.renderCell(item) : value}
-                    </td>
-                  );
-                })}
-              </tr>;
-            })}
-          </tbody>
-        </table> */}
-        <div style={{ display: "flex", flexDirection: "row" }}>
-          {!!data && <div>
-            Всего: {data?.totalCount ?? ""}
-          </div>}
-          <Pagination
-            value={currentPage}
-            onChange={handleChangePage}
-            items={data?.totalPages}
-            visibleCount={5}
-            arrows={[true, true]}
-            outerMostArrows={[currentPage > 1, currentPage < 5]}
-            size="s"
-          />
-        </div>
-        {dataLoading && <div style={{ 
-          position: "absolute", top: "0", left: "0", width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center",
-          backgroundColor: "rgba(255, 255, 255, 0.2)"
-        }}>
-          <UILoader></UILoader>
-        </div>
+        <Pagination
+          value={currentPage}
+          onChange={handleChangePage}
+          items={data?.totalPages}
+          visibleCount={5}
+          arrows={[true, true]}
+          outerMostArrows={[true, true]}
+          size="s"
+          form="round"
+        />
+        {dataLoading &&
+          <div className={cn("loader")}>
+            <UILoader></UILoader>
+          </div>
         }
       </div>
     </div>

@@ -11,7 +11,7 @@ export const STable = <T extends object>(props: STableProps<T>) => {
   const columns = props.columns;
   const data = props.data;
   return (
-    <table>
+    <table className="s-table">
       <thead>
         <tr>
           {columns.map((column, i) => {

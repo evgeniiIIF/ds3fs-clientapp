@@ -7,6 +7,7 @@ import { policyProxyService } from "../../../../services/policyProxy.service";
 import { IUserPermissionsDialogProps } from "../../policyDialogTypes";
 import { PrincipalPermissionsTable } from "../../../../components/PrincipalPermissions/PrincipalPermissionsTable";
 import { ObjectPermissonsModel, TableItemsData } from "../../../../models/policy.model";
+import "./UserPermissionsDialog.scss";
 
 const cssRootName = "user-permissions-dialog";
 
@@ -20,7 +21,6 @@ export const UserPermissionsDialog: FC<IUserPermissionsDialogProps> = ({
   userLogin,
   resolve
 }) => {
-
   const [currentPage, setCurrentPage] = useState(1);
   const [data, setData] = useState<TableItemsData<ObjectPermissonsModel> | null>(null);
   const [dataLoading, setDataLoading] = useState(false);
@@ -28,13 +28,12 @@ export const UserPermissionsDialog: FC<IUserPermissionsDialogProps> = ({
   const handleChangePage = useCallback((page: number) => {
     setCurrentPage(page);
   }, []);
-    
+
   useEffect(() => {
     setDataLoading(true);
     (async () => {
       const res = await policyProxyService.getUserObjectPermissons(userId, currentPage);
-      if (res.success)
-      {
+      if (res.success) {
         if (res.data) {
           setData(res.data);
         }
@@ -44,7 +43,7 @@ export const UserPermissionsDialog: FC<IUserPermissionsDialogProps> = ({
       setDataLoading(false);
     })();
   }, [currentPage, userId]);
-  
+
   return (
     <ModalWindow onClose={resolve}>
       <div className={cn()}>
@@ -52,15 +51,15 @@ export const UserPermissionsDialog: FC<IUserPermissionsDialogProps> = ({
           <Text view="secondary" size="l">Доступы пользователя к папкам</Text>
         </div>
         <div className={cn("info")}>
-          <div className={cn("info-icon")}>            
-              <IconUser view="ghost" size="l" />
+          <div className={cn("info-icon")}>
+            <IconUser view="ghost" size="l" />
           </div>
           <div className={cn("info-texts")}>
             <div className={cn("info-name")}>
               <Text view="secondary" size="s">{userName}</Text>
             </div>
-            <div className={cn("info-path")}>              
-                <Text view="primary" size="s">{userLogin}</Text>
+            <div className={cn("info-path")}>
+              <Text view="primary" size="s">{userLogin}</Text>
             </div>
           </div>
         </div>

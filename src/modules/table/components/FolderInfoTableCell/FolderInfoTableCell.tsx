@@ -1,4 +1,7 @@
+import { UIText } from "@UIKit";
 import { FC } from "react";
+import "./FolderInfoTableCell.scss";
+import { IconFolderOpen } from "@consta/icons/IconFolderOpen";
 
 interface FolderInfoTableCellProps {
   name: string;
@@ -11,9 +14,10 @@ export const FolderInfoTableCell: FC<FolderInfoTableCellProps> = ({
 }) => {
 
   return (
-    <div style={{ padding: "5px" }}>
-      <div>{name}</div>
-      <div style={{ color: "gray" }}>{prefix}</div>
+    <div className="folder-info-table-cell">
+      <IconFolderOpen view="ghost" size="s" />
+      <UIText>{name}</UIText>
+      <UIText view="primary">{prefix}</UIText>
     </div>
   );
 };

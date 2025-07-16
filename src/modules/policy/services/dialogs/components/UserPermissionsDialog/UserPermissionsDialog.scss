@@ -1,0 +1,25 @@
+.user-permissions-dialog {
+  &__title {
+    padding: 24px 32px 16px;
+  }
+
+  &__info {
+    display: flex;
+    align-items: center;
+    column-gap: 12px;
+    background: var(--ui-color-bg-file-version);
+    padding: 16px 32px;
+    margin-bottom: 16px;
+    line-height: 130%;
+
+    &-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  &__body {
+    padding: 0 32px;
+  }
+}
