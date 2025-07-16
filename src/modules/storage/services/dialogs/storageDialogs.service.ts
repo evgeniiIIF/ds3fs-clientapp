@@ -1,5 +1,5 @@
 import { DialogsService } from "@common/dialogs/dialogs.service";
-import { BucketFileInfo, BucketTreeFile, BucketTreeFolder } from "@storage/models";
+import { BucketFileInfo, BucketTreeFolder } from "@storage/models";
 import { ConfirmDeleteObjectsDialog, CreateFolderDialog } from "@storage/components";
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { Dispatch, SetStateAction } from "react";
@@ -71,12 +71,6 @@ export class StorageDialogService extends DialogsService {
   public static async showCreateFolderDialog(
     selectedFolder: BucketTreeFolder,
     bucketId: string,
-    createFolder: (
-      folderPrefix: string,
-      folders: BucketTreeFolder[],
-      files: BucketTreeFile[],
-      createdFolder: BucketTreeFolder
-    ) => void,
   ): Promise<ICreateFolderDialogResult> {
     const dialogId = "createFolderDialog";
     const data = await this.open<ICreateFolderDialogProps, ICreateFolderDialogResult>(
@@ -85,7 +79,6 @@ export class StorageDialogService extends DialogsService {
       {
         selectedFolder: selectedFolder,
         bucketId: bucketId,
-        createFolder: createFolder,
       }
     );
     this.close(dialogId);
