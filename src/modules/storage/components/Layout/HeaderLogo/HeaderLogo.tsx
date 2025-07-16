@@ -1,7 +1,7 @@
 import { FC } from "react";
 import { Link } from "react-router";
-import logoSrc from "@assets/images/text-logo.svg";
-import whiteLogoSrc from "@assets/images/logo-white-text.png";
+import logoSrc from "@assets/images/logo-text.svg";
+import whiteLogoSrc from "@assets/images/logo-white-text.svg";
 import "./HeaderLogo.scss";
 
 export const HeaderLogo: FC = () => {
