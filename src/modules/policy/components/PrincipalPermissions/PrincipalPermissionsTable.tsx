@@ -49,7 +49,7 @@ const columns: ColumnDef[] = [
   {
     headerName: "Наименование",
     fieldName: "objectName",
-    renderCell: (row: ObjectPermissonsModel) => <FolderInfoTableCell name={row.objectName} prefix={row.objectPrefix} />
+    renderCell: (row: ObjectPermissonsModel) => <FolderInfoTableCell name={row.objectName} prefix={row.objectPrefix} bucketName={row.bucketName} />
   },
   ...getColumn(),
   {

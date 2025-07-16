@@ -6,17 +6,19 @@ import { IconFolderOpen } from "@consta/icons/IconFolderOpen";
 interface FolderInfoTableCellProps {
   name: string;
   prefix: string;
+  bucketName: string;
 }
 
 export const FolderInfoTableCell: FC<FolderInfoTableCellProps> = ({
   name,
-  prefix
+  prefix,
+  bucketName
 }) => {
 
   return (
     <div className="folder-info-table-cell">
       <IconFolderOpen view="ghost" size="s" />
-      <UIText>{name}</UIText>
+      <UIText className="folder-info-table-cell__name">{name} <UIText view="primary" size="xs" className="folder-info-table-cell__bucket">{bucketName}</UIText></UIText>
       <UIText view="primary">{prefix}</UIText>
     </div>
   );

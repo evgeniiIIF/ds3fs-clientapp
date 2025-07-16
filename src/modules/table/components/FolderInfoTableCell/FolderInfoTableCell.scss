@@ -4,6 +4,12 @@
   row-gap: 8px;
   column-gap: 10px;
 
+  &__name {
+    display: flex;
+    align-items: center;
+    column-gap: 8px;
+  }
+
   .icons--Icon {
     grid-column: 1/2;
     grid-row: 1/3;
