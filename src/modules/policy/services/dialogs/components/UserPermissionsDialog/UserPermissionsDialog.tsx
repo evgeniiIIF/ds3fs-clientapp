@@ -45,7 +45,7 @@ export const UserPermissionsDialog: FC<IUserPermissionsDialogProps> = ({
   useEffect(() => {
     setDataLoading(true);
     (async () => {
-      const res = await policyProxyService.getUserFoldersPermissons(userId, currentFoldersPage);
+      const res = await policyProxyService.getUserFoldersPermissons(userId, currentFoldersPage, 6);
       if (res.success) {
         if (res.data) {
           setFoldersData(res.data);
@@ -60,7 +60,7 @@ export const UserPermissionsDialog: FC<IUserPermissionsDialogProps> = ({
   useEffect(() => {
     setDataLoading(true);
     (async () => {
-      const res = await policyProxyService.getUserBucketsPermissons(userId, currentBucketsPage);
+      const res = await policyProxyService.getUserBucketsPermissons(userId, currentBucketsPage, 6);
       if (res.success) {
         if (res.data) {
           setBucketsData(res.data);
