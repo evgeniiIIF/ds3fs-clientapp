@@ -54,7 +54,7 @@ export enum PrincipalType {
   Group = 1
 }
 
-export interface ObjectPermissonsModel {
+export interface ObjectPermissionsModel {
   id: string;
   principalId: string;
   principalName: string;

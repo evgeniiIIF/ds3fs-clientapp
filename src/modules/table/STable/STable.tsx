@@ -7,9 +7,7 @@ interface STableProps<T> {
   columns: STableColumnDef<T>[]
 }
 
-export const STable = <T extends object>(props: STableProps<T>) => {
-  const columns = props.columns;
-  const data = props.data;
+export const STable = <T extends object>({ data, columns }: STableProps<T>) => {
   return (
     <table className="s-table">
       <thead>

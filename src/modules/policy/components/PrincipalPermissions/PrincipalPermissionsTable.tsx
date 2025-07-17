@@ -1,37 +1,27 @@
 import { FC, ReactNode, useCallback, useEffect, useState } from "react";
 import { createClassName } from "@share/helpers/styles.helper";
-import { PolicyActions } from "@share/policy/model";
 import { Pagination } from "@consta/uikit/Pagination";
 import { UILoader } from "@UIKit";
-import { ObjectPermissonsModel, TableItemsData } from "../../models/policy.model";
+import { getPrincipalPermissions, PermissionObject } from "../../services/dialogs/components/PermissionModal/PermissionModal.constants";
+import { ObjectPermissionsModel, TableItemsData } from "../../models/policy.model";
 import { STable } from "../../../table/STable/STable";
 import { CheckboxTableCell, DateTableCell, FolderInfoTableCell } from "../../../table/components";
 import "./PrincipalPermissionsTable.scss";
 
 interface PrincipalPermissionsTableProps {
-  data: TableItemsData<ObjectPermissonsModel> | null;
+  data: TableItemsData<ObjectPermissionsModel> | null;
+  permissionObject: PermissionObject
   dataLoading: boolean;
   onPageChanged(page: number): void;
 }
 
-const permissionColumns = [
-  { header: "Загрузка", fieldName: PolicyActions.AddFilesOrFolders },
-  { header: "Скачивание", fieldName: PolicyActions.Download },
-  { header: "Просмотр", fieldName: PolicyActions.GetListObject },
-  { header: "Редактирование", fieldName: PolicyActions.EditFolder },
-  { header: "Удаление", fieldName: PolicyActions.DeleteFolder },
-  { header: "Просмотр версий", fieldName: PolicyActions.GetFileVersions },
-  { header: "Назначение прав", fieldName: PolicyActions.SetPermissions }
-];
-
-function getColumn(): ColumnDef[] {
-  const res: ColumnDef[] = permissionColumns.map(t => {
+function getColumn(permissionObject: PermissionObject): ColumnDef[] {
+  const permissionsColumns = getPrincipalPermissions(permissionObject);
+  const res: ColumnDef[] = permissionsColumns.map(t => {
     return {
-      headerName: t.header,
+      headerName: t.name,
       fieldName: "actions",
-      renderCell: (row: ObjectPermissonsModel) => {
-        return <CheckboxTableCell value={row.actions.some(p => p === t.fieldName)} />;
-      }
+      renderCell: (row: ObjectPermissionsModel) => <CheckboxTableCell value={row.actions.some(p => p === t.fieldName)} />
     };
   });
 
@@ -40,24 +30,26 @@ function getColumn(): ColumnDef[] {
 
 interface ColumnDef {
   headerName: string;
-  fieldName?: keyof ObjectPermissonsModel;
-  renderCell?: (row: ObjectPermissonsModel) => ReactNode;
+  fieldName?: keyof ObjectPermissionsModel;
+  renderCell?: (row: ObjectPermissionsModel) => ReactNode;
   width?: number;
 }
 
-const columns: ColumnDef[] = [
-  {
-    headerName: "Наименование",
-    fieldName: "objectName",
-    renderCell: (row: ObjectPermissonsModel) => <FolderInfoTableCell name={row.objectName} prefix={row.objectPrefix} bucketName={row.bucketName} />
-  },
-  ...getColumn(),
-  {
-    headerName: "Дата",
-    fieldName: "validityPeriod",
-    renderCell: (row: ObjectPermissonsModel) => <DateTableCell value={row?.validityPeriod ? new Date(row.validityPeriod) : null} />
-  }
-];
+const getColumns = (permissionObject: PermissionObject): ColumnDef[] => (
+  [
+    {
+      headerName: "Наименование",
+      fieldName: "objectName",
+      renderCell: (row: ObjectPermissionsModel) => <FolderInfoTableCell name={row.objectName} prefix={row.objectPrefix} bucketName={row.bucketName} />
+    },
+    ...getColumn(permissionObject),
+    {
+      headerName: "Дата",
+      fieldName: "validityPeriod",
+      renderCell: (row: ObjectPermissionsModel) => <DateTableCell value={row?.validityPeriod ? new Date(row.validityPeriod) : null} />
+    }
+  ]
+);
 
 const cssRootName = "principal-permissions-table";
 const cn = (el: string = "", mod: string = "") => {
@@ -67,7 +59,8 @@ const cn = (el: string = "", mod: string = "") => {
 export const PrincipalPermissionsTable: FC<PrincipalPermissionsTableProps> = ({
   data,
   onPageChanged,
-  dataLoading
+  dataLoading,
+  permissionObject
 }) => {
 
   const [currentPage, setCurrentPage] = useState<number>(data?.pageIndex ?? 0);
@@ -85,7 +78,7 @@ export const PrincipalPermissionsTable: FC<PrincipalPermissionsTableProps> = ({
     <div className={cn()}>
       <div className={cn("table")}>
         <STable
-          columns={columns}
+          columns={getColumns(permissionObject)}
           data={data}
         ></STable>
         <Pagination

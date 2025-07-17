@@ -7,8 +7,9 @@ import { t } from "i18next";
 import { policyProxyService } from "../../../../services/policyProxy.service";
 import { IUserPermissionsDialogProps } from "../../policyDialogTypes";
 import { PrincipalPermissionsTable } from "../../../../components/PrincipalPermissions/PrincipalPermissionsTable";
-import { ObjectPermissonsModel, PrincipalUserType, TableItemsData } from "../../../../models/policy.model";
+import { ObjectPermissionsModel, PrincipalUserType, TableItemsData } from "../../../../models/policy.model";
 import "./UserPermissionsDialog.scss";
+import { PermissionObject } from "../PermissionModal/PermissionModal.constants";
 
 const cssRootName = "user-permissions-dialog";
 
@@ -25,8 +26,8 @@ export const UserPermissionsDialog: FC<IUserPermissionsDialogProps> = ({
   const [currentFoldersPage, setCurrentFoldersPage] = useState(1);
   const [currentBucketsPage, setCurrentBucketsPage] = useState(1);
   const [principalUserType, setPrincipalUserType] = useState<PrincipalUserType>(PrincipalUserType.Folders);
-  const [foldersData, setFoldersData] = useState<TableItemsData<ObjectPermissonsModel> | null>(null);
-  const [bucketsData, setBucketsData] = useState<TableItemsData<ObjectPermissonsModel> | null>(null);
+  const [foldersData, setFoldersData] = useState<TableItemsData<ObjectPermissionsModel> | null>(null);
+  const [bucketsData, setBucketsData] = useState<TableItemsData<ObjectPermissionsModel> | null>(null);
   const [dataLoading, setDataLoading] = useState(false);
   const tabs = Object.values(PrincipalUserType);
 
@@ -108,11 +109,13 @@ export const UserPermissionsDialog: FC<IUserPermissionsDialogProps> = ({
               data={foldersData}
               dataLoading={dataLoading}
               onPageChanged={handleChangeFoldersPage}
+              permissionObject={PermissionObject.Folder}
             />
             : <PrincipalPermissionsTable
               data={bucketsData}
               dataLoading={dataLoading}
               onPageChanged={handleChangeBucketsPage}
+              permissionObject={PermissionObject.Bucket}
             />}
         </div>
       </div>
