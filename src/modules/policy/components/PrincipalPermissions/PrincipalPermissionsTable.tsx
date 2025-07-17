@@ -76,27 +76,25 @@ export const PrincipalPermissionsTable: FC<PrincipalPermissionsTableProps> = ({
 
   return (
     <div className={cn()}>
-      <div className={cn("table")}>
-        <STable
-          columns={getColumns(permissionObject)}
-          data={data}
-        ></STable>
-        <Pagination
-          value={currentPage}
-          onChange={handleChangePage}
-          items={data?.totalPages}
-          visibleCount={5}
-          arrows={[true, true]}
-          outerMostArrows={[true, true]}
-          size="s"
-          form="round"
-        />
-        {dataLoading &&
-          <div className={cn("loader")}>
-            <UILoader></UILoader>
-          </div>
-        }
-      </div>
+      <STable
+        columns={getColumns(permissionObject)}
+        data={data}
+      ></STable>
+      <Pagination
+        value={currentPage}
+        onChange={handleChangePage}
+        items={data?.totalPages}
+        visibleCount={5}
+        arrows={[true, true]}
+        outerMostArrows={[true, true]}
+        size="s"
+        form="round"
+      />
+      {dataLoading &&
+        <div className={cn("loader")}>
+          <UILoader></UILoader>
+        </div>
+      }
     </div>
   );
 };

@@ -1,17 +1,13 @@
 .principal-permissions-table {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  row-gap: 10px;
   height: 100%;
 
-  &__table {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    row-gap: 10px;
-    height: 100%;
-
-    .s-table {
-      margin-bottom: auto;
-    }
+  .s-table {
+    margin-bottom: auto;
   }
 
   &__loader {
