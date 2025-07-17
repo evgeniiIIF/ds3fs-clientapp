@@ -64,8 +64,7 @@
     "extensionDuplicate": "Тип файла уже добавлен",
     "filters": "Фильтры",
     "filterSearchResult": "Результаты поиска по фильтрам",
-    "searchResultWithFilters": "Результаты поиска \"<strong>{{searchString}}</strong>\" с уточнением по фильтрам",
-    "DDMMYYYY": "ДД.ММ.ГГГГ"
+    "searchResultWithFilters": "Результаты поиска \"<strong>{{searchString}}</strong>\" с уточнением по фильтрам"
   },
   "headers": {
     "title": "Название",

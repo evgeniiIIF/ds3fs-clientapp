@@ -205,7 +205,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
             <div className="filter-panel__date-fields">
               <DatePicker
                 leftSide={t("search.from")}
-                placeholder={t("search.DDMMYYYY")}
+                placeholder=""
                 rightSide={IconCalendar}
                 iconSize="m"
                 type="date"
@@ -216,8 +216,8 @@ export const FilterPanel: FC<FilterPanelProps> = ({
                 locale={locale}
               />
               <DatePicker
-                placeholder={t("search.DDMMYYYY")}
                 leftSide={t("search.before")}
+                placeholder=""
                 rightSide={IconCalendar}
                 iconSize="m"
                 type="date"

@@ -58,8 +58,7 @@
     "extensionDuplicate": "The file type has already been added",
     "filters": "Filters",
     "filterSearchResult": "Search results by filters",
-    "searchResultWithFilters": "Search results for \"<strong>{{searchString}}</strong>\" with filter refinement",
-    "DDMMYYYY": "DD.MM.YYYY"
+    "searchResultWithFilters": "Search results for \"<strong>{{searchString}}</strong>\" with filter refinement"
   },
   "headers": {
     "title": "Title",
