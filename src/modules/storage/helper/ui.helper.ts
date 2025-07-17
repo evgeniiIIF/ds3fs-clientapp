@@ -23,7 +23,7 @@ export const getDateDisplayFormat = (date: Date) => {
     return " - ";
   }
 
-  return new Date(date).toLocaleString("ru-RU", {
+  return new Date(date).toLocaleString(i18next.language, {
     day: "numeric",
     month: "long",
     year: "numeric",
