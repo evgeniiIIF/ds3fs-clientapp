@@ -4,10 +4,11 @@ import { IconUser } from "@consta/icons/IconUser";
 import { ModalWindow } from "@common/dialogs/modalWindow/ModalWindow";
 import { createClassName } from "@share/helpers/styles.helper";
 import { t } from "i18next";
+import { IconTeam } from "@consta/icons/IconTeam";
 import { policyProxyService } from "../../../../services/policyProxy.service";
 import { IPermissionsDialogProps } from "../../policyDialogTypes";
 import { PrincipalPermissionsTable } from "../../../../components/PrincipalPermissions/PrincipalPermissionsTable";
-import { ObjectPermissionsModel, PrincipalUserType, TableItemsData } from "../../../../models/policy.model";
+import { ObjectPermissionsModel, PrincipalType, PrincipalUserType, TableItemsData } from "../../../../models/policy.model";
 import "./UserPermissionsDialog.scss";
 import { PermissionObject } from "../PermissionModal/PermissionModal.constants";
 
@@ -44,6 +45,16 @@ export const PermissionsDialog: FC<IPermissionsDialogProps> = ({
     setCurrentBucketsPage(page);
   }, []);
 
+  const getTitle = () => {
+    switch (principalType) {
+      case PrincipalType.Group:
+        return "Доступы группы пользователей";
+
+      case PrincipalType.User:
+        return "Доступы пользователя";
+    }
+  };
+
   useEffect(() => {
     setDataLoading(true);
     (async () => {
@@ -78,11 +89,13 @@ export const PermissionsDialog: FC<IPermissionsDialogProps> = ({
     <ModalWindow onClose={resolve}>
       <div className={cn()}>
         <div className={cn("title")}>
-          <Text view="secondary" size="l">Доступы пользователя к папкам</Text>
+          <Text view="secondary" size="l">{getTitle()}</Text>
         </div>
         <div className={cn("info")}>
           <div className={cn("info-icon")}>
-            <IconUser view="ghost" size="l" />
+            {principalType === PrincipalType.Group
+              ? <IconTeam view="ghost" size="l" />
+              : <IconUser view="ghost" size="l" />}
           </div>
           <div className={cn("info-texts")}>
             <div className={cn("info-name")}>
