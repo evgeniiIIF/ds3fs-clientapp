@@ -76,8 +76,8 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
 
   const allSelected = requiredActions.every(action => actions.includes(action));
 
-  const handleShowUserFoldersAccess = useCallback(async (userId: string, viewName: string) => {  
-    await PolicyDialogService.showUserPermissionsDialog(userId, viewName, "");
+  const handleShowUserFoldersAccess = useCallback(async (userId: string, viewName: string) => {
+    await PolicyDialogService.showPermissionsDialog(userId, viewName, "", principalType);
   }, []);
 
   return (

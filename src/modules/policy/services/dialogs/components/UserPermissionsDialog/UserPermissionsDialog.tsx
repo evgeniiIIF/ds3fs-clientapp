@@ -5,7 +5,7 @@ import { ModalWindow } from "@common/dialogs/modalWindow/ModalWindow";
 import { createClassName } from "@share/helpers/styles.helper";
 import { t } from "i18next";
 import { policyProxyService } from "../../../../services/policyProxy.service";
-import { IUserPermissionsDialogProps } from "../../policyDialogTypes";
+import { IPermissionsDialogProps } from "../../policyDialogTypes";
 import { PrincipalPermissionsTable } from "../../../../components/PrincipalPermissions/PrincipalPermissionsTable";
 import { ObjectPermissionsModel, PrincipalUserType, TableItemsData } from "../../../../models/policy.model";
 import "./UserPermissionsDialog.scss";
@@ -17,10 +17,11 @@ const cn = (el: string = "", mod: string = "") => {
   return createClassName(cssRootName, el, mod);
 };
 
-export const UserPermissionsDialog: FC<IUserPermissionsDialogProps> = ({
+export const PermissionsDialog: FC<IPermissionsDialogProps> = ({
   userId,
   userName,
   userLogin,
+  principalType,
   resolve
 }) => {
   const [currentFoldersPage, setCurrentFoldersPage] = useState(1);
@@ -46,7 +47,7 @@ export const UserPermissionsDialog: FC<IUserPermissionsDialogProps> = ({
   useEffect(() => {
     setDataLoading(true);
     (async () => {
-      const res = await policyProxyService.getUserFoldersPermissons(userId, currentFoldersPage, 6);
+      const res = await policyProxyService.getFoldersPermissons(userId, principalType, currentFoldersPage, 6);
       if (res.success) {
         if (res.data) {
           setFoldersData(res.data);
@@ -61,7 +62,7 @@ export const UserPermissionsDialog: FC<IUserPermissionsDialogProps> = ({
   useEffect(() => {
     setDataLoading(true);
     (async () => {
-      const res = await policyProxyService.getUserBucketsPermissons(userId, currentBucketsPage, 6);
+      const res = await policyProxyService.getUserBucketsPermissons(userId, principalType, currentBucketsPage, 6);
       if (res.success) {
         if (res.data) {
           setBucketsData(res.data);

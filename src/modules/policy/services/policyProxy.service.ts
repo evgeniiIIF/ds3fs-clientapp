@@ -153,10 +153,10 @@ export class PolicyProxyService extends ProxyBase {
       .then(async res => this.processResponse(res));
   }
 
-  async getUserFoldersPermissons(userId: string, pageIndex: number, pageSize: number = 10): Promise<ResponseResult<TableItemsData<ObjectPermissionsModel>>> {
+  async getFoldersPermissons(principalId: string, principalType: PrincipalType, pageIndex: number, pageSize: number = 10): Promise<ResponseResult<TableItemsData<ObjectPermissionsModel>>> {
     const options: RequestInit = this.createRequestOptions();
 
-    const res = await fetch(this.policyUrl(`folders/users?principalId=${userId}&pageIndex=${pageIndex}&pageSize=${pageSize}`), options)
+    const res = await fetch(this.policyUrl(`folders/${principalType}?principalId=${principalId}&pageIndex=${pageIndex}&pageSize=${pageSize}`), options)
       .then(res => {
         return this.getResponseData<TableItemsData<ObjectPermissionsModel>>(res);
       })
@@ -167,10 +167,10 @@ export class PolicyProxyService extends ProxyBase {
     return res;
   }
 
-  async getUserBucketsPermissons(userId: string, pageIndex: number, pageSize: number = 10): Promise<ResponseResult<TableItemsData<ObjectPermissionsModel>>> {
+  async getUserBucketsPermissons(userId: string, principalType: PrincipalType, pageIndex: number, pageSize: number = 10): Promise<ResponseResult<TableItemsData<ObjectPermissionsModel>>> {
     const options: RequestInit = this.createRequestOptions();
 
-    const res = await fetch(this.policyUrl(`buckets/users?principalId=${userId}&pageIndex=${pageIndex}&pageSize=${pageSize}`), options)
+    const res = await fetch(this.policyUrl(`buckets/${principalType}?principalId=${userId}&pageIndex=${pageIndex}&pageSize=${pageSize}`), options)
       .then(res => {
         return this.getResponseData<TableItemsData<ObjectPermissionsModel>>(res);
       })

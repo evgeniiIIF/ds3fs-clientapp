@@ -84,18 +84,17 @@ export const PermissionTableRowItemName: FC<
                   onClick={handleToggleAllAccessRights}
                 />
                 {principalType === PrincipalType.User &&
-                  <>
-                    <UIMenuButton
-                      label="О пользователе"
-                      icon={IconUser}
-                      onClick={handleClickUserInfo}
-                    />
-                    <UIMenuButton
-                      label="Просмотр прав"
-                      icon={IconLock}
-                      onClick={handleAccessFoldersClick}
-                    />
-                  </>}
+                  <UIMenuButton
+                    label="О пользователе"
+                    icon={IconUser}
+                    onClick={handleClickUserInfo}
+                  />
+                }
+                <UIMenuButton
+                  label="Просмотр прав"
+                  icon={IconLock}
+                  onClick={handleAccessFoldersClick}
+                />
                 <MenuDivider />
                 <UIMenuButton
                   className="red"
