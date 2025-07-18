@@ -455,7 +455,7 @@ export const bucketObjectsSlice = createSlice({
 
           /* Удаляем временный ID если был */
           if (targetFolder.id?.startsWith("placeholder-")) {
-            targetFolder.id = list.id;
+            targetFolder.id = list.folderId ?? list.id;
           }
         }
       })
