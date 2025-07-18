@@ -1,3 +1,4 @@
+import { UIText } from "@UIKit";
 import i18next from "i18next";
 import { FC } from "react";
 
@@ -22,8 +23,8 @@ export const DateTableCell: FC<DateTableCellProps> = ({
 }) => {
 
   return (
-    <div style={{ padding: "5px" }}>
+    <UIText view="primary" size="xs">
       {value ? getDateDisplayFormat(value) : ""}
-    </div>
+    </UIText>
   );
 };

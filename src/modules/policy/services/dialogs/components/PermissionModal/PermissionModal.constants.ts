@@ -13,7 +13,24 @@ export interface ColumnDef {
   width?: number;
 }
 
-const defaultColumns: ColumnDef[] = [  
+export enum PermissionObject {
+  All,
+  Folder,
+  Bucket,
+}
+
+export const permissionsSource = [
+  { name: "Перемещение", fieldName: PolicyActions.MovingObjects, object: [PermissionObject.Bucket] },
+  { name: "Загрузка", fieldName: PolicyActions.AddFilesOrFolders, object: [PermissionObject.All] },
+  { name: "Скачивание", fieldName: PolicyActions.Download, object: [PermissionObject.All] },
+  { name: "Просмотр", fieldName: PolicyActions.GetListObject, object: [PermissionObject.All] },
+  { name: "Редактирование", fieldName: PolicyActions.EditFolder, object: [PermissionObject.All] },
+  { name: "Удаление", fieldName: PolicyActions.DeleteFolder, object: [PermissionObject.All] },
+  { name: "Просмотр версий", fieldName: PolicyActions.GetFileVersions, object: [PermissionObject.All] },
+  { name: "Назначение прав", fieldName: PolicyActions.SetPermissions, object: [PermissionObject.All] },
+];
+
+const defaultColumns: ColumnDef[] = [
   { header: "Загрузка", fieldName: PolicyActions.AddFilesOrFolders, type: PermissionTableColumnType.permission },
   { header: "Скачивание", fieldName: PolicyActions.Download, type: PermissionTableColumnType.permission },
   { header: "Просмотр", fieldName: PolicyActions.GetListObject, type: PermissionTableColumnType.permission },
@@ -29,12 +46,16 @@ export function getPermissionColumns() {
   return [...defaultColumns];
 }
 
-export function getUserColumns(forBucket: boolean) {  
+export function getUserColumns(forBucket: boolean) {
   return forBucket ? getUserBucketColumns : getUserFolderColumns;
 }
 
-export function getGroupColumns(forBucket: boolean) {  
+export function getGroupColumns(forBucket: boolean) {
   return forBucket ? getGroupBucketColumns : getGroupFolderColumns;
+}
+
+export function getPrincipalPermissions(permissionObject: PermissionObject) {
+  return permissionsSource.filter(t => t.object.includes(PermissionObject.All) || t.object.includes(permissionObject));
 }
 
 function getUserBucketColumns() {

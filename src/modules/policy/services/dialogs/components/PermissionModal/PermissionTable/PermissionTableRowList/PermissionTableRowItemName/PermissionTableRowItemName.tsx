@@ -59,10 +59,6 @@ export const PermissionTableRowItemName: FC<
       onShowPrincipleFoldersAccessClick();
     };
 
-    const handleAccessBucketsClick = () => {
-      setIsMenuOpen(false);
-    };
-
     return (
       <div className={cn()}>
         {!isReadonly && (
@@ -87,26 +83,20 @@ export const PermissionTableRowItemName: FC<
                   icon={IconAllDone}
                   onClick={handleToggleAllAccessRights}
                 />
-                <MenuDivider />
-                {principalType === PrincipalType.User && <>
-                  <UIMenuButton
-                    label="О пользователе"
-                    icon={IconUser}
-                    onClick={handleClickUserInfo}
-                  />
-                  <MenuDivider />
-                  <UIMenuButton
-                    label="Права на папки"
-                    icon={IconLock}
-                    onClick={handleAccessFoldersClick}
-                  />
-                  <UIMenuButton
-                    label="Права на бакеты"
-                    icon={IconLock}
-                    onClick={handleAccessBucketsClick}
-                  />
-                  <MenuDivider />
+                {principalType === PrincipalType.User &&
+                  <>
+                    <UIMenuButton
+                      label="О пользователе"
+                      icon={IconUser}
+                      onClick={handleClickUserInfo}
+                    />
+                    <UIMenuButton
+                      label="Просмотр прав"
+                      icon={IconLock}
+                      onClick={handleAccessFoldersClick}
+                    />
                   </>}
+                <MenuDivider />
                 <UIMenuButton
                   className="red"
                   label="Удалить"
