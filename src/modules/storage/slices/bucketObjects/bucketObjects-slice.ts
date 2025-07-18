@@ -542,6 +542,12 @@ export const bucketObjectsSlice = createSlice({
       .addCase(createBucketFile, (state, action) => {
         const file: BucketFile = { ...action.payload, type: TreeTypes.file };
         const targetFolderPrefix = getParentPrefix(file.prefix);
+
+        if (targetFolderPrefix === "/") {
+          state.bucketTree.files.push(file);
+          return;
+        }
+
         recursiveCreateFolder(targetFolderPrefix.split("/").filter(Boolean), state.bucketTree.folders);
 
         const targetFolder = findFolderByPrefix(state.bucketTree, targetFolderPrefix);
