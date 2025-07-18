@@ -6,7 +6,7 @@ export class SamplePreviewProvider extends PreviewProvider {
   protected allowedMimeTypes = ["application/pdf"];
 
   async getPreviewUrl(fileInfo: BucketFileInfo, version?: string): Promise<string> {
-    const response = await storageService.downloadFile(
+    const response = await storageService.getFileContent(
       fileInfo.bucket,
       fileInfo.prefix,
       version
