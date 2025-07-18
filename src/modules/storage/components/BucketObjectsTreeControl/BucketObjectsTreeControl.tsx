@@ -9,7 +9,7 @@ import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
 import { UIButton } from "@UIKit";
 import { useNavigate, useParams } from "react-router";
 import "./BucketObjectsTreeControl.scss";
-import { closeFolder, openFolder, resetObjects } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { cancelSearch, closeFolder, openFolder, resetObjects } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { HeaderLogo } from "../Layout/HeaderLogo";
 
 export interface IBucketObjectsTreeControlProps {
@@ -30,6 +30,12 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   const clickBucketHandler = () => {
     dispatch(resetObjects());
     navigate("?");
+  };
+
+  const clickFolderHandler = (f: BucketFolder) => {
+    dispatch(cancelSearch());
+    dispatch(openFolder(f.prefix));
+    navigate(`?prefix=${f.prefix}`);
   };
 
   return (
@@ -69,10 +75,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
                 <BucketObjectsTreeNode
                   selectedFolder={selectedFolder}
                   folder={folder}
-                  onOpen={(f) => {
-                    navigate(`?prefix=${f.prefix}`);
-                    dispatch(openFolder(f.prefix));
-                  }}
+                  onOpen={clickFolderHandler}
                   onClose={(f) => {
                     dispatch(closeFolder(f));
                   }}
