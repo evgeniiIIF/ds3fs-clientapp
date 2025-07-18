@@ -145,11 +145,11 @@ export const initialBucketObjectsState: BucketObjectsSlice = {
 };
 
 /* Вспомогательная функция для поиска папки по префиксу */
-export const findFolderByPrefix = (items: BucketFolder, prefix: string): BucketFolder | null => {
-  if (!prefix) return items;
+export const findFolderByPrefix = (folder: BucketFolder, prefix: string): BucketFolder | null => {
+  if (!prefix || prefix === "/") return folder;
 
   const pathParts = prefix.split("/").filter(Boolean);
-  let currentItems = { ...items };
+  let currentItems = { ...folder };
   let foundFolder: BucketFolder | null = null;
 
   for (const part of pathParts) {
@@ -542,11 +542,6 @@ export const bucketObjectsSlice = createSlice({
       .addCase(createBucketFile, (state, action) => {
         const file: BucketFile = { ...action.payload, type: TreeTypes.file };
         const targetFolderPrefix = getParentPrefix(file.prefix);
-
-        if (targetFolderPrefix === "/") {
-          state.bucketTree.files.push(file);
-          return;
-        }
 
         recursiveCreateFolder(targetFolderPrefix.split("/").filter(Boolean), state.bucketTree.folders);
 
