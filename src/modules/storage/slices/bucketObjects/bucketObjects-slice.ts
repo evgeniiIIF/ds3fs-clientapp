@@ -222,7 +222,7 @@ const deleteFromTree = (root: BucketFolder, targetPrefix: string): void => {
   }
 };
 
-const getNormalizedFiles = (files: BucketFileModel[]): BucketFile[] => (
+export const getNormalizedFiles = (files: BucketFileModel[]): BucketFile[] => (
   files
     .map(file => ({
       ...file,
@@ -231,7 +231,7 @@ const getNormalizedFiles = (files: BucketFileModel[]): BucketFile[] => (
     .sort((a, b) => sortFiles(a, b, OrderBy.name, SortDirection.Asc)) ?? []
 );
 
-const getNormalizedFolders = (folders: BucketFolderModel[]): BucketFolder[] => (
+export const getNormalizedFolders = (folders: BucketFolderModel[]): BucketFolder[] => (
   folders
     .map(folder => {
       return {

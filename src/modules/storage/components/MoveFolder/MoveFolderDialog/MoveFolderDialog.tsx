@@ -28,9 +28,9 @@ export const MoveFolderDialog: React.FC<IMoveFolderDialogProps> = ({
 
   const handleMoveAction = async () => {
     setRequestRunning(true);
-    try {    
-    const result = await workerService.moveObject(bucketName, moveFolderPrefix, targetPrefix);
-    resolve({ isCompleted: result, resultFolderName: targetPrefix });
+    try {
+      const result = await workerService.moveObject(bucketName, moveFolderPrefix, targetPrefix);
+      resolve({ isCompleted: result, resultFolderName: targetPrefix });
     } finally {
       setRequestRunning(false);
     }
@@ -46,7 +46,7 @@ export const MoveFolderDialog: React.FC<IMoveFolderDialogProps> = ({
       <div className="modal-ui">
         <Text size="xl" view="primary">
           Перемещение папки
-        </Text>        
+        </Text>
         <div className="modal-ui__body" style={{ display: "flex", flexDirection: "column", position: "relative" }}>
           <div style={{ height: "70px", marginTop: "4px" }}>
             <Text size="s">Перемещаемая папка (что?): {getFolderNameByPrefix(moveFolderPrefix)}</Text>
