@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { ChipsItem } from "@consta/uikit/Chips";
 import { TextField } from "@consta/uikit/TextField";
 import { primaryTextProps } from "@share/textProps";
+import { useDatePickerLocale } from "@share/index";
 import { Button } from "@consta/uikit/Button";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { clearSearch, toggleFilterPanel } from "@storage/slices/bucketObjects/bucketObjects-action";
@@ -42,6 +43,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const { params } = useAppSelector(state => state.bucketObjects.search);
+  const locale = useDatePickerLocale();
 
   const sizeTypes = useMemo((): SizeTypes[] => {
     const sizeTypes: SizeTypes[] = [
@@ -203,6 +205,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
             <div className="filter-panel__date-fields">
               <DatePicker
                 leftSide={t("search.from")}
+                placeholder=""
                 rightSide={IconCalendar}
                 iconSize="m"
                 type="date"
@@ -210,9 +213,11 @@ export const FilterPanel: FC<FilterPanelProps> = ({
                 onChange={(date) => changeField({ createdDateStart: date ?? undefined })}
                 maxDate={new Date()}
                 withClearButton
+                locale={locale}
               />
               <DatePicker
                 leftSide={t("search.before")}
+                placeholder=""
                 rightSide={IconCalendar}
                 iconSize="m"
                 type="date"
@@ -220,6 +225,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
                 onChange={(date) => changeField({ createdDateEnd: date ?? undefined })}
                 maxDate={new Date()}
                 withClearButton
+                locale={locale}
               />
             </div>
           </div>

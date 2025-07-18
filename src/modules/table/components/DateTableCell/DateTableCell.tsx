@@ -1,4 +1,5 @@
 import { UIText } from "@UIKit";
+import i18next from "i18next";
 import { FC } from "react";
 
 interface DateTableCellProps {
@@ -10,8 +11,7 @@ const getDateDisplayFormat = (date: Date) => {
     return " - ";
   }
 
-  //ToDo - "ru-RU" брать из настроек.
-  return new Date(date).toLocaleString("ru-RU", {
+  return new Date(date).toLocaleString(i18next.language, {
     day: "numeric",
     month: "numeric",
     year: "numeric"

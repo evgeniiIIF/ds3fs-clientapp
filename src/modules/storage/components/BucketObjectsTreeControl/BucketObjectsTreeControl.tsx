@@ -24,9 +24,8 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   const { bucketId } = useParams();
   const folders: BucketFolder[] = useAppSelector(getFolders);
   const selectedFolder: BucketFolder | null = useAppSelector(getCurrentFolder);
-  const { prefix, isRootInit } = useAppSelector(state => state.bucketObjects);
+  const { prefix, isRootInit, isVersioning } = useAppSelector(state => state.bucketObjects);
   const { isLoading } = useAppSelector(state => state.bucketObjects.bucketTree);
-  const isVersioning = useAppSelector(state => state.bucketObjects);
 
   const clickBucketHandler = () => {
     dispatch(resetObjects());
