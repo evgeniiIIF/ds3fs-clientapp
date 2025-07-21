@@ -27,7 +27,7 @@ import { FileVersionsModal } from "@storage/components/FileVersion/FileVersionMo
 import { ControlAction, StateType } from "@storage/states/model";
 import { useBucketName } from "@storage/hooks/useBucket";
 import { SearchObjectModel, searchService } from "@storage/services/search.service";
-import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.service";
+import { StorageModalService } from "@storage/services/modals/storageModal.service";
 import { useTranslation } from "react-i18next";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import {
@@ -39,7 +39,7 @@ import {
   searchBucketObjects
 } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { BucketFile, BucketFolder, getCurrentFolder, getSelectedFiles, getSelectedFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
-import { PolicyDialogService } from "../../../policy/services/dialogs/policyDialogs.service";
+import { PolicyModalService } from "../../../policy/services/modals/policyModals.service";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
 import { NavigationControl } from "../NavigationControl/NavigationControl";
@@ -253,7 +253,7 @@ export const BucketObjects: FC = () => {
   };
 
   const showDeleteObjectsDialog = () => {
-    StorageDialogService.showConfirmDeleteObjectsDialog(
+    StorageModalService.showConfirmDeleteObjectsDialog(
       runDeleteObjects,
       selectedFiles.map((t) => t.name),
       selectedFolders.map((t) => t.name),
@@ -262,7 +262,7 @@ export const BucketObjects: FC = () => {
 
   const showDeleteSingleFileDialog = () => {
     if (selectedSingleFile?.fileInfo) {
-      StorageDialogService.showConfirmDeleteObjectsDialog(
+      StorageModalService.showConfirmDeleteObjectsDialog(
         runDeleteSelectedFile,
         [selectedSingleFile.fileInfo.name],
       );
@@ -273,7 +273,7 @@ export const BucketObjects: FC = () => {
     const moveFolder = selectedFolder?.prefix ?? "";
 
     if (moveFolder) {
-      const result = await StorageDialogService.showMoveFolderDialog(bucketName, moveFolder);
+      const result = await StorageModalService.showMoveFolderDialog(bucketName, moveFolder);
       if (!result.isCompleted && result.resultFolderName) {
         setLastErrorMessage({
           key: `${Date()}createFolder`,
@@ -292,7 +292,7 @@ export const BucketObjects: FC = () => {
   };
 
   const showCreateFolderDialog = async () => {
-    const result = await StorageDialogService.showCreateFolderDialog(
+    const result = await StorageModalService.showCreateFolderDialog(
       selectedFolder ?? bucketTree,
       bucketName
     );
@@ -313,7 +313,7 @@ export const BucketObjects: FC = () => {
   };
 
   const showAccessRightsDialog = async () => {
-    await PolicyDialogService.showAccessRightsDialog(
+    await PolicyModalService.showAccessRightsDialog(
       bucketTree.id,
       bucketName,
       selectedFolder

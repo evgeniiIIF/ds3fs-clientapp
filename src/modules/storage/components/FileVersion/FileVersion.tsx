@@ -11,7 +11,7 @@ import { IconRevert } from "@consta/icons/IconRevert";
 import { useTranslation } from "react-i18next";
 import { ChangeFileVersion } from "@storage/components";
 import "./FileVersion.scss";
-import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.service";
+import { StorageModalService } from "@storage/services/modals/storageModal.service";
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { useUserActions } from "@storage/hooks/useUserActions";
 import { getPathNameByFilePrefix } from "@share/helpers";
@@ -75,7 +75,7 @@ export const FileVersion: React.FC<FileVersionProps> = ({ selectedSingleFile }) 
   };
 
   const showSaveConflictDialog = async (handleSave: (option: UplaodFileOptionsEnum) => void) => {
-    await StorageDialogService.showSaveConflictDialog(handleSave);
+    await StorageModalService.showSaveConflictDialog(handleSave);
   };
 
   const showDocFullscreenDialog = async (
@@ -86,7 +86,7 @@ export const FileVersion: React.FC<FileVersionProps> = ({ selectedSingleFile }) 
     content: string | undefined,
     setContent: Dispatch<SetStateAction<string | undefined>>
   ) => {
-    await StorageDialogService.showDocFullscreenDialog(
+    await StorageModalService.showDocFullscreenDialog(
       previewUrl,
       fileInfo,
       mimeType,
@@ -97,7 +97,7 @@ export const FileVersion: React.FC<FileVersionProps> = ({ selectedSingleFile }) 
   };
 
   const showUnsavedChangesDialog = async (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>): Promise<boolean> => {
-    const { needCancel } = await StorageDialogService.showUnsavedChangesDialog(handleSave);
+    const { needCancel } = await StorageModalService.showUnsavedChangesDialog(handleSave);
     return needCancel;
   };
 
