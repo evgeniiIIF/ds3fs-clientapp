@@ -4,6 +4,7 @@ import { IconTeam } from "@consta/icons/IconTeam";
 import { UIPopover, UIText, UIMenuButton, MenuDivider } from "@UIKit";
 import { primaryTextProps } from "@share/textProps";
 import { createClassName } from "@share/helpers/styles.helper";
+import { ConfirmDialogOptions, GlobalModalService } from "@share/services";
 import { IconUser } from "@consta/icons/IconUser";
 import { IconLock } from "@consta/icons/IconLock";
 import { IconAllDone } from "@consta/icons/IconAllDone";
@@ -51,7 +52,16 @@ export const PermissionTableRowItemName: FC<
     };
 
     const handleDeleteMember = () => {
-      onDeleteMember(itemId);
+      setIsMenuOpen(false);
+      const options: ConfirmDialogOptions = {
+        title: "Удалить права пользователя",
+        subTitle: "Вы действительно хотите удалить пользователя из папки?",
+        confirmText: "Удалить",
+        confirmColor: "red",
+        onConfirm: () => onDeleteMember(itemId),
+        confirmIcon: IconTrash
+      };
+      GlobalModalService.showConfirmDialog(options);
     };
 
     const handleAccessFoldersClick = () => {

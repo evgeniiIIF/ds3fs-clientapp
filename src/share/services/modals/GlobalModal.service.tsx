@@ -1,8 +1,30 @@
+import { IconComponent } from "@consta/icons/Icon";
 import { DomPortalService } from "../portals/DomPortalService";
-import { ISessionExpiredDialogProps, IUserInfoProps, SessionExpiredDialogResult } from "./GlobalModalTypes";
+import { IAlertDialogProps, IConfirmDialogProps, ISessionExpiredDialogProps, IUserInfoProps, SessionExpiredDialogResult } from "./GlobalModalTypes";
+import { ConfirmDialog } from "./components/confirmDialog/ConfirmDialog";
 import { GlobalLoader } from "./components/globalLoader/globalLoader";
 import { SessionExpiredDialog } from "./components/sessionExpiredDialog/SessionExpiredDialog";
 import { UserInfo } from "./components/userInfo/UserInfo";
+import { AlertDialog } from "./components/alertDialog/AlertDialog";
+
+export interface ConfirmDialogOptions {
+  title: string;
+  subTitle: string;
+  onConfirm: () => void;
+  confirmText?: string;
+  confirmColor?: "red" | "green" | "gray";
+  confirmIcon?: IconComponent;
+  cancelText?: string;
+  cancelColor?: "red" | "green" | "gray";
+}
+
+export interface AlertDialogOptions {
+  title: string;
+  subTitle: string;
+  icon?: IconComponent;
+  cancelText?: string;
+  cancelColor?: "red" | "green" | "gray";
+}
 
 export  class GlobalModalService extends DomPortalService {
   private static globalLoaderId = "globalLoader";
@@ -29,5 +51,21 @@ export  class GlobalModalService extends DomPortalService {
 
   public static hideGlobalLoader() {
     this.close(this.globalLoaderId);
+  }
+
+  public static async showConfirmDialog(options: ConfirmDialogOptions) {
+    const dialogId = "ConfirmDialog";
+    await this.open<IConfirmDialogProps>(dialogId, ConfirmDialog, { 
+      ...options,
+    });
+    this.close(dialogId);
+  }
+
+  public static async showAlertDialog(options: AlertDialogOptions) {
+    const dialogId = "ConfirmDialog";
+    await this.open<IAlertDialogProps>(dialogId, AlertDialog, { 
+      ...options,
+    });
+    this.close(dialogId);
   }
 }
