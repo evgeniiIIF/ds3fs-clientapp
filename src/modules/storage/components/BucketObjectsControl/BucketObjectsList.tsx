@@ -95,6 +95,12 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
   const handleMouseDown = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>, index: number) => {
     if (ev.target) {
       ev.currentTarget.classList.add("dragged");
+
+      const parentContainer = ev.currentTarget.closest(".bucket-control") as HTMLElement;
+      parentContainer.style.pointerEvents = "none";
+      ev.currentTarget.style.pointerEvents = "auto";
+      console.log(ev.currentTarget);
+
       const parentWidth = ev.currentTarget.closest(".col-to-resize")?.clientWidth; // запоминаем ширину колонки
       const allColl = ev.currentTarget.closest(".col-to-resize")?.parentNode?.children;
       if (index > 1) {
@@ -118,6 +124,8 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
 
   const handleMouseUp = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>) => {
     ev.currentTarget.classList.remove("dragged");
+    const parentContainer = ev.currentTarget.closest(".bucket-control") as HTMLElement;
+    parentContainer.style.pointerEvents = "auto";
     setDragColumn(undefined);
   };
 
