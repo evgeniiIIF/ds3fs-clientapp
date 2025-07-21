@@ -6,7 +6,7 @@ import { userProxyService } from "@share/services/userProxy.service";
 import { ModalWindow } from "../modalWindow/ModalWindow";
 import "./UserInfo.scss";
 import { DynamicTimeDisplay } from "./dynamicTimeDisplay/DynamicTimeDisplay";
-import { IUserInfoProps } from "../../Types";
+import { IUserInfoProps } from "../../GlobalModalTypes";
 
 const cssRootName = "user-info";
 const cn = (el: string = "", mod: string = "") => {

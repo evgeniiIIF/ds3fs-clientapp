@@ -5,7 +5,7 @@ import { createClassName } from "@share/helpers/styles.helper";
 import { ModalWindow } from "@share/services/modals/components/modalWindow/ModalWindow";
 import { t } from "i18next";
 import { policyProxyService } from "../../../../services/policyProxy.service";
-import { IUserPermissionsDialogProps } from "../../../modals/policyDialogTypes";
+import { IUserPermissionsDialogProps } from "../../policyModalTypes";
 import { PrincipalPermissionsTable } from "../PermissionModal/PrincipalPermissions/PrincipalPermissionsTable";
 import { ObjectPermissionsModel, PrincipalUserType, TableItemsData } from "../../../../models/policy.model";
 import "./UserPermissionsDialog.scss";

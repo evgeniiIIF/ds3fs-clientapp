@@ -6,7 +6,7 @@ import { getFolderPrefixWithoutLastSlash } from "@share/helpers";
 import { createClassName } from "@share/helpers/styles.helper";
 import { ModalWindow } from "@share/services/modals/components/modalWindow/ModalWindow";
 import { BucketTreeFolder } from "@storage/models";
-import { IAccessRightsDialogProps } from "../../../modals/policyDialogTypes";
+import { IAccessRightsDialogProps } from "../../policyModalTypes";
 import { PermissionTable } from "./PermissionTable/PermissionTable";
 import "./PermissionModal.scss";
 

@@ -39,7 +39,7 @@ import {
   searchBucketObjects
 } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { BucketFile, BucketFolder, getCurrentFolder, getSelectedFiles, getSelectedFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
-import { PolicyModalService } from "../../../policy/services/modals/policyModals.service";
+import { PolicyModalService } from "../../../policy/services/modals/policyModal.service";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
 import { NavigationControl } from "../NavigationControl/NavigationControl";

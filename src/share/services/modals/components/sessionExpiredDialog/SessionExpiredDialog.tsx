@@ -3,7 +3,7 @@ import { Text } from "@consta/uikit/Text";
 import { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { ModalWindow } from "../modalWindow/ModalWindow";
-import { ISessionExpiredDialogProps } from "../../Types";
+import { ISessionExpiredDialogProps } from "../../GlobalModalTypes";
 import "./SessionExpiredDialog.scss";
 
 export const SessionExpiredDialog: FC<ISessionExpiredDialogProps> = ({ resolve }) => {

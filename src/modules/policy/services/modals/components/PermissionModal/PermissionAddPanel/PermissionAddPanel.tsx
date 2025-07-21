@@ -9,7 +9,7 @@ import { Pagination } from "@consta/uikit/Pagination";
 import { createClassName } from "@share/helpers/styles.helper";
 import { ModalWindow } from "@share/services/modals/components/modalWindow/ModalWindow";
 import { SearchInput } from "./SearchInput/SearchInput";
-import { IAddParticipantsDialogProps } from "../../../../modals/policyDialogTypes";
+import { IAddParticipantsDialogProps } from "../../../policyModalTypes";
 import { accessRightsService } from "../../../../accessRights.service";
 import { IGroupItem, IUserItem, PrincipalType } from "../../../../../models/policy.model";
 import { CustomHeader } from "./components/CustomHeader";

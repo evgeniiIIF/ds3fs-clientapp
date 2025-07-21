@@ -6,7 +6,7 @@ import { createClassName } from "@share/helpers/styles.helper";
 import { ObjectPermissions, PrincipalType } from "../../../../../models/policy.model";
 import { PolicyActions } from "../../../../../models/model";
 import { ITableData, ITableDataItem, accessRightsService } from "../../../../accessRights.service";
-import { PolicyModalService } from "../../../policyModals.service";
+import { PolicyModalService } from "../../../policyModal.service";
 import { PermissionTableRowGroup } from "./PermissionTableRowGroup/PermissionTableRowGroup";
 import { PermissionTableRow } from "./PermissionTableRowList/PermissionTableRow";
 import { ColumnDef, getGroupColumns, getUserColumns, PermissionTableColumnType } from "../PermissionModal.constants";

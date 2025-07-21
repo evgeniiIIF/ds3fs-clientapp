@@ -9,7 +9,7 @@ import { ReactComponent as IconCalendar } from "../../../../../../../../assets/i
 import { PermissionTableRowItemName } from "./PermissionTableRowItemName/PermissionTableRowItemName";
 import { ColumnDef, PermissionTableColumnType } from "../../PermissionModal.constants";
 import { PolicyActions } from "../../../../../../models/model";
-import { PolicyModalService } from "../../../../policyModals.service";
+import { PolicyModalService } from "../../../../policyModal.service";
 import "./PermissionTableRow.scss";
 
 interface PermissionTableRowProps {

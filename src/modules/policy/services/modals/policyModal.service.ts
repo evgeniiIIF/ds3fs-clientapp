@@ -1,7 +1,7 @@
 import { BucketTreeFolder } from "@storage/models";
 import { DomPortalService } from "@share/services/portals/DomPortalService";
 import { PrincipalType } from "modules/policy/models/policy.model";
-import { IAccessRightsDialogProps, IAddParticipantsDialogProps, IAddParticipantsDialogResult, IUserPermissionsDialogProps } from "./policyDialogTypes";
+import { IAccessRightsDialogProps, IAddParticipantsDialogProps, IAddParticipantsDialogResult, IUserPermissionsDialogProps } from "./policyModalTypes";
 import { PermissionModal } from "./components/PermissionModal/PermissionModal";
 import { PermissionAddPanel } from "./components/PermissionModal/PermissionAddPanel/PermissionAddPanel";
 import { UserPermissionsDialog } from "./components/UserPermissionsDialog/UserPermissionsDialog";

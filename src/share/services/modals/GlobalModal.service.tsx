@@ -1,5 +1,5 @@
 import { DomPortalService } from "../portals/DomPortalService";
-import { ISessionExpiredDialogProps, IUserInfoProps, SessionExpiredDialogResult } from "./Types";
+import { ISessionExpiredDialogProps, IUserInfoProps, SessionExpiredDialogResult } from "./GlobalModalTypes";
 import { GlobalLoader } from "./components/globalLoader/globalLoader";
 import { SessionExpiredDialog } from "./components/sessionExpiredDialog/SessionExpiredDialog";
 import { UserInfo } from "./components/userInfo/UserInfo";
