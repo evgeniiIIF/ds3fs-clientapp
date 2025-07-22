@@ -39,7 +39,7 @@ const defaultColumns: ColumnDef[] = [
   { header: "Удаление", fieldName: PolicyActions.DeleteFolder, type: PermissionTableColumnType.permission },
   { header: "Просмотр версий", fieldName: PolicyActions.GetFileVersions, type: PermissionTableColumnType.permission },
   { header: "Назначение прав", fieldName: PolicyActions.SetPermissions, type: PermissionTableColumnType.permission },
-  { header: "Дата", fieldName: "date", type: PermissionTableColumnType.expiredDate, width: 130 },
+  { header: "Дата окончания прав", fieldName: "date", type: PermissionTableColumnType.expiredDate, width: 130 },
 ];
 
 export function getPermissionColumns() {
