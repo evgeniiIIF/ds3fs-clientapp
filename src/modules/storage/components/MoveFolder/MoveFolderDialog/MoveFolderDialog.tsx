@@ -38,7 +38,7 @@ export const MoveFolderDialog: React.FC<IMoveFolderDialogProps> = ({
 
   const folderSelectHandler = (folder: string) => {
     setTargetPrefix(folder);
-    setActionDisabled(!folder || folder === moveFolderPrefix);
+    setActionDisabled(folder === moveFolderPrefix);
   };
 
   return (

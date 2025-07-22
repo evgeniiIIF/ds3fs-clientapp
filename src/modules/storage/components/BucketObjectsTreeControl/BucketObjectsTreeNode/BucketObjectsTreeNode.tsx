@@ -7,6 +7,7 @@ import { useTooltipVisibility } from "@share/hooks/useTooltipVisibility";
 import { IconFolderOpen } from "@consta/icons/IconFolderOpen";
 import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { Loader } from "@consta/uikit/Loader";
+import { IconDataNull } from "@consta/icons/IconDataNull";
 
 export interface IBucketObjectsTreeNodeProps {
   folder: BucketFolder;
@@ -14,14 +15,16 @@ export interface IBucketObjectsTreeNodeProps {
   onOpen: (folder: BucketFolder) => void;
   onClose?: (folder: BucketFolder) => void;
   prefix?: string;
+  isBucket?: boolean;
 }
 
 export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
   folder,
   selectedFolder,
   onOpen,
-  onClose = () => { },
+  onClose = () => {},
   prefix,
+  isBucket = false,
 }) => {
   const itemRef = useRef<HTMLDivElement>(null);
 
@@ -47,6 +50,7 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
       return;
     }
 
+    folder.isOpen = false;
     onClose(folder);
   };
 
@@ -66,7 +70,7 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
           style={{
             transform: isOpen ? "rotate(0deg)" : "rotate(-90deg)",
             opacity: folders.length || !isLoaded ? 1 : 0,
-            pointerEvents: folders.length || !isLoaded ? "auto": "none"
+            pointerEvents: folders.length || !isLoaded ? "auto" : "none"
           }}
         >
           <IconArrowDown view="primary" size="s" />
@@ -74,11 +78,13 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
         <div className="item-objects-tree__icon">
           {isLoading
             ? <Loader size="s" type="circle" />
-            : isOpen
-              ?
-              <IconFolderOpen size="s" view="ghost" />
-              :
-              <IconFolderClosed size="s" view="ghost" />
+            : isBucket
+              ? <IconDataNull size="s" view="ghost" />
+              : isOpen
+                ?
+                <IconFolderOpen size="s" view="ghost" />
+                :
+                <IconFolderClosed size="s" view="ghost" />
           }
         </div>
         <div className="item-objects-tree__name">
