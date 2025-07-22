@@ -1,0 +1,13 @@
+.checkbox-table-cell {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+
+  &__readonly {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+  }
+}

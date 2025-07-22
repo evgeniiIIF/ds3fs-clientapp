@@ -35,6 +35,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
 
   const [deleteButtonVisibility, setDeleteButtonVisibility] = useState<boolean>(false);
   const [downloadButtonEnabled, setDownloadButtonEnabled] = useState<boolean>(false);
+  const [viewButtonVisibility, setViewButtonVisibility] = useState<boolean>(false);
   const [tagsButtonVisibility, setTagsButtonVisibility] = useState<boolean>(false);
   const [isCopyLink, setIsCopyLink] = useState<boolean>(false);
 
@@ -44,6 +45,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
     setDeleteButtonVisibility(userActions.delete);
     setTagsButtonVisibility(userActions.addTags);
     setDownloadButtonEnabled(userActions.download);
+    setViewButtonVisibility(userActions.viewContent);
   }, [userActions]);
 
   const isLoadingDownloadFile = useObservable<boolean>(downloadService.isLoadingDownloadFile);
@@ -98,7 +100,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
           onlyIcon={viewMode}
         />
       </li>}
-      {!viewMode && enableViewMode && (
+      {!viewMode && enableViewMode && viewButtonVisibility && (
         <UIButton
           label={t("buttons.view")}
           onClick={() => enableViewMode()}

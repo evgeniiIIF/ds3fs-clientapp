@@ -294,8 +294,7 @@ export const BucketObjects: FC = () => {
   const showCreateFolderDialog = async () => {
     const result = await StorageDialogService.showCreateFolderDialog(
       selectedFolder ?? bucketTree,
-      bucketName,
-      () => { }
+      bucketName
     );
 
     if (!result) return;

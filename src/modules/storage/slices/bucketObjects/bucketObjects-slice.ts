@@ -222,7 +222,7 @@ const deleteFromTree = (root: BucketFolder, targetPrefix: string): void => {
   }
 };
 
-const getNormalizedFiles = (files: BucketFileModel[]): BucketFile[] => (
+export const getNormalizedFiles = (files: BucketFileModel[]): BucketFile[] => (
   files
     .map(file => ({
       ...file,
@@ -231,7 +231,7 @@ const getNormalizedFiles = (files: BucketFileModel[]): BucketFile[] => (
     .sort((a, b) => sortFiles(a, b, OrderBy.name, SortDirection.Asc)) ?? []
 );
 
-const getNormalizedFolders = (folders: BucketFolderModel[]): BucketFolder[] => (
+export const getNormalizedFolders = (folders: BucketFolderModel[]): BucketFolder[] => (
   folders
     .map(folder => {
       return {
@@ -290,8 +290,8 @@ export const bucketObjectsSlice = createSlice({
       (tree, prefix, orderBy, order, search) => {
         if (search.isSearch) {
           return {
-            folders: [...search.results.folders],
-            files: [...search.results.files],
+            folders: [...search.results.folders].sort((a, b) => sortFolders(a, b, orderBy, order)),
+            files: [...search.results.files].sort((a, b) => sortFiles(a, b, orderBy, order)),
           };
         }
 
@@ -385,18 +385,7 @@ export const bucketObjectsSlice = createSlice({
     builder
       /* Load */
       .addCase(loadBucketObjects.pending, (state, action) => {
-        const { prefix = "" } = action.meta.arg;
-
-        const targetFolder = findFolderByPrefix(state.bucketTree, prefix);
-        if (targetFolder) targetFolder.isLoading = true;
-      })
-      .addCase(loadBucketObjects.fulfilled, (state, action) => {
-        const { list, hierarchy, bucketId } = action.payload;
-        const { folders, files, isVersioning, policy } = list;
-        const { prefix = "" } = action.meta.arg;
-
-        authService.addObjectPolicy(policy);
-        state.selected = initialBucketObjectsState.selected;
+        const { prefix = "", bucketId } = action.meta.arg;
 
         /* Обнуление при смене бакета */
         if (state.bucketId !== bucketId) {
@@ -404,6 +393,17 @@ export const bucketObjectsSlice = createSlice({
           state.bucketTree.folders = initialBucketObjectsState.bucketTree.folders;
           state.bucketId = bucketId;
         }
+
+        const targetFolder = findFolderByPrefix(state.bucketTree, prefix);
+        if (targetFolder) targetFolder.isLoading = true;
+      })
+      .addCase(loadBucketObjects.fulfilled, (state, action) => {
+        const { list, hierarchy } = action.payload;
+        const { folders, files, isVersioning, policy } = list;
+        const { prefix = "" } = action.meta.arg;
+
+        authService.addObjectPolicy(policy);
+        state.selected = initialBucketObjectsState.selected;
 
         const normalizedFolders = getNormalizedFolders(folders);
         const normalizedFiles = getNormalizedFiles(files);
@@ -530,8 +530,11 @@ export const bucketObjectsSlice = createSlice({
 
         if (!fromFolder || !toFolder) return;
 
+        const folderName = from.split("/").filter(Boolean).slice(-1)[0];
+        const newPrefix = joinPaths([to, folderName]);
+
         fromParentFolder.folders = [...fromParentFolder.folders].filter(folder => folder.prefix !== from);
-        toFolder.folders.push(fromFolder);
+        toFolder.folders.push({ ...fromFolder, prefix: newPrefix });
         toFolder.folders.sort((a, b) => sortFolders(a, b, state.orderBy, state.order));
       })
 

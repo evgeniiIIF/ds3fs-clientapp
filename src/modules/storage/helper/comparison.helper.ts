@@ -7,34 +7,17 @@ export const compareValues = (valueA: string | number | Date, valueB: string | n
   const valA = direction === SortDirection.Asc ? valueA : valueB;
   const valB = direction === SortDirection.Asc ? valueB : valueA;
 
-  // const getFirstNumber = (input: string) => {
-  //   const match = input.match(/^(\d+)/);
-  //   return match ? parseInt(match[1], 10) : input;
-  // }
+  const normalizedA = typeof valA === "string" ? valA.toLowerCase() : valA;
+  const normalizedB = typeof valB === "string" ? valB.toLowerCase() : valB;
 
-  // if (typeof valA === "string" && typeof valB === "string") {
-  //   if (getFirstNumber(valA) < getFirstNumber(valB)) {
-  //     return -1;
-  //   } else if (getFirstNumber(valA) > getFirstNumber(valB)) {
-  //     return 1;
-  //   } else {
-  //     if (valA < valB) {
-  //       return -1;
-  //     } else if (valA > valB) {
-  //       return 1;
-  //     }
-  //     return 0;
-  //   }
-  // }
-
-  if (valA < valB) {
+  if (normalizedA < normalizedB) {
     return -1;
-  } else if (valA > valB) {
+  } else if (normalizedA > normalizedB) {
     return 1;
   }
 
   return 0;
-}
+};
 
 const normalizePrefixParts = (prefix: string) => {
   // пустой символ ("") добавляется в начало массива, чтобы имитировать prefixName корневой папки.

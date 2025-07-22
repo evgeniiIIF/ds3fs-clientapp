@@ -1,5 +1,5 @@
 import { IDialogPropsBase } from "@common/dialogs/dialogTypes";
-import { BucketFileInfo, BucketTreeFile, BucketTreeFolder } from "@storage/models";
+import { BucketFileInfo, BucketTreeFolder } from "@storage/models";
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { Dispatch, SetStateAction } from "react";
 import { UplaodFileOptionsEnum } from "../uploadFileProxy.service";
@@ -28,7 +28,6 @@ export interface ICreateFolderDialogResult {
 export interface ICreateFolderDialogProps extends IDialogPropsBase<ICreateFolderDialogResult> {
   selectedFolder: BucketTreeFolder;
   bucketId: string;
-  createFolder(folderPrefix: string, folders: BucketTreeFolder[], files: BucketTreeFile[], createdFolder: BucketTreeFolder): void;
 };
 
 export interface IUnsavedChangesDialogProps extends IDialogPropsBase<UnsavedChangesDialogReturn> {

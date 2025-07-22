@@ -44,12 +44,17 @@ export interface SearchParamsObject {
   pageSize: number;
 }
 
+export enum PrincipalUserType {
+  Folders = "folders",
+  Buckets = "buckets",
+}
+
 export enum PrincipalType {
   User = 0,
   Group = 1
 }
 
-export interface ObjectPermissonsModel {
+export interface ObjectPermissionsModel {
   id: string;
   principalId: string;
   principalName: string;
@@ -57,6 +62,7 @@ export interface ObjectPermissonsModel {
   objectId: string;  
   objectName: string;
   objectPrefix: string;
+  bucketName: string
 
   validityPeriod: string;
 

@@ -91,6 +91,8 @@
     "fileType": "Тип файла"
   },
   "texts": {
+    "buckets": "Бакеты",
+    "folders": "Папки",
     "parentFolder": "Родительская папка",
     "enterText": "Введите текст",
     "rootFolder": "Корневая папка",

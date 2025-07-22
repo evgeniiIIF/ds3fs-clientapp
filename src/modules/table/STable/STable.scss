@@ -1,0 +1,21 @@
+.s-table {
+  width: 100%;
+  min-width: 840px;
+  border-collapse: collapse;
+  border-spacing: 0;
+
+  th {
+    &:first-child {
+      justify-items: start;
+      padding-left: 36px;
+    }
+
+    padding: 8px 10px;
+    background: var(--ui-color-bg-file-version);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 8px;
+  }
+}

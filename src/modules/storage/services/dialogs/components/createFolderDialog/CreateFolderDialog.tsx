@@ -10,7 +10,6 @@ import { useTranslation } from "react-i18next";
 import { textValidator, ValidationIDs } from "@share/helpers/textValidator.helper";
 import { IconQuestion } from "@consta/icons/IconQuestion";
 import { storageService } from "@storage/services/storage.service";
-import { addFolderWithSort, BucketTreeFolder } from "@storage/models";
 import { store } from "@storage/slices/store";
 import { createBucketFolder } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { joinPaths } from "@share/helpers";
@@ -19,7 +18,6 @@ import { ICreateFolderDialogProps } from "../../storageDialogTypes";
 
 
 export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
-  createFolder,
   bucketId,
   selectedFolder,
   resolve
@@ -53,16 +51,6 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
       await storageService.createFolder(bucketId, folderPrefix)
         .then(res => {
           if (res.ok) {
-            const createdFolder: BucketTreeFolder = {
-              id: "",
-              name: folderName,
-              prefix: folderPrefix,
-              folders: [],
-              files: [],
-            };
-            const folders = [...addFolderWithSort(selectedFolder.folders, createdFolder)];
-            const files = [...selectedFolder.files];
-            createFolder(folderPrefix, folders, files, createdFolder);
             store.dispatch(createBucketFolder(folderPrefix));
             resolve({ folderName, folderPrefix, isError: false });
           } else {
@@ -88,7 +76,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
   const { t } = useTranslation();
 
   return (
-    <ModalWindow isOpen={true} onClose={resolve}>
+    <ModalWindow isOpen={true} onClose={() => resolve()}>
       <form
         className="create-folder-card"
         onSubmit={create}

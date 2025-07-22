@@ -3,6 +3,8 @@ import { UICheckbox } from "@UIKit";
 import { DatePicker } from "@consta/uikit/DatePicker";
 import { IconClose } from "@consta/icons/IconClose";
 import { createClassName } from "@share/helpers/styles.helper";
+import { useDatePickerLocale } from "@share/index";
+import { DialogsService } from "@common/dialogs/dialogs.service";
 import { PrincipalType } from "modules/policy/models/policy.model";
 import { ReactComponent as IconCalendar } from "../../../../../../../../assets/images/calendar.svg";
 import { PermissionTableRowItemName } from "./PermissionTableRowItemName/PermissionTableRowItemName";
@@ -46,6 +48,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
   setExpirationDate
 }) => {
   const [isDateSelectorOpen, setIsDateSelectorOpen] = useState<boolean>(false);
+  const locale = useDatePickerLocale();
   const ref = useRef<HTMLDivElement>(null);
   const onDropdownOpen = useCallback((open: boolean) => {
     setIsDateSelectorOpen(open);
@@ -92,7 +95,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
                 case PermissionTableColumnType.action:
                   return (
                     <PermissionTableRowItemName
-                      getUserInfo={() => console.log("Открытие модалки")}
+                      getUserInfo={() => DialogsService.showUserInfoDialog(principalId)}
                       allSelected={allSelected}
                       isReadonly={isReadonly}
                       principalType={principalType}
@@ -111,6 +114,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
                           <IconCalendar />
                         </div>}
                         <DatePicker
+                          locale={locale}
                           className={!expirationDate ? "display-none" : cn("date-value")}
                           dropdownClassName="z-index-1001"
                           ref={ref}

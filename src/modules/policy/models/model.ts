@@ -43,7 +43,8 @@ export class FoldersPolicy {
       upload: actions.some(t => t === PolicyActions.AddFilesOrFolders),
       addTags: actions.some(t => t === PolicyActions.AddFilesOrFolders),
       deleteTags: actions.some(t => t === PolicyActions.DeleteFolder),
-      policy: actions.some(t => t === PolicyActions.SetPermissions)
+      policy: actions.some(t => t === PolicyActions.SetPermissions),
+      viewContent: actions.some(t => t === PolicyActions.GetListObject)
     };
 
     return res;
@@ -65,4 +66,5 @@ export interface ObjectPolicyRules {
   addTags: boolean;
   deleteTags: boolean;
   policy: boolean;
+  viewContent: boolean;
 }
