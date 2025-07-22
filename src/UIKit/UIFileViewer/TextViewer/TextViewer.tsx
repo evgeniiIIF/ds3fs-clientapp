@@ -6,6 +6,7 @@ import { mediaProxyService } from "@storage/services/mediaProxy.service";
 import "./TextViewer.scss";
 import { DocViewerModel, DocViewerType } from "@storage/models/docViewer.model";
 import { useObservable } from "@share/hooks";
+import { useDebouncedCallback } from "use-debounce";
 import { ViewerActionPanel } from "../ViewerActionPanel/ViewerActionPanel";
 
 interface TextViewerProps {
@@ -42,6 +43,7 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   const [sessionDate, setSessionDate] = useState<string>(
     new Date().toISOString().replace("Z", "+00:00")
   );
+  const [editorContent, setEditorContent] = useState(initialContent);
 
   const loadingTextContent = useCallback(async () => {
     await mediaProxyService.getTextContent(previewUrl)
@@ -56,19 +58,22 @@ export const TextViewer: React.FC<TextViewerProps> = ({
       });
   }, [previewUrl, setContent, docViewerModel]);
 
+  const debounceSetContent = useDebouncedCallback(setContent, 300);
+
   const handleChange = (e: FormEvent<HTMLTextAreaElement>) => {
     const { value } = (e.target as HTMLTextAreaElement);
     docViewerModel.setDocModify(initialContent !== value);
-    setContent(value);
+    setEditorContent(value);
+    debounceSetContent(value);
   };
 
   const handleSave = useCallback(async (option: UplaodFileOptionsEnum) => {
-    if (content) {
+    if (editorContent) {
       const { bucket, prefix, fileVersionId } = fileInfo;
       const options = option;
 
       setLoading(true);
-      await uploadFileProxyService.saveTextContent(content, bucket, prefix, fileVersionId, sessionDate, options)
+      await uploadFileProxyService.saveTextContent(editorContent, bucket, prefix, fileVersionId, sessionDate, options)
         .then(async (res) => {
           if (res.warning === UploadFileWarningEnum.FileModified) {
             showSaveConflictDialog(handleSave);
@@ -76,7 +81,7 @@ export const TextViewer: React.FC<TextViewerProps> = ({
           setLoading(false);
           docViewerModel.setIsEdit(false);
           docViewerModel.setDocModify(false);
-          docViewerModel.setInitialContent(content);
+          docViewerModel.setInitialContent(editorContent);
           setSessionDate(res.sessionDate);
         });
     }
@@ -88,6 +93,7 @@ export const TextViewer: React.FC<TextViewerProps> = ({
         const needCancel = await showUnsavedChangesDialog(handleSave);
         if (needCancel) {
           setContent(initialContent);
+          setEditorContent(initialContent);
         }
         docViewerModel.setIsEdit(false);
         docViewerModel.setDocModify(false);
@@ -113,11 +119,11 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   }, [isEdit, docViewerModel, fileInfo.prefix]);
 
   useEffect(() => {
-    if (!content) {
+    if (!content && !isEdit) {
       setLoading(true);
       loadingTextContent();
     }
-  }, [previewUrl, loadingTextContent, content]);
+  }, [previewUrl, loadingTextContent, content, isEdit]);
 
   useEffect(() => {
     const keyDownHandler = (e: KeyboardEvent) => {
@@ -137,6 +143,10 @@ export const TextViewer: React.FC<TextViewerProps> = ({
       window.removeEventListener("keydown", keyDownHandler);
     };
   }, [isEdit, handleSave]);
+
+  useEffect(() => {
+    setEditorContent(content);
+  }, [content]);
 
   return (
     <div className="doc-container">
@@ -167,10 +177,10 @@ export const TextViewer: React.FC<TextViewerProps> = ({
                   transform: `scale(${scale})`
                 }}
                 onChange={handleChange}
-                value={content}
+                value={editorContent}
               ></textarea>
             ) : (
-              <pre className="text-viewer__text" style={{ width: `calc(100% * ${scale})`, transform: `scale(${scale})`, cursor: "default" }}>{content}</pre>
+              <pre className="text-viewer__text" style={{ width: `calc(100% * ${scale})`, transform: `scale(${scale})`, cursor: "default" }}>{editorContent}</pre>
             )}
           </>
         ))}
