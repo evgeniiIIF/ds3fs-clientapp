@@ -5,7 +5,6 @@ WORKDIR /app
 COPY package.json ./
 RUN node --version
 RUN npm --version
-RUN rm -rf node_modules
 RUN npm install
 
 RUN npx tsc --version           # Версия TypeScript

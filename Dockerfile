@@ -2,9 +2,6 @@ FROM registry.gitlab.com/djem-solutions/misc/ds3fs-tools-2/ds3fs-clientapp/devel
 
 COPY . .
 
-RUN rm -rf node_modules
-RUN npm install
-
 RUN node --version
 RUN npm --version
 RUN npx tsc --version           # Версия TypeScript
