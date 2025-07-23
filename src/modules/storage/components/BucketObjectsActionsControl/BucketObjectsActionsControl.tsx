@@ -21,7 +21,7 @@ import { useTranslation } from "react-i18next";
 import { loadBucketObjects } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { storageService, uploadFileService } from "@storage/services";
-import { BucketFolder, getCurrentFolder, getSelectedFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { BucketFolder, getCurrentFolder, getSelectedFolders, getSelectedFoldersToDelete } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { SearchPanel } from "./components/SearchPanel/SearchPanel";
 import { FilesUploadButton } from "./components/FilesUploadButton";
 import { LanguageSelect } from "../LanguageSelect/LanguageSelect";
@@ -47,9 +47,10 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
 }) => {
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   const dispatch = useAppDispatch();
-  const { selected, bucketId, prefix, search } = useAppSelector(state => state.bucketObjects);
+  const { bucketId, prefix, search } = useAppSelector(state => state.bucketObjects);
   const currentFolder: BucketFolder = useAppSelector(getCurrentFolder);
   const selectedFolders = useAppSelector<BucketFolder[]>(getSelectedFolders);
+  const selectedFoldersToDelete: BucketFolder[] = useAppSelector(getSelectedFoldersToDelete);
 
   useEffect(() => {
     const isExploreInvisible = currentState.hasStateType(StateType.FileView) && currentState.hasStateParam("FileVerisons");
@@ -83,8 +84,8 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
     setUploadButtonVisibility(userActions?.upload ?? false);
     setPolicyButtonVisibility(userActions?.policy ?? false);
 
-    if (selectedFolders.find((f) => f.isDelete === false)) {
-      setDeleteButtonVisibility(false); // Запрет на удаление если хотя бы одна выделенная папка имеет запрет
+    if (selectedFolders.every((f) => f.isDelete === false)) {
+      setDeleteButtonVisibility(false); // Запрет на удаление если каждая выделенная папка имеет запрет
     } else {
       setDeleteButtonVisibility(userActions?.delete ?? false);
     }
@@ -127,10 +128,10 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   const allDefBtn = () => {
     return <>
       {<UIButton
-        label={`${t("buttons.delete")} ${selected.length > 0 ? ` (${selected.length})` : ""}`}
+        label={`${t("buttons.delete")} ${selectedFoldersToDelete.length > 0 ? ` (${selectedFoldersToDelete.length})` : ""}`}
         iconLeft={IconTrash}
         onClick={() => onDelete()}
-        disabled={!selected.length || !deleteButtonVisibility}
+        disabled={!selectedFoldersToDelete.length || !deleteButtonVisibility}
         customVariant="gray"
       />}
 
