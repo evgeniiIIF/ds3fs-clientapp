@@ -49,6 +49,11 @@ export interface BucketFolder {
   isOpen?: boolean;
   isLoading?: boolean;
   isLoaded?: boolean;
+
+  /* Атрибуты */
+  isDelete?: boolean;
+  isRename?: boolean;
+  isMove?: boolean;
 }
 
 export enum TreeTypes {
@@ -110,7 +115,7 @@ export const initialBucketObjectsState: BucketObjectsSlice = {
   bucketTree: {
     id: "",
     name: "",
-    prefix: "/",
+    prefix: "",
     folders: [],
     files: [],
     type: TreeTypes.folder,
@@ -417,6 +422,24 @@ export const bucketObjectsSlice = createSlice({
           state.bucketTree.isLoading = false;
           state.bucketTree.isLoaded = true;
           state.isVersioning = isVersioning;
+
+          /* Тестовая папка атрибутов (УДАЛИТЬ) */
+          state.bucketTree.folders.push({
+            id: new Date().toString(),
+            prefix: "attrTest/",
+            name: "attrTest",
+            folders: [],
+            files: [],
+            type: TreeTypes.folder,
+            isOpen: true,
+            isLoading: false,
+            isLoaded: true,
+
+            /* Атрибуты */
+            isDelete: false,
+            isRename: true,
+            isMove: true,
+          });
           return;
         }
 

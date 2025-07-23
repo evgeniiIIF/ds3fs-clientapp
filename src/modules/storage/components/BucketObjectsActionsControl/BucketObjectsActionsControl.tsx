@@ -21,6 +21,7 @@ import { useTranslation } from "react-i18next";
 import { loadBucketObjects } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { storageService, uploadFileService } from "@storage/services";
+import { BucketFolder, getCurrentFolder, getSelectedFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { SearchPanel } from "./components/SearchPanel/SearchPanel";
 import { FilesUploadButton } from "./components/FilesUploadButton";
 import { LanguageSelect } from "../LanguageSelect/LanguageSelect";
@@ -47,6 +48,8 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   const dispatch = useAppDispatch();
   const { selected, bucketId, prefix, search } = useAppSelector(state => state.bucketObjects);
+  const currentFolder: BucketFolder = useAppSelector(getCurrentFolder);
+  const selectedFolders = useAppSelector<BucketFolder[]>(getSelectedFolders);
 
   useEffect(() => {
     const isExploreInvisible = currentState.hasStateType(StateType.FileView) && currentState.hasStateParam("FileVerisons");
@@ -77,11 +80,21 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   useEffect(() => {
     setCreateFolderButtonVisibility(userActions?.create ?? false);
     setMoveFolderButtonVisibility(userActions?.moveFolder ?? false);
-    setDeleteButtonVisibility(userActions?.delete ?? false);
     setUploadButtonVisibility(userActions?.upload ?? false);
     setPolicyButtonVisibility(userActions?.policy ?? false);
-    setMoveFolderDisabled(!prefix);
-  }, [userActions, prefix]);
+
+    if (selectedFolders.find((f) => f.isDelete === false)) {
+      setDeleteButtonVisibility(false); // Запрет на удаление если хотя бы одна выделенная папка имеет запрет
+    } else {
+      setDeleteButtonVisibility(userActions?.delete ?? false);
+    }
+
+    if (!prefix) {
+      setMoveFolderDisabled(true); // Всегда блокируем для корневой папки
+    } else {
+      setMoveFolderDisabled(currentFolder.isMove !== undefined ? !currentFolder.isMove : true);
+    }
+  }, [userActions, prefix, currentFolder?.isMove, selectedFolders]);
 
   const uploadFile = () => {
     if (uploadFilesRef.current) {
@@ -114,7 +127,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   const allDefBtn = () => {
     return <>
       {<UIButton
-        label={`${t("buttons.delete")} ${deleteButtonVisibility && selected.length > 0 ? ` (${selected.length})` : ""}`}
+        label={`${t("buttons.delete")} ${selected.length > 0 ? ` (${selected.length})` : ""}`}
         iconLeft={IconTrash}
         onClick={() => onDelete()}
         disabled={!selected.length || !deleteButtonVisibility}
