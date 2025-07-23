@@ -4,6 +4,7 @@ import { DatePicker } from "@consta/uikit/DatePicker";
 import { IconClose } from "@consta/icons/IconClose";
 import { createClassName } from "@share/helpers/styles.helper";
 import { useDatePickerLocale } from "@share/index";
+import { isDateExpired } from "@share/helpers";
 import { DialogsService } from "@common/dialogs/dialogs.service";
 import { PrincipalType } from "modules/policy/models/policy.model";
 import { ReactComponent as IconCalendar } from "../../../../../../../../assets/images/calendar.svg";
@@ -80,8 +81,10 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
     await PolicyDialogService.showUserPermissionsDialog(userId, viewName, "");
   }, []);
 
+  const rightExpired = expirationDate ? isDateExpired(new Date(expirationDate)) : false;
+
   return (
-    <tr className={cn()}>
+    <tr className={`${cn()} ${rightExpired ? "expired" : ""}`}>
       {columns.map((col) => {
         return (
           <td

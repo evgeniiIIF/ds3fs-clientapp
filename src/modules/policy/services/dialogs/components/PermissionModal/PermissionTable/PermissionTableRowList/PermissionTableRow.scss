@@ -1,4 +1,10 @@
 .permission-table-row {
+  &.expired {
+    background-color: var(--ui-color-bg-7-hover);
+    &:hover {
+      background: var(--ui-color-bg-7);
+    }
+  }
   &__date {
     cursor: pointer;
     .TextField-InputContainer {
