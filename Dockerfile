@@ -2,8 +2,14 @@ FROM registry.gitlab.com/djem-solutions/misc/ds3fs-tools-2/ds3fs-clientapp/devel
 
 COPY . .
 
+RUN rm -rf node_modules
+RUN npm install
+
 RUN node --version
 RUN npm --version
+RUN npx tsc --version           # Версия TypeScript
+RUN npm list react --depth=0    # Версия React
+RUN npm list react-dom --depth=0
 RUN npm run build
 
 FROM nginx:stable-alpine
