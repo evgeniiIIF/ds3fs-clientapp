@@ -34,8 +34,10 @@ test_build_clientapp_common:
   stage: review
   tags:
     - test
-  services:
-    - docker:dind
+  variables:
+    # DOCKER_HOST: "tcp://docker:2375"
+    # Или для использования сокета хоста:
+    DOCKER_HOST: "unix:///var/run/docker.sock"
   script:
     - docker build -f "$COMMON_CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL" -t "$TAG_COMMIT_COMMON" -t "$TAG_LATEST_COMMON" .
   only:
@@ -52,8 +54,10 @@ test_build_clientapp:
   stage: review
   tags:
     - test
-  services:
-    - docker:dind
+  variables:
+    # DOCKER_HOST: "tcp://docker:2375"
+    # Или для использования сокета хоста:
+    DOCKER_HOST: "unix:///var/run/docker.sock"
   script:
     - echo $CI_REGISTRY_PASSWORD | docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
     - docker build -f "$CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL" -t "$TAG_COMMIT_CLIENTAPP" -t "$TAG_LATEST_CLIENTAPP" .
@@ -69,8 +73,10 @@ clientapp_common:
   stage: publish_common
   tags:
     - publish
-  services:
-    - docker:dind
+  variables:
+    # DOCKER_HOST: "tcp://docker:2375"
+    # Или для использования сокета хоста:
+    DOCKER_HOST: "unix:///var/run/docker.sock"
   script:
     - docker build -f "$COMMON_CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL" -t "$TAG_COMMIT_COMMON" -t "$TAG_LATEST_COMMON" .
     - echo $CI_REGISTRY_PASSWORD | docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
@@ -90,8 +96,10 @@ clientapp:
   stage: publish
   tags:
     - publish
-  services:
-    - docker:dind
+  variables:
+    # DOCKER_HOST: "tcp://docker:2375"
+    # Или для использования сокета хоста:
+    DOCKER_HOST: "unix:///var/run/docker.sock"
   script:
     - echo $CI_REGISTRY_PASSWORD | docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
     - docker build -f "$CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL" -t "$TAG_COMMIT_CLIENTAPP" -t "$TAG_LATEST_CLIENTAPP" .
