@@ -50,9 +50,9 @@ export const MoveFolderDialog: React.FC<IMoveFolderDialogProps> = ({
         <div className="modal-ui__body" style={{ display: "flex", flexDirection: "column", position: "relative" }}>
           <div style={{ height: "70px", marginTop: "4px" }}>
             <Text size="s">Перемещаемая папка (что?): {getFolderNameByPrefix(moveFolderPrefix)}</Text>
-            <Text size="xs" view="primary">{getFolderPrefixWithoutLastSlash(moveFolderPrefix)}</Text>
-            <Text size="s" style={{ marginTop: "2px" }}>Перемещаем в (куда?): {targetPrefix ? getFolderNameByPrefix(targetPrefix) : "-"}</Text>
-            <Text size="xs" view="primary">{targetPrefix ? getFolderPrefixWithoutLastSlash(targetPrefix) : "-"}</Text>
+            <Text size="xs" view="primary">/{getFolderPrefixWithoutLastSlash(moveFolderPrefix)}</Text>
+            <Text size="s" style={{ marginTop: "2px" }}>Перемещаем в (куда?): {targetPrefix ? getFolderNameByPrefix(targetPrefix) : "/"}</Text>
+            <Text size="xs" view="primary">{targetPrefix ? getFolderPrefixWithoutLastSlash(targetPrefix) : "/"}</Text>
           </div>
           <MoveFolderObjectSelector moveFolderPrefix="" bucketName={bucketName} onFolderSelect={folderSelectHandler}></MoveFolderObjectSelector>
           {isRequestRunning && <div className="modal-ui__spinner-container">
