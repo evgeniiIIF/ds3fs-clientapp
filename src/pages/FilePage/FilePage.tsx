@@ -14,14 +14,19 @@ import { globalService } from "@share/services/globalService";
 import { DeviceSize } from "@storage/states/model";
 import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.service";
 import { DocViewerModel } from "@storage/models/docViewer.model";
+import { useUserActions } from "@storage/hooks/useUserActions";
+import { ResponseResultType } from "@core/api";
+import { authService } from "../../auth/auth.service";
 
 export const FilePage = () => {
   const location = useParams();
 
   const [loading, setLoading] = useState<boolean>(true);
-  const [file, setFile] = useState<BucketFileInfo | undefined>(undefined);
+  const [ file, setFile] = useState<BucketFileInfo | undefined>(undefined);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const deviceSize = useObservable(globalService.deviceSize);
+  const userActions = useUserActions(file?.prefix ?? "");
+  const [hasViewPermission, setHasViewPermission] = useState<boolean>(false);
 
   const handleGetPreviewUrl = useCallback(async () => {
     if (!file) {
@@ -49,7 +54,12 @@ export const FilePage = () => {
 
     const res = await storageService.getFileInfo(bucketId, filePath);
 
-    setFile(res.data);
+    setHasViewPermission(res.resultType !== ResponseResultType.Forbidden);
+
+    if (res.data) {
+      setFile(res.data);
+      authService.addObjectPolicy(res.data.policy);
+    }
     setLoading(false);
   }, [location]);
 
@@ -103,6 +113,7 @@ export const FilePage = () => {
           label={t("buttons.download")}
           iconLeft={IconDownload}
           customVariant="green"
+          disabled={!userActions?.download}
           onClick={handleDownloadClick}
           onlyIcon={deviceSize === DeviceSize.SM}
         />}
@@ -128,7 +139,7 @@ export const FilePage = () => {
                 <UIText view="secondary" size="l" lineHeight="m" align="center">{file.name}</UIText>
               </>
               :
-              <UIText view="secondary" size="l" lineHeight="m" align="center">{t("texts.fileNotFound")}</UIText>
+              <UIText view="secondary" size="l" lineHeight="m" align="center">{hasViewPermission ? t("texts.fileNotFound") : t("texts.viewFileNotAllowed")}</UIText>
             }
           </>
         }

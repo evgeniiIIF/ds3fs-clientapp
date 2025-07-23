@@ -18,7 +18,7 @@ export enum PolicyActions {
   EditFoldersOrFilesInFolder = 2048
 }
 
-export class FoldersPolicy {
+export class ObjectsPolicy {
   public policies: PolicyModel[] = [];
   public addPolicy(policy: PolicyModel) {
     const exist = this.policies.find(t => t.prefix === policy.prefix);
@@ -49,8 +49,8 @@ export class FoldersPolicy {
     return res;
   }
 
-  public clone(): FoldersPolicy {
-    const res = new FoldersPolicy();
+  public clone(): ObjectsPolicy {
+    const res = new ObjectsPolicy();
     res.policies = [...this.policies];
     return res;
   }

@@ -1,6 +1,7 @@
 import { BucketFileInfo, BucketFileVersionInfo } from "@storage/models";
 import { Observable } from "@share/hooks";
 import { ResponseResult } from "@core/api";
+import { authService } from "@core/auth";
 import { TagModel } from "@storage/models/tag.model";
 import { storageService } from "./storage.service";
 
@@ -97,6 +98,9 @@ class ObjectsExplorerService {
       fileInfo,
       error
     });
+    if (fileInfo) {
+      authService.addObjectPolicy(fileInfo.policy);
+    }
   }
 
   public clearSingleFileSelection() {
