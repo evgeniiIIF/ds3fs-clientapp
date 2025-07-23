@@ -36,7 +36,7 @@ test_build_clientapp_common:
     - test
   variables:
     # DOCKER_HOST: "tcp://docker:2375"
-    # Или для использования сокета хоста:
+    # Или для использования сокета хоста: 
     DOCKER_HOST: "unix:///var/run/docker.sock"
   script:
     - docker build -f "$COMMON_CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL" -t "$TAG_COMMIT_COMMON" -t "$TAG_LATEST_COMMON" .
