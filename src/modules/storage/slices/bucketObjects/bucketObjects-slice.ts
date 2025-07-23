@@ -428,24 +428,6 @@ export const bucketObjectsSlice = createSlice({
           state.bucketTree.isLoading = false;
           state.bucketTree.isLoaded = true;
           state.isVersioning = isVersioning;
-
-          /* Тестовая папка атрибутов (УДАЛИТЬ) */
-          state.bucketTree.folders.push({
-            id: new Date().toString(),
-            prefix: "attrTest/",
-            name: "attrTest",
-            folders: [],
-            files: [],
-            type: TreeTypes.folder,
-            isOpen: true,
-            isLoading: false,
-            isLoaded: true,
-
-            /* Атрибуты */
-            isDelete: false,
-            isRename: true,
-            isMove: true,
-          });
           return;
         }
 
