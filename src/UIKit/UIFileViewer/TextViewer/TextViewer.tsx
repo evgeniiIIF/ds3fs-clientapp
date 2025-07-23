@@ -68,12 +68,12 @@ export const TextViewer: React.FC<TextViewerProps> = ({
   };
 
   const handleSave = useCallback(async (option: UplaodFileOptionsEnum) => {
-    if (editorContent) {
+    if (isEdit) {
       const { bucket, prefix, fileVersionId } = fileInfo;
       const options = option;
 
       setLoading(true);
-      await uploadFileProxyService.saveTextContent(editorContent, bucket, prefix, fileVersionId, sessionDate, options)
+      await uploadFileProxyService.saveTextContent(editorContent ?? "", bucket, prefix, fileVersionId, sessionDate, options)
         .then(async (res) => {
           if (res.warning === UploadFileWarningEnum.FileModified) {
             showSaveConflictDialog(handleSave);
@@ -81,7 +81,7 @@ export const TextViewer: React.FC<TextViewerProps> = ({
           setLoading(false);
           docViewerModel.setIsEdit(false);
           docViewerModel.setDocModify(false);
-          docViewerModel.setInitialContent(editorContent);
+          docViewerModel.setInitialContent(editorContent ?? "");
           setSessionDate(res.sessionDate);
         });
     }
