@@ -128,10 +128,10 @@ export class StorageService extends ProxyBase {
       params.append("searchString", searchObject.searchString);
     }
     if (searchObject.createdDateStart) {
-      params.append("createdDateStart", dateConverting(searchObject.createdDateStart));
+      params.append("createdDateStart", searchObject.createdDateStart.toISOString());
     }
     if (searchObject.createdDateEnd) {
-      params.append("createdDateEnd", dateConverting(searchObject.createdDateEnd));
+      params.append("createdDateEnd", searchObject.createdDateEnd.toISOString());
     }
     if (searchObject.fileSizeStart) {
       params.append("FileSizeStart", (searchObject.fileSizeStart * searchObject.fileSizeType).toString());
