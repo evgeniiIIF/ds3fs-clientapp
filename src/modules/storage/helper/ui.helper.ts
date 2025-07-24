@@ -10,7 +10,7 @@ export const fileSizeTypeNames: transType[] = [
 ];
 
 export const getFileSizeDisplayFormat = (bytes: number): string => {
-  if (isNaN(bytes) || bytes === 0) return `0 ${fileSizeTypeNames[0]}`;
+  if (isNaN(bytes) || bytes === 0) return `0 ${i18next.t(fileSizeTypeNames[0])}`;
 
   const i = Math.floor(Math.log(bytes) / Math.log(1024));
   const translatedSize = i18next.t(fileSizeTypeNames[i]);
