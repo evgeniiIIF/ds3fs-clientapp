@@ -81,10 +81,10 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
     await PolicyDialogService.showUserPermissionsDialog(userId, viewName, "");
   }, []);
 
-  const rightExpired = expirationDate ? isDateExpired(new Date(expirationDate)) : false;
+  const dateExpired = expirationDate ? isDateExpired(new Date(expirationDate)) : false;
 
   return (
-    <tr className={`${cn()} ${rightExpired ? "expired" : ""}`}>
+    <tr className={`${cn()} ${dateExpired ? "expired" : ""}`}>
       {columns.map((col) => {
         return (
           <td
