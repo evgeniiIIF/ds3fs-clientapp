@@ -9,3 +9,9 @@ export const formatTimeHHMMSS = (date: Date): string => {
     date.getSeconds()
   ].map(num => String(num).padStart(2, "0")).join(":");
 };
+
+export const isDateExpired = (expiryDate: Date): boolean => {
+  const currentDate = new Date();
+
+  return currentDate.getTime() > expiryDate.getTime();
+};

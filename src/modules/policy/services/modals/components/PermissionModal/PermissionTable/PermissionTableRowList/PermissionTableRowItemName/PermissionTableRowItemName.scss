@@ -44,3 +44,14 @@
 .Text {
   white-space: wrap;
 }
+
+.permission-table-row.expired {
+  .permission-table-row-item-name {
+    .Text {
+      color: var(--color-typo-alert);
+    }
+    &__icon svg {
+      fill: var(--color-typo-alert);
+    }
+  }
+}
