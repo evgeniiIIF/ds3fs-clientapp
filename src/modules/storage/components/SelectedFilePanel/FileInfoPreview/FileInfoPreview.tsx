@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
 import "./FileInfoPreview.scss";
 import { DocViewerModel } from "@storage/models/docViewer.model";
-import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.service";
+import { StorageModalService } from "@storage/services/modals/storageModal.service";
 import { UplaodFileOptionsEnum } from "@storage/services";
 
 export interface FileInfoPreviewProps {
@@ -59,7 +59,7 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
     content: string | undefined,
     setContent: Dispatch<SetStateAction<string | undefined>>
   ) => {
-    await StorageDialogService.showDocFullscreenDialog(
+    await StorageModalService.showDocFullscreenDialog(
       previewUrl,
       fileInfo,
       mimeType,
@@ -70,11 +70,11 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
   };
 
   const showSaveConflictDialog = async (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>) => {
-    await StorageDialogService.showSaveConflictDialog(handleSave);
+    await StorageModalService.showSaveConflictDialog(handleSave);
   };
 
   const showUnsavedChangesDialog = async (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>): Promise<boolean> => {
-    const { needCancel } = await StorageDialogService.showUnsavedChangesDialog(handleSave);
+    const { needCancel } = await StorageModalService.showUnsavedChangesDialog(handleSave);
     return needCancel;
   };
 

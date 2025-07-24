@@ -1,15 +1,9 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { BucketObjectsTreeNode } from "@storage/components/BucketObjectsTreeControl";
-import {
-  BucketContainer,
-  BucketFolderModel,
-  createBucketTreeFolder,
-  findTreeFolder,
-  mergeFolders
-} from "@storage/models";
+import { BucketContainer } from "@storage/models";
 import { bucketObjectsLoaderService } from "@storage/services";
 import "./MoveFolderObjectSelector.scss";
-import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { BucketFolder, findFolderByPrefix, getNormalizedFolders, mergeTreeItems } from "@storage/slices/bucketObjects/bucketObjects-slice";
 
 interface MoveFolderObjectSelectorProps {
   bucketName: string;
@@ -17,29 +11,31 @@ interface MoveFolderObjectSelectorProps {
   onFolderSelect(folderPrefix: string): void;
 }
 
-const defaultTree: BucketFolder = {
+const createDefaultTree = (): BucketFolder => ({
   id: "",
   folders: [],
   files: [],
   name: "",
   prefix: ""
-};
+});
 
 export const MoveFolderObjectSelector: React.FC<MoveFolderObjectSelectorProps> = ({
   bucketName,
   onFolderSelect
 }) => {
-  const [bucketTree, setBucketTree] = useState<BucketFolder>(defaultTree);
+  const [bucketTree, setBucketTree] = useState<BucketFolder>(createDefaultTree());
   const [selectedFolder, setSelectedFolder] = useState<BucketFolder | null>(null);
 
   const updateObjects = (prefix: string, container: BucketContainer) => {
-    const folders = container.folders.map(t => createBucketTreeFolder(t as BucketFolderModel));
+    const folders = getNormalizedFolders(container.folders);
     setBucketTree((prev: BucketFolder) => {
-      const treeFolder = findTreeFolder(prev, prefix);
+      const treeFolder = findFolderByPrefix(prev, prefix);
       if (treeFolder) {
         treeFolder.folders = [
-          ...mergeFolders(treeFolder.folders, folders),
+          ...mergeTreeItems<BucketFolder>(treeFolder.folders, folders),
         ];
+
+        treeFolder.isLoaded = true;
       }
       return { ...prev };
     });

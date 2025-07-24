@@ -12,7 +12,7 @@ import { IconDownload } from "@consta/icons/IconDownload";
 import { useObservable } from "@share/hooks";
 import { globalService } from "@share/services/globalService";
 import { DeviceSize } from "@storage/states/model";
-import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.service";
+import { StorageModalService } from "@storage/services/modals/storageModal.service";
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { useUserActions } from "@storage/hooks/useUserActions";
 import { ResponseResultType } from "@core/api";
@@ -84,7 +84,7 @@ export const FilePage = () => {
     content: string | undefined,
     setContent: Dispatch<SetStateAction<string | undefined>>
   ) => {
-    await StorageDialogService.showDocFullscreenDialog(
+    await StorageModalService.showDocFullscreenDialog(
       previewUrl,
       fileInfo,
       mimeType,
@@ -95,11 +95,11 @@ export const FilePage = () => {
   };
 
   const showSaveConflictDialog = async (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>) => {
-    await StorageDialogService.showSaveConflictDialog(handleSave);
+    await StorageModalService.showSaveConflictDialog(handleSave);
   };
 
   const showUnsavedChangesDialog = async (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>): Promise<boolean> => {
-    const { needCancel } = await StorageDialogService.showUnsavedChangesDialog(handleSave);
+    const { needCancel } = await StorageModalService.showUnsavedChangesDialog(handleSave);
     return needCancel;
   };
 
