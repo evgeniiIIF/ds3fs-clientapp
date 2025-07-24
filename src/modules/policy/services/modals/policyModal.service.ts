@@ -1,10 +1,10 @@
 import { BucketTreeFolder } from "@storage/models";
 import { DomPortalService } from "@share/services/portals/DomPortalService";
 import { PrincipalType } from "modules/policy/models/policy.model";
-import { IAccessRightsDialogProps, IAddParticipantsDialogProps, IAddParticipantsDialogResult, IUserPermissionsDialogProps } from "./policyModalTypes";
+import { IAccessRightsDialogProps, IAddParticipantsDialogProps, IAddParticipantsDialogResult, IPermissionsDialogProps } from "./policyModalTypes";
 import { PermissionModal } from "./components/PermissionModal/PermissionModal";
 import { PermissionAddPanel } from "./components/PermissionModal/PermissionAddPanel/PermissionAddPanel";
-import { UserPermissionsDialog } from "./components/UserPermissionsDialog/UserPermissionsDialog";
+import { PermissionsDialog } from "./components/PermissionsDialog/PermissionsDialog";
 
 export class PolicyModalService extends DomPortalService {
   public static async showAccessRightsDialog(
@@ -47,19 +47,21 @@ export class PolicyModalService extends DomPortalService {
     return data;
   }
 
-  public static async showUserPermissionsDialog(
+  public static async showPermissionsDialog(
     userId: string,
     userName: string,
-    userLogin: string
+    userLogin: string,
+    principalType: PrincipalType,
   ) {
     const dialogId = "userPermissionsDialog";
-    const data = await this.open<IUserPermissionsDialogProps>(
+    const data = await this.open<IPermissionsDialogProps>(
       dialogId,
-      UserPermissionsDialog,
+      PermissionsDialog,
       {
         userId,
         userName,
-        userLogin
+        userLogin,
+        principalType
       }
     );
     this.close(dialogId);

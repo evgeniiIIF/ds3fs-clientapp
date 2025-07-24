@@ -81,8 +81,8 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
   const allSelected = requiredActions.every(action => actions.includes(action));
 
   const handleShowUserFoldersAccess = useCallback(async (userId: string, viewName: string) => {  
-    await PolicyModalService.showUserPermissionsDialog(userId, viewName, "");
-  }, []);
+    await PolicyModalService.showPermissionsDialog(userId, viewName, "", principalType);
+  }, [principalType]);
 
   const dateExpired = expirationDate ? isDateExpired(new Date(expirationDate)) : false;
 

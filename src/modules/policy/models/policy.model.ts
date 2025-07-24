@@ -50,8 +50,8 @@ export enum PrincipalUserType {
 }
 
 export enum PrincipalType {
-  User = 0,
-  Group = 1
+  User = "users",
+  Group = "groups"
 }
 
 export interface ObjectPermissionsModel {
