@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { UIButton, UILoader } from "@UIKit";
-import { IMoveFolderDialogProps } from "@storage/services/dialogs/storageDialogTypes";
-import { ModalWindow } from "@common/dialogs/modalWindow/ModalWindow";
+import { IMoveFolderDialogProps } from "@storage/services/modals/storageModalTypes";
 import { Text } from "@consta/uikit/Text";
+import { ModalWindow } from "@share/services/modals/components/modalWindow/ModalWindow";
 import { getFolderNameByPrefix, getFolderPrefixWithoutLastSlash } from "@share/helpers/fileNames.helper";
 import { workerService } from "@storage/services/workerProxy.service";
 import { MoveFolderObjectSelector } from "../MoveFolderObjectSelector/MoveFolderObjectSelector";
@@ -49,9 +49,9 @@ export const MoveFolderDialog: React.FC<IMoveFolderDialogProps> = ({
         </Text>
         <div className="modal-ui__body" style={{ display: "flex", flexDirection: "column", position: "relative" }}>
           <div style={{ height: "70px", marginTop: "4px" }}>
-            <Text size="s">Перемещаемая папка (что?): {getFolderNameByPrefix(moveFolderPrefix)}</Text>
+            <Text size="s" view="normal">Перемещаемая папка (что?): {getFolderNameByPrefix(moveFolderPrefix)}</Text>
             <Text size="xs" view="primary">{getFolderPrefixWithoutLastSlash(moveFolderPrefix)}</Text>
-            <Text size="s" style={{ marginTop: "2px" }}>Перемещаем в (куда?): {targetPrefix ? getFolderNameByPrefix(targetPrefix) : "-"}</Text>
+            <Text size="s" style={{ marginTop: "2px" }} view="normal">Перемещаем в (куда?): {targetPrefix ? getFolderNameByPrefix(targetPrefix) : "-"}</Text>
             <Text size="xs" view="primary">{targetPrefix ? getFolderPrefixWithoutLastSlash(targetPrefix) : "-"}</Text>
           </div>
           <MoveFolderObjectSelector moveFolderPrefix="" bucketName={bucketName} onFolderSelect={folderSelectHandler}></MoveFolderObjectSelector>
