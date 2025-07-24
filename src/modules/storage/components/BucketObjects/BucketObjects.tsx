@@ -31,6 +31,7 @@ import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.s
 import { useTranslation } from "react-i18next";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import {
+  cancelSearch,
   deleteBucketObjects,
   loadBucketObjects as loadBucketObjectsAction,
   moveBucketFolder,
@@ -49,42 +50,17 @@ import "./BucketObjects.scss";
 export const BucketObjects: FC = () => {
   const bucketName = useBucketName();
   const { t } = useTranslation();
+
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+
   const [searchParams, setSearchParams] = useSearchParams();
-  const {
-    isRootInit,
-    selected,
-    search,
-    bucketTree
-  } = useAppSelector(state => state.bucketObjects);
+  const { isRootInit, selected, search, bucketTree } = useAppSelector(state => state.bucketObjects);
   const selectedFiles: BucketFile[] = useAppSelector(getSelectedFiles);
   const selectedFolders: BucketFolder[] = useAppSelector(getSelectedFolders);
   const selectedFolder: BucketFolder = useAppSelector(getCurrentFolder);
   const prefix = searchParams.get("prefix") ?? "";
   const searchString = searchParams.get("search") ?? undefined;
-
-  /* Загрузка корневой директории */
-  useEffect(() => {
-    if (!isRootInit) {
-      dispatch(loadBucketObjectsAction({
-        storageService,
-        bucketId: bucketName,
-      }));
-    }
-  }, [isRootInit, bucketName, dispatch]);
-
-  /* Загрузка текущей директории */
-  useEffect(() => {
-    runControlAction(ControlAction.CloseFileProperties);
-    dispatch(openFolder(prefix));
-    dispatch(loadBucketObjectsAction({
-      storageService,
-      bucketId: bucketName,
-      prefix: prefix,
-      updateHierarchy: true,
-    }));
-  }, [prefix, dispatch, bucketName]);
 
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   const searchObject = useObservable<SearchObjectModel>(searchService.searchObject);
@@ -93,16 +69,14 @@ export const BucketObjects: FC = () => {
 
   const isRootInitRef = useRef<boolean>(false);
   const [isRequestRunning] = useState<boolean>(false);
+  const [isShowMd, setIsShowMd] = useState<boolean>(false);
+  const [lastErrorMessage, setLastErrorMessage] = useState<{
+    key: string;
+    message: string;
+    status: string;
+  } | null>(null);
 
   const viewFileVersion = currentState.stateType === StateType.FileView && currentState.hasStateParam("FileVerisons");
-
-  /* Конструктор */
-  useEffect(() => {
-    return () => {
-      exploreStateService.clear();
-      globalService.clear();
-    };
-  }, []);
 
   const handleSearch = () => {
     dispatch(searchBucketObjects({
@@ -114,18 +88,6 @@ export const BucketObjects: FC = () => {
       storageService,
     }));
   };
-
-  useEffect(() => {
-    if (!isRootInitRef.current) {
-      return;
-    }
-    const searchQuery = searchParams.get("search") || "";
-    if (searchQuery === searchObject.searchString) {
-      return;
-    }
-
-    setSearchParams({ search: searchObject.searchString });
-  }, [searchObject.searchString, searchParams, setSearchParams]);
 
   const refresh = async () => {
     if (viewFileVersion) {
@@ -146,25 +108,10 @@ export const BucketObjects: FC = () => {
     }
   }, [navigate]);
 
-  useEffect(() => {
-    if (isRootInit) {
-      actualizeQueryString(prefix);
-    }
-  }, [prefix, actualizeQueryString, isRootInit]);
-
   const handleSingleFileClick = (fileFullName: string) => {
     runControlAction(ControlAction.SelectFile);
     objectsExplorerService.selectSingleFile(bucketName, fileFullName);
   };
-
-  useEffect(() => {
-    if (
-      !currentState.hasStateType(StateType.FileView) ||
-      currentState.stateType === StateType.Search
-    ) {
-      objectsExplorerService.clearSingleFileSelection();
-    }
-  }, [currentState]);
 
   const uploadFiles = (fileList: FileList) => {
     const files: File[] = [];
@@ -222,21 +169,9 @@ export const BucketObjects: FC = () => {
     }
   };
 
-  useEffect(() => {
-    if (!selectedSingleFile) {
-      runControlAction(ControlAction.CloseFileProperties);
-    }
-  }, [selectedSingleFile]);
-
   const closeFileVersion = () => {
     objectsExplorerService.handelShowFileVersion(false);
   };
-
-  const [lastErrorMessage, setLastErrorMessage] = useState<{
-    key: string;
-    message: string;
-    status: string;
-  } | null>(null);
 
   const processError = (message: string) => {
     setLastErrorMessage({ key: "0", message: message, status: "alert" });
@@ -245,8 +180,6 @@ export const BucketObjects: FC = () => {
   const onClearError = () => {
     setLastErrorMessage(null);
   };
-
-  const [isShowMd, setIsShowMd] = useState<boolean>(false);
 
   const toggleShowMd = (state: boolean) => {
     setIsShowMd(state);
@@ -319,6 +252,70 @@ export const BucketObjects: FC = () => {
       selectedFolder
     );
   };
+
+  /* Конструктор */
+  useEffect(() => {
+    return () => {
+      dispatch(cancelSearch());
+      exploreStateService.clear();
+      globalService.clear();
+    };
+  }, [dispatch]);
+
+  /* Загрузка корневой директории */
+  useEffect(() => {
+    if (!isRootInit) {
+      dispatch(loadBucketObjectsAction({
+        storageService,
+        bucketId: bucketName,
+      }));
+    }
+  }, [isRootInit, bucketName, dispatch]);
+
+  /* Загрузка текущей директории */
+  useEffect(() => {
+    runControlAction(ControlAction.CloseFileProperties);
+    dispatch(openFolder(prefix));
+    dispatch(loadBucketObjectsAction({
+      storageService,
+      bucketId: bucketName,
+      prefix: prefix,
+      updateHierarchy: true,
+    }));
+  }, [prefix, dispatch, bucketName]);
+
+  useEffect(() => {
+    if (!isRootInitRef.current) {
+      return;
+    }
+    const searchQuery = searchParams.get("search") || "";
+    if (searchQuery === searchObject.searchString) {
+      return;
+    }
+
+    setSearchParams({ search: searchObject.searchString });
+  }, [searchObject.searchString, searchParams, setSearchParams]);
+
+  useEffect(() => {
+    if (
+      !currentState.hasStateType(StateType.FileView) ||
+      currentState.stateType === StateType.Search
+    ) {
+      objectsExplorerService.clearSingleFileSelection();
+    }
+  }, [currentState]);
+
+  useEffect(() => {
+    if (isRootInit) {
+      actualizeQueryString(prefix);
+    }
+  }, [prefix, actualizeQueryString, isRootInit]);
+
+  useEffect(() => {
+    if (!selectedSingleFile) {
+      runControlAction(ControlAction.CloseFileProperties);
+    }
+  }, [selectedSingleFile]);
 
   return (
     <div className="bucket-page">
