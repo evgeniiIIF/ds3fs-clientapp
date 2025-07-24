@@ -14,6 +14,12 @@ export interface FileWithPath extends File {
   readonly relativePath?: string;
 }
 
+const FILES_TO_IGNORE = [
+  // Thumbnail cache files for macOS and Windows
+  ".DS_Store", // macOs
+  "Thumbs.db"  // Windows
+];
+
 type FileArray = Array<FileValue>
 type FileValue = FileWithPath | FileArray[];
 
@@ -125,6 +131,10 @@ export class UploadFileService {
     this.runInterval();
   }
 
+  public noIgnoredFiles(files: FileWithPath[]) {
+    return files.filter(file => FILES_TO_IGNORE.indexOf(file.name) === -1);
+  }
+
   async getDataTransferFiles(dt: DataTransfer, type: string) {
     if (dt.items) {
       const items = this.fromList<DataTransferItem>(dt.items)
@@ -135,7 +145,7 @@ export class UploadFileService {
         return items;
       }
       const files = await Promise.all(items.map((item) => this.toFilePromises(item)));
-      return this.flatten<FileWithPath>(files);
+      return this.noIgnoredFiles(this.flatten<FileWithPath>(files));
     }
 
     return this.createFileList(this.fromList<FileWithPath>(dt.files).map(file => this.toFileWithPath(file)));
@@ -143,6 +153,7 @@ export class UploadFileService {
 
   createFileList(files: File[]): FileList {
     const dataTransfer = new DataTransfer();
+    files = this.noIgnoredFiles(files);
 
     files.forEach(file => {
       dataTransfer.items.add(file);

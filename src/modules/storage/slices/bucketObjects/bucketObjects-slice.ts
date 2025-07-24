@@ -1,4 +1,4 @@
-import { compareValues, SortDirection } from "@storage/helper/comparison.helper";
+import { comparePrefixes, compareValues, SortDirection } from "@storage/helper/comparison.helper";
 import { joinPaths } from "@share/helpers";
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
 import { authService } from "@core/auth";
@@ -150,11 +150,11 @@ export const initialBucketObjectsState: BucketObjectsSlice = {
 };
 
 /* Вспомогательная функция для поиска папки по префиксу */
-export const findFolderByPrefix = (items: BucketFolder, prefix: string): BucketFolder | null => {
-  if (!prefix) return items;
+export const findFolderByPrefix = (folder: BucketFolder, prefix: string): BucketFolder | null => {
+  if (!prefix || prefix === "/") return folder;
 
   const pathParts = prefix.split("/").filter(Boolean);
-  let currentItems = { ...items };
+  let currentItems = { ...folder };
   let foundFolder: BucketFolder | null = null;
 
   for (const part of pathParts) {
@@ -191,7 +191,7 @@ const sortFiles = (a: BucketFile, b: BucketFile, orderBy: OrderBy, order: SortDi
     case OrderBy.size:
       return compareValues(a.size, b.size, order);
     case OrderBy.prefix:
-      return compareValues(a.prefix, b.prefix, order);
+      return comparePrefixes(a.prefix, b.prefix, order);
     default:
       return 0;
   }
@@ -202,7 +202,7 @@ const sortFolders = (a: BucketFolder, b: BucketFolder, orderBy: OrderBy, order: 
     case OrderBy.name:
       return compareValues(a.name, b.name, order);
     case OrderBy.prefix:
-      return compareValues(a.prefix, b.prefix, order);
+      return comparePrefixes(a.prefix, b.prefix, order);
     default:
       return 0;
   }
@@ -466,7 +466,7 @@ export const bucketObjectsSlice = createSlice({
 
           /* Удаляем временный ID если был */
           if (targetFolder.id?.startsWith("placeholder-")) {
-            targetFolder.id = list.id;
+            targetFolder.id = list.folderId ?? list.id;
           }
         }
       })
@@ -553,6 +553,7 @@ export const bucketObjectsSlice = createSlice({
       .addCase(createBucketFile, (state, action) => {
         const file: BucketFile = { ...action.payload, type: TreeTypes.file };
         const targetFolderPrefix = getParentPrefix(file.prefix);
+
         recursiveCreateFolder(targetFolderPrefix.split("/").filter(Boolean), state.bucketTree.folders);
 
         const targetFolder = findFolderByPrefix(state.bucketTree, targetFolderPrefix);

@@ -1,4 +1,4 @@
-import { DialogsService } from "@common/dialogs/dialogs.service";
+import { GlobalModalService } from "@share/services";
 import { Observable } from "@share/hooks";
 import { DeviceSize } from "@storage/states/model";
 
@@ -37,11 +37,11 @@ class GlobalService {
   };
 
   public showGlobalLoader() {
-    DialogsService.showGlobalLoader();
+    GlobalModalService.showGlobalLoader();
   }
 
   public hideGlobalLoader() {
-    DialogsService.hideGlobalLoader();
+    GlobalModalService.hideGlobalLoader();
   }
   
 }

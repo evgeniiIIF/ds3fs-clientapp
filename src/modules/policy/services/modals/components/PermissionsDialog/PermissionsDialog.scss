@@ -1,0 +1,54 @@
+.permissions-dialog {
+  height: 720px;
+  width: 1250px;
+  max-height: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+
+  &__title {
+    padding: 24px 32px 16px;
+  }
+
+  &__info {
+    display: flex;
+    align-items: center;
+    column-gap: 12px;
+    background: var(--ui-color-bg-file-version);
+    padding: 16px 32px;
+    margin-bottom: 16px;
+    line-height: 130%;
+
+    &-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  &__tabs {
+    display: flex;
+    margin-right: auto;
+    padding: 0 32px;
+    margin-bottom: 8px;
+  }
+
+  &__tab {
+    display: flex;
+    padding: 20px;
+    display: flex;
+    padding: 8px 12px;
+    cursor: pointer;
+    border-bottom: 2px solid var(--control-default-bg-border);
+
+    &--active {
+      border-bottom: 2px solid var(--ui-color-control-bg-1);
+    }
+  }
+
+  &__body {
+    padding: 0 32px 24px;
+    height: 100%;
+  }
+}

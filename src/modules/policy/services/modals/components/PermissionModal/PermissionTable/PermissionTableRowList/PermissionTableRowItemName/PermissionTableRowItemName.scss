@@ -1,0 +1,57 @@
+.permission-table-row-item-name {
+  position: relative;
+  display: flex;
+  padding-left: 48px;
+
+  &>* {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  &__button {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    padding-left: 10px;
+    height: 100%;
+    cursor: pointer;
+    svg path {
+      fill: var(--ui-color-icon-4);
+    }
+  }
+
+  &__icon {
+    padding: 0px 10px 0 0;
+  }
+
+  &__menu {
+    width: 240px;
+    background-color: #FFFFFF;
+    border: 1px solid #00416633;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 0;
+    border-radius: 4px;
+    z-index: 1000;    
+  }
+}
+
+.permission-table 
+.permission-table-row-item-name__text 
+.Text {
+  white-space: wrap;
+}
+
+.permission-table-row.expired {
+  .permission-table-row-item-name {
+    .Text {
+      color: var(--color-typo-alert);
+    }
+    &__icon svg {
+      fill: var(--color-typo-alert);
+    }
+  }
+}
