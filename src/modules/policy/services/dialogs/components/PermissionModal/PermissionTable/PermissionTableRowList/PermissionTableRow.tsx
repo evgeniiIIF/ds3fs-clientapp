@@ -78,7 +78,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
 
   const handleShowUserFoldersAccess = useCallback(async (userId: string, viewName: string) => {
     await PolicyDialogService.showPermissionsDialog(userId, viewName, "", principalType);
-  }, []);
+  }, [principalType]);
 
   return (
     <tr className={cn()}>

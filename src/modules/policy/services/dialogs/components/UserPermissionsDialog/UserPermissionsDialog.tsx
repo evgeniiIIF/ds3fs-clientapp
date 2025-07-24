@@ -1,4 +1,4 @@
-import { FC, useCallback, useEffect, useState } from "react";
+import { FC, useCallback, useEffect, useMemo, useState } from "react";
 import { Text } from "@consta/uikit/Text";
 import { IconUser } from "@consta/icons/IconUser";
 import { ModalWindow } from "@common/dialogs/modalWindow/ModalWindow";
@@ -45,7 +45,7 @@ export const PermissionsDialog: FC<IPermissionsDialogProps> = ({
     setCurrentBucketsPage(page);
   }, []);
 
-  const getTitle = () => {
+  const title = useMemo(() => {
     switch (principalType) {
       case PrincipalType.Group:
         return "Доступы группы пользователей";
@@ -53,7 +53,7 @@ export const PermissionsDialog: FC<IPermissionsDialogProps> = ({
       case PrincipalType.User:
         return "Доступы пользователя";
     }
-  };
+  }, [principalType]);
 
   useEffect(() => {
     setDataLoading(true);
@@ -68,7 +68,7 @@ export const PermissionsDialog: FC<IPermissionsDialogProps> = ({
       }
       setDataLoading(false);
     })();
-  }, [currentFoldersPage, userId]);
+  }, [currentFoldersPage, userId, principalType]);
 
   useEffect(() => {
     setDataLoading(true);
@@ -83,13 +83,13 @@ export const PermissionsDialog: FC<IPermissionsDialogProps> = ({
       }
       setDataLoading(false);
     })();
-  }, [currentBucketsPage, userId]);
+  }, [currentBucketsPage, userId, principalType]);
 
   return (
     <ModalWindow onClose={resolve}>
       <div className={cn()}>
         <div className={cn("title")}>
-          <Text view="secondary" size="l">{getTitle()}</Text>
+          <Text view="secondary" size="l">{title}</Text>
         </div>
         <div className={cn("info")}>
           <div className={cn("info-icon")}>
