@@ -292,6 +292,7 @@ export const bucketObjectsSlice = createSlice({
           return {
             folders: [...search.results.folders].sort((a, b) => sortFolders(a, b, orderBy, order)),
             files: [...search.results.files].sort((a, b) => sortFiles(a, b, orderBy, order)),
+            isLoading: search.results.isLoading,
           };
         }
 
@@ -302,7 +303,7 @@ export const bucketObjectsSlice = createSlice({
           ...currentObject,
           folders: [...currentObject.folders].sort((a, b) => sortFolders(a, b, orderBy, order)),
           files: [...currentObject.files].sort((a, b) => sortFiles(a, b, orderBy, order)),
-        } as BucketFolder;
+        };
       }
     ),
     getCurrentFolder: createSelector(
