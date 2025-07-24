@@ -62,7 +62,8 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
   };
 
   const setExpirationDateValue = useCallback((value: Date | null) => {
-    setExpirationDate(value);
+    const endOfDayDate = value ? new Date(value.getTime() + (23 * 3600 + 59 * 60 + 59) * 1000) : null;
+    setExpirationDate(endOfDayDate);
   }, [setExpirationDate]);
 
   const handleClearExpirationDate = (e: React.MouseEvent<HTMLButtonElement>) => {
