@@ -2,12 +2,10 @@ import "./BucketObjectsTreeNode.scss";
 import { Text } from "@consta/uikit/Text";
 import { FC, useRef } from "react";
 import { IconArrowDown } from "@consta/icons/IconArrowDown";
-import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { useTooltipVisibility } from "@share/hooks/useTooltipVisibility";
-import { IconFolderOpen } from "@consta/icons/IconFolderOpen";
 import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { Loader } from "@consta/uikit/Loader";
-import { IconDataNull } from "@consta/icons/IconDataNull";
+import { IconBucketObject } from "./IconBucketObject";
 
 export interface IBucketObjectsTreeNodeProps {
   folder: BucketFolder;
@@ -78,13 +76,7 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
         <div className="item-objects-tree__icon">
           {isLoading
             ? <Loader size="s" type="circle" />
-            : isBucket
-              ? <IconDataNull size="s" view="ghost" />
-              : isOpen
-                ?
-                <IconFolderOpen size="s" view="ghost" />
-                :
-                <IconFolderClosed size="s" view="ghost" />
+            : <IconBucketObject isBucket={isBucket} isOpen={folder.isOpen} size="s" view="ghost" />
           }
         </div>
         <div className="item-objects-tree__name">
