@@ -1,6 +1,5 @@
 /* eslint-disable no-console */
-import { DialogsService } from "@common/dialogs/dialogs.service";
-import { settingsService } from "@share/services";
+import { GlobalModalService, settingsService } from "@share/services";
 import Keycloak from "keycloak-js";
 import Cookies from "universal-cookie";
 
@@ -100,7 +99,7 @@ class KeyCloakService {
 
   public async processAccessDeniedRequest(code: 401 | 403): Promise<void> {
     if (code === 401) {
-      const result = await DialogsService.showSessionExpiredDialog();
+      const result = await GlobalModalService.showSessionExpiredDialog();
       if (result === "login") {
         this.keycloak.login();
       } else if (result === "logout") {
