@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { UIButton, UILoader } from "@UIKit";
-import { IMoveFolderDialogProps } from "@storage/services/dialogs/storageDialogTypes";
-import { ModalWindow } from "@common/dialogs/modalWindow/ModalWindow";
+import { IMoveFolderDialogProps } from "@storage/services/modals/storageModalTypes";
 import { Text } from "@consta/uikit/Text";
+import { ModalWindow } from "@share/services/modals/components/modalWindow/ModalWindow";
 import { getFolderNameByPrefix, getFolderPrefixWithoutLastSlash } from "@share/helpers/fileNames.helper";
 import { workerService } from "@storage/services/workerProxy.service";
 import { MoveFolderObjectSelector } from "../MoveFolderObjectSelector/MoveFolderObjectSelector";

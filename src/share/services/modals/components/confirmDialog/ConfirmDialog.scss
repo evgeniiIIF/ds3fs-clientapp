@@ -1,0 +1,60 @@
+.confirm-dialog {
+  padding: 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 300px;
+  max-width: 600px;
+
+  &__title {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 150%;
+    color: var(--ui-color-typo-2);
+  }
+
+  &__subtitle {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 150%;
+    color: var(--ui-color-typo-2);
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: right;
+    gap: 10px;
+    &-button {
+      min-width: 160px;
+      &.Button {
+        &.red {
+          background-color: var(--ui-color-bg-7);
+          &:hover {
+            background-color: var(--ui-color-bg-7-hover);
+          }
+        }
+
+        &.green {
+          background-color: var(--ui-color-control-bg-1);
+          &:hover {
+            background-color: var(--ui-color-control-bg-1-hover);
+          }
+        }
+
+        &.gray {
+          background-color: var(--color-control-bg-ghost);
+          color: var(--color-control-typo-ghost);
+          &:hover {
+            background-color: var(--color-control-bg-ghost-hover);
+            color: var(--color-control-typo-ghost-hover);
+          }
+        }
+      }
+      
+    }
+  }
+}
