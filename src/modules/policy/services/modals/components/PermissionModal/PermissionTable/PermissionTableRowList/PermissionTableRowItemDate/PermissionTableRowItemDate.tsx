@@ -25,6 +25,7 @@ export const PermissionTableRowItemDate: FC<PermissionTableRowItemDateProps> = (
 
   const [isDateSelectorOpen, setIsDateSelectorOpen] = useState<boolean>(false);
   const [isTooltipOpen, setIsTooltipOpen] = useState<boolean>(false);
+  const [openDelay, setOpenDelay] = useState<NodeJS.Timeout | null>(null);
   const locale = useDatePickerLocale();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -59,6 +60,21 @@ export const PermissionTableRowItemDate: FC<PermissionTableRowItemDateProps> = (
     }
   };
 
+    const handleMouseEnter = () => {
+    const timer = setTimeout(() => {
+      handleOpenTooltip(true);
+    }, 300);
+    setOpenDelay(timer);
+  };
+
+  const handleMouseLeave = () => {
+    if (openDelay) {
+      clearTimeout(openDelay);
+      setOpenDelay(null);
+    }
+    handleOpenTooltip(false);
+  };
+
   return (
     <div className={cn()}>
       <div onClick={handleCalendarOpen} style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center", position: "relative", cursor: "pointer" }}>
@@ -73,7 +89,6 @@ export const PermissionTableRowItemDate: FC<PermissionTableRowItemDateProps> = (
             isOpen={isTooltipOpen}
             size='l'
             anchorRef={ref}
-            style={{ zIndex: 100000 }}
           >
             <div className={cn("tooltip-items")}>
               <div className={cn("tooltip-item")}>
@@ -105,8 +120,9 @@ export const PermissionTableRowItemDate: FC<PermissionTableRowItemDateProps> = (
           onDropdownOpen={onDropdownOpen}
           view="clear"
           disabled={isReadonly}
-          onMouseEnter={() => handleOpenTooltip(true)}
-          onMouseLeave={() => handleOpenTooltip(false)}
+          onMouseEnter={() => handleMouseEnter()}
+          onMouseLeave={() => handleMouseLeave()}
+          minDate={new Date()}
         />
         {expirationDate && !isReadonly && (
           <button className={cn("clear")} onClick={handleClearExpirationDate}>
