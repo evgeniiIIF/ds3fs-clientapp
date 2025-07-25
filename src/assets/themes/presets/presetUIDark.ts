@@ -21,3 +21,5 @@ export const presetUIDark: ThemePreset = {
   space: "UI",
   shadow: "UI",
 };
+
+export const  UIDarkSelector = "Theme_color_UIDark";

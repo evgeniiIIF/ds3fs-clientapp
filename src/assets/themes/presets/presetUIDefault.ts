@@ -21,3 +21,5 @@ export const presetUIDefault: ThemePreset = {
   space: "UI",
   shadow: "UI",
 };
+
+export const  UIDefaultSelector = "Theme_color_UIDefault";

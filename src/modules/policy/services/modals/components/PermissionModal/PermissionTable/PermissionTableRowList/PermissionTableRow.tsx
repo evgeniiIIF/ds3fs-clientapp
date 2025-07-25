@@ -1,17 +1,15 @@
-import { FC, useCallback, useRef, useState } from "react";
+import { FC, useCallback } from "react";
 import { UICheckbox } from "@UIKit";
-import { DatePicker } from "@consta/uikit/DatePicker";
-import { IconClose } from "@consta/icons/IconClose";
 import { createClassName } from "@share/helpers/styles.helper";
-import { GlobalModalService, useDatePickerLocale } from "@share/index";
+import { GlobalModalService } from "@share/index";
 import { isDateExpired } from "@share/helpers";
 import { PrincipalType } from "modules/policy/models/policy.model";
-import { ReactComponent as IconCalendar } from "../../../../../../../../assets/images/calendar.svg";
 import { PermissionTableRowItemName } from "./PermissionTableRowItemName/PermissionTableRowItemName";
 import { ColumnDef, PermissionTableColumnType } from "../../PermissionModal.constants";
 import { PolicyActions } from "../../../../../../models/model";
 import { PolicyModalService } from "../../../../policyModal.service";
 import "./PermissionTableRow.scss";
+import { PermissionTableRowItemDate } from "./PermissionTableRowItemDate/PermissionTableRowItemDate";
 
 interface PermissionTableRowProps {
   isReadonly: boolean;
@@ -47,33 +45,6 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
   handleToggleAllAccessRights,
   setExpirationDate
 }) => {
-  const [isDateSelectorOpen, setIsDateSelectorOpen] = useState<boolean>(false);
-  const locale = useDatePickerLocale();
-  const ref = useRef<HTMLDivElement>(null);
-  const onDropdownOpen = useCallback((open: boolean) => {
-    setIsDateSelectorOpen(open);
-    if (open) {
-      ref.current?.focus();
-    }
-  }, []);
-
-  const handleCalendarOpen = () => {
-    setIsDateSelectorOpen(true);
-  };
-
-  const setExpirationDateValue = useCallback((value: Date | null) => {
-    if (value) {
-      value.setDate(value.getDate() + 1);
-      value.setSeconds(value.getSeconds() - 1);
-    }
-    setExpirationDate(value);
-  }, [setExpirationDate]);
-
-  const handleClearExpirationDate = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-    setExpirationDateValue(null);
-  };
-
   const requiredActions = columns
     .filter(col => col.type === PermissionTableColumnType.permission)
     .map(col => col.fieldName as PolicyActions);
@@ -114,32 +85,11 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
                   );
                 case PermissionTableColumnType.expiredDate:
                   return (
-                    <div className={cn("date")}>
-                      <div onClick={handleCalendarOpen} style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center", position: "relative", cursor: "pointer" }}>
-                        {!expirationDate && !isReadonly && <div className={cn("date-icon")}>
-                          <IconCalendar />
-                        </div>}
-                        <DatePicker
-                          locale={locale}
-                          className={!expirationDate ? "display-none" : cn("date-value")}
-                          dropdownClassName="z-index-1001"
-                          ref={ref}
-                          value={expirationDate}
-                          onClick={(e) => e.stopPropagation()}
-                          onChange={setExpirationDateValue}
-                          dropdownOpen={isDateSelectorOpen}
-                          onDropdownOpen={onDropdownOpen}
-                          view="clear"
-                          disabled={isReadonly}
-                          minDate={new Date()}
-                        />
-                        {expirationDate && !isReadonly && (
-                          <button className={cn("date-clear")} onClick={handleClearExpirationDate}>
-                            <IconClose view="primary" size="s" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
+                    <PermissionTableRowItemDate
+                      isReadonly={isReadonly}
+                      expirationDate={expirationDate}
+                      setExpirationDate={setExpirationDate}
+                    />
                   );
                 case PermissionTableColumnType.permission: {
                   const action = col.fieldName as PolicyActions;

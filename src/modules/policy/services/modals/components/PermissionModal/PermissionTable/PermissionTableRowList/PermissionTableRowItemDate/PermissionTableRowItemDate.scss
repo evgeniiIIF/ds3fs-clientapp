@@ -1,0 +1,65 @@
+.permission-table-row-item-date {
+  cursor: pointer;
+  .TextField-InputContainer {
+    min-height: unset;
+  }
+  input {
+    height: unset;
+  }
+  &__value {
+    input {
+      cursor: pointer;
+      font-size: 14px;
+      text-align: center;
+    }
+  }
+  &__icon svg {
+    width: 16px;
+    height: 16px;
+    display: flex;
+    path {
+      stroke: var(--ui-color-icon-4);
+      stroke-width: 2px;
+    }
+  }
+  &__clear {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    z-index: 1;
+    width: 16px;
+    height: 16px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    opacity: .7;
+    &:hover {
+      opacity: 1;
+    }
+    
+    path {
+      fill: var(--ui-color-icon-4);
+    }
+  }
+
+  &__tooltip {
+    .Tooltip-Content_size_l {
+      max-width: 500px;
+    }
+
+    &-items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: var(--color-typo-primary)
+    }
+    &-item {
+      white-space: nowrap;
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  }
+}

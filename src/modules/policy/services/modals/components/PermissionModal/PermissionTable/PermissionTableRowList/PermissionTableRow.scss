@@ -1,53 +1,5 @@
-.permission-table-row {
-  &__date {
-    cursor: pointer;
-    .TextField-InputContainer {
-      min-height: unset;
-    }
-    input {
-      height: unset;
-    }
-    &-value {
-      input {
-        cursor: pointer;
-        font-size: 14px;
-        text-align: center;
-      }
-    }
-    &-icon svg {
-      width: 16px;
-      height: 16px;
-      display: flex;
-      path {
-        stroke: var(--ui-color-icon-4);
-        stroke-width: 2px;
-      }
-    }
-    &-clear {
-      position: absolute;
-      top: 50%;
-      right: 0;
-      transform: translateY(-50%);
-      z-index: 1;
-      width: 16px;
-      height: 16px;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      opacity: .7;
-      &:hover {
-        opacity: 1;
-      }
-      
-      path {
-        fill: var(--ui-color-icon-4);
-      }
-    }
-  }
-}
-
 .permission-table-row.expired {
-  .permission-table-row__date {
+  .permission-table-row-item-date {
     input {
       color: var(--color-typo-alert);
     }

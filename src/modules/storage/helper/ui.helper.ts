@@ -9,6 +9,10 @@ export const fileSizeTypeNames: transType[] = [
   "measure.TB",
 ];
 
+export enum TimeZone {
+  Moscow = "Europe/Moscow"
+}
+
 export const getFileSizeDisplayFormat = (bytes: number): string => {
   if (isNaN(bytes) || bytes === 0) return `0 ${i18next.t(fileSizeTypeNames[0])}`;
 
@@ -18,12 +22,13 @@ export const getFileSizeDisplayFormat = (bytes: number): string => {
   return `${parseFloat((bytes / Math.pow(1024, i)).toFixed(1))} ${translatedSize}`;
 };
 
-export const getDateDisplayFormat = (date: Date) => {
+export const getDateDisplayFormat = (date: Date, timeZone?: TimeZone) => {
   if (!date) {
     return " - ";
   }
 
   return new Date(date).toLocaleString(i18next.language, {
+    timeZone: timeZone,
     day: "numeric",
     month: "long",
     year: "numeric",

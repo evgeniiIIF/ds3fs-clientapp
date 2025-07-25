@@ -1,0 +1,110 @@
+import { useDatePickerLocale } from "@share/hooks";
+import { FC, useCallback, useRef, useState } from "react";
+import { DatePicker } from "@consta/uikit/DatePicker";
+import { IconClose } from "@consta/icons/IconClose";
+import { UITooltip } from "@UIKit";
+import { getDateDisplayFormat, TimeZone } from "@storage/helper/ui.helper";
+import { createClassName } from "@share/helpers/styles.helper";
+import { ReactComponent as IconCalendar } from "../../../../../../../../../assets/images/calendar.svg";
+import "./PermissionTableRowItemDate.scss";
+
+interface PermissionTableRowItemDateProps {
+  isReadonly: boolean;
+  expirationDate: Date | null;
+  setExpirationDate: (date: Date | null) => void;
+}
+
+const cssRootName = "permission-table-row-item-date";
+const cn = (el: string = "", mod: string = "") => {
+  return createClassName(cssRootName, el, mod);
+};
+
+export const PermissionTableRowItemDate: FC<PermissionTableRowItemDateProps> = ({ isReadonly, expirationDate, setExpirationDate }) => {
+  const [isDateSelectorOpen, setIsDateSelectorOpen] = useState<boolean>(false);
+  const [isTooltipOpen, setIsTooltipOpen] = useState<boolean>(false);
+  const locale = useDatePickerLocale();
+  const ref = useRef<HTMLDivElement>(null);
+
+  const onDropdownOpen = useCallback((open: boolean) => {
+    setIsTooltipOpen(false);
+    setIsDateSelectorOpen(open);
+    if (open) {
+      ref.current?.focus();
+    }
+  }, []);
+
+  const handleCalendarOpen = () => {
+    setIsDateSelectorOpen(true);
+  };
+
+  const setExpirationDateValue = useCallback((value: Date | null) => {
+    if (value) {
+      value.setDate(value.getDate() + 1);
+      value.setSeconds(value.getSeconds() - 1);
+    }
+    setExpirationDate(value);
+  }, [setExpirationDate]);
+
+  const handleClearExpirationDate = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    setExpirationDateValue(null);
+  };
+
+  const handleOpenTooltip = (value: boolean) => {
+    if (!isDateSelectorOpen) {
+      setIsTooltipOpen(value);
+    }
+  };
+
+  return (
+    <div className={cn()}>
+      <div onClick={handleCalendarOpen} style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center", position: "relative", cursor: "pointer" }}>
+        {!expirationDate && !isReadonly && <div className={cn("icon")}>
+          <IconCalendar />
+        </div>}
+        {expirationDate && (
+          <UITooltip
+            className={cn("tooltip")}
+            direction="downCenter"
+            spareDirection="downStartLeft"
+            isOpen={isTooltipOpen}
+            size='l'
+            anchorRef={ref}
+            style={{ zIndex: 100000 }}
+          >
+            <div className={cn("tooltip-items")}>
+              <div className={cn("tooltip-item")}>
+                <div>По местному времени:</div>
+                <div>{getDateDisplayFormat(expirationDate)}</div>
+              </div>
+              <div className={cn("tooltip-item")}>
+                <div>По Московскому времени:</div>
+                <div>{getDateDisplayFormat(expirationDate, TimeZone.Moscow)}</div>
+              </div>
+            </div>
+          </UITooltip>
+        )}
+        <DatePicker
+          locale={locale}
+          className={!expirationDate ? "display-none" : cn("value")}
+          dropdownClassName="z-index-1001"
+          ref={ref}
+          value={expirationDate}
+          onClick={(e) => e.stopPropagation()}
+          onChange={setExpirationDateValue}
+          dropdownOpen={isDateSelectorOpen}
+          onDropdownOpen={onDropdownOpen}
+          view="clear"
+          disabled={isReadonly}
+          onMouseEnter={() => handleOpenTooltip(true)}
+          onMouseLeave={() => handleOpenTooltip(false)}
+        />
+        {expirationDate && !isReadonly && (
+          <button className={cn("clear")} onClick={handleClearExpirationDate}>
+            <IconClose view="primary" size="s" />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
