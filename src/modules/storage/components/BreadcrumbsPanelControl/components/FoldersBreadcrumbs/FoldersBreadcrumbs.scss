@@ -21,13 +21,12 @@
   }
 
   &__item {
-    cursor: pointer;    
+    cursor: pointer;
   }
 
   &__file-item {
     &.file-item-clicable {
       cursor: pointer;
-      text-decoration: underline;
     }
   }
 }
