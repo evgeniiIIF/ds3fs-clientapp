@@ -3,7 +3,7 @@ import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { useObservable } from "@share/hooks";
 import { downloadService, objectsExplorerService, UplaodFileOptionsEnum } from "@storage/services";
 import { BucketFileInfo, BucketFileVersionInfo } from "@storage/models";
-import { getDateDisplayFormat, getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
+import { getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
 import { UIButton, UILoader } from "@UIKit";
 import { IconEye } from "@consta/icons/IconEye";
 import { IconDownload } from "@consta/icons/IconDownload";
@@ -14,7 +14,7 @@ import "./FileVersion.scss";
 import { StorageModalService } from "@storage/services/modals/storageModal.service";
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { useUserActions } from "@storage/hooks/useUserActions";
-import { getPathNameByFilePrefix } from "@share/helpers";
+import { getDateDisplayFormat, getPathNameByFilePrefix } from "@share/helpers";
 import { FileViewModal } from "../../../../UIKit/UIModal/FileViewModal/FileViewModal";
 
 interface FileVersionProps {

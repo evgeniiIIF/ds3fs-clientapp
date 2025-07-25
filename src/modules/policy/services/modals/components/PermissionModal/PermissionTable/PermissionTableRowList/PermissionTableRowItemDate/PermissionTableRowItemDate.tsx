@@ -3,10 +3,11 @@ import { FC, useCallback, useRef, useState } from "react";
 import { DatePicker } from "@consta/uikit/DatePicker";
 import { IconClose } from "@consta/icons/IconClose";
 import { UITooltip } from "@UIKit";
-import { getDateDisplayFormat, TimeZone } from "@storage/helper/ui.helper";
 import { createClassName } from "@share/helpers/styles.helper";
-import { ReactComponent as IconCalendar } from "../../../../../../../../../assets/images/calendar.svg";
 import "./PermissionTableRowItemDate.scss";
+import { getDateDisplayFormat, isMoscowTimeZone, TimeZone } from "@share/helpers";
+import { useTranslation } from "react-i18next";
+import { ReactComponent as IconCalendar } from "../../../../../../../../../assets/images/calendar.svg";
 
 interface PermissionTableRowItemDateProps {
   isReadonly: boolean;
@@ -20,6 +21,8 @@ const cn = (el: string = "", mod: string = "") => {
 };
 
 export const PermissionTableRowItemDate: FC<PermissionTableRowItemDateProps> = ({ isReadonly, expirationDate, setExpirationDate }) => {
+  const { t } = useTranslation();
+
   const [isDateSelectorOpen, setIsDateSelectorOpen] = useState<boolean>(false);
   const [isTooltipOpen, setIsTooltipOpen] = useState<boolean>(false);
   const locale = useDatePickerLocale();
@@ -74,12 +77,18 @@ export const PermissionTableRowItemDate: FC<PermissionTableRowItemDateProps> = (
           >
             <div className={cn("tooltip-items")}>
               <div className={cn("tooltip-item")}>
-                <div>По местному времени:</div>
+                <div>{t("texts.expires")}</div>
                 <div>{getDateDisplayFormat(expirationDate)}</div>
               </div>
+              {!isMoscowTimeZone() && (
+                <div className={cn("tooltip-item")}>
+                  <div>{t("texts.moscowTime")}</div>
+                  <div>{getDateDisplayFormat(expirationDate, TimeZone.Moscow)}</div>
+                </div>
+              )}
               <div className={cn("tooltip-item")}>
-                <div>По Московскому времени:</div>
-                <div>{getDateDisplayFormat(expirationDate, TimeZone.Moscow)}</div>
+                <div>UTC:</div>
+                <div>{getDateDisplayFormat(expirationDate, TimeZone.UTC)}</div>
               </div>
             </div>
           </UITooltip>
