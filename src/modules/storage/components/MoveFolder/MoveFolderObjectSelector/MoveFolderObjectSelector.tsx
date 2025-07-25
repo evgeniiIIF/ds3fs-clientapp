@@ -62,7 +62,8 @@ export const MoveFolderObjectSelector: React.FC<MoveFolderObjectSelectorProps> =
     (async () => {
       await loadBucketObjects("");
     })();
-  }, [loadBucketObjects, bucketName, bucketTree, onFolderSelect]);
+  }, [loadBucketObjects]);
+  //}, [loadBucketObjects, bucketName, bucketTree, onFolderSelect]);
 
   const folderClick = async (folder: BucketFolder) => {
     setSelectedFolder(folder);
