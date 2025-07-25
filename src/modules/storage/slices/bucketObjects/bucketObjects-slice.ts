@@ -405,8 +405,8 @@ export const bucketObjectsSlice = createSlice({
         authService.addObjectPolicy(policy);
         state.selected = initialBucketObjectsState.selected;
 
-        const normalizedFolders = getNormalizedFolders(folders);
-        const normalizedFiles = getNormalizedFiles(files);
+        const normalizedFolders = getNormalizedFolders(folders ?? []);
+        const normalizedFiles = getNormalizedFiles(files ?? []);
 
         /* Помечаем корень как инициализированный */
         if (!prefix) {
