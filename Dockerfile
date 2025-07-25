@@ -1,4 +1,7 @@
-FROM registry.gitlab.com/djem-solutions/misc/ds3fs-tools-2/ds3fs-clientapp/develop/clientapp-common:latest AS builder
+ARG CI_REGISTRY_IMAGE
+ARG CI_COMMIT_REF_NAME
+FROM ${CI_REGISTRY_IMAGE}/${CI_COMMIT_REF_NAME}/clientapp-common:latest AS builder
+#FROM registry.gitlab.com/djem-solutions/misc/ds3fs-tools-2/ds3fs-clientapp/develop/clientapp-common:latest AS builder
 
 COPY . .
 
