@@ -15,7 +15,7 @@ export const UIPopover: FC<PopoverProps> = ({ ...props }) => {
       default:
         return themeVars.color.primary as CSSProperties;
     }
-  }, [themeMode]);
+  }, [themeMode, themeVars.color.invert, themeVars.color.primary]);
 
   return (
     <Popover
