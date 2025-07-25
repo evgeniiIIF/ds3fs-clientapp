@@ -15,6 +15,8 @@ variables:
   TAG_COMMIT_CLIENTAPP: $CI_REGISTRY_IMAGE/$CI_COMMIT_REF_NAME/clientapp:$CI_COMMIT_SHORT_SHA
   TAG_LATEST_COMMON: $CI_REGISTRY_IMAGE/$CI_COMMIT_REF_NAME/clientapp-common:latest
   TAG_COMMIT_COMMON: $CI_REGISTRY_IMAGE/$CI_COMMIT_REF_NAME/clientapp-common:$CI_COMMIT_SHORT_SHA
+  TAG_LATEST_REVIEW_COMMON: $CI_REGISTRY_IMAGE/review/clientapp-common:latest
+  TAG_COMMIT_REVIEW_COMMON: $CI_REGISTRY_IMAGE/review/clientapp-common:$CI_COMMIT_SHORT_SHA
   COMMON_CLIENTAPP_PATH_TO_DOCKERFILE_default: "DockerfileCommon"
   COMMON_CLIENTAPP_PATH_TO_DOCKERFILE_protect: "$COMMON_CLIENTAPP_PATH_TO_DOCKERFILE"
   COMMON_CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL: ""
@@ -40,7 +42,7 @@ test_build_clientapp_common:
     # Или для использования сокета хоста:
     DOCKER_HOST: "unix:///var/run/docker.sock"
   script:
-    - docker build -f "$COMMON_CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL" -t "$TAG_COMMIT_COMMON" -t "$TAG_LATEST_COMMON" .
+    - docker build -f "$COMMON_CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL" -t "$TAG_COMMIT_REVIEW_COMMON" -t "$TAG_LATEST_REVIEW_COMMON" .
   only:
     refs:
       - merge_requests
@@ -64,7 +66,7 @@ test_build_clientapp:
     - >-
       docker build
       --build-arg CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE
-      --build-arg CI_COMMIT_REF_NAME=$CI_COMMIT_REF_NAME
+      --build-arg CI_COMMIT_REF_NAME=review
       -f "$CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL"
       -t "$TAG_COMMIT_CLIENTAPP"
       -t "$TAG_LATEST_CLIENTAPP" .
