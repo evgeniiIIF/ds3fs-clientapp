@@ -1,4 +1,5 @@
 stages:
+  - review_common
   - review
   - publish_common
   - publish
@@ -31,11 +32,13 @@ before_script:
 ########################
 test_build_clientapp_common:
   image: docker:latest
-  stage: review
+  stage: review_common
   tags:
     - test
-  services:
-    - docker:dind
+  variables:
+    # DOCKER_HOST: "tcp://docker:2375"
+    # Или для использования сокета хоста:
+    DOCKER_HOST: "unix:///var/run/docker.sock"
   script:
     - docker build -f "$COMMON_CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL" -t "$TAG_COMMIT_COMMON" -t "$TAG_LATEST_COMMON" .
   only:
@@ -52,11 +55,19 @@ test_build_clientapp:
   stage: review
   tags:
     - test
-  services:
-    - docker:dind
+  variables:
+    # DOCKER_HOST: "tcp://docker:2375"
+    # Или для использования сокета хоста:
+    DOCKER_HOST: "unix:///var/run/docker.sock"
   script:
     - echo $CI_REGISTRY_PASSWORD | docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-    - docker build -f "$CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL" -t "$TAG_COMMIT_CLIENTAPP" -t "$TAG_LATEST_CLIENTAPP" .
+    - >-
+      docker build
+      --build-arg CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE
+      --build-arg CI_COMMIT_REF_NAME=$CI_COMMIT_REF_NAME
+      -f "$CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL"
+      -t "$TAG_COMMIT_CLIENTAPP"
+      -t "$TAG_LATEST_CLIENTAPP" .
   only:
     refs:
       - merge_requests
@@ -69,13 +80,15 @@ clientapp_common:
   stage: publish_common
   tags:
     - publish
-  services:
-    - docker:dind
+  variables:
+    # DOCKER_HOST: "tcp://docker:2375"
+    # Или для использования сокета хоста:
+    DOCKER_HOST: "unix:///var/run/docker.sock"
   script:
     - docker build -f "$COMMON_CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL" -t "$TAG_COMMIT_COMMON" -t "$TAG_LATEST_COMMON" .
-    - echo $CI_REGISTRY_PASSWORD | docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-    - docker push "$TAG_COMMIT_COMMON"
-    - docker push "$TAG_LATEST_COMMON"
+#    - echo $CI_REGISTRY_PASSWORD | docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+#    - docker push "$TAG_COMMIT_COMMON"
+#    - docker push "$TAG_LATEST_COMMON"
   only:
     refs:
       - develop
@@ -90,11 +103,19 @@ clientapp:
   stage: publish
   tags:
     - publish
-  services:
-    - docker:dind
+  variables:
+    # DOCKER_HOST: "tcp://docker:2375"
+    # Или для использования сокета хоста:
+    DOCKER_HOST: "unix:///var/run/docker.sock"
   script:
     - echo $CI_REGISTRY_PASSWORD | docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-    - docker build -f "$CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL" -t "$TAG_COMMIT_CLIENTAPP" -t "$TAG_LATEST_CLIENTAPP" .
+    - >-
+      docker build
+      --build-arg CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE
+      --build-arg CI_COMMIT_REF_NAME=$CI_COMMIT_REF_NAME
+      -f "$CLIENTAPP_PATH_TO_DOCKERFILE_ACTUAL"
+      -t "$TAG_COMMIT_CLIENTAPP"
+      -t "$TAG_LATEST_CLIENTAPP" .
     - docker push "$TAG_COMMIT_CLIENTAPP"
     - docker push "$TAG_LATEST_CLIENTAPP"
   only:
