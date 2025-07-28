@@ -49,6 +49,11 @@ export interface BucketFolder {
   isOpen?: boolean;
   isLoading?: boolean;
   isLoaded?: boolean;
+
+  /* Атрибуты */
+  isDelete?: boolean;
+  isRename?: boolean;
+  isMove?: boolean;
 }
 
 export enum TreeTypes {
@@ -110,7 +115,7 @@ export const initialBucketObjectsState: BucketObjectsSlice = {
   bucketTree: {
     id: "",
     name: "",
-    prefix: "/",
+    prefix: "",
     folders: [],
     files: [],
     type: TreeTypes.folder,
@@ -366,6 +371,12 @@ export const bucketObjectsSlice = createSlice({
         (state: BucketObjectsSlice) => state.selected
       ],
       (selected) => selected.filter(item => item.type === TreeTypes.folder)
+    ),
+    getSelectedFoldersToDelete: createSelector(
+      [
+        (state: BucketObjectsSlice) => state.selected
+      ],
+      (selected) => selected.filter(item => item.type === TreeTypes.folder && (item as BucketFolder).isDelete !== false)
     ),
     getHasFilter: createSelector(
       [(state: BucketObjectsSlice) => state.search.params],
@@ -677,5 +688,6 @@ export const {
   getIsAllSelected,
   getSelectedFiles,
   getSelectedFolders,
+  getSelectedFoldersToDelete,
   getHasFilter,
 } = bucketObjectsSlice.selectors as SliceSelectors<RootState>;
