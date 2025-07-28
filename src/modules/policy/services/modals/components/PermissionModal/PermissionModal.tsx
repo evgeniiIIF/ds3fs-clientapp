@@ -16,7 +16,7 @@ const cn = (el: string = "", mod: string = "") => {
 };
 
 const objectIsBucket = (folder: BucketTreeFolder | null) => {
-  return !folder || folder.prefix === "/";
+  return !folder || folder.prefix === "/" || folder.prefix === "";
 };
 
 export const PermissionModal: FC<IAccessRightsDialogProps> = ({
