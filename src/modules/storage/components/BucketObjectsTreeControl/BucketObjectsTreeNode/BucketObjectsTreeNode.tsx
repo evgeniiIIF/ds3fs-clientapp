@@ -3,7 +3,7 @@ import { Text } from "@consta/uikit/Text";
 import { FC, useRef } from "react";
 import { IconArrowDown } from "@consta/icons/IconArrowDown";
 import { useTooltipVisibility } from "@share/hooks/useTooltipVisibility";
-import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { Loader } from "@consta/uikit/Loader";
 import { IconBucketObject } from "./IconBucketObject";
 

@@ -1,12 +1,12 @@
 import { useObservable } from "@share/hooks";
 import { useEffect, useState } from "react";
-import { FoldersPolicy, ObjectPolicyRules } from "@share/policy/model";
+import { ObjectsPolicy, ObjectPolicyRules } from "@share/policy/model";
 import { authService } from "../../../auth/auth.service";
 import { useBucketName } from "./useBucket";
 
 export function useUserActions(prefix: string) {
   const bucketName = useBucketName();
-  const foldersPolicy = useObservable<FoldersPolicy>(authService.foldersPolicy);
+  const foldersPolicy = useObservable<ObjectsPolicy>(authService.objectsPolicy);
   const [userActions, setUserActions] = useState<ObjectPolicyRules>(foldersPolicy.getPolicy(prefix));
 
   useEffect(() => {

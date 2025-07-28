@@ -14,7 +14,8 @@ import { getEndDayDate } from "@share/helpers";
 import { Button } from "@consta/uikit/Button";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { clearSearch, toggleFilterPanel } from "@storage/slices/bucketObjects/bucketObjects-action";
-import { FileSizeType, initialBucketObjectsState, ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { initialBucketObjectsState } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { FileSizeType, ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { ReactComponent as IconFile } from "../../../../../../assets/images/file.svg";
 import { ReactComponent as IconTag } from "../../../../../../assets/images/tag.svg";
 import { ReactComponent as IconClose } from "../../../../../../assets/images/close.svg";
@@ -75,17 +76,12 @@ export const FilterPanel: FC<FilterPanelProps> = ({
   const [tagDuplicateError, setTagDuplicateError] = useState<boolean>(false);
   const [extensionDuplicateError, setExtensionDuplicateError] = useState<boolean>(false);
 
-  // const debouncedChangeField = useDebouncedCallback(<K extends keyof ISearchParams>(param: { [key: string]: ISearchParams[K] }) => {
-  //   dispatch(updateSearchParams(param));
-  // }, 300);
-
   const changeField = <K extends keyof ISearchParams>(param: { [key: string]: ISearchParams[K] }) => {
     for (let key of Object.keys(param)) {
       if (param[key] === null) param[key] = undefined;
     }
 
     setSearchObject({ ...searchObject, ...param });
-    // debouncedChangeField(param);
   };
 
   const handleSelectSizeType = (value: SizeTypes | null) => {

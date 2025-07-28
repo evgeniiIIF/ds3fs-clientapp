@@ -1,8 +1,8 @@
-import { comparePrefixes, compareValues, SortDirection } from "@storage/helper/comparison.helper";
+import { SortDirection } from "@storage/helper/comparison.helper";
 import { joinPaths } from "@share/helpers";
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
 import { authService } from "@core/auth";
-import { BucketFileModel, BucketFolderModel } from "@storage/models";
+import { BucketFolderModel } from "@storage/models";
 import {
   loadBucketObjects,
   changeSort,
@@ -27,66 +27,8 @@ import {
   moveBucketFolder,
 } from "./bucketObjects-action";
 import { RootState } from "../store";
-
-export interface BucketFile {
-  id: string;
-  prefix: string;
-  name: string;
-  size: number;
-  contentType: string;
-  lastModifiedDate: Date;
-  versionId?: string;
-  type?: TreeTypes;
-}
-
-export interface BucketFolder {
-  id: string;
-  prefix: string;
-  name: string;
-  folders: BucketFolder[];
-  files: BucketFile[];
-  type?: TreeTypes;
-  isOpen?: boolean;
-  isLoading?: boolean;
-  isLoaded?: boolean;
-
-  /* Атрибуты */
-  isDelete?: boolean;
-  isRename?: boolean;
-  isMove?: boolean;
-}
-
-export enum TreeTypes {
-  folder = "folder",
-  file = "file",
-}
-
-export type TreeItem = BucketFolder | BucketFile;
-
-export enum OrderBy {
-  name = "name",
-  date = "date",
-  size = "size",
-  prefix = "prefix",
-}
-
-export enum FileSizeType {
-  Bytes = 1,
-  KB = 1024,
-  MB = 1048576,
-  GB = 1073741824,
-};
-
-export interface ISearchParams {
-  searchString?: string;
-  extensionFiles?: string[];
-  tagNames?: string[];
-  fileSizeStart?: number;
-  fileSizeEnd?: number;
-  fileSizeType?: FileSizeType;
-  createdDateStart?: Date;
-  createdDateEnd?: Date;
-}
+import { BucketFile, BucketFolder, fileSizeTypeDefault, ISearchParams, OrderBy, TreeItem, TreeTypes } from "./bucketObjects-types";
+import { deleteFromTree, findFolderByPrefix, getNormalizedFiles, getNormalizedFolders, getParentPrefix, mergeTreeItems, recursiveCreateFolder, sortFiles, sortFolders } from "./bucketObjects-helpers";
 
 export interface BucketObjectsSlice {
   bucketTree: BucketFolder;
@@ -108,8 +50,6 @@ export interface BucketObjectsSlice {
   isLoadingDelete: boolean;
   isSuccessCreateFolder?: boolean;
 }
-
-export const fileSizeTypeDefault = FileSizeType.KB;
 
 export const initialBucketObjectsState: BucketObjectsSlice = {
   bucketTree: {
@@ -147,136 +87,6 @@ export const initialBucketObjectsState: BucketObjectsSlice = {
   isRootInit: false,
   isOpenDeleteDialog: false,
   isLoadingDelete: false,
-};
-
-/* Вспомогательная функция для поиска папки по префиксу */
-export const findFolderByPrefix = (folder: BucketFolder, prefix: string): BucketFolder | null => {
-  if (!prefix || prefix === "/") return folder;
-
-  const pathParts = prefix.split("/").filter(Boolean);
-  let currentItems = { ...folder };
-  let foundFolder: BucketFolder | null = null;
-
-  for (const part of pathParts) {
-    const folder = currentItems.folders.find(
-      item => item.name === part
-    );
-
-    if (!folder) return null;
-
-    foundFolder = folder;
-    currentItems.folders = folder.folders;
-  }
-
-  return foundFolder;
-};
-
-export const mergeTreeItems = <R extends TreeItem>(
-  currentItems: R[],
-  newItems: R[]
-) => {
-  const result = (newItems ?? []).map((newItem) => {
-    const exist = (currentItems ?? []).find((currentItem) => currentItem.prefix === newItem.prefix);
-    return exist ? exist : newItem;
-  });
-  return result;
-};
-
-const sortFiles = (a: BucketFile, b: BucketFile, orderBy: OrderBy, order: SortDirection) => {
-  switch (orderBy) {
-    case OrderBy.name:
-      return compareValues(a.name, b.name, order);
-    case OrderBy.date:
-      return compareValues(a.lastModifiedDate, b.lastModifiedDate, order);
-    case OrderBy.size:
-      return compareValues(a.size, b.size, order);
-    case OrderBy.prefix:
-      return comparePrefixes(a.prefix, b.prefix, order);
-    default:
-      return 0;
-  }
-};
-
-const sortFolders = (a: BucketFolder, b: BucketFolder, orderBy: OrderBy, order: SortDirection) => {
-  switch (orderBy) {
-    case OrderBy.name:
-      return compareValues(a.name, b.name, order);
-    case OrderBy.prefix:
-      return comparePrefixes(a.prefix, b.prefix, order);
-    default:
-      return 0;
-  }
-};
-
-const deleteFromTree = (root: BucketFolder, targetPrefix: string): void => {
-  // Удаление файлов в текущей папке
-  root.files = root.files.filter(file => file.prefix !== targetPrefix);
-
-  // Рекурсивное удаление из подпапок
-  for (let i = root.folders.length - 1; i >= 0; i--) {
-    const folder = root.folders[i];
-
-    // Если это сама папка которую нужно удалить
-    if (folder.prefix === targetPrefix) {
-      root.folders.splice(i, 1);
-      continue;
-    }
-
-    // Иначе рекурсивно проверяем подпапки
-    deleteFromTree(folder, targetPrefix);
-  }
-};
-
-export const getNormalizedFiles = (files: BucketFileModel[]): BucketFile[] => (
-  files
-    .map(file => ({
-      ...file,
-      type: TreeTypes.file
-    }))
-    .sort((a, b) => sortFiles(a, b, OrderBy.name, SortDirection.Asc)) ?? []
-);
-
-export const getNormalizedFolders = (folders: BucketFolderModel[]): BucketFolder[] => (
-  folders
-    .map(folder => {
-      return {
-        ...folder,
-        type: TreeTypes.folder,
-        isOpen: false,
-        folders: [],
-        files: []
-      };
-    })
-    .sort((a, b) => sortFolders(a, b, OrderBy.name, SortDirection.Asc)) ?? []
-);
-
-export const getParentPrefix = (prefix: string): string => {
-  const folderNames = prefix.split("/").filter(Boolean);
-  return `${joinPaths(folderNames.slice(0, folderNames.length - 1), true)}/`;
-};
-
-export const recursiveCreateFolder = (parts: string[], currentFolders: BucketFolder[], currentPrefix: string = "") => {
-  if (parts.length === 0) return currentFolders;
-
-  const [folderName, ...remainingParts] = parts;
-  const newPrefix = joinPaths([currentPrefix, folderName]);
-
-  let folder = currentFolders.find(f => f.name === folderName);
-  if (!folder) {
-    folder = {
-      id: `placeholder-${Date.now()}`,
-      name: folderName,
-      prefix: newPrefix,
-      folders: [],
-      files: [],
-      type: TreeTypes.folder,
-    };
-    currentFolders.push(folder);
-  }
-
-  folder.folders = recursiveCreateFolder(remainingParts, folder.folders, newPrefix);
-
-  return currentFolders;
 };
 
 export const bucketObjectsSlice = createSlice({
