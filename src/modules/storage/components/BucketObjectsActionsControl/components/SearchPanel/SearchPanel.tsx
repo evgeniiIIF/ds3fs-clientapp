@@ -88,7 +88,6 @@ export const SearchPanel: React.FC = () => {
               anchorRef={anchorRef}
               equalAnchorWidth={true}
               className="search-panel__filter-popover"
-              style={{ width: anchorRef.current?.clientWidth }}
             >
               <FilterPanel onSearch={handleOnSearch} />
             </UIPopover>
