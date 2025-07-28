@@ -39,7 +39,9 @@ import {
   removeBucketObjects,
   searchBucketObjects
 } from "@storage/slices/bucketObjects/bucketObjects-action";
-import { BucketFile, BucketFolder, getCurrentFolder, getSelectedFiles, getSelectedFoldersToDelete } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { getCurrentFolder, getSelectedFiles, getSelectedFoldersToDelete } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
+import { BucketFile } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { PolicyModalService } from "../../../policy/services/modals/policyModal.service";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
