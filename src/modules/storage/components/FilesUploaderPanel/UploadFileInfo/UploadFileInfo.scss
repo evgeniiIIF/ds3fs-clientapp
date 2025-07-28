@@ -14,10 +14,8 @@
   /* .upload-file-info__caption */
   &__caption {
     margin-right: 10px;
-    .ui-text {
-      word-break: break-word;
-      color: var(--color-typo-normal);
-    }
+    flex: 1 1 auto;
+    word-break: break-word;
   }
 
   &__button-div {
