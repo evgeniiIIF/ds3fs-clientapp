@@ -33,15 +33,15 @@ class KeyCloakService {
 
     this._keycloak.onAuthLogout = async () => {
       this.logout();
-    }
+    };
 
     this._keycloak.onTokenExpired = async () => {
       this.updateToken();
-    }
+    };
 
     this._keycloak.onReady = async () => {
       this.saveTokenToCookie();
-    }
+    };
 
     return this._keycloak;
   }
@@ -69,6 +69,11 @@ class KeyCloakService {
 
   public async logout(): Promise<boolean> {
     this.clearTokenFromCookie();
+
+    if (window.location.pathname !== "/") {
+      window.location.href = window.location.origin;
+    }
+
     return await this.keycloak
       .logout({
         logoutMethod: "POST",

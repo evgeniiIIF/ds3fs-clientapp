@@ -1,12 +1,12 @@
 import { Observable } from "@share/hooks/observable";
-import { FoldersPolicy, PolicyModel } from "../modules/policy/models/model";
+import { ObjectsPolicy, PolicyModel } from "../modules/policy/models/model";
 import { UserData, UserSettings } from "./model/userSettings";
 import { AuthData } from "./model/authData";
 import { AuthProxyService } from "./authProxy.service";
 
 export class AuthService {
   public userSettings = new Observable<UserSettings | null>(null);
-  public foldersPolicy = new Observable<FoldersPolicy>(new FoldersPolicy());
+  public objectsPolicy = new Observable<ObjectsPolicy>(new ObjectsPolicy());
   public loadSettingsFailed = new Observable<boolean>(false);
 
   public async loadUserSettings() {
@@ -36,9 +36,9 @@ export class AuthService {
       return;
     }
 
-    const current = this.foldersPolicy.get();
+    const current = this.objectsPolicy.get();
     current.addPolicy(policy);
-    this.foldersPolicy.set(current.clone());
+    this.objectsPolicy.set(current.clone());
   }
 }
 

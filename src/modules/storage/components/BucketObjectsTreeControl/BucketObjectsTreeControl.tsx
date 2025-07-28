@@ -1,7 +1,8 @@
 import { FC } from "react";
 import { BucketObjectsTreeNode } from "@storage/components";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
-import { BucketFolder, getCurrentFolder, getFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { getCurrentFolder, getFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { IconDataNull } from "@consta/icons/IconDataNull";
 import { Text } from "@consta/uikit/Text";
 import { Loader } from "@consta/uikit/Loader";

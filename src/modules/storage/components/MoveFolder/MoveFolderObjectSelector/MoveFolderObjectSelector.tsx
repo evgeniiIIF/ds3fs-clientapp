@@ -3,7 +3,10 @@ import { BucketObjectsTreeNode } from "@storage/components/BucketObjectsTreeCont
 import { BucketContainer } from "@storage/models";
 import { bucketObjectsLoaderService } from "@storage/services";
 import "./MoveFolderObjectSelector.scss";
-import { BucketFolder, findFolderByPrefix, getNormalizedFolders, mergeTreeItems } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { getNormalizedFolders } from "@storage/slices/bucketObjects/bucketObjects-helpers";
+import { mergeTreeItems } from "@storage/slices/bucketObjects/bucketObjects-helpers";
+import { findFolderByPrefix } from "@storage/slices/bucketObjects/bucketObjects-helpers";
+import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
 
 interface MoveFolderObjectSelectorProps {
   bucketName: string;

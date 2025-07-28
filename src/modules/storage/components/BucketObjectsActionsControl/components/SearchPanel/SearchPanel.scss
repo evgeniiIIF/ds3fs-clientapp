@@ -7,7 +7,7 @@
   flex-grow: 1;
   &__filter-popover {
     padding: 0;
-    width: 100%;
+    width: var(--popover-width);
     @media screen and (max-width: 560px){
       width: 100%!important;
       height: 100%;
