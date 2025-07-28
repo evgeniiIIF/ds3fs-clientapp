@@ -56,9 +56,9 @@ export const MoveFolderObjectSelector: React.FC<MoveFolderObjectSelectorProps> =
   useEffect(() => {
     bucketTree.name = bucketName;
     bucketTree.isOpen = true;
-    setSelectedFolder(bucketTree);
-    onFolderSelect(bucketTree.prefix);
+  }, [bucketName, bucketTree]);
 
+  useEffect(() => {
     (async () => {
       await loadBucketObjects("");
     })();
