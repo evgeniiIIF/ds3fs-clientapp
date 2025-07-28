@@ -1,3 +1,10 @@
+import i18next from "i18next";
+
+export enum TimeZone {
+  Moscow = "Europe/Moscow",
+  UTC = "UTC"
+}
+
 export const dateConverting = (value: Date) => {
   return `${value.getFullYear()}-${value.getMonth() + 1}-${value.getDate()}`;
 };
@@ -14,4 +21,29 @@ export const isDateExpired = (expiryDate: Date): boolean => {
   const currentDate = new Date();
 
   return currentDate.getTime() > expiryDate.getTime();
+};
+
+export const getDateDisplayFormat = (date: Date, timeZone?: TimeZone) => {
+  if (!date) {
+    return " - ";
+  }
+
+  return new Date(date).toLocaleString(i18next.language, {
+    timeZone: timeZone,
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+};
+
+export const isMoscowTimeZone = () => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone === TimeZone.Moscow;
+  } catch {
+    // Для браузеров, которые не поддерживают timeZone
+    return new Date().getTimezoneOffset() === -180; // UTC+3
+  }
 };

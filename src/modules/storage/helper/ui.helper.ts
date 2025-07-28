@@ -18,21 +18,6 @@ export const getFileSizeDisplayFormat = (bytes: number): string => {
   return `${parseFloat((bytes / Math.pow(1024, i)).toFixed(1))} ${translatedSize}`;
 };
 
-export const getDateDisplayFormat = (date: Date) => {
-  if (!date) {
-    return " - ";
-  }
-
-  return new Date(date).toLocaleString(i18next.language, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-};
-
 export const getValueOrDashDisplayFormat = (value: string) => {
   return value ? `${value}` : " - ";
 };
