@@ -39,6 +39,14 @@ export const getDateDisplayFormat = (date: Date, timeZone?: TimeZone) => {
   });
 };
 
+export const getEndDayDate = (date: Date) => {
+  const newDate = new Date(date);
+  newDate.setDate(newDate.getDate() + 1);
+  newDate.setSeconds(newDate.getSeconds() - 1);
+  
+  return newDate;
+};
+
 export const isMoscowTimeZone = () => {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone === TimeZone.Moscow;
