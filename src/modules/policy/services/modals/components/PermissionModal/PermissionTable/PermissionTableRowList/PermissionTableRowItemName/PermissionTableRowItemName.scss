@@ -28,7 +28,7 @@
 
   &__menu {
     width: 240px;
-    background-color: #FFFFFF;
+    background-color: var(--color-bg-default);
     border: 1px solid #00416633;
     display: flex;
     flex-direction: column;
@@ -43,4 +43,15 @@
 .permission-table-row-item-name__text 
 .Text {
   white-space: wrap;
+}
+
+.permission-table-row.expired {
+  .permission-table-row-item-name {
+    .Text {
+      color: var(--color-typo-alert);
+    }
+    &__icon svg {
+      fill: var(--color-typo-alert);
+    }
+  }
 }

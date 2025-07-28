@@ -54,10 +54,16 @@ export const MoveFolderObjectSelector: React.FC<MoveFolderObjectSelectorProps> =
   }, [bucketName]);
 
   useEffect(() => {
+    bucketTree.name = bucketName;
+    bucketTree.isOpen = true;
+    setSelectedFolder(bucketTree);
+    onFolderSelect(bucketTree.prefix);
+
     (async () => {
       await loadBucketObjects("");
     })();
   }, [loadBucketObjects]);
+  //}, [loadBucketObjects, bucketName, bucketTree, onFolderSelect]);
 
   const folderClick = async (folder: BucketFolder) => {
     setSelectedFolder(folder);
@@ -69,21 +75,14 @@ export const MoveFolderObjectSelector: React.FC<MoveFolderObjectSelectorProps> =
     folder.isOpen = true;
   };
 
-  const folders = bucketTree.folders;
-
   return (
     <div className="bucket-objects-tree__items js-scroll-container">
-      {folders.map((t, i) => {
-        return (
-          <div key={i} className="bucket-objects-tree__item">
-            <BucketObjectsTreeNode
-              selectedFolder={selectedFolder}
-              onOpen={folderClick}
-              folder={t}
-            ></BucketObjectsTreeNode>
-          </div>
-        );
-      })}
+      <BucketObjectsTreeNode
+        selectedFolder={selectedFolder}
+        onOpen={folderClick}
+        folder={bucketTree}
+        isBucket={true}
+      ></BucketObjectsTreeNode>
     </div>
   );
 };

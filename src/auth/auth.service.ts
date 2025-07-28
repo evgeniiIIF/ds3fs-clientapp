@@ -32,6 +32,10 @@ export class AuthService {
   }
 
   public addObjectPolicy(policy: PolicyModel) {
+    if (!policy) {
+      return;
+    }
+
     const current = this.objectsPolicy.get();
     current.addPolicy(policy);
     this.objectsPolicy.set(current.clone());

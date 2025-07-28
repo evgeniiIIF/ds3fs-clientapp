@@ -49,6 +49,11 @@ export interface BucketFolder {
   isOpen?: boolean;
   isLoading?: boolean;
   isLoaded?: boolean;
+
+  /* Атрибуты */
+  isDelete?: boolean;
+  isRename?: boolean;
+  isMove?: boolean;
 }
 
 export enum TreeTypes {
@@ -110,7 +115,7 @@ export const initialBucketObjectsState: BucketObjectsSlice = {
   bucketTree: {
     id: "",
     name: "",
-    prefix: "/",
+    prefix: "",
     folders: [],
     files: [],
     type: TreeTypes.folder,
@@ -292,6 +297,7 @@ export const bucketObjectsSlice = createSlice({
           return {
             folders: [...search.results.folders].sort((a, b) => sortFolders(a, b, orderBy, order)),
             files: [...search.results.files].sort((a, b) => sortFiles(a, b, orderBy, order)),
+            isLoading: search.results.isLoading,
           };
         }
 
@@ -302,7 +308,7 @@ export const bucketObjectsSlice = createSlice({
           ...currentObject,
           folders: [...currentObject.folders].sort((a, b) => sortFolders(a, b, orderBy, order)),
           files: [...currentObject.files].sort((a, b) => sortFiles(a, b, orderBy, order)),
-        } as BucketFolder;
+        };
       }
     ),
     getCurrentFolder: createSelector(
@@ -367,6 +373,12 @@ export const bucketObjectsSlice = createSlice({
       ],
       (selected) => selected.filter(item => item.type === TreeTypes.folder)
     ),
+    getSelectedFoldersToDelete: createSelector(
+      [
+        (state: BucketObjectsSlice) => state.selected
+      ],
+      (selected) => selected.filter(item => item.type === TreeTypes.folder && (item as BucketFolder).isDelete !== false)
+    ),
     getHasFilter: createSelector(
       [(state: BucketObjectsSlice) => state.search.params],
       (params) => {
@@ -405,8 +417,8 @@ export const bucketObjectsSlice = createSlice({
         authService.addObjectPolicy(policy);
         state.selected = initialBucketObjectsState.selected;
 
-        const normalizedFolders = getNormalizedFolders(folders);
-        const normalizedFiles = getNormalizedFiles(files);
+        const normalizedFolders = getNormalizedFolders(folders ?? []);
+        const normalizedFiles = getNormalizedFiles(files ?? []);
 
         /* Помечаем корень как инициализированный */
         if (!prefix) {
@@ -455,7 +467,7 @@ export const bucketObjectsSlice = createSlice({
 
           /* Удаляем временный ID если был */
           if (targetFolder.id?.startsWith("placeholder-")) {
-            targetFolder.id = list.id;
+            targetFolder.id = list.folderId ?? list.id;
           }
         }
       })
@@ -677,5 +689,6 @@ export const {
   getIsAllSelected,
   getSelectedFiles,
   getSelectedFolders,
+  getSelectedFoldersToDelete,
   getHasFilter,
 } = bucketObjectsSlice.selectors as SliceSelectors<RootState>;

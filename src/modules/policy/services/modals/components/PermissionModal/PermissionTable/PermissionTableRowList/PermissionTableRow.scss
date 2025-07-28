@@ -46,6 +46,14 @@
   }
 }
 
+.permission-table-row.expired {
+  .permission-table-row__date {
+    input {
+      color: var(--color-typo-alert);
+    }
+  }
+}
+
 .permission-table__table .permission-table-row td {
   position: relative;
   label {

@@ -18,8 +18,9 @@ export interface IAddParticipantsDialogResult {
   needReload: boolean;
 }
 
-export interface IUserPermissionsDialogProps extends IPortalPropsBase {
+export interface IPermissionsDialogProps extends IPortalPropsBase {
   userId: string;
   userName: string;
-  userLogin: string
+  userLogin: string;
+  principalType: PrincipalType;
 }

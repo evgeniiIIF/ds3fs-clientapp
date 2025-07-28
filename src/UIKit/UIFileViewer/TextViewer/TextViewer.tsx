@@ -85,7 +85,7 @@ export const TextViewer: React.FC<TextViewerProps> = ({
           setSessionDate(res.sessionDate);
         });
     }
-  }, [content, docViewerModel, fileInfo, sessionDate, showSaveConflictDialog]);
+  }, [editorContent, docViewerModel, fileInfo, sessionDate, showSaveConflictDialog, isEdit]);
 
   const handleIsEdit = async () => {
     if (isEdit) {

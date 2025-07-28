@@ -1,26 +1,28 @@
-import { FC, useCallback, useEffect, useState } from "react";
+import { FC, useCallback, useEffect, useMemo, useState } from "react";
 import { Text } from "@consta/uikit/Text";
 import { IconUser } from "@consta/icons/IconUser";
 import { createClassName } from "@share/helpers/styles.helper";
 import { ModalWindow } from "@share/services/modals/components/modalWindow/ModalWindow";
 import { t } from "i18next";
-import { policyProxyService } from "../../../../services/policyProxy.service";
-import { IUserPermissionsDialogProps } from "../../policyModalTypes";
+import { IconTeam } from "@consta/icons/IconTeam";
+import { policyProxyService } from "../../../policyProxy.service";
+import { IPermissionsDialogProps } from "../../policyModalTypes";
 import { PrincipalPermissionsTable } from "../PermissionModal/PrincipalPermissions/PrincipalPermissionsTable";
-import { ObjectPermissionsModel, PrincipalUserType, TableItemsData } from "../../../../models/policy.model";
-import "./UserPermissionsDialog.scss";
+import { ObjectPermissionsModel, PrincipalType, PrincipalUserType, TableItemsData } from "../../../../models/policy.model";
+import "./PermissionsDialog.scss";
 import { PermissionObject } from "../PermissionModal/PermissionModal.constants";
 
-const cssRootName = "user-permissions-dialog";
+const cssRootName = "permissions-dialog";
 
 const cn = (el: string = "", mod: string = "") => {
   return createClassName(cssRootName, el, mod);
 };
 
-export const UserPermissionsDialog: FC<IUserPermissionsDialogProps> = ({
+export const PermissionsDialog: FC<IPermissionsDialogProps> = ({
   userId,
   userName,
   userLogin,
+  principalType,
   resolve
 }) => {
   const [currentFoldersPage, setCurrentFoldersPage] = useState(1);
@@ -43,10 +45,20 @@ export const UserPermissionsDialog: FC<IUserPermissionsDialogProps> = ({
     setCurrentBucketsPage(page);
   }, []);
 
+  const title = useMemo(() => {
+    switch (principalType) {
+      case PrincipalType.Group:
+        return "Доступы группы пользователей";
+
+      case PrincipalType.User:
+        return "Доступы пользователя";
+    }
+  }, [principalType]);
+
   useEffect(() => {
     setDataLoading(true);
     (async () => {
-      const res = await policyProxyService.getUserFoldersPermissons(userId, currentFoldersPage, 6);
+      const res = await policyProxyService.getFoldersPermissons(userId, principalType, currentFoldersPage, 6);
       if (res.success) {
         if (res.data) {
           setFoldersData(res.data);
@@ -56,12 +68,12 @@ export const UserPermissionsDialog: FC<IUserPermissionsDialogProps> = ({
       }
       setDataLoading(false);
     })();
-  }, [currentFoldersPage, userId]);
+  }, [currentFoldersPage, userId, principalType]);
 
   useEffect(() => {
     setDataLoading(true);
     (async () => {
-      const res = await policyProxyService.getUserBucketsPermissons(userId, currentBucketsPage, 6);
+      const res = await policyProxyService.getUserBucketsPermissons(userId, principalType, currentBucketsPage, 6);
       if (res.success) {
         if (res.data) {
           setBucketsData(res.data);
@@ -71,17 +83,19 @@ export const UserPermissionsDialog: FC<IUserPermissionsDialogProps> = ({
       }
       setDataLoading(false);
     })();
-  }, [currentBucketsPage, userId]);
+  }, [currentBucketsPage, userId, principalType]);
 
   return (
     <ModalWindow onClose={resolve}>
       <div className={cn()}>
         <div className={cn("title")}>
-          <Text view="secondary" size="l">Доступы пользователя к папкам</Text>
+          <Text view="secondary" size="l">{title}</Text>
         </div>
         <div className={cn("info")}>
           <div className={cn("info-icon")}>
-            <IconUser view="ghost" size="l" />
+            {principalType === PrincipalType.Group
+              ? <IconTeam view="ghost" size="l" />
+              : <IconUser view="ghost" size="l" />}
           </div>
           <div className={cn("info-texts")}>
             <div className={cn("info-name")}>

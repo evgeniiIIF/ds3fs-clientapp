@@ -4,6 +4,7 @@ import { DatePicker } from "@consta/uikit/DatePicker";
 import { IconClose } from "@consta/icons/IconClose";
 import { createClassName } from "@share/helpers/styles.helper";
 import { GlobalModalService, useDatePickerLocale } from "@share/index";
+import { isDateExpired } from "@share/helpers";
 import { PrincipalType } from "modules/policy/models/policy.model";
 import { ReactComponent as IconCalendar } from "../../../../../../../../assets/images/calendar.svg";
 import { PermissionTableRowItemName } from "./PermissionTableRowItemName/PermissionTableRowItemName";
@@ -61,6 +62,10 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
   };
 
   const setExpirationDateValue = useCallback((value: Date | null) => {
+    if (value) {
+      value.setDate(value.getDate() + 1);
+      value.setSeconds(value.getSeconds() - 1);
+    }
     setExpirationDate(value);
   }, [setExpirationDate]);
 
@@ -76,11 +81,13 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
   const allSelected = requiredActions.every(action => actions.includes(action));
 
   const handleShowUserFoldersAccess = useCallback(async (userId: string, viewName: string) => {  
-    await PolicyModalService.showUserPermissionsDialog(userId, viewName, "");
-  }, []);
+    await PolicyModalService.showPermissionsDialog(userId, viewName, "", principalType);
+  }, [principalType]);
+
+  const dateExpired = expirationDate ? isDateExpired(new Date(expirationDate)) : false;
 
   return (
-    <tr className={cn()}>
+    <tr className={`${cn()} ${dateExpired ? "expired" : ""}`}>
       {columns.map((col) => {
         return (
           <td

@@ -304,9 +304,9 @@ export const PermissionTable: FC<PermissionTableProps> = ({
           <UILoader />
         </div>}
         {!dataLoading && noData && !tableDataError && (
-          <div className={cn("empty-data")}>
+          <Text view="normal" className={cn("empty-data")}>
             Нет данных
-          </div>
+          </Text>
         )}
         {!dataLoading && tableDataError && (
           <div className={cn("error-data")}>
