@@ -14,7 +14,8 @@ export enum ResponseResultType {
   Success,
   NotFound,
   EmptyData,
-  Error
+  Error,
+  Forbidden 
 }
 
 export abstract class ProxyBase {
@@ -64,6 +65,12 @@ export abstract class ProxyBase {
     if (!response || response.status === 204) {
       return {
         data: undefined, success: false, resultType: ResponseResultType.EmptyData
+      };
+    }
+
+    if (!response || response.status === 403) {
+      return {
+        data: undefined, success: false, resultType: ResponseResultType.Forbidden
       };
     }
 
