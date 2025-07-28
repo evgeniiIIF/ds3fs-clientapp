@@ -89,7 +89,6 @@ export const initialBucketObjectsState: BucketObjectsSlice = {
   isLoadingDelete: false,
 };
 
-
 export const bucketObjectsSlice = createSlice({
   name: "bucketObjects",
   initialState: initialBucketObjectsState,

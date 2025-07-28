@@ -20,11 +20,24 @@ export const SearchPanel: React.FC = () => {
   const { t } = useTranslation();
   const [searchString, setSearchString] = useState<string>(search.params.searchString ?? "");
   const anchorRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const onClear = () => {
     setSearchString("");
-    dispatch(updateSearchParams({ ...search.params, searchString: "" }));
-    handleOnSearch({ ...search.params, searchString: "" });
+
+    if (hasFilter) {
+      dispatch(updateSearchParams({ ...search.params, searchString: "" }));
+
+      if (bucketId !== null) {
+        dispatch(searchBucketObjects({
+          bucketName: bucketId,
+          search: { ...search.params, searchString: "" },
+          storageService,
+        }));
+      }
+    }
+
+    inputRef.current?.focus();
   };
 
   const handleOnSearch = (params: ISearchParams) => {
@@ -37,7 +50,7 @@ export const SearchPanel: React.FC = () => {
   };
 
   useEffect(() => {
-      setSearchString(search.params.searchString ?? "");
+    setSearchString(search.params.searchString ?? "");
   }, [search.params.searchString]);
 
   return (
@@ -49,8 +62,9 @@ export const SearchPanel: React.FC = () => {
               placeholder={t("iconButtons.search")}
               type="text"
               value={searchString}
+              ref={inputRef}
               onInput={(e) => {
-                setSearchString((e.target as HTMLInputElement).value ?? undefined);
+                setSearchString((e.target as HTMLInputElement).value);
               }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && (hasFilter || searchString)) {
