@@ -91,20 +91,16 @@ export const PermissionTableRowItemDate: FC<PermissionTableRowItemDateProps> = (
             anchorRef={ref}
           >
             <div className={cn("tooltip-items")}>
-              <div className={cn("tooltip-item")}>
-                <div>{t("texts.expires")}</div>
-                <div>{getDateDisplayFormat(expirationDate)}</div>
-              </div>
+              <div>{t("texts.expires")}</div>
+              <div>{getDateDisplayFormat(expirationDate)}</div>
               {!isMoscowTimeZone() && (
-                <div className={cn("tooltip-item")}>
+                <>
                   <div>{t("texts.moscowTime")}</div>
                   <div>{getDateDisplayFormat(expirationDate, TimeZone.Moscow)}</div>
-                </div>
+                </>
               )}
-              <div className={cn("tooltip-item")}>
-                <div>UTC:</div>
-                <div>{getDateDisplayFormat(expirationDate, TimeZone.UTC)}</div>
-              </div>
+              <div>UTC:</div>
+              <div>{getDateDisplayFormat(expirationDate, TimeZone.UTC)}</div>
             </div>
           </UITooltip>
         )}
