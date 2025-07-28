@@ -23,7 +23,19 @@ export const isDateExpired = (expiryDate: Date): boolean => {
   return currentDate.getTime() > expiryDate.getTime();
 };
 
-export const getDateDisplayFormat = (date: Date, timeZone?: TimeZone) => {
+export const getShortDateDisplayFormat = (date: Date) => {
+  if (!date) {
+    return " - ";
+  }
+
+  return new Date(date).toLocaleString(i18next.language, {
+    day: "numeric",
+    month: "numeric",
+    year: "numeric"
+  });
+};
+
+export const getFullDateTimeDisplayFormat = (date: Date, timeZone?: TimeZone) => {
   if (!date) {
     return " - ";
   }

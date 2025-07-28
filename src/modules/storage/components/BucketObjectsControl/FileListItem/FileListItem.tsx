@@ -7,7 +7,7 @@ import { getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
 import { primaryTextProps } from "@share/textProps";
 import { UICheckbox, UIText } from "@UIKit";
 import { getPathNameByFilePrefix } from "@share/helpers/fileNames.helper";
-import { getDateDisplayFormat } from "@share/helpers";
+import { getFullDateTimeDisplayFormat } from "@share/helpers";
 import { BucketFile, getIsSelected } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { useTooltipVisibility } from "@share/hooks/useTooltipVisibility";
 import "./FileListItem.scss";
@@ -94,7 +94,7 @@ export const FileListItem: FC<IFileListItemProps> = ({
       </div>
       <div className="item-file__date col-to-resize">
         <UIText {...primaryTextProps}>
-          {getDateDisplayFormat(file.lastModifiedDate)}
+          {getFullDateTimeDisplayFormat(file.lastModifiedDate)}
         </UIText>
       </div>
       <div className="item-file__size col-to-resize">

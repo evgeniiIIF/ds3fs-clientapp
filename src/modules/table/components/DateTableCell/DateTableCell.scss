@@ -1,0 +1,22 @@
+.date-table-cell {
+  &.expired {
+    color: var(--color-typo-alert);
+  }
+
+  &__tooltip {
+    z-index: 1000;
+    .Tooltip-Content_size_l {
+      max-width: 500px;
+    }
+
+    &-items {
+      color: var(--color-typo-primary);
+      font-size: 14px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+      align-items: start;
+      white-space: nowrap;
+    }
+  }
+}

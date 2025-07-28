@@ -5,7 +5,7 @@ import { IconClose } from "@consta/icons/IconClose";
 import { UITooltip } from "@UIKit";
 import { createClassName } from "@share/helpers/styles.helper";
 import "./PermissionTableRowItemDate.scss";
-import { getDateDisplayFormat, isMoscowTimeZone, TimeZone } from "@share/helpers";
+import { getFullDateTimeDisplayFormat, isMoscowTimeZone, TimeZone } from "@share/helpers";
 import { useTranslation } from "react-i18next";
 import { ReactComponent as IconCalendar } from "../../../../../../../../../assets/images/calendar.svg";
 
@@ -92,15 +92,15 @@ export const PermissionTableRowItemDate: FC<PermissionTableRowItemDateProps> = (
           >
             <div className={cn("tooltip-items")}>
               <div>{t("texts.expires")}</div>
-              <div>{getDateDisplayFormat(expirationDate)}</div>
+              <div>{getFullDateTimeDisplayFormat(expirationDate)}</div>
               {!isMoscowTimeZone() && (
                 <>
                   <div>{t("texts.moscowTime")}</div>
-                  <div>{getDateDisplayFormat(expirationDate, TimeZone.Moscow)}</div>
+                  <div>{getFullDateTimeDisplayFormat(expirationDate, TimeZone.Moscow)}</div>
                 </>
               )}
               <div>UTC:</div>
-              <div>{getDateDisplayFormat(expirationDate, TimeZone.UTC)}</div>
+              <div>{getFullDateTimeDisplayFormat(expirationDate, TimeZone.UTC)}</div>
             </div>
           </UITooltip>
         )}
