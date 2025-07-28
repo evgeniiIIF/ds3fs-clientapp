@@ -175,6 +175,15 @@ export const FilterPanel: FC<FilterPanelProps> = ({
     onSearch(searchObject);
   };
 
+  const handleChangeCreatedDateEnd = (date: Date | undefined) => {
+    if (date) {
+      date.setDate(date.getDate() + 1);
+      date.setSeconds(date.getSeconds() - 1);
+    }
+
+    changeField({ createdDateEnd: date });
+  };
+
   const tagsItemsView = useMemo<TagsItemView[]>(() => {
     const tags = searchObject.tagNames?.map(tag => ({
       tagValue: tag
@@ -222,7 +231,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
                 iconSize="m"
                 type="date"
                 value={searchObject.createdDateEnd}
-                onChange={(date) => changeField({ createdDateEnd: date ?? undefined })}
+                onChange={(date) => handleChangeCreatedDateEnd(date ?? undefined)}
                 maxDate={new Date()}
                 withClearButton
                 locale={locale}
