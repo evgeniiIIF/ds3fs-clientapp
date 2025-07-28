@@ -39,7 +39,7 @@ import {
   removeBucketObjects,
   searchBucketObjects
 } from "@storage/slices/bucketObjects/bucketObjects-action";
-import { BucketFile, BucketFolder, getCurrentFolder, getSelectedFiles, getSelectedFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { BucketFile, BucketFolder, getCurrentFolder, getSelectedFiles, getSelectedFoldersToDelete } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { PolicyModalService } from "../../../policy/services/modals/policyModal.service";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
@@ -57,7 +57,7 @@ export const BucketObjects: FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { isRootInit, selected, search, bucketTree } = useAppSelector(state => state.bucketObjects);
   const selectedFiles: BucketFile[] = useAppSelector(getSelectedFiles);
-  const selectedFolders: BucketFolder[] = useAppSelector(getSelectedFolders);
+  const selectedFoldersToDelete: BucketFolder[] = useAppSelector(getSelectedFoldersToDelete);
   const selectedFolder: BucketFolder = useAppSelector(getCurrentFolder);
   const prefix = searchParams.get("prefix") ?? "";
   const searchString = searchParams.get("search") ?? undefined;
@@ -189,7 +189,7 @@ export const BucketObjects: FC = () => {
     StorageModalService.showConfirmDeleteObjectsDialog(
       runDeleteObjects,
       selectedFiles.map((t) => t.name),
-      selectedFolders.map((t) => t.name),
+      selectedFoldersToDelete.map((t) => t.name),
     );
   };
 
