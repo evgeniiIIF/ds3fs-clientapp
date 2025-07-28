@@ -1,4 +1,4 @@
-import { BucketFile } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { BucketFile } from "@storage/slices/bucketObjects/bucketObjects-types";
 
 export interface IFileStateData {
   file: BucketFile;

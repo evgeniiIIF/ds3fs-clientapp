@@ -3,7 +3,8 @@ import { keyCloakService } from "@core/auth";
 import { BucketContainer, BucketFileInfo, BucketFileVersionInfo } from "@storage/models";
 import { BaseResponseModel } from "@storage/models/response/baseResponseModel";
 import { CheckFileExistsResult } from "@storage/models/response/checkFileExistsResult";
-import { fileSizeTypeDefault, ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { fileSizeTypeDefault } from "@storage/slices/bucketObjects/bucketObjects-types";
+import { ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-types";
 
 export class StorageService extends ProxyBase {
 

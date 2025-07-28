@@ -2,7 +2,7 @@ import { createAction, createAsyncThunk } from "@reduxjs/toolkit";
 import { StorageService } from "@storage/services";
 import { SortDirection } from "@storage/helper/comparison.helper";
 import { BucketFileModel } from "@storage/models";
-import { BucketFolder, ISearchParams, OrderBy, TreeItem } from "./bucketObjects-slice";
+import { TreeItem, BucketFolder, ISearchParams, OrderBy } from "./bucketObjects-types";
 
 export const loadBucketObjects = createAsyncThunk("bucketObjects/loadBucketObjects", async (params: {
   prefix?: string,
