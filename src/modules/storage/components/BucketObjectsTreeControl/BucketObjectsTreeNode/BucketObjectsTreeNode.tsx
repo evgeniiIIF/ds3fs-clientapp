@@ -20,7 +20,7 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
   folder,
   selectedFolder,
   onOpen,
-  onClose = () => {},
+  onClose = () => { },
   prefix,
   isBucket = false,
 }) => {
@@ -48,7 +48,6 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
       return;
     }
 
-    folder.isOpen = false;
     onClose(folder);
   };
 

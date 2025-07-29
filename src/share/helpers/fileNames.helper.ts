@@ -29,9 +29,14 @@ export function joinPaths(paths: string[], isRemoveLastSlash: boolean = false): 
   return !isRemoveLastSlash && !fullpath.endsWith("/") ? `${fullpath}/` : fullpath;
 }
 
-export function getFolderNameByPrefix(prefix: string) {
+export function getFolderNameByPrefix(prefix: string, addSlashToEnd: boolean = false) {
   const parts = prefix.substring(0, prefix.length - 1).split("/");
   const name = parts.length ? parts[parts.length - 1] : "";
+
+  if (addSlashToEnd && !name.endsWith("/")) {
+    return `${name}/`;
+  }
+
   return name;
 }
 
