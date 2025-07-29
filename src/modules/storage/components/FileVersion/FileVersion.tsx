@@ -14,7 +14,7 @@ import "./FileVersion.scss";
 import { StorageModalService } from "@storage/services/modals/storageModal.service";
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { useUserActions } from "@storage/hooks/useUserActions";
-import { getDateDisplayFormat, getPathNameByFilePrefix } from "@share/helpers";
+import { getFullDateTimeDisplayFormat, getPathNameByFilePrefix } from "@share/helpers";
 import { FileViewModal } from "../../../../UIKit/UIModal/FileViewModal/FileViewModal";
 
 interface FileVersionProps {
@@ -149,7 +149,7 @@ export const FileVersion: React.FC<FileVersionProps> = ({ selectedSingleFile }) 
                       </div>
                       <div className="file-version__list__item__column">
                         <span className="file-version__list__item__column__name">{t("fileVersion.date_modified")}</span>
-                        <span className="file-version__list__item__column__value">{getDateDisplayFormat(item.lastModifiedDate)}</span>
+                        <span className="file-version__list__item__column__value">{getFullDateTimeDisplayFormat(item.lastModifiedDate)}</span>
                       </div>
                       <div className="file-version__list__item__toolbar">
                         <UIButton
