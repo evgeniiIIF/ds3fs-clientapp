@@ -1,5 +1,6 @@
 .filter-panel {
-  width: var(--popover-width);
+  width: 100%;
+  min-width: 775px;
   height: max-content;
   background-color: var(--ui-color-bg-1);
   padding: 30px;

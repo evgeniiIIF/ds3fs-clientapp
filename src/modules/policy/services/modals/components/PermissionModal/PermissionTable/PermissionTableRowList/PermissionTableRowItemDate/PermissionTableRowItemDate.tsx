@@ -5,7 +5,7 @@ import { IconClose } from "@consta/icons/IconClose";
 import { UITooltip } from "@UIKit";
 import { createClassName } from "@share/helpers/styles.helper";
 import "./PermissionTableRowItemDate.scss";
-import { getFullDateTimeDisplayFormat, isMoscowTimeZone, TimeZone } from "@share/helpers";
+import { getFullDateTimeDisplayFormat, getEndDayDate, isMoscowTimeZone, TimeZone } from "@share/helpers";
 import { useTranslation } from "react-i18next";
 import { ReactComponent as IconCalendar } from "../../../../../../../../../assets/images/calendar.svg";
 
@@ -41,17 +41,9 @@ export const PermissionTableRowItemDate: FC<PermissionTableRowItemDateProps> = (
     setIsDateSelectorOpen(true);
   };
 
-  const setExpirationDateValue = useCallback((value: Date | null) => {
-    if (value) {
-      value.setDate(value.getDate() + 1);
-      value.setSeconds(value.getSeconds() - 1);
-    }
-    setExpirationDate(value);
-  }, [setExpirationDate]);
-
   const handleClearExpirationDate = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
-    setExpirationDateValue(null);
+    setExpirationDate(null);
   };
 
   const handleOpenTooltip = (value: boolean) => {
@@ -111,7 +103,7 @@ export const PermissionTableRowItemDate: FC<PermissionTableRowItemDateProps> = (
           ref={ref}
           value={expirationDate}
           onClick={(e) => e.stopPropagation()}
-          onChange={setExpirationDateValue}
+          onChange={(date) => setExpirationDate(date ? getEndDayDate(date) : null)}
           dropdownOpen={isDateSelectorOpen}
           onDropdownOpen={onDropdownOpen}
           view="clear"
