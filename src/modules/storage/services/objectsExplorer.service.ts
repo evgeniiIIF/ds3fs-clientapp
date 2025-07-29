@@ -99,7 +99,7 @@ class ObjectsExplorerService {
       error
     });
     if (fileInfo) {
-      authService.addObjectPolicy(fileInfo.policy);
+      authService.addObjectPolicyFromFileInfo(fileInfo.policy);
     }
   }
 

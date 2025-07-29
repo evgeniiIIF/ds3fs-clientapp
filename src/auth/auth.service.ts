@@ -1,4 +1,5 @@
 import { Observable } from "@share/hooks/observable";
+import { getPathNameByFilePrefix } from "@share/helpers";
 import { ObjectsPolicy, PolicyModel } from "../modules/policy/models/model";
 import { UserData, UserSettings } from "./model/userSettings";
 import { AuthData } from "./model/authData";
@@ -29,6 +30,13 @@ export class AuthService {
 
   public async getAuthData(): Promise<AuthData | null> {
     return await AuthProxyService.instance.getAuthData();
+  }
+
+  public addObjectPolicyFromFileInfo(policy: PolicyModel) {
+    if (!policy) return;
+
+    policy.prefix = getPathNameByFilePrefix(policy.prefix);
+    this.addObjectPolicy(policy);
   }
 
   public addObjectPolicy(policy: PolicyModel) {
