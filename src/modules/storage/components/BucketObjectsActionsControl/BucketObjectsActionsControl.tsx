@@ -94,7 +94,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
     if (!prefix) {
       setMoveFolderDisabled(true); // Всегда блокируем для корневой папки
     } else {
-      setMoveFolderDisabled(currentFolder.isMove !== undefined ? !currentFolder.isMove : true);
+      setMoveFolderDisabled(currentFolder?.isMove !== undefined ? !currentFolder?.isMove : true);
     }
   }, [userActions, prefix, currentFolder?.isMove, selectedFolders]);
 
