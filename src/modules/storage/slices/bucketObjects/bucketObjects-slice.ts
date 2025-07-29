@@ -183,11 +183,14 @@ export const bucketObjectsSlice = createSlice({
       ],
       (selected) => selected.filter(item => item.type === TreeTypes.folder)
     ),
-    getSelectedFoldersToDelete: createSelector(
+    getSelectedToDelete: createSelector(
       [
         (state: BucketObjectsSlice) => state.selected
       ],
-      (selected) => selected.filter(item => item.type === TreeTypes.folder && (item as BucketFolder).isDelete !== false)
+      (selected) => [
+        ...selected.filter(item => item.type === TreeTypes.folder && (item as BucketFolder).isDelete !== false),
+        ...selected.filter(item => item.type === TreeTypes.file),
+      ]
     ),
     getHasFilter: createSelector(
       [(state: BucketObjectsSlice) => state.search.params],
@@ -499,6 +502,6 @@ export const {
   getIsAllSelected,
   getSelectedFiles,
   getSelectedFolders,
-  getSelectedFoldersToDelete,
+  getSelectedToDelete,
   getHasFilter,
 } = bucketObjectsSlice.selectors as SliceSelectors<RootState>;

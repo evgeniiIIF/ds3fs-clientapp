@@ -39,9 +39,8 @@ import {
   removeBucketObjects,
   searchBucketObjects
 } from "@storage/slices/bucketObjects/bucketObjects-action";
-import { getCurrentFolder, getSelectedFiles, getSelectedFoldersToDelete } from "@storage/slices/bucketObjects/bucketObjects-slice";
-import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
-import { BucketFile } from "@storage/slices/bucketObjects/bucketObjects-types";
+import { getCurrentFolder, getSelectedFiles, getSelectedToDelete } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { BucketFile, BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { PolicyModalService } from "../../../policy/services/modals/policyModal.service";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
@@ -59,7 +58,7 @@ export const BucketObjects: FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { isRootInit, selected, search, bucketTree } = useAppSelector(state => state.bucketObjects);
   const selectedFiles: BucketFile[] = useAppSelector(getSelectedFiles);
-  const selectedFoldersToDelete: BucketFolder[] = useAppSelector(getSelectedFoldersToDelete);
+  const selectedFoldersToDelete: BucketFolder[] = useAppSelector(getSelectedToDelete);
   const selectedFolder: BucketFolder = useAppSelector(getCurrentFolder);
   const prefix = searchParams.get("prefix") ?? "";
   const searchString = searchParams.get("search") ?? undefined;
