@@ -10,6 +10,7 @@ import { ChipsItem } from "@consta/uikit/Chips";
 import { TextField } from "@consta/uikit/TextField";
 import { primaryTextProps } from "@share/textProps";
 import { useDatePickerLocale } from "@share/index";
+import { getEndDayDate } from "@share/helpers";
 import { Button } from "@consta/uikit/Button";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { clearSearch, toggleFilterPanel } from "@storage/slices/bucketObjects/bucketObjects-action";
@@ -218,7 +219,7 @@ export const FilterPanel: FC<FilterPanelProps> = ({
                 iconSize="m"
                 type="date"
                 value={searchObject.createdDateEnd}
-                onChange={(date) => changeField({ createdDateEnd: date ?? undefined })}
+                onChange={(date) => changeField({ createdDateEnd: date ? getEndDayDate(date) : undefined })}
                 maxDate={new Date()}
                 withClearButton
                 locale={locale}
