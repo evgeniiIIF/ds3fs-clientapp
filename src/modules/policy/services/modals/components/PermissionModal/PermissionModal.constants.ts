@@ -21,7 +21,8 @@ export enum PermissionObject {
 
 export const permissionsSource = [
   { name: "Перемещение", fieldName: PolicyActions.MovingObjects, object: [PermissionObject.Bucket] },
-  { name: "Загрузка", fieldName: PolicyActions.AddFilesOrFolders, object: [PermissionObject.All] },
+  { name: "Загрузка", fieldName: PolicyActions.AddFiles, object: [PermissionObject.All] },
+  { name: "Создание папки", fieldName: PolicyActions.AddFolders, object: [PermissionObject.All] },
   { name: "Скачивание", fieldName: PolicyActions.Download, object: [PermissionObject.All] },
   { name: "Просмотр", fieldName: PolicyActions.GetListObject, object: [PermissionObject.All] },
   { name: "Редактирование", fieldName: PolicyActions.EditFolder, object: [PermissionObject.All] },
@@ -31,7 +32,8 @@ export const permissionsSource = [
 ];
 
 const defaultColumns: ColumnDef[] = [
-  { header: "Загрузка", fieldName: PolicyActions.AddFilesOrFolders, type: PermissionTableColumnType.permission },
+  { header: "Загрузка", fieldName: PolicyActions.AddFiles, type: PermissionTableColumnType.permission },
+  { header: "Создание папки", fieldName: PolicyActions.AddFolders, type: PermissionTableColumnType.permission },
   { header: "Скачивание", fieldName: PolicyActions.Download, type: PermissionTableColumnType.permission },
   { header: "Просмотр", fieldName: PolicyActions.GetListObject, type: PermissionTableColumnType.permission },
   { header: "Просмотр файлов", fieldName: PolicyActions.GetObject, type: PermissionTableColumnType.permission },
