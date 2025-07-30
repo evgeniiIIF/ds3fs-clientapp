@@ -37,6 +37,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
   const [downloadButtonEnabled, setDownloadButtonEnabled] = useState<boolean>(false);
   const [viewButtonVisibility, setViewButtonVisibility] = useState<boolean>(false);
   const [tagsButtonVisibility, setTagsButtonVisibility] = useState<boolean>(false);
+  const [viewVersionsButtonVisibility, setViewVersionsButtonVisibility] = useState<boolean>(false);
   const [isCopyLink, setIsCopyLink] = useState<boolean>(false);
 
   const userActions = useUserActions(getPathNameByFilePrefix(fileInfo.prefix));
@@ -46,6 +47,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
     setTagsButtonVisibility(userActions.addTags);
     setDownloadButtonEnabled(userActions.download);
     setViewButtonVisibility(userActions.viewContent);
+    setViewVersionsButtonVisibility(userActions.fileVersions);
   }, [userActions]);
 
   const isLoadingDownloadFile = useObservable<boolean>(downloadService.isLoadingDownloadFile);
@@ -109,7 +111,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
           width="full"
         />
       )}
-      {fileInfo.fileVersionId && (
+      {fileInfo.fileVersionId && viewVersionsButtonVisibility && (
         <li className="file-actions-control__item">
           <UIButton
             label={t("buttons.showVersions")}

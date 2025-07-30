@@ -44,7 +44,8 @@ export class ObjectsPolicy {
       addTags: actions.some(t => t === PolicyActions.AddFilesOrFolders),
       deleteTags: actions.some(t => t === PolicyActions.DeleteFolder),
       policy: actions.some(t => t === PolicyActions.SetPermissions),
-      viewContent: actions.some(t => t === PolicyActions.GetListObject)
+      viewContent: actions.some(t => t === PolicyActions.GetListObject),
+      fileVersions: actions.some(t => t === PolicyActions.GetFileVersions)
     };
 
     return res;
@@ -67,4 +68,11 @@ export interface ObjectPolicyRules {
   deleteTags: boolean;
   policy: boolean;
   viewContent: boolean;
+  fileVersions: boolean;
+}
+
+export enum ObjectType {
+  File,
+  Folder,
+  Bucket
 }

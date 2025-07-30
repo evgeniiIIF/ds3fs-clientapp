@@ -10,6 +10,7 @@ import { HeaderLogo } from "@storage/components/Layout/HeaderLogo";
 import { t } from "i18next";
 import { IconDownload } from "@consta/icons/IconDownload";
 import { useObservable } from "@share/hooks";
+import { ObjectType } from "@share/policy/model";
 import { globalService } from "@share/services/globalService";
 import { DeviceSize } from "@storage/states/model";
 import { StorageModalService } from "@storage/services/modals/storageModal.service";
@@ -58,7 +59,7 @@ export const FilePage = () => {
 
     if (res.data) {
       setFile(res.data);
-      authService.addObjectPolicy(res.data.policy);
+      authService.addObjectPolicy(res.data.policy, ObjectType.File);
     }
     setLoading(false);
   }, [location]);

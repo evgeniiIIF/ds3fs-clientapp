@@ -1,5 +1,6 @@
 import { Observable } from "@share/hooks/observable";
-import { ObjectsPolicy, PolicyModel } from "../modules/policy/models/model";
+import { getPathNameByFilePrefix } from "@share/helpers";
+import { ObjectsPolicy, ObjectType, PolicyModel } from "../modules/policy/models/model";
 import { UserData, UserSettings } from "./model/userSettings";
 import { AuthData } from "./model/authData";
 import { AuthProxyService } from "./authProxy.service";
@@ -31,14 +32,26 @@ export class AuthService {
     return await AuthProxyService.instance.getAuthData();
   }
 
-  public addObjectPolicy(policy: PolicyModel) {
+  public addObjectPolicy(policy: PolicyModel, objectType: ObjectType) {
     if (!policy) {
       return;
     }
 
     const current = this.objectsPolicy.get();
-    current.addPolicy(policy);
+    current.addPolicy(this.GetPolicyByObject(policy, objectType));
     this.objectsPolicy.set(current.clone());
+  }
+
+  private GetPolicyByObject(objectPolicy: PolicyModel, objectType: ObjectType): PolicyModel {
+    switch (objectType) {
+      case ObjectType.File:
+        return {
+          prefix: getPathNameByFilePrefix(objectPolicy.prefix),
+          actions: objectPolicy.actions
+        };
+      default:
+        return objectPolicy;
+    }
   }
 }
 
