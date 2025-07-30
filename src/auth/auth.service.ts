@@ -32,8 +32,6 @@ export class AuthService {
     return await AuthProxyService.instance.getAuthData();
   }
 
-
-
   public addObjectPolicy(policy: PolicyModel, objectType: ObjectType) {
     if (!policy) {
       return;
