@@ -46,8 +46,8 @@ export class AuthService {
     switch (objectType) {
       case ObjectType.File:
         return {
-          actions: objectPolicy.actions,
-          prefix: getPathNameByFilePrefix(objectPolicy.prefix)
+          prefix: getPathNameByFilePrefix(objectPolicy.prefix),
+          actions: objectPolicy.actions
         };
       default:
         return objectPolicy;
