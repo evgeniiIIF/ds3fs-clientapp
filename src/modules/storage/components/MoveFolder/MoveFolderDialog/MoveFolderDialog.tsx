@@ -3,8 +3,9 @@ import { UIButton, UILoader } from "@UIKit";
 import { IMoveFolderDialogProps } from "@storage/services/modals/storageModalTypes";
 import { Text } from "@consta/uikit/Text";
 import { ModalWindow } from "@share/services/modals/components/modalWindow/ModalWindow";
-import { getFolderNameByPrefix, getFolderPrefixWithoutLastSlash } from "@share/helpers/fileNames.helper";
+import { getFolderNameByPrefix, getFolderPrefixWithoutLastSlash, joinPaths } from "@share/helpers/fileNames.helper";
 import { workerService } from "@storage/services/workerProxy.service";
+import { getParentPrefix } from "@storage/slices/bucketObjects/bucketObjects-helpers";
 import { MoveFolderObjectSelector } from "../MoveFolderObjectSelector/MoveFolderObjectSelector";
 import "./MoveFolderDialog.scss";
 
@@ -27,7 +28,7 @@ export const MoveFolderDialog: React.FC<IMoveFolderDialogProps> = ({
   };
 
   const handleMoveAction = async () => {
-    if (!targetPrefix) return;
+    if (targetPrefix === undefined) return;
 
     setRequestRunning(true);
     try {
@@ -40,7 +41,7 @@ export const MoveFolderDialog: React.FC<IMoveFolderDialogProps> = ({
 
   const folderSelectHandler = (folder: string) => {
     setTargetPrefix(folder);
-    setActionDisabled(folder === moveFolderPrefix);
+    setActionDisabled(joinPaths(folder.split("/").filter(Boolean)) === joinPaths(getParentPrefix(moveFolderPrefix).split("/").filter(Boolean)));
   };
 
   return (
