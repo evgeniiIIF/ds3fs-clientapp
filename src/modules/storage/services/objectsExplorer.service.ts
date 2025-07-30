@@ -1,5 +1,6 @@
 import { BucketFileInfo, BucketFileVersionInfo } from "@storage/models";
 import { Observable } from "@share/hooks";
+import { ObjectType } from "@share/policy/model";
 import { ResponseResult } from "@core/api";
 import { authService } from "@core/auth";
 import { TagModel } from "@storage/models/tag.model";
@@ -99,7 +100,7 @@ class ObjectsExplorerService {
       error
     });
     if (fileInfo) {
-      authService.addObjectPolicyFromFileInfo(fileInfo.policy);
+      authService.addObjectPolicy(fileInfo.policy, ObjectType.File);
     }
   }
 

@@ -1,5 +1,6 @@
 import { SortDirection } from "@storage/helper/comparison.helper";
 import { joinPaths } from "@share/helpers";
+import { ObjectType } from "@share/policy/model";
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
 import { authService } from "@core/auth";
 import { BucketFolderModel } from "@storage/models";
@@ -224,7 +225,7 @@ export const bucketObjectsSlice = createSlice({
         const { folders, files, isVersioning, policy } = list;
         const { prefix = "" } = action.meta.arg;
 
-        authService.addObjectPolicy(policy);
+        authService.addObjectPolicy(policy, ObjectType.Folder);
         state.selected = initialBucketObjectsState.selected;
 
         const normalizedFolders = getNormalizedFolders(folders ?? []);

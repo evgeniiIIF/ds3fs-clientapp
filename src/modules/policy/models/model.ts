@@ -70,3 +70,9 @@ export interface ObjectPolicyRules {
   viewContent: boolean;
   fileVersions: boolean;
 }
+
+export enum ObjectType {
+  File,
+  Folder,
+  Bucket
+}
