@@ -21,7 +21,7 @@ import { useTranslation } from "react-i18next";
 import { loadBucketObjects } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { storageService, uploadFileService } from "@storage/services";
-import { getCurrentFolder, getSelectedFolders, getSelectedToDelete } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { getCurrentFolder, getSelectedToDelete } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { BucketFolder, TreeItem, TreeTypes } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { SearchPanel } from "./components/SearchPanel/SearchPanel";
 import { FilesUploadButton } from "./components/FilesUploadButton";
@@ -50,7 +50,6 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   const dispatch = useAppDispatch();
   const { bucketId, prefix, search } = useAppSelector(state => state.bucketObjects);
   const currentFolder: BucketFolder = useAppSelector(getCurrentFolder);
-  const selectedFolders = useAppSelector<BucketFolder[]>(getSelectedFolders);
   const selectedToDelete: TreeItem[] = useAppSelector(getSelectedToDelete);
 
   useEffect(() => {
@@ -96,7 +95,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
     } else {
       setMoveFolderDisabled(currentFolder?.isMove !== undefined ? !currentFolder.isMove : false);
     }
-  }, [userActions, prefix, currentFolder?.isMove, selectedFolders]);
+  }, [userActions, prefix, currentFolder?.isMove, selectedToDelete]);
 
   const uploadFile = () => {
     if (uploadFilesRef.current) {
