@@ -10,7 +10,7 @@ import { StateType } from "@storage/states/model";
 import { TagModel } from "@storage/models/tag.model";
 import { useBucketName } from "@storage/hooks/useBucket";
 import { BucketFileInfo } from "@storage/models";
-import { EditTagsDialog } from "../Dialogs/EditTagsDialog/EditTagsDialog";
+import { StorageModalService } from "@storage/services/modals/storageModal.service";
 import "./SelectedFilePanel.scss";
 
 interface SelectedFilePanelProps {
@@ -20,10 +20,11 @@ interface SelectedFilePanelProps {
 export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({ onFileDelete }) => {
   const bucketName = useBucketName();
 
-  const [isOpenEditTagsDialog, setIsOpenEditTagsDialog] = useState<boolean>(false);
 
   const openEditTagsDialog = () => {
-    setIsOpenEditTagsDialog(true);
+    if (fileInfo) {
+      StorageModalService.showEditTagsDialog(bucketName, fileInfo, onTagsChange);
+    }
   };
 
   const file = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
@@ -105,14 +106,6 @@ export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({ onFileDelete }) 
           <div className="selected-file-panel__spinner">
             <UILoader />
           </div>
-        )}        
-        {fileInfo && (
-          <EditTagsDialog
-            isOpen={isOpenEditTagsDialog}
-            fileInfo={fileInfo}
-            onClose={() => setIsOpenEditTagsDialog(false)}
-            onTagsChange={onTagsChange}
-          />
         )}
       </div>
     </Sidebar>

@@ -6,39 +6,32 @@ import {
   secondaryH3TextProps,
   secondaryTextProps,
 } from "@share/textProps";
-import { UIButton, UIIconButton, UIInput, UIModal, UIText, UITooltip } from "@UIKit";
+import { UIButton, UIIconButton, UIInput, UIText, UITooltip } from "@UIKit";
 import { FC, FormEvent, MouseEvent, useEffect, useMemo, useRef, useState } from "react";
 import "./EditTagsDialog.scss";
 import { useTranslation } from "react-i18next";
-import { BucketFileInfo } from "@storage/models";
 import { tagsService } from "@storage/services/tags.service";
 import { textValidator, ValidationIDs } from "@share/helpers/textValidator.helper";
-import { TagModel } from "@storage/models/tag.model";
-import { useBucketName } from "@storage/hooks/useBucket";
 import { useUserActions } from "@storage/hooks/useUserActions";
 import { getPathNameByFilePrefix } from "@share/helpers";
+import { ModalWindow } from "@share/services/modals/components/modalWindow/ModalWindow";
+import { IEditTagsDialogProps } from "../../storageModalTypes";
 
-interface EditTagsDialogProps {
-  isOpen: boolean;
-  onClose: () => void;
-  fileInfo: BucketFileInfo;
-  onTagsChange: (tags: TagModel[]) => void;
-}
 
 interface TagItemView {
   id: string;
   value: string;
 }
 
-export const EditTagsDialog: FC<EditTagsDialogProps> = ({
-  isOpen,
-  onClose,
+const MAX_TAGS_COUNT = 10;
+
+export const EditTagsDialog: FC<IEditTagsDialogProps> = ({
+  bucketName,
   fileInfo,
-  onTagsChange
+  onTagsChange,
+  resolve
 }) => {
   const { t } = useTranslation();
-
-  const bucketName = useBucketName();
 
   const [tagValue, setTagValue] = useState<string>("");
   const [disabledTagInput, setDisabledTagInput] = useState<boolean>(false);
@@ -110,7 +103,7 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
 
   const handleClose = () => {
     resetForm();
-    onClose();
+    resolve();
   };
 
   const handleCancelClick = () => {
@@ -126,14 +119,14 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
       id: tag.id,
       value: tag.value
     }));
-  }, [fileInfo?.tags]);
+  }, [fileInfo.tags]);
 
   useEffect(() => {
-    setDisabledTagInput((fileInfo?.tags ?? []).length >= 10);
-  }, [fileInfo?.tags]);
+    setDisabledTagInput((fileInfo.tags).length >= MAX_TAGS_COUNT);
+  }, [fileInfo.tags]);
 
   return (
-    <UIModal isOpen={isOpen} onClose={handleClose}>
+    <ModalWindow onClose={handleClose}>
       <form
         className="edit-tags-dialog"
         onSubmit={handleSetTags}
@@ -259,6 +252,6 @@ export const EditTagsDialog: FC<EditTagsDialogProps> = ({
           />
         </div>
       </form>
-    </UIModal>
+    </ModalWindow>
   );
 };
