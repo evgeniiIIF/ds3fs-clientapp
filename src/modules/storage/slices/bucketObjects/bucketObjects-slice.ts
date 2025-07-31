@@ -346,7 +346,7 @@ export const bucketObjectsSlice = createSlice({
       })
       .addCase(createBucketFolder, (state, action) => {
         const prefix = action.payload.endsWith("/") ? action.payload : `${action.payload}/`;
-        recursiveCreateFolder(prefix.split("/").filter(Boolean), state.bucketTree.folders);
+        recursiveCreateFolder(prefix.split("/").filter(Boolean), state.bucketTree.folders, "", state.orderBy, state.order);
       })
       .addCase(moveBucketFolder, (state, action) => {
         const { from, to } = action.payload;
