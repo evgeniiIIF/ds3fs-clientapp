@@ -23,11 +23,11 @@ export class AuthService {
   }
 
   public async loadNotificationToken() {
-    const { accessToken, refreshToken } = await AuthProxyService.instance.getNotificationToken();
-    const cookies = new Cookies(null, { path: "/" });
+    const token = await AuthProxyService.instance.getNotificationToken();
+    if (!token) return;
 
-    cookies.set("tingAccessToken", accessToken);
-    cookies.set("tingRefreshToken", refreshToken);
+    const cookies = new Cookies(null, { path: "/" });
+    cookies.set("tingToken", token);
   }
 
   private async saveUserData() {

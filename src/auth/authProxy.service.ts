@@ -56,15 +56,13 @@ export class AuthProxyService extends ProxyBase {
     await fetch(this.createUrl("users/me"), options);
   };
 
-  public async getNotificationToken(): Promise<{ accessToken: string; refreshToken: string }> {
+  public async getNotificationToken(): Promise<string | null> {
     /**
      * Функция-заглушка получения токена для уведомлений
      * TODO: Переписать на реальный запрос
      */
-    return Promise.resolve({
-      accessToken: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwcmluY2lwYWxJZCI6MSwidGVuYW50SWQiOiJmaWxlLXN0b3JhZ2UiLCJ0eXBlIjoicmVhbHRpbWUtbm90aWZpY2F0aW9uIiwiaWF0IjoxNzUzODgyNzQwfQ.nIqNbVV_AhX0kGRc1YnjkD7YLpn5PSM6_AIV-VPAXS8",
-      refreshToken: ""
-    });
+
+    return Promise.resolve("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwcmluY2lwYWxJZCI6MSwidGVuYW50SWQiOiJmaWxlLXN0b3JhZ2UiLCJ0eXBlIjoicmVhbHRpbWUtbm90aWZpY2F0aW9uIiwiZXhwaXJlc0luIjoiNjBtIiwiaWF0IjoxNzUzOTczOTQyfQ.azOhaX1BUHyvdTJIDNWEzqjEw59fLxMc3vjIwLihVLo");
   }
 
   private static _instance: AuthProxyService | null = null;
