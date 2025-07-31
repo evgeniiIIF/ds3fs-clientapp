@@ -1,5 +1,5 @@
 .confirm-dialog {
-  padding: 24px 32px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -13,6 +13,7 @@
     font-size: 18px;
     line-height: 150%;
     color: var(--ui-color-typo-2);
+    padding-right: 32px;
   }
 
   &__subtitle {
@@ -22,16 +23,20 @@
     font-size: 14px;
     line-height: 150%;
     color: var(--ui-color-typo-2);
+    padding-right: 28px;
   }
 
   &__actions {
     display: flex;
     justify-content: right;
-    gap: 10px;
+    gap: 8px;
+    margin-top: 8px;
+
     &-button {
       &.Button {
         &.red {
           background-color: var(--ui-color-bg-7);
+
           &:hover {
             background-color: var(--ui-color-bg-7-hover);
           }
@@ -39,6 +44,7 @@
 
         &.green {
           background-color: var(--ui-color-control-bg-1);
+
           &:hover {
             background-color: var(--ui-color-control-bg-1-hover);
           }
@@ -47,13 +53,14 @@
         &.gray {
           background-color: var(--color-control-bg-ghost);
           color: var(--color-control-typo-ghost);
+
           &:hover {
             background-color: var(--color-control-bg-ghost-hover);
             color: var(--color-control-typo-ghost-hover);
           }
         }
       }
-      
+
     }
   }
 }
