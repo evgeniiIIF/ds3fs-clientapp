@@ -1,3 +1,4 @@
+import Cookies from "universal-cookie";
 import { Observable } from "@share/hooks/observable";
 import { getPathNameByFilePrefix } from "@share/helpers";
 import { ObjectsPolicy, ObjectType, PolicyModel } from "../modules/policy/models/model";
@@ -7,6 +8,7 @@ import { AuthProxyService } from "./authProxy.service";
 
 export class AuthService {
   public userSettings = new Observable<UserSettings | null>(null);
+  public notificationToken = new Observable<UserSettings | null>(null);
   public objectsPolicy = new Observable<ObjectsPolicy>(new ObjectsPolicy());
   public loadSettingsFailed = new Observable<boolean>(false);
 
@@ -18,6 +20,14 @@ export class AuthService {
     } else {
       this.loadSettingsFailed.set(true);
     }
+  }
+
+  public async loadNotificationToken() {
+    const { accessToken, refreshToken } = await AuthProxyService.instance.getNotificationToken();
+    const cookies = new Cookies(null, { path: "/" });
+
+    cookies.set("tingAccessToken", accessToken);
+    cookies.set("tingRefreshToken", refreshToken);
   }
 
   private async saveUserData() {

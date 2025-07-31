@@ -42,6 +42,7 @@ export const SettingsProvider: FC<ISettingsProviderProps> = ({ children }) => {
           const res = await keyCloakService.login();
           if (res) {
             await authService.loadUserSettings();
+            await authService.loadNotificationToken();
           }
         } else {
           setErrorState();
