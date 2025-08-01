@@ -222,8 +222,9 @@ export const VideoViewer: FC<VideoViewerProps> = ({
 
   const getVolumeIcon = (): JSX.Element => {
     if (isMuted) {
-    return <IconMute />;
+      return <IconMute />;
     }
+
     return  volume <= 0.5 ? <IconVolumeDown size="s"/> :  <IconVolumeUp size="s"/>;
   };
 
