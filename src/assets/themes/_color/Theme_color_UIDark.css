@@ -197,4 +197,7 @@
   --color-shadow-layer-2: rgb(0 0 0 / 32%);
   --color-shadow-modal-1: rgb(0 0 0 / 8%);
   --color-shadow-modal-2: rgb(0 0 0 / 32%);
+
+  /* цвета проигрывателя видео  */
+  --color-video-viewer-icon-1: #fafafa;
 }

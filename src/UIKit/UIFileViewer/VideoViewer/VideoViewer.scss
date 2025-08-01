@@ -135,7 +135,7 @@
       background-color: transparent;
       border: none;
       outline: none;
-      color: #FAFAFA;
+      color: var(--color-video-viewer-icon-1);
       overflow: hidden;
       cursor: pointer;
       opacity: 0.7;
@@ -155,19 +155,10 @@
       box-shadow: 1px 2px 10px 0px #00000026;
       padding: 0 15px;
       border-radius: 10px 0 0 10px;
+      color: var(--color-video-viewer-icon-1);
       .video-viewer__control__slider{
         margin-left: 12px;
         width: 150px;
-      }
-       svg {
-        width: 16px;
-        height: 16px;
-        path {
-          fill: #FAFAFA;
-        }
-        line {
-          stroke: #FAFAFA;
-        }
       }
     }
     &__general{
