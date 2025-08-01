@@ -159,6 +159,16 @@
         margin-left: 12px;
         width: 150px;
       }
+       svg {
+        width: 16px;
+        height: 16px;
+        path {
+          fill: #FAFAFA;
+        }
+        line {
+          stroke: #FAFAFA;
+        }
+      }
     }
     &__general{
       height: 40px;

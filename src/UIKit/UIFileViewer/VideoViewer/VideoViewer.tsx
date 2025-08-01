@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 import { BucketFileInfo } from "@storage/models/bucketObject.model";
 import { mediaProxyService } from "@storage/services/mediaProxy.service";
-import { ChangeEvent, FC, SyntheticEvent, useEffect, useRef, useState } from "react";
+import { ChangeEvent, FC, SyntheticEvent, useEffect, useRef, useState, JSX } from "react";
 import { IconVolumeUp } from "@consta/icons/IconVolumeUp";
 import { IconVolumeDown } from "@consta/icons/IconVolumeDown";
 import { IconPlay } from "@consta/icons/IconPlay";
@@ -9,6 +9,7 @@ import { IconPause } from "@consta/icons/IconPause";
 import { IconArrowNext } from "@consta/icons/IconArrowNext";
 import { IconArrowPrevious } from "@consta/icons/IconArrowPrevious";
 import { IconExpand } from "@consta/icons/IconExpand";
+import { ReactComponent as IconMute } from "@assets/images/volume-mute.svg";
 import playSrc from "@assets/images/play.png";
 import { Loader } from "@consta/uikit/Loader";
 import { keyCloakService } from "../../../auth/keyCloak.service";
@@ -33,17 +34,16 @@ export const VideoViewer: FC<VideoViewerProps> = ({
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
-  // const videoUrl = mediaProxyService.createVideoUrl(fileInfo.bucket, fileInfo.fullName, fileInfo.versionId);
   const [isPlay, setIsPlay] = useState<boolean>(false);
   const [isUserActive, setIsUserActive] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  // const [loadingProgress, setLoadingProgress] = useState<string>("");
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
   const [currTime, setCurrTime] = useState<string>("00:00");
   const [currTimePosition, setCurrTimePosition] = useState<string>("1");
   const [duration, setDuration] = useState<string>("00:00");
   const [metaDuration, setMetaDuration] = useState<number>(0);
   const [volume, setVolume] = useState<number>(1);
+  const [isMuted, setIsMuted] = useState<boolean>(false);
   const vi = videoRef?.current;
   const [minioVideoUrl, setMinioVideoUrl] = useState<string>("");
   const sourceRef = useRef<BucketFileInfo>(fileInfo);
@@ -176,6 +176,7 @@ export const VideoViewer: FC<VideoViewerProps> = ({
     }
   };
   const handleOnChangeVolume = (e: ChangeEvent<HTMLInputElement>) => {
+    setIsMuted(false);
     setVolume(Number(e.target.value) / 100);
     if (vi) {
       vi.volume = volume;
@@ -212,22 +213,35 @@ export const VideoViewer: FC<VideoViewerProps> = ({
 
   };
 
+  const toggleMute = (value: boolean) => {
+    setIsMuted(value);
+    if (vi) {
+      vi.volume = value ? 0 : volume;
+    }
+  };
+
+  const getVolumeIcon = (): JSX.Element => {
+    if (isMuted) {
+    return <IconMute />;
+    }
+    return  volume <= 0.5 ? <IconVolumeDown size="s"/> :  <IconVolumeUp size="s"/>;
+  };
+
   return (
     <>
       <div className="video-viewer" ref={wrapRef} onMouseMove={() => handleUserActive()}>
         <video playsInline preload="none" id="video-element" style={{ width: "100%" }}
-               ref={videoRef}
-               onError={(e) => handleOnError(e)}
-               onPause={(e) => handleOnPlayPause(e, false)}
-               onPlay={(e) => handleOnPlayPause(e, true)}
-               onLoadedMetadata={() => handleOnData()}
-               onTimeUpdate={() => handleOnTimeUpdate()}
+          ref={videoRef}
+          onError={(e) => handleOnError(e)}
+          onPause={(e) => handleOnPlayPause(e, false)}
+          onPlay={(e) => handleOnPlayPause(e, true)}
+          onLoadedMetadata={() => handleOnData()}
+          onTimeUpdate={() => handleOnTimeUpdate()}
         >
-          {/* <source src={videoUrl} type="video/mp4"></source> */}
           <source src={minioVideoUrl} type="video/mp4"></source>
         </video>
         {isLoaded ?
-          (<div className={`video-viewer__control__wrap ${isUserActive ? "show" : ""}`}>
+          <div className={`video-viewer__control__wrap ${isUserActive ? "show" : ""}`}>
             <div className="video-viewer__control__progress-bar">
               <span className="video-viewer__control__progress-bar__time">{currTime}</span>
               <div className="video-viewer__control__slider">
@@ -237,15 +251,11 @@ export const VideoViewer: FC<VideoViewerProps> = ({
             </div>
             <div className="video-viewer__control">
               <div className="video-viewer__control__volume">
-                <button className="video-viewer__control__btn">
-                  {volume <= 0.5 ?
-                    <IconVolumeDown size="s"/>
-                    :
-                    <IconVolumeUp size="s"/>
-                  }
+                <button className="video-viewer__control__btn" onClick={() => toggleMute(!isMuted)}>
+                  {getVolumeIcon()}
                 </button>
                 <div className="video-viewer__control__slider">
-                  <input value={volume * 100} type="range" min="1" step="1" max="100" onChange={(e) => handleOnChangeVolume(e)}/>
+                  <input value={isMuted ? 0 : volume * 100} type="range" min="1" step="1" max="100" onChange={(e) => handleOnChangeVolume(e)}/>
                 </div>
               </div>
               <div className="video-viewer__control__general">
@@ -266,20 +276,20 @@ export const VideoViewer: FC<VideoViewerProps> = ({
                 </button>
               </div>
             </div>
-          </div>)
+          </div>
           :
-          (<div className="video-viewer__start">
-              {isLoading ?
-                (<Loader />)
-              :
-                (<button className="video-viewer__start__btn" onClick={() => click()}>
-                  <img
-                    src={playSrc}
-                    alt="play"
-                  />
-                </button>)}
-            </div>
-          )}
+          <div className="video-viewer__start">
+            {isLoading ?
+              <Loader />
+            :
+              <button className="video-viewer__start__btn" onClick={() => click()}>
+                <img
+                  src={playSrc}
+                  alt="play"
+                />
+              </button>
+            }
+          </div>}
       </div>
     </>
   );
