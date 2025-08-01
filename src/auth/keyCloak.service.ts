@@ -1,6 +1,5 @@
 /* eslint-disable no-console */
-import { DialogsService } from "@common/dialogs/dialogs.service";
-import { settingsService } from "@share/services";
+import { GlobalModalService, settingsService } from "@share/services";
 import Keycloak from "keycloak-js";
 import Cookies from "universal-cookie";
 
@@ -34,15 +33,15 @@ class KeyCloakService {
 
     this._keycloak.onAuthLogout = async () => {
       this.logout();
-    }
+    };
 
     this._keycloak.onTokenExpired = async () => {
       this.updateToken();
-    }
+    };
 
     this._keycloak.onReady = async () => {
       this.saveTokenToCookie();
-    }
+    };
 
     return this._keycloak;
   }
@@ -70,6 +69,11 @@ class KeyCloakService {
 
   public async logout(): Promise<boolean> {
     this.clearTokenFromCookie();
+
+    if (window.location.pathname !== "/") {
+      window.location.href = window.location.origin;
+    }
+
     return await this.keycloak
       .logout({
         logoutMethod: "POST",
@@ -100,7 +104,7 @@ class KeyCloakService {
 
   public async processAccessDeniedRequest(code: 401 | 403): Promise<void> {
     if (code === 401) {
-      const result = await DialogsService.showSessionExpiredDialog();
+      const result = await GlobalModalService.showSessionExpiredDialog();
       if (result === "login") {
         this.keycloak.login();
       } else if (result === "logout") {

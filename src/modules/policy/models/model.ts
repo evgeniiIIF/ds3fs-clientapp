@@ -8,17 +8,18 @@ export enum PolicyActions {
   GetListObject = 2,
   GetObject = 4,
   GetListBucket = 8,
-  AddFilesOrFolders = 16,
+  AddFiles = 16,
   EditFolder = 32,
   DeleteFolder = 64,
   Download = 128,
   SetPermissions = 256,
   GetFileVersions = 512,
   MovingObjects = 1024,
-  EditFoldersOrFilesInFolder = 2048
+  AddFolders = 2048,
+  EditFiles = 4096,
 }
 
-export class FoldersPolicy {
+export class ObjectsPolicy {
   public policies: PolicyModel[] = [];
   public addPolicy(policy: PolicyModel) {
     const exist = this.policies.find(t => t.prefix === policy.prefix);
@@ -36,22 +37,23 @@ export class FoldersPolicy {
 
     const actions = this.policies.find(t => t.prefix === prefix)?.actions ?? [];
     const res: ObjectPolicyRules = {
-      create: actions.some(t => t === PolicyActions.AddFilesOrFolders),
+      create: actions.some(t => t === PolicyActions.AddFolders),
       delete: actions.some(t => t === PolicyActions.DeleteFolder),
       download: actions.some(t => t === PolicyActions.Download),
       moveFolder: actions.some(t => t === PolicyActions.MovingObjects),
-      upload: actions.some(t => t === PolicyActions.AddFilesOrFolders),
-      addTags: actions.some(t => t === PolicyActions.AddFilesOrFolders),
+      upload: actions.some(t => t === PolicyActions.AddFiles),
+      addTags: actions.some(t => t === PolicyActions.AddFiles),
       deleteTags: actions.some(t => t === PolicyActions.DeleteFolder),
       policy: actions.some(t => t === PolicyActions.SetPermissions),
-      viewContent: actions.some(t => t === PolicyActions.GetListObject)
+      viewContent: actions.some(t => t === PolicyActions.GetListObject),
+      fileVersions: actions.some(t => t === PolicyActions.GetFileVersions)
     };
 
     return res;
   }
 
-  public clone(): FoldersPolicy {
-    const res = new FoldersPolicy();
+  public clone(): ObjectsPolicy {
+    const res = new ObjectsPolicy();
     res.policies = [...this.policies];
     return res;
   }
@@ -67,4 +69,11 @@ export interface ObjectPolicyRules {
   deleteTags: boolean;
   policy: boolean;
   viewContent: boolean;
+  fileVersions: boolean;
+}
+
+export enum ObjectType {
+  File,
+  Folder,
+  Bucket
 }

@@ -132,10 +132,11 @@ export const BucketObjectsExplorerControl: FC<IBucketObjectsExplorerControlProps
 
   const confirmUploadKey = getConfirmUploadKey();
 
-  const onDragEnter = (e: DragEvent) => {
-    if (currentState.stateType !== StateType.Explore) {
-      return;
-    }
+  const onDragEnter = async (e: DragEvent) => {
+    if (currentState.stateType !== StateType.Explore) return;
+
+    const dragObjects = await uploadFileService.getDataTransferFiles(e.dataTransfer, e.type);
+    if (!dragObjects.length) return;
 
     e.preventDefault();
     setIsDragged(true);

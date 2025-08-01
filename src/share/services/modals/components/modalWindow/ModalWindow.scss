@@ -1,0 +1,37 @@
+.modal-window {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #2F5E7B33;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+
+  &__content {
+    position: relative;
+    background-color: var(--ui-color-bg-1);
+    border-radius: var(--control-radius);
+    -webkit-border-radius: var(--control-radius);
+    -moz-border-radius: var(--control-radius);
+    -ms-border-radius: var(--control-radius);
+    -o-border-radius: var(--control-radius);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  }
+
+  &__close {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+}

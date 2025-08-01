@@ -3,11 +3,13 @@ import { IconColoredPDFModelling } from "@consta/icons/IconColoredPDFModelling";
 import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { IconPhoto } from "@consta/icons/IconPhoto";
 import { IconVolumeUp } from "@consta/icons/IconVolumeUp";
-import { getDateDisplayFormat, getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
+import { getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
 import { primaryTextProps } from "@share/textProps";
 import { UICheckbox, UIText } from "@UIKit";
 import { getPathNameByFilePrefix } from "@share/helpers/fileNames.helper";
-import { BucketFile, getIsSelected } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { getFullDateTimeDisplayFormat } from "@share/helpers";
+import { getIsSelected } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { BucketFile } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { useTooltipVisibility } from "@share/hooks/useTooltipVisibility";
 import "./FileListItem.scss";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
@@ -93,7 +95,7 @@ export const FileListItem: FC<IFileListItemProps> = ({
       </div>
       <div className="item-file__date col-to-resize">
         <UIText {...primaryTextProps}>
-          {getDateDisplayFormat(file.lastModifiedDate)}
+          {getFullDateTimeDisplayFormat(file.lastModifiedDate)}
         </UIText>
       </div>
       <div className="item-file__size col-to-resize">

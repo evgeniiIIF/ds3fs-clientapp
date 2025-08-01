@@ -4,7 +4,8 @@ import { IconHome } from "@consta/icons/IconHome";
 import { Text } from "@consta/uikit/Text";
 import "./FoldersBreadcrumbs.scss";
 import { useAppSelector } from "@storage/slices/store";
-import { BucketFolder, getBreadcrumbsFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { getBreadcrumbsFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { useNavigate } from "react-router";
 import { runControlAction } from "@storage/states/exploreState.service";
 import { ControlAction } from "@storage/states/model";
@@ -46,7 +47,7 @@ export const FoldersBreadcrumbs: FC<IFoldersBreadcrumbsProps> = ({
   return (
     <>
       <div className="breadcrumb-folders__home" onClick={rootClickHandler}>
-        <IconHome view="primary" size="s" />
+        <IconHome size="s" />
       </div>
       <div style={{ display: "flex", flexDirection: "row" }}>
         {separator}
@@ -55,7 +56,7 @@ export const FoldersBreadcrumbs: FC<IFoldersBreadcrumbsProps> = ({
         <div key={index} style={{ display: "flex", flexDirection: "row" }}>
           {index !== 0 && separator}
           <div className="breadcrumb-folders__item" onClick={() => folderClickHandler(folder)}>
-            <Text size="s" view="primary">{folder.name}</Text>
+            <Text size="s">{folder.name}</Text>
           </div>
         </div>
       ))}
@@ -67,7 +68,7 @@ export const FoldersBreadcrumbs: FC<IFoldersBreadcrumbsProps> = ({
             <Text size="s">{selectedFileName}</Text>
           </div>
           {filePropertyPart && separator}
-          {filePropertyPart && <Text size="s" view="primary">{filePropertyPart}</Text>}
+          {filePropertyPart && <Text size="s">{filePropertyPart}</Text>}
         </>
       )}
     </>

@@ -10,18 +10,24 @@ import { HeaderLogo } from "@storage/components/Layout/HeaderLogo";
 import { t } from "i18next";
 import { IconDownload } from "@consta/icons/IconDownload";
 import { useObservable } from "@share/hooks";
+import { ObjectType } from "@share/policy/model";
 import { globalService } from "@share/services/globalService";
 import { DeviceSize } from "@storage/states/model";
-import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.service";
+import { StorageModalService } from "@storage/services/modals/storageModal.service";
 import { DocViewerModel } from "@storage/models/docViewer.model";
+import { useUserActions } from "@storage/hooks/useUserActions";
+import { ResponseResultType } from "@core/api";
+import { authService } from "../../auth/auth.service";
 
 export const FilePage = () => {
   const location = useParams();
 
   const [loading, setLoading] = useState<boolean>(true);
-  const [file, setFile] = useState<BucketFileInfo | undefined>(undefined);
+  const [ file, setFile] = useState<BucketFileInfo | undefined>(undefined);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const deviceSize = useObservable(globalService.deviceSize);
+  const userActions = useUserActions(file?.prefix ?? "");
+  const [hasViewPermission, setHasViewPermission] = useState<boolean>(false);
 
   const handleGetPreviewUrl = useCallback(async () => {
     if (!file) {
@@ -49,7 +55,12 @@ export const FilePage = () => {
 
     const res = await storageService.getFileInfo(bucketId, filePath);
 
-    setFile(res.data);
+    setHasViewPermission(res.resultType !== ResponseResultType.Forbidden);
+
+    if (res.data) {
+      setFile(res.data);
+      authService.addObjectPolicy(res.data.policy, ObjectType.File);
+    }
     setLoading(false);
   }, [location]);
 
@@ -74,7 +85,7 @@ export const FilePage = () => {
     content: string | undefined,
     setContent: Dispatch<SetStateAction<string | undefined>>
   ) => {
-    await StorageDialogService.showDocFullscreenDialog(
+    await StorageModalService.showDocFullscreenDialog(
       previewUrl,
       fileInfo,
       mimeType,
@@ -85,11 +96,11 @@ export const FilePage = () => {
   };
 
   const showSaveConflictDialog = async (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>) => {
-    await StorageDialogService.showSaveConflictDialog(handleSave);
+    await StorageModalService.showSaveConflictDialog(handleSave);
   };
 
   const showUnsavedChangesDialog = async (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>): Promise<boolean> => {
-    const { needCancel } = await StorageDialogService.showUnsavedChangesDialog(handleSave);
+    const { needCancel } = await StorageModalService.showUnsavedChangesDialog(handleSave);
     return needCancel;
   };
 
@@ -103,6 +114,7 @@ export const FilePage = () => {
           label={t("buttons.download")}
           iconLeft={IconDownload}
           customVariant="green"
+          disabled={!userActions?.download}
           onClick={handleDownloadClick}
           onlyIcon={deviceSize === DeviceSize.SM}
         />}
@@ -128,7 +140,7 @@ export const FilePage = () => {
                 <UIText view="secondary" size="l" lineHeight="m" align="center">{file.name}</UIText>
               </>
               :
-              <UIText view="secondary" size="l" lineHeight="m" align="center">{t("texts.fileNotFound")}</UIText>
+              <UIText view="secondary" size="l" lineHeight="m" align="center">{hasViewPermission ? t("texts.fileNotFound") : t("texts.viewFileNotAllowed")}</UIText>
             }
           </>
         }

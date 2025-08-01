@@ -2,9 +2,9 @@
   position: relative;
 
   &__panel {
-    & .ListItem_disabled {
+    & .ListItem {
       background-color: var(--color-bg-default);
-      color: var(--color-typo-primary);
+      color: var(--color-typo-normal);
     }
   }
 }

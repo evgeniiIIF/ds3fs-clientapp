@@ -1,0 +1,89 @@
+.edit-tags-dialog {
+  --dialog-padding: 16px;
+
+  display: flex;
+  flex-direction: column;
+  padding: var(--dialog-padding);
+  width: 800px;
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-bottom: 32px;
+    margin-bottom: var(--dialog-padding);
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      width: calc(100% + var(--dialog-padding) * 2);
+      height: 1px;
+      bottom: 0;
+      left: calc(var(--dialog-padding) * -1);
+      background-color: var(--ui-color-bg-border-1);
+    }
+  }
+
+  &__tags-title {
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  &__tags-items {
+    padding: 4px;
+    height: 80px;
+    overflow-y: auto;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  &__inputs {
+    position: relative;
+  }
+
+  &__input-key {
+    margin-bottom: 10px;
+  }
+
+  &__input-label {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    column-gap: 8px;
+    row-gap: 8px;
+  }
+
+  &__input-error {
+    display: flex;
+    flex-direction: row;
+    position: absolute;
+    column-gap: 10px;
+    top: calc(100% + 3px);
+
+    .MixFocus:not(.MixFocus_before):focus {
+      animation: none;
+      box-shadow: none;
+      border: 3px solid rgb(0 22 41 / 30%);
+    }
+  }
+
+  &__buttons {
+    display: flex;
+    column-gap: 8px;
+    justify-content: end;
+    align-items: center;
+    height: 40px;
+    z-index: 1;
+    margin-left: auto;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: end;
+    column-gap: 8px;
+  }
+}

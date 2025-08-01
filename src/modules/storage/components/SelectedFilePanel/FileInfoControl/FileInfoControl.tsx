@@ -2,7 +2,8 @@ import { IconClose } from "@consta/icons/IconClose";
 import { Text } from "@consta/uikit/Text";
 import { FileActionsControl } from "@storage/components";
 import { BucketFileInfo } from "@storage/models";
-import { getDateDisplayFormat, getFileSizeDisplayFormat, getValueOrDashDisplayFormat } from "@storage/helper/ui.helper";
+import { getFileSizeDisplayFormat, getValueOrDashDisplayFormat } from "@storage/helper/ui.helper";
+import { getFullDateTimeDisplayFormat } from "@share/helpers";
 import { UIText } from "@UIKit";
 import { Dispatch, FC, ReactElement, SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
@@ -83,8 +84,8 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
         {createListElement(t("headers.format"), contentType)}
         {createListElement(t("headers.size"), sizeValue)}
         {createListElement(t("headers.uploadedBy"), getValueOrDashDisplayFormat(fileInfo.userName))}
-        {createListElement(t("headers.dateModified"), getDateDisplayFormat(fileInfo.lastModifiedDate))}
-        {createListElement(t("headers.uploadDate"), getDateDisplayFormat(fileInfo.createDate))}
+        {createListElement(t("headers.dateModified"), getFullDateTimeDisplayFormat(fileInfo.lastModifiedDate))}
+        {createListElement(t("headers.uploadDate"), getFullDateTimeDisplayFormat(fileInfo.createDate))}
 
         <li className={cn("item")}>
           <div className={cn("item-name")}>

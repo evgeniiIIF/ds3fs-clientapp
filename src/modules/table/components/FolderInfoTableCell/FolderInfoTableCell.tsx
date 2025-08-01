@@ -19,8 +19,8 @@ export const FolderInfoTableCell: FC<FolderInfoTableCellProps> = ({
     <div className="folder-info-table-cell">
       <UIText view="primary" size="xs" className="folder-info-table-cell__bucket">{bucketName}</UIText>
       <IconFolderOpen view="ghost" size="s" />
-      <UIText>{name}</UIText>
-      <UIText view="primary" size="s">{prefix}</UIText>
+      <UIText view="normal">{name}</UIText>
+      <UIText view="primary" size="s" className="folder-info-table-cell__prefix">{prefix}</UIText>
     </div>
   );
 };

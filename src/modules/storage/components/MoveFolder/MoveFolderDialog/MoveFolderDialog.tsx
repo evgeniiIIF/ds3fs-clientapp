@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { UIButton, UILoader } from "@UIKit";
-import { IMoveFolderDialogProps } from "@storage/services/dialogs/storageDialogTypes";
-import { ModalWindow } from "@common/dialogs/modalWindow/ModalWindow";
+import { IMoveFolderDialogProps } from "@storage/services/modals/storageModalTypes";
 import { Text } from "@consta/uikit/Text";
-import { getFolderNameByPrefix, getFolderPrefixWithoutLastSlash } from "@share/helpers/fileNames.helper";
+import { ModalWindow } from "@share/services/modals/components/modalWindow/ModalWindow";
+import { getFolderNameByPrefix, getFolderPrefixWithoutLastSlash, joinPaths } from "@share/helpers/fileNames.helper";
 import { workerService } from "@storage/services/workerProxy.service";
+import { getParentPrefix } from "@storage/slices/bucketObjects/bucketObjects-helpers";
 import { MoveFolderObjectSelector } from "../MoveFolderObjectSelector/MoveFolderObjectSelector";
 import "./MoveFolderDialog.scss";
 
@@ -14,7 +15,7 @@ export const MoveFolderDialog: React.FC<IMoveFolderDialogProps> = ({
   resolve
 }) => {
 
-  const [targetPrefix, setTargetPrefix] = useState<string>("");
+  const [targetPrefix, setTargetPrefix] = useState<string | undefined>(undefined);
   const [actionDisabled, setActionDisabled] = useState<boolean>(true);
   const [isRequestRunning, setRequestRunning] = useState<boolean>(false);
 
@@ -27,6 +28,8 @@ export const MoveFolderDialog: React.FC<IMoveFolderDialogProps> = ({
   };
 
   const handleMoveAction = async () => {
+    if (targetPrefix === undefined) return;
+
     setRequestRunning(true);
     try {
       const result = await workerService.moveObject(bucketName, moveFolderPrefix, targetPrefix);
@@ -38,7 +41,7 @@ export const MoveFolderDialog: React.FC<IMoveFolderDialogProps> = ({
 
   const folderSelectHandler = (folder: string) => {
     setTargetPrefix(folder);
-    setActionDisabled(!folder || folder === moveFolderPrefix);
+    setActionDisabled(joinPaths(folder.split("/").filter(Boolean)) === joinPaths(getParentPrefix(moveFolderPrefix).split("/").filter(Boolean)));
   };
 
   return (
@@ -49,10 +52,10 @@ export const MoveFolderDialog: React.FC<IMoveFolderDialogProps> = ({
         </Text>
         <div className="modal-ui__body" style={{ display: "flex", flexDirection: "column", position: "relative" }}>
           <div style={{ height: "70px", marginTop: "4px" }}>
-            <Text size="s">Перемещаемая папка (что?): {getFolderNameByPrefix(moveFolderPrefix)}</Text>
+            <Text size="s" view="normal">Перемещаемая папка (что?): {getFolderNameByPrefix(moveFolderPrefix)}</Text>
             <Text size="xs" view="primary">{getFolderPrefixWithoutLastSlash(moveFolderPrefix)}</Text>
-            <Text size="s" style={{ marginTop: "2px" }}>Перемещаем в (куда?): {targetPrefix ? getFolderNameByPrefix(targetPrefix) : "-"}</Text>
-            <Text size="xs" view="primary">{targetPrefix ? getFolderPrefixWithoutLastSlash(targetPrefix) : "-"}</Text>
+            <Text size="s" style={{ marginTop: "2px" }} view="normal">Перемещаем в (куда?): {targetPrefix !== undefined ? getFolderNameByPrefix(targetPrefix, !targetPrefix.length) : "-"}</Text>
+            <Text size="xs" view="primary">{targetPrefix !== undefined ? `/${getFolderPrefixWithoutLastSlash(targetPrefix)}` : "-"}</Text>
           </div>
           <MoveFolderObjectSelector moveFolderPrefix="" bucketName={bucketName} onFolderSelect={folderSelectHandler}></MoveFolderObjectSelector>
           {isRequestRunning && <div className="modal-ui__spinner-container">

@@ -1,12 +1,13 @@
 import { Observable } from "@share/hooks/observable";
-import { FoldersPolicy, PolicyModel } from "../modules/policy/models/model";
+import { getPathNameByFilePrefix } from "@share/helpers";
+import { ObjectsPolicy, ObjectType, PolicyModel } from "../modules/policy/models/model";
 import { UserData, UserSettings } from "./model/userSettings";
 import { AuthData } from "./model/authData";
 import { AuthProxyService } from "./authProxy.service";
 
 export class AuthService {
   public userSettings = new Observable<UserSettings | null>(null);
-  public foldersPolicy = new Observable<FoldersPolicy>(new FoldersPolicy());
+  public objectsPolicy = new Observable<ObjectsPolicy>(new ObjectsPolicy());
   public loadSettingsFailed = new Observable<boolean>(false);
 
   public async loadUserSettings() {
@@ -31,10 +32,26 @@ export class AuthService {
     return await AuthProxyService.instance.getAuthData();
   }
 
-  public addObjectPolicy(policy: PolicyModel) {
-    const current = this.foldersPolicy.get();
-    current.addPolicy(policy);
-    this.foldersPolicy.set(current.clone());
+  public addObjectPolicy(policy: PolicyModel, objectType: ObjectType) {
+    if (!policy) {
+      return;
+    }
+
+    const current = this.objectsPolicy.get();
+    current.addPolicy(this.GetPolicyByObject(policy, objectType));
+    this.objectsPolicy.set(current.clone());
+  }
+
+  private GetPolicyByObject(objectPolicy: PolicyModel, objectType: ObjectType): PolicyModel {
+    switch (objectType) {
+      case ObjectType.File:
+        return {
+          prefix: getPathNameByFilePrefix(objectPolicy.prefix),
+          actions: objectPolicy.actions
+        };
+      default:
+        return objectPolicy;
+    }
   }
 }
 

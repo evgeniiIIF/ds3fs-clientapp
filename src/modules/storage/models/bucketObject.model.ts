@@ -43,6 +43,7 @@ export class BucketFileInfo {
   public createDate!: Date;
   public contentType!: string;
   public extension!: string;
+  public policy!: PolicyModel;
 }
 
 export class BucketFileVersionInfo {

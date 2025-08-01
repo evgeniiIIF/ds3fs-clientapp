@@ -3,7 +3,7 @@ import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { useObservable } from "@share/hooks";
 import { downloadService, objectsExplorerService, UplaodFileOptionsEnum } from "@storage/services";
 import { BucketFileInfo, BucketFileVersionInfo } from "@storage/models";
-import { getDateDisplayFormat, getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
+import { getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
 import { UIButton, UILoader } from "@UIKit";
 import { IconEye } from "@consta/icons/IconEye";
 import { IconDownload } from "@consta/icons/IconDownload";
@@ -11,10 +11,10 @@ import { IconRevert } from "@consta/icons/IconRevert";
 import { useTranslation } from "react-i18next";
 import { ChangeFileVersion } from "@storage/components";
 import "./FileVersion.scss";
-import { StorageDialogService } from "@storage/services/dialogs/storageDialogs.service";
+import { StorageModalService } from "@storage/services/modals/storageModal.service";
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { useUserActions } from "@storage/hooks/useUserActions";
-import { getPathNameByFilePrefix } from "@share/helpers";
+import { getFullDateTimeDisplayFormat, getPathNameByFilePrefix } from "@share/helpers";
 import { FileViewModal } from "../../../../UIKit/UIModal/FileViewModal/FileViewModal";
 
 interface FileVersionProps {
@@ -75,7 +75,7 @@ export const FileVersion: React.FC<FileVersionProps> = ({ selectedSingleFile }) 
   };
 
   const showSaveConflictDialog = async (handleSave: (option: UplaodFileOptionsEnum) => void) => {
-    await StorageDialogService.showSaveConflictDialog(handleSave);
+    await StorageModalService.showSaveConflictDialog(handleSave);
   };
 
   const showDocFullscreenDialog = async (
@@ -86,7 +86,7 @@ export const FileVersion: React.FC<FileVersionProps> = ({ selectedSingleFile }) 
     content: string | undefined,
     setContent: Dispatch<SetStateAction<string | undefined>>
   ) => {
-    await StorageDialogService.showDocFullscreenDialog(
+    await StorageModalService.showDocFullscreenDialog(
       previewUrl,
       fileInfo,
       mimeType,
@@ -97,7 +97,7 @@ export const FileVersion: React.FC<FileVersionProps> = ({ selectedSingleFile }) 
   };
 
   const showUnsavedChangesDialog = async (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>): Promise<boolean> => {
-    const { needCancel } = await StorageDialogService.showUnsavedChangesDialog(handleSave);
+    const { needCancel } = await StorageModalService.showUnsavedChangesDialog(handleSave);
     return needCancel;
   };
 
@@ -149,7 +149,7 @@ export const FileVersion: React.FC<FileVersionProps> = ({ selectedSingleFile }) 
                       </div>
                       <div className="file-version__list__item__column">
                         <span className="file-version__list__item__column__name">{t("fileVersion.date_modified")}</span>
-                        <span className="file-version__list__item__column__value">{getDateDisplayFormat(item.lastModifiedDate)}</span>
+                        <span className="file-version__list__item__column__value">{getFullDateTimeDisplayFormat(item.lastModifiedDate)}</span>
                       </div>
                       <div className="file-version__list__item__toolbar">
                         <UIButton

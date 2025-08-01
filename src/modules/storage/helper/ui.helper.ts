@@ -10,27 +10,12 @@ export const fileSizeTypeNames: transType[] = [
 ];
 
 export const getFileSizeDisplayFormat = (bytes: number): string => {
-  if (isNaN(bytes) || bytes === 0) return `0 ${fileSizeTypeNames[0]}`;
+  if (isNaN(bytes) || bytes === 0) return `0 ${i18next.t(fileSizeTypeNames[0])}`;
 
   const i = Math.floor(Math.log(bytes) / Math.log(1024));
   const translatedSize = i18next.t(fileSizeTypeNames[i]);
 
   return `${parseFloat((bytes / Math.pow(1024, i)).toFixed(1))} ${translatedSize}`;
-};
-
-export const getDateDisplayFormat = (date: Date) => {
-  if (!date) {
-    return " - ";
-  }
-
-  return new Date(date).toLocaleString(i18next.language, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
 };
 
 export const getValueOrDashDisplayFormat = (value: string) => {

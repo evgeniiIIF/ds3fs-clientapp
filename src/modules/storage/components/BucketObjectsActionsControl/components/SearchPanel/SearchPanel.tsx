@@ -9,7 +9,8 @@ import { UIPopover } from "@UIKit";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { cancelSearch, searchBucketObjects, toggleFilterPanel, toggleSearchPanel, updateSearchParams } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { storageService } from "@storage/services";
-import { getHasFilter, ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { getHasFilter } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { FilterPanel } from "../FilterPanel/FilterPanel";
 
 export const SearchPanel: React.FC = () => {
@@ -19,11 +20,24 @@ export const SearchPanel: React.FC = () => {
   const { t } = useTranslation();
   const [searchString, setSearchString] = useState<string>(search.params.searchString ?? "");
   const anchorRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const onClear = () => {
     setSearchString("");
-    dispatch(updateSearchParams({ ...search.params, searchString }));
-    handleOnSearch({ ...search.params, searchString });
+
+    if (hasFilter) {
+      dispatch(updateSearchParams({ ...search.params, searchString: "" }));
+
+      if (bucketId !== null) {
+        dispatch(searchBucketObjects({
+          bucketName: bucketId,
+          search: { ...search.params, searchString: "" },
+          storageService,
+        }));
+      }
+    }
+
+    inputRef.current?.focus();
   };
 
   const handleOnSearch = (params: ISearchParams) => {
@@ -48,8 +62,9 @@ export const SearchPanel: React.FC = () => {
               placeholder={t("iconButtons.search")}
               type="text"
               value={searchString}
+              ref={inputRef}
               onInput={(e) => {
-                setSearchString((e.target as HTMLInputElement).value ?? undefined);
+                setSearchString((e.target as HTMLInputElement).value);
               }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && (hasFilter || searchString)) {
@@ -88,7 +103,6 @@ export const SearchPanel: React.FC = () => {
               anchorRef={anchorRef}
               equalAnchorWidth={true}
               className="search-panel__filter-popover"
-              style={{ width: anchorRef.current?.clientWidth }}
             >
               <FilterPanel onSearch={handleOnSearch} />
             </UIPopover>

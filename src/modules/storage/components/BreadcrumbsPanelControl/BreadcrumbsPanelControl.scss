@@ -3,4 +3,12 @@
   align-items: center;
   padding: 0 10px;
   height: 40px;
+
+  &>div {
+    color: var(--color-typo-primary);
+
+    &:last-child {
+      color: var(--color-typo-normal);
+    }
+  }
 }
