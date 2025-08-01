@@ -3,6 +3,7 @@ import { WsActions } from "../../slices/notifications/notifications-types";
 import { RootState } from "../../slices/store";
 
 const RECONNECT_PERIOD = 3000;
+const PING_PERIOD = 25000;
 
 export const socketMiddleware = <R>(wsActions: WsActions<R>): Middleware<Record<string, never>, RootState> => {
   return (store) => {
@@ -10,37 +11,41 @@ export const socketMiddleware = <R>(wsActions: WsActions<R>): Middleware<Record<
     let isConnected = false;
     let reconnectTimer = 0;
     let url = "";
+    let pingTimer: NodeJS.Timeout | undefined = undefined;
 
-    const { connect, disconnect, onConnecting, onOpen, onError, onClose, onMessage } = wsActions;
+    const { connect, disconnect, onConnecting, onOpen, onError, onClose, onMessage, send } = wsActions;
     const { dispatch } = store;
 
     return (next) => (action) => {
       if (connect.match(action)) {
         url = action.payload;
-        console.log("WebSocket connecting", action.payload);
         socket = new WebSocket(action.payload);
 
         if (onConnecting) dispatch(onConnecting());
         isConnected = true;
 
         socket.onopen = () => {
-          console.log("WebSocket open");
+          pingTimer = setInterval(() => {
+            socket?.send(JSON.stringify({
+              type: "ping",
+            }));
+          }, PING_PERIOD);
+
           if (onOpen) dispatch(onOpen());
         };
 
-        socket.onclose = (e) => {
-          console.log("WebSocket Closed:", e.code, e.reason);
+        socket.onclose = () => {
+          if (pingTimer) clearInterval(pingTimer);
           if (onClose) dispatch(onClose());
 
           if (isConnected) {
-            // reconnectTimer = window.setTimeout(() => {
-            //   dispatch(connect(url));
-            // }, RECONNECT_PERIOD);
+            reconnectTimer = window.setTimeout(() => {
+              dispatch(connect(url));
+            }, RECONNECT_PERIOD);
           }
         };
 
-        socket.onerror = (error) => {
-          console.error("WebSocket Error: ", error);
+        socket.onerror = () => {
           dispatch(onError("Error"));
         };
 
@@ -49,7 +54,6 @@ export const socketMiddleware = <R>(wsActions: WsActions<R>): Middleware<Record<
 
           try {
             const parsedData = JSON.parse(data);
-
             /**
              * TODO:
              * Добавить обновление устаревшего токена
@@ -62,10 +66,19 @@ export const socketMiddleware = <R>(wsActions: WsActions<R>): Middleware<Record<
         };
       }
 
+      /**
+       * TODO:
+       * Сделать обработку отправки сообщений
+       */
+      // if (socket && isConnected && send.match(action)) {
+      //   socket.send(action.payload);
+      // }
+
       if (socket && disconnect.match(action)) {
         clearTimeout(reconnectTimer);
         isConnected = false;
         reconnectTimer = 0;
+        pingTimer = undefined;
         socket.close();
         socket = null;
       }

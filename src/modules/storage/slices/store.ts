@@ -3,7 +3,7 @@ import { TypedUseSelectorHook, useDispatch, useSelector, useStore } from "react-
 import { socketMiddleware } from "@storage/services/middleware/socket.middleware";
 import { bucketSlice } from "./buckets/bucket-slice";
 import { bucketObjectsSlice } from "./bucketObjects/bucketObjects-slice";
-import { connect, disconnect, onConnecting, onOpen, onError, onClose, onMessage } from "./notifications/notifications-action";
+import { connect, disconnect, onConnecting, onOpen, onError, onClose, onMessage, send } from "./notifications/notifications-action";
 
 const reducer = combineSlices(
   bucketSlice,
@@ -17,7 +17,8 @@ const notificationMiddleWare = socketMiddleware({
   onOpen,
   onError,
   onClose,
-  onMessage
+  onMessage,
+  send
 });
 
 export const store = configureStore({

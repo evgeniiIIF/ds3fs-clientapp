@@ -4,7 +4,7 @@ import Cookies from "universal-cookie";
 import { globalService } from "@share/services/globalService";
 import "./App.scss";
 import { useAppDispatch } from "@storage/slices/store";
-import { connect, disconnect } from "@storage/slices/notifications/notifications-action";
+import { connect, disconnect, send } from "@storage/slices/notifications/notifications-action";
 import { joinPaths } from "@share/helpers";
 import { router } from "./router";
 
@@ -30,7 +30,9 @@ function App() {
     const wss_url = process.env.REACT_APP_TING_WSS_URL;
     const cookie = new Cookies(null, { path: "/" });
     const token: string | undefined = cookie.get("tingToken");
-    if (wss_url && token) dispatch(connect(`${joinPaths([wss_url, "notifications/wss", navigator.language.toLowerCase()])}?token=${token}`));
+    if (wss_url && token) dispatch(connect(`${joinPaths([wss_url, "notifications/ws", navigator.language.toLowerCase()], true)}?token=${token}`));
+
+    dispatch(send(JSON.stringify({ hello: "world" })));
 
     return () => {
       dispatch(disconnect());
