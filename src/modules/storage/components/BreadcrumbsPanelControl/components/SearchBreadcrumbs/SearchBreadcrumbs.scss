@@ -17,12 +17,14 @@
   &__search-result {
     display: flex;
     flex-direction: row;
+    gap: 12px;
+    margin-left: 12px;
+    line-height: 24px;
   }
   
   &__separator {
     display: flex;
     align-items: center;
-    padding: 0 12px;
     opacity: 0.3;
   }
 }

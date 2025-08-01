@@ -8,11 +8,13 @@ import { useNavigate } from "react-router";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { getHasFilter } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { cancelSearch, toggleSearchPanel } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { t } from "i18next";
 
 export const SearchBreadcrumbs: FC = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const searchObject = useAppSelector(state => state.bucketObjects.search.params);
+  const resultsCount = useAppSelector(state => state.bucketObjects.search.results.allObjectCount);
   const hasFilter = useAppSelector(getHasFilter);
   const { searchString } = searchObject;
 
@@ -42,6 +44,8 @@ export const SearchBreadcrumbs: FC = () => {
           <IconArrowRight view="primary" size="xs" />
         </div>
         <Text size="s" view="primary"><Trans i18nKey={getTextBreadcrumbs()} values={{ searchString }} /></Text>
+        <Text size="m" weight={"bold"} view="success">{resultsCount}</Text>
+        <Text size="s" view="primary">{t("search.found")}</Text>
       </div>
     </>
   );

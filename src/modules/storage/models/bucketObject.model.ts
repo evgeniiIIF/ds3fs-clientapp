@@ -10,6 +10,7 @@ export class BucketContainer {
   public isThereMore!: boolean;
   public isVersioning!: boolean;
   public policy!: PolicyModel;
+  public allObjectCount!: number;
 }
 
 export class BucketFolderModel {

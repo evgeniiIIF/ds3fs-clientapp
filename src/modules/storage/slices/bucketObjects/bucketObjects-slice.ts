@@ -45,6 +45,7 @@ export interface BucketFolder {
   name: string;
   folders: BucketFolder[];
   files: BucketFile[];
+  allObjectCount?: number;
   type?: TreeTypes;
   isOpen?: boolean;
   isLoading?: boolean;
@@ -654,6 +655,7 @@ export const bucketObjectsSlice = createSlice({
 
         state.search.results.files = getNormalizedFiles(response.files);
         state.search.results.folders = getNormalizedFolders(response.folders);
+        state.search.results.allObjectCount = response.allObjectCount;
         state.search.params = params;
         state.search.results.isLoading = false;
         state.search.results.isLoaded = true;
