@@ -10,7 +10,6 @@ import { router } from "./router";
 
 function App() {
   const dispatch = useAppDispatch();
-  // const [, i18n] = useTransition();
 
   const handleResize = () => {
     if (window.innerWidth) {
@@ -31,7 +30,7 @@ function App() {
     const wss_url = process.env.REACT_APP_TING_WSS_URL;
     const cookie = new Cookies(null, { path: "/" });
     const token: string | undefined = cookie.get("tingToken");
-    if (wss_url) dispatch(connect(`${joinPaths([wss_url, "notifications/wss", navigator.language])}?token=${token}`));
+    if (wss_url && token) dispatch(connect(`${joinPaths([wss_url, "notifications/wss", navigator.language.toLowerCase()])}?token=${token}`));
 
     return () => {
       dispatch(disconnect());

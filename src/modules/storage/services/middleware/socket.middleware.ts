@@ -17,16 +17,19 @@ export const socketMiddleware = <R>(wsActions: WsActions<R>): Middleware<Record<
     return (next) => (action) => {
       if (connect.match(action)) {
         url = action.payload;
+        console.log("WebSocket connecting", action.payload);
         socket = new WebSocket(action.payload);
 
         if (onConnecting) dispatch(onConnecting());
         isConnected = true;
 
         socket.onopen = () => {
+          console.log("WebSocket open");
           if (onOpen) dispatch(onOpen());
         };
 
-        socket.onclose = () => {
+        socket.onclose = (e) => {
+          console.log("WebSocket Closed:", e.code, e.reason);
           if (onClose) dispatch(onClose());
 
           if (isConnected) {
@@ -36,7 +39,8 @@ export const socketMiddleware = <R>(wsActions: WsActions<R>): Middleware<Record<
           }
         };
 
-        socket.onerror = () => {
+        socket.onerror = (error) => {
+          console.error("WebSocket Error: ", error);
           dispatch(onError("Error"));
         };
 

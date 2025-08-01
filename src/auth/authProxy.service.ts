@@ -62,7 +62,7 @@ export class AuthProxyService extends ProxyBase {
      * TODO: Переписать на реальный запрос
      */
 
-    return Promise.resolve("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwcmluY2lwYWxJZCI6MSwidGVuYW50SWQiOiJmaWxlLXN0b3JhZ2UiLCJ0eXBlIjoicmVhbHRpbWUtbm90aWZpY2F0aW9uIiwiZXhwaXJlc0luIjoiNjBtIiwiaWF0IjoxNzUzOTczOTQyfQ.azOhaX1BUHyvdTJIDNWEzqjEw59fLxMc3vjIwLihVLo");
+    return Promise.resolve("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwcmluY2lwYWxJZCI6MSwidGVuYW50SWQiOiJmaWxlLXN0b3JhZ2UiLCJ0eXBlIjoicmVhbHRpbWUtbm90aWZpY2F0aW9uIiwiZXhwaXJlc0luIjoiNjBtIiwiaWF0IjoxNzU0MDQ0NDQ2fQ.yKfR_7FUEifAOCJOUCsb5_ha5L4UKbizpMOXnG21iqQ");
   }
 
   private static _instance: AuthProxyService | null = null;
