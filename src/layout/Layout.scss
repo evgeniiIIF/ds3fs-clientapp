@@ -6,6 +6,12 @@
   width: 100%;
   align-items: center;
   background: var(--color-bg-secondary);
+  &__container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
 }
 
 .spacer {
@@ -14,7 +20,6 @@
 
 .layout-exit-icon {
   color: var(--color-typo-primary);
-  margin: 5px;
 }
 
 .layout-user-name {
@@ -23,7 +28,6 @@
   gap: var(--space-xs);
   justify-content: space-between;
   color: var(--color-typo-primary);
-  margin-right: 20px;
 }
 
 .layout-exit {
