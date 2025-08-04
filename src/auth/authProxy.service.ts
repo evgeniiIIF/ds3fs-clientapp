@@ -57,12 +57,23 @@ export class AuthProxyService extends ProxyBase {
   };
 
   public async getNotificationToken(): Promise<string | null> {
-    /**
-     * Функция-заглушка получения токена для уведомлений
-     * TODO: Переписать на реальный запрос
-     */
+    const options: RequestInit = this.createRequestOptions();
 
-    return Promise.resolve("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwcmluY2lwYWxJZCI6MSwidGVuYW50SWQiOiJmaWxlLXN0b3JhZ2UiLCJ0eXBlIjoicmVhbHRpbWUtbm90aWZpY2F0aW9uIiwiZXhwaXJlc0luIjoiNjBtIiwiaWF0IjoxNzU0Mjk4OTIwfQ.5Qw2mzFqgUi52qW6Rgw_PILX9uZn9AcKvBwfjAKeJwo");
+    return await fetch(this.createUrl("notifications/tokenForRealTime"), options)
+      .then((response) => {
+        return this.getResponseData<{ token: string }>(response);
+      })
+      .then(data => {
+        if (!data?.data?.token) {
+          throw String("Failed to get notification token");
+        }
+
+        return data?.data?.token;
+      })
+      .catch(e => {
+        console.log(e);
+        return null;
+      });
   }
 
   private static _instance: AuthProxyService | null = null;
