@@ -9,6 +9,7 @@ export const socketMiddleware = <R>(wsActions: WsActions<R>): Middleware<Record<
   return (store) => {
     let socket: WebSocket | null = null;
     let isConnected = false;
+    let isOpen = false;
     let reconnectTimer = 0;
     let url = "";
     let pingTimer: NodeJS.Timeout | undefined = undefined;
@@ -25,6 +26,7 @@ export const socketMiddleware = <R>(wsActions: WsActions<R>): Middleware<Record<
         isConnected = true;
 
         socket.onopen = () => {
+          isOpen = true;
           pingTimer = setInterval(() => {
             socket?.send(JSON.stringify({
               type: "ping",
@@ -59,24 +61,21 @@ export const socketMiddleware = <R>(wsActions: WsActions<R>): Middleware<Record<
              * Добавить обновление устаревшего токена
              */
 
-            dispatch(onMessage(parsedData));
+            if (parsedData.type !== "pong") dispatch(onMessage(parsedData));
           } catch (error) {
             dispatch(onError((error as Error).message));
           }
         };
       }
 
-      /**
-       * TODO:
-       * Сделать обработку отправки сообщений
-       */
-      // if (socket && isConnected && send.match(action)) {
-      //   socket.send(action.payload);
-      // }
+      if (socket && isOpen && send.match(action)) {
+        socket.send(action.payload);
+      }
 
       if (socket && disconnect.match(action)) {
         clearTimeout(reconnectTimer);
         isConnected = false;
+        isOpen = false;
         reconnectTimer = 0;
         pingTimer = undefined;
         socket.close();

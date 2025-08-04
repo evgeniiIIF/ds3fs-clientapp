@@ -4,10 +4,12 @@ import { socketMiddleware } from "@storage/services/middleware/socket.middleware
 import { bucketSlice } from "./buckets/bucket-slice";
 import { bucketObjectsSlice } from "./bucketObjects/bucketObjects-slice";
 import { connect, disconnect, onConnecting, onOpen, onError, onClose, onMessage, send } from "./notifications/notifications-action";
+import { notificationsSlice } from "./notifications/notifications-slice";
 
 const reducer = combineSlices(
   bucketSlice,
   bucketObjectsSlice,
+  notificationsSlice,
 );
 
 const notificationMiddleWare = socketMiddleware({

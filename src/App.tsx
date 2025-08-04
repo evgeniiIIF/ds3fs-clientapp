@@ -3,13 +3,14 @@ import { RouterProvider } from "react-router";
 import Cookies from "universal-cookie";
 import { globalService } from "@share/services/globalService";
 import "./App.scss";
-import { useAppDispatch } from "@storage/slices/store";
+import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { connect, disconnect, send } from "@storage/slices/notifications/notifications-action";
 import { joinPaths } from "@share/helpers";
 import { router } from "./router";
 
 function App() {
   const dispatch = useAppDispatch();
+  const { isConnected } = useAppSelector(state => state.notifications);
 
   const handleResize = () => {
     if (window.innerWidth) {
@@ -32,12 +33,20 @@ function App() {
     const token: string | undefined = cookie.get("tingToken");
     if (wss_url && token) dispatch(connect(`${joinPaths([wss_url, "notifications/ws", navigator.language.toLowerCase()], true)}?token=${token}`));
 
-    dispatch(send(JSON.stringify({ hello: "world" })));
 
     return () => {
       dispatch(disconnect());
     };
   }, [dispatch]);
+
+  useEffect(() => {
+    if (isConnected) dispatch(send(JSON.stringify({
+      type: "query",
+      limit: 10,
+      offset: 0,
+      orderBy: "createdAtSource",
+    })));
+  }, [isConnected, dispatch]);
 
   return (
     <div className="app">
