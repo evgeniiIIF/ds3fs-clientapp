@@ -18,11 +18,13 @@ export const socketMiddleware = <R>(wsActions: WsActions<R>): Middleware<Record<
     const { dispatch } = store;
 
     return (next) => (action) => {
-      if (connect.match(action)) {
+      if (!isConnected && connect.match(action)) {
         url = action.payload;
-        socket = new WebSocket(action.payload);
+        socket = new WebSocket(url);
 
-        if (onConnecting) dispatch(onConnecting());
+        if (onConnecting) {
+          dispatch(onConnecting());
+        }
         isConnected = true;
 
         socket.onopen = () => {
@@ -56,10 +58,6 @@ export const socketMiddleware = <R>(wsActions: WsActions<R>): Middleware<Record<
 
           try {
             const parsedData = JSON.parse(data);
-            /**
-             * TODO:
-             * Добавить обновление устаревшего токена
-             */
 
             if (parsedData.type !== "pong") dispatch(onMessage(parsedData));
           } catch (error) {

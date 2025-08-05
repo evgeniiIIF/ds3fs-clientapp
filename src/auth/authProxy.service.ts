@@ -65,7 +65,7 @@ export class AuthProxyService extends ProxyBase {
       })
       .then(data => {
         if (!data?.data?.token) {
-          throw String("Failed to get notification token");
+          throw new Error("Failed to get notification token");
         }
 
         return data?.data?.token;

@@ -1,15 +1,4 @@
 import { ActionCreatorWithoutPayload, ActionCreatorWithPayload } from "@reduxjs/toolkit";
-import { onConnecting, onOpen, onError, onClose, onMessage, connect, disconnect, send } from "./notifications-action";
-
-export type NotificationsActionsTypes =
-  | ReturnType<typeof connect>
-  | ReturnType<typeof disconnect>
-  | ReturnType<typeof onConnecting>
-  | ReturnType<typeof onOpen>
-  | ReturnType<typeof onError>
-  | ReturnType<typeof onClose>
-  | ReturnType<typeof onMessage>
-  | ReturnType<typeof send>;
 
 export type WsActions<R> = {
   connect: ActionCreatorWithPayload<string>;
@@ -21,3 +10,11 @@ export type WsActions<R> = {
   onMessage: ActionCreatorWithPayload<R>;
   send: ActionCreatorWithPayload<string | ArrayBufferLike | Blob | ArrayBufferView>;
 };
+
+export type JWTNotificationType = {
+  principalId: number,
+  tenantId: string,
+  type: string,
+  expiresIn: string,
+  iat: number
+}

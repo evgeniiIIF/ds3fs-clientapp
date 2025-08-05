@@ -20,7 +20,7 @@ const notificationMiddleWare = socketMiddleware({
   onError,
   onClose,
   onMessage,
-  send
+  send,
 });
 
 export const store = configureStore({

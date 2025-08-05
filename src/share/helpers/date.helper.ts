@@ -67,3 +67,23 @@ export const isMoscowTimeZone = () => {
     return new Date().getTimezoneOffset() === -180; // UTC+3
   }
 };
+
+export const convertingStringToSeconds = (string: string): number  => {
+  const unit = string.slice(-1); // Получаем последний символ (единицу измерения)
+  const value = parseInt(string.slice(0, -1), 10); // Получаем числовое значение
+
+  switch (unit) {
+    case "s": // секунды
+      return value;
+    case "m": // минуты
+      return value * 60;
+    case "h": // часы
+      return value * 60 * 60;
+    case "d": // дни
+      return value * 60 * 60 * 24;
+    case "w": // недели
+      return value * 60 * 60 * 24 * 7;
+    default:
+      throw new Error(`Unknown converting unit: ${unit}`);
+  }
+};

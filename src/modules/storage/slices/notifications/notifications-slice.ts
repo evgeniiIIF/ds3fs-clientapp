@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { connect, disconnect, onClose, onConnecting, onError, onMessage, onOpen, send } from "./notifications-action";
+import { onClose, onConnecting, onMessage, onOpen } from "./notifications-action";
 
 interface NotificationsSlice {
   isConnecting: boolean;
@@ -22,23 +22,15 @@ export const notificationsSlice = createSlice({
   selectors: {},
   extraReducers: (builder) => {
     builder
-      .addCase(connect, (state, action) => {
-
-      })
-      .addCase(disconnect, (state, action) => {
-      })
-      .addCase(onConnecting, (state, action) => {
+      .addCase(onConnecting, (state) => {
         state.isConnected = false;
         state.isConnecting = true;
       })
-      .addCase(onOpen, (state, action) => {
+      .addCase(onOpen, (state) => {
         state.isConnecting = false;
         state.isConnected = true;
       })
-      .addCase(onError, (state, action) => {
-
-      })
-      .addCase(onClose, (state, action) => {
+      .addCase(onClose, () => {
         return { ...initialState };
       })
       .addCase(onMessage, (state, action) => {
@@ -54,9 +46,6 @@ export const notificationsSlice = createSlice({
           default:
             break;
         }
-      })
-      .addCase(send, (state, action) => {
-
       });
   }
 });

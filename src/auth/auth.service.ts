@@ -1,6 +1,8 @@
 import Cookies from "universal-cookie";
 import { Observable } from "@share/hooks/observable";
-import { getPathNameByFilePrefix } from "@share/helpers";
+import { convertingStringToSeconds, getPathNameByFilePrefix } from "@share/helpers";
+import { parseJwt } from "@share/helpers/decode.helper";
+import { JWTNotificationType } from "@storage/slices/notifications/notifications-types";
 import { ObjectsPolicy, ObjectType, PolicyModel } from "../modules/policy/models/model";
 import { UserData, UserSettings } from "./model/userSettings";
 import { AuthData } from "./model/authData";
@@ -26,8 +28,15 @@ export class AuthService {
     const token = await AuthProxyService.instance.getNotificationToken();
     if (!token) return;
 
+    const tokenObject = parseJwt(token) as JWTNotificationType;
+    if (!tokenObject) return;
+
+    const { expiresIn, iat } = tokenObject;
+
+    const expires = new Date((convertingStringToSeconds(expiresIn) + iat) * 1000);
     const cookies = new Cookies(null, { path: "/" });
-    cookies.set("tingToken", token);
+
+    cookies.set("tingToken", token, { expires: new Date(expires) });
   }
 
   private async saveUserData() {

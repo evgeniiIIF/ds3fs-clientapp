@@ -6,6 +6,7 @@ import "./App.scss";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { connect, disconnect, send } from "@storage/slices/notifications/notifications-action";
 import { joinPaths } from "@share/helpers";
+import { authService } from "./auth/auth.service";
 import { router } from "./router";
 
 function App() {
@@ -28,10 +29,22 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const wss_url = process.env.REACT_APP_TING_WSS_URL;
-    const cookie = new Cookies(null, { path: "/" });
-    const token: string | undefined = cookie.get("tingToken");
-    if (wss_url && token) dispatch(connect(`${joinPaths([wss_url, "notifications/ws", navigator.language.toLowerCase()], true)}?token=${token}`));
+    const notificationConnect = async () => {
+      const wss_url = process.env.REACT_APP_TING_WSS_URL;
+      const cookie = new Cookies(null, { path: "/" });
+      let token: string | undefined = cookie.get("tingToken");
+
+      if (!token) {
+        await authService.loadNotificationToken();
+        token = cookie.get("tingToken");
+      }
+
+      if (wss_url) {
+        dispatch(connect(`${joinPaths([wss_url, "notifications/ws", navigator.language.toLowerCase()], true)}?token=${token}`));
+      }
+    };
+
+    notificationConnect();
 
 
     return () => {
@@ -40,12 +53,14 @@ function App() {
   }, [dispatch]);
 
   useEffect(() => {
-    if (isConnected) dispatch(send(JSON.stringify({
-      type: "query",
-      limit: 10,
-      offset: 0,
-      orderBy: "createdAtSource",
-    })));
+    if (isConnected) {
+      dispatch(send(JSON.stringify({
+        type: "query",
+        limit: 10,
+        offset: 0,
+        orderBy: "createdAtSource",
+      })));
+    };
   }, [isConnected, dispatch]);
 
   return (
