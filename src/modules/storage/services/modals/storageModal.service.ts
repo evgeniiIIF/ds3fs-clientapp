@@ -19,6 +19,7 @@ import { DocFullscreenDialog } from "./components/docFullscreenDialog/DocFullscr
 import { UplaodFileOptionsEnum } from "../uploadFileProxy.service";
 import { ShowSaveConflictDialog } from "./components/showSaveConflictDialog/ShowSaveConflictDialog";
 import { UnsavedChangesDialog } from "./components/unsavedChangesDialog/UnsavedChangesDialog";
+import { SubscribesDialog } from "./components/subcribesDialog/subcribesDialog";
 
 export class StorageModalService extends DomPortalService {
   public static async showDocFullscreenDialog(
@@ -64,6 +65,15 @@ export class StorageModalService extends DomPortalService {
         folders: folders,
         files: files,
       }
+    );
+    this.close(dialogId);
+  }
+
+  public static async showSubscribesDialog() {
+    const dialogId = "subscribesDialog";
+    await this.open(
+      dialogId,
+      SubscribesDialog,
     );
     this.close(dialogId);
   }

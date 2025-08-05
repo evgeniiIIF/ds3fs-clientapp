@@ -1,0 +1,25 @@
+@import "../../../../../../styles/var.scss";
+
+.subscribes {
+  padding: 16px;
+
+  &__title {
+    padding-right: 32px;
+    margin-bottom: 16px;
+  }
+
+  .SwitchGroup {
+    row-gap: 16px;
+  }
+
+  .Switch {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    column-gap: 16px;
+
+    &-Label {
+      margin-left: 0;
+      color: var(--color-typo-normal);
+    }
+  }
+}

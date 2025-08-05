@@ -1,3 +1,4 @@
+/* eslint-disable no-unreachable */
 /* eslint-disable no-console */
 import { FC, useState, useCallback, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router";
@@ -204,6 +205,9 @@ export const BucketObjects: FC = () => {
   };
 
   const showMoveFolderDialog = async () => {
+    await StorageModalService.showSubscribesDialog();
+    return;
+
     const moveFolder = selectedFolder?.prefix ?? "";
 
     if (moveFolder) {
