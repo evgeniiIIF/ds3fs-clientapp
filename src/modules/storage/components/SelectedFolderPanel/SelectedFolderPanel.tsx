@@ -21,11 +21,6 @@ export const SelectedFolderPanel: FC = () => {
   }, [currentState]);
 
   const handleClose = () => {
-    /**
-     * TODO:
-     * если открыть сначала окно папки, а поверх открыть окно файла,
-     * то в дальнейшем при открытии файла будет открываться окно папки
-     */
     runControlAction(ControlAction.CloseSelectFolder);
     objectsExplorerService.clearSingleFolderSelection();
   };

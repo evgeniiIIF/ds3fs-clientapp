@@ -1,5 +1,7 @@
 import { createAction } from "@reduxjs/toolkit";
 
+export const toggleNotificationPanel = createAction<boolean, "notifications/toggleNotificationPanel">("notifications/toggleNotificationPanel");
+
 export const connect = createAction<string, "notifications/connect">("notifications/connect");
 export const disconnect = createAction("notifications/disconnect");
 

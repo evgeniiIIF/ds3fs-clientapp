@@ -1,11 +1,12 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { onClose, onConnecting, onMessage, onOpen } from "./notifications-action";
+import { onClose, onConnecting, onMessage, onOpen, toggleNotificationPanel } from "./notifications-action";
 
 interface NotificationsSlice {
   isConnecting: boolean;
   isConnected: boolean;
   notifications: [];
-  total: number
+  total: number;
+  showNotificationPanel: boolean;
 }
 
 const initialState: NotificationsSlice = {
@@ -13,6 +14,7 @@ const initialState: NotificationsSlice = {
   isConnected: false,
   notifications: [],
   total: 0,
+  showNotificationPanel: false,
 };
 
 export const notificationsSlice = createSlice({
@@ -22,6 +24,7 @@ export const notificationsSlice = createSlice({
   selectors: {},
   extraReducers: (builder) => {
     builder
+      /* WebSocket */
       .addCase(onConnecting, (state) => {
         state.isConnected = false;
         state.isConnecting = true;
@@ -46,6 +49,10 @@ export const notificationsSlice = createSlice({
           default:
             break;
         }
+      })
+      
+      .addCase(toggleNotificationPanel, (state, action) => {
+        state.showNotificationPanel = action.payload;
       });
   }
 });

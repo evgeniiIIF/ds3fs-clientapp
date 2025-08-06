@@ -1,4 +1,4 @@
-import React, { ChangeEvent, FC, useEffect, useRef, useState } from "react";
+import React, { ChangeEvent, FC, useEffect, useMemo, useRef, useState } from "react";
 import { globalService } from "@share/services/globalService";
 import { UIButton, UIDropdown, UIIconButton } from "@UIKit";
 import { IconRevert } from "@consta/icons/IconRevert";
@@ -22,9 +22,11 @@ import { loadBucketObjects } from "@storage/slices/bucketObjects/bucketObjects-a
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { storageService, uploadFileService } from "@storage/services";
 import { getCurrentFolder, getSelectedToDelete } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { UploadFile, UploadFileState } from "@storage/models";
+import { ContextMenuStatus } from "@consta/uikit/ContextMenu";
 import { BucketFolder, TreeItem, TreeTypes } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { SearchPanel } from "./components/SearchPanel/SearchPanel";
-import { FilesUploadButton } from "./components/FilesUploadButton";
+import { NotificationButton } from "./components/NotificationButton";
 import { LanguageSelect } from "../LanguageSelect/LanguageSelect";
 import { SettingsMenu } from "../SettingsMenu/SettingsMenu";
 import "./BucketObjectsActionsControl.scss";
@@ -38,6 +40,11 @@ export interface IBucketObjectsActionsControlProps {
   onAccessRights: () => void;
 }
 
+interface UploadStates {
+  hasActive: boolean;
+  hasErrors: boolean;
+}
+
 export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> = ({
   onDelete,
   onCreateFolder,
@@ -47,16 +54,12 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   onAccessRights,
 }) => {
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
+  const isShowUploadingPanel = useObservable<boolean>(uploadFileService.showUploadingPanel);
+  const uploads = useObservable<UploadFile[]>(uploadFileService.uploads);
   const dispatch = useAppDispatch();
   const { bucketId, prefix, search } = useAppSelector(state => state.bucketObjects);
   const currentFolder: BucketFolder = useAppSelector(getCurrentFolder);
   const selectedToDelete: TreeItem[] = useAppSelector(getSelectedToDelete);
-
-  useEffect(() => {
-    const isExploreInvisible = currentState.hasStateType(StateType.FileView) && currentState.hasStateParam("FileVerisons");
-    setCreateDisabled(isExploreInvisible);
-    setUploadDisabled(isExploreInvisible);
-  }, [currentState]);
 
   const currentSize = useObservable<DeviceSize>(globalService.deviceSize);
 
@@ -66,6 +69,10 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   const [moveFolderDisabled, setMoveFolderDisabled] = useState<boolean>(false);
   const [uploadDisabled, setUploadDisabled] = useState<boolean>(false);
   const [openMobileMenu, setOpenMobileMenu] = useState<boolean>(false);
+  const [uploadStates, setUploadStates] = useState<UploadStates>({
+    hasActive: false,
+    hasErrors: false,
+  });
 
   const [deleteButtonVisibility, setDeleteButtonVisibility] = useState<boolean>(false);
   const [createFolderButtonVisibility, setCreateFolderButtonVisibility] = useState<boolean>(false);
@@ -97,12 +104,32 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
     }
   }, [userActions, prefix, currentFolder?.isMove, selectedToDelete]);
 
+
+  useEffect(() => {
+    const isExploreInvisible = currentState.hasStateType(StateType.FileView) && currentState.hasStateParam("FileVerisons");
+    setCreateDisabled(isExploreInvisible);
+    setUploadDisabled(isExploreInvisible);
+  }, [currentState]);
+
+  useEffect(() => {
+    setUploadStates({
+      hasActive: uploads.some((t) => t.state === UploadFileState.Progress),
+      hasErrors: uploads.some((t) => t.state === UploadFileState.Error),
+    });
+  }, [uploads]);
+
   const uploadFile = () => {
     if (uploadFilesRef.current) {
       uploadFilesRef.current.value = "";
       uploadFilesRef.current.click();
     }
   };
+
+  const getUploadStatus: ContextMenuStatus | undefined = useMemo(() => {
+    if (uploadStates.hasErrors) return "alert";
+    if (uploadStates.hasActive && !uploadStates.hasErrors) return "success";
+    return undefined;
+  }, [uploadStates]);
 
   const uploadFilesHandler = () => {
     if (!uploadFilesRef?.current?.files) return;
@@ -123,6 +150,10 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
     if (!e.target.files) return;
     const dataTransfer = uploadFileService.createDataTransfer(Array.from(e.target.files));
     uploadFiles(await uploadFileService.getDataTransferFiles(dataTransfer, "drop") as FileList);
+  };
+
+  const showUploadingPanel = () => {
+    uploadFileService.setUploadingPanelState(!isShowUploadingPanel);
   };
 
   const allDefBtn = () => {
@@ -174,14 +205,23 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
           contextMenuProps={{
             items: [
               {
+                groupId: 0,
                 label: t("buttons.uploadFile"),
                 rightIcon: IconDocFilled,
                 onClick: uploadFile
               },
               {
+                groupId: 0,
                 label: t("buttons.uploadDir"),
                 rightIcon: IconFolderClosed,
                 onClick: uploadDir
+              },
+              {
+                groupId: 1,
+                label: "Просмотреть все",
+                rightIcon: IconUpload,
+                onClick: showUploadingPanel,
+                status: getUploadStatus,
               },
             ],
             getItemLabel: (item) => item.label,
@@ -203,7 +243,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
         onChange={(e) => uploadDirHandler(e)}
       />
 
-      <FilesUploadButton />
+      <NotificationButton />
       {policyButtonVisibility && <UIIconButton iconLeft={IconLock} onClick={() => onAccessRights()} />}
     </>;
   };
