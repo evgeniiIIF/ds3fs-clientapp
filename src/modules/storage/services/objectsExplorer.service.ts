@@ -4,6 +4,7 @@ import { ObjectType } from "@share/policy/model";
 import { ResponseResult } from "@core/api";
 import { authService } from "@core/auth";
 import { TagModel } from "@storage/models/tag.model";
+import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { storageService } from "./storage.service";
 
 export interface ExplorerFileContent {
@@ -21,11 +22,20 @@ const versionModeKey = "fileVersionMod";
 
 class ObjectsExplorerService {
   public selectedSingleFile = new Observable<ExplorerFileContent | undefined>(undefined);
+  public selectedSingleFolder = new Observable<BucketFolder | undefined>(undefined);
   public fileIsLoading = new Observable<boolean>(false);
   public showFileVersion = new Observable<boolean>(false);
   public isLoadingVersion = new Observable<boolean>(false);
   public showFileVersionModal = new Observable<boolean>(this.getVersionMod());
   public fileVersions = new Observable<BucketFileVersionInfo[] | undefined>(undefined);
+
+  public selectSingleFolder(folder: BucketFolder) {
+    this.selectedSingleFolder.set(folder);
+  }
+
+  public clearSingleFolderSelection() {
+    this.selectedSingleFolder.set(undefined);
+  }
 
   public async selectSingleFile(bucket: string, fullFileName: string) {
     try {

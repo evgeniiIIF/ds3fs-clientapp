@@ -1,4 +1,4 @@
-import { FC } from "react";
+import { FC, MouseEvent } from "react";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { UICheckbox } from "@UIKit";
 import { Text } from "@consta/uikit/Text";
@@ -8,6 +8,11 @@ import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types"
 import "./FolderListItem.scss";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { addSelected, cancelSearch, removeSelected } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { Button } from "@consta/uikit/Button";
+import { IconKebab } from "@consta/icons/IconKebab";
+import { objectsExplorerService } from "@storage/services";
+import { runControlAction } from "@storage/states/exploreState.service";
+import { ControlAction } from "@storage/states/model";
 import { ObjectLocationTemplate } from "../ObjectLocationTemplate/ObjectLocationTemplate";
 
 export interface IFolderListItemProps {
@@ -39,6 +44,15 @@ export const FolderListItem: FC<IFolderListItemProps> = ({
     }
   };
 
+  const contextHandler = (e: MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+
+    runControlAction(ControlAction.SelectFolder);
+    objectsExplorerService.selectSingleFolder(folder);
+  };
+
   return (
     <div className="item-folder bucket-objects-control-row" onClick={clickHandler}>
       <div className="col-to-resize" style={{ display: "flex", alignItems: "center", gap: "9px", whiteSpace: "nowrap", cursor: "pointer", overflow: "hidden" }}>
@@ -63,6 +77,14 @@ export const FolderListItem: FC<IFolderListItemProps> = ({
       <div className="col-to-resize">
       </div>
       {showFileLocation && <ObjectLocationTemplate locationPrefix={folder.prefix} />}
+      <Button
+        view="clear"
+        onlyIcon={true}
+        iconLeft={IconKebab}
+        size="s"
+        className="item-folder__context-button"
+        onClick={contextHandler}
+      />
     </div>
   );
 };

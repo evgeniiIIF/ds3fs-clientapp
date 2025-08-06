@@ -10,7 +10,7 @@ class ExploreStateService {
     this.bucketIsVersioning.set(undefined);
   }
 
-  public setBucketVersioning(value: boolean | undefined) {    
+  public setBucketVersioning(value: boolean | undefined) {
     this.bucketIsVersioning.set(value);
   }
 
@@ -24,12 +24,12 @@ class ExploreStateService {
       const prevState =
         (isChild || state.parent?.stateType === type) && state.prevState
           ? {
-              ...state.prevState,
-            }
+            ...state.prevState,
+          }
           : {
-              ...state,
-              prevState: undefined,
-            };
+            ...state,
+            prevState: undefined,
+          };
       const navState = new NavigationState(
         type,
         prevState,
@@ -103,6 +103,18 @@ export function runControlAction(action: ControlAction) {
       //service.changeStateWith(prevState?.stateType ?? StateType.Explore);
       break;
     }
+    case ControlAction.SelectFolder: {
+      service.addChildState(StateType.FolderView);
+      break;
+    }
+    case ControlAction.CloseSelectFolder: {
+      if (state.stateType !== StateType.FolderView) {
+        return;
+      }
+      
+      service.changeStateWith(state.parent?.stateType ?? StateType.Explore);
+      break;
+    }
     case ControlAction.SelectFile: {
       service.addChildState(StateType.FileView, ["Properties"]);
       break;
@@ -115,6 +127,7 @@ export function runControlAction(action: ControlAction) {
       if (state.stateType !== StateType.FileView) {
         return;
       }
+
       service.changeStateWith(state.parent?.stateType ?? StateType.Explore);
       break;
     }

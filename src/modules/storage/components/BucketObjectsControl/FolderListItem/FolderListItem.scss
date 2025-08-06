@@ -17,6 +17,10 @@
     }
   }
 
+  &.bucket-objects-control-row {
+    padding-right: 32px;
+  }
+
   &__checkbox {
     display: flex;
     align-items: center;
@@ -25,5 +29,15 @@
   &__icon {
     display: flex;
     align-items: center;
+  }
+
+  &__context-button {
+    position: absolute;
+    right: 8px;
+    opacity: 0;
+  }
+
+  &:hover &__context-button {
+    opacity: 1;
   }
 }

@@ -31,6 +31,7 @@ export const SubscribesDialog: FC<IPortalPropsBase> = ({ resolve }) => {
           getItemLabel={(item) => item.name}
           onChange={setSubscribes}
           name="subscribes"
+          size="s"
         />
       </div>
     </ModalWindow>

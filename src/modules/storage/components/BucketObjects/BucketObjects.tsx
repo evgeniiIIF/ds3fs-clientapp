@@ -12,7 +12,8 @@ import {
 } from "@storage/services";
 import {
   BucketObjectsTreeControl,
-  SelectedFilePanel
+  SelectedFilePanel,
+  SelectedFolderPanel
 } from "@storage/components";
 import { SplitPanel } from "@core/layout";
 import {
@@ -205,9 +206,6 @@ export const BucketObjects: FC = () => {
   };
 
   const showMoveFolderDialog = async () => {
-    await StorageModalService.showSubscribesDialog();
-    return;
-
     const moveFolder = selectedFolder?.prefix ?? "";
 
     if (moveFolder) {
@@ -359,6 +357,7 @@ export const BucketObjects: FC = () => {
           />
           <div className="bucket-control__selected-file">
             <SelectedFilePanel onFileDelete={showDeleteSingleFileDialog} />
+            <SelectedFolderPanel />
           </div>
         </div>
       </SplitPanel>

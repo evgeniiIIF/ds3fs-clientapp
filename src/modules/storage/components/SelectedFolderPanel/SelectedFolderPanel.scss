@@ -1,0 +1,18 @@
+.selected-folder-panel {
+  position: relative;
+  height: 100%;
+
+  &__body {
+    height: 100%;
+  }
+
+  &__title {
+    padding: 24px 50px 14px 24px;
+    margin: 0;
+
+    .Text {
+      word-break: break-word;
+      color: var(--color-typo-normal);
+    }
+  }
+}

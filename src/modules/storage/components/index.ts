@@ -4,6 +4,7 @@ export * from "./Dialogs";
 export * from "./BucketObjectsActionsControl/components/FilesUploadButton";
 export * from "./FilesUploaderPanel/FilesUploaderPanel";
 export * from "./SelectedFilePanel";
+export * from "./SelectedFolderPanel/SelectedFolderPanel";
 export * from "./SettingsMenu";
 export * from "./BucketObjectsActionsControl/components/SearchPanel/SearchPanel";
 export * from "./FileVersion/FileVersion";

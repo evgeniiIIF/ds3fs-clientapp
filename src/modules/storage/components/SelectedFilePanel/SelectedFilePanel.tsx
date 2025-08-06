@@ -105,7 +105,7 @@ export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({ onFileDelete }) 
           <div className="selected-file-panel__spinner">
             <UILoader />
           </div>
-        )}        
+        )}
         {fileInfo && (
           <EditTagsDialog
             isOpen={isOpenEditTagsDialog}
