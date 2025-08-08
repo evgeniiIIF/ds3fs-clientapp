@@ -4,10 +4,28 @@ import { UIButton } from "@UIKit";
 import { FC } from "react";
 import "./FolderActionsControl.scss";
 import { StorageModalService } from "@storage/services/modals/storageModal.service";
+import { useAppDispatch, useAppSelector } from "@storage/slices/store";
+import { getEventsByCategory } from "@storage/slices/notifications/notifications-slice";
+import { NotificationCategory, NotificationEvent } from "@storage/slices/notifications/notifications-types";
+import { getEvents } from "@storage/slices/notifications/notifications-action";
+import { notificationService } from "@storage/services/notification.service";
 
 export const FolderActionsControl: FC = () => {
-  const showSubscribes = () => {
-    StorageModalService.showSubscribesDialog();
+  const dispatch = useAppDispatch();
+
+  const events: NotificationEvent[] = useAppSelector(state => getEventsByCategory(state, NotificationCategory.Folder));
+
+  const showSubscribes = async () => {
+    await dispatch(getEvents({ notificationService }));
+    StorageModalService.showSubscribesDialog([
+      {
+        id: 1,
+        name: "dsa",
+        category: NotificationCategory.Folder,
+        translations: [],
+        placeholders: [],
+      },
+    ]);
   };
 
   return (

@@ -30,9 +30,9 @@ export const UISidebar: FC<UISidebarProps> = ({
 
     return {
       position: "absolute",
-      top: offsetTop,
-      left: offsetLeft,
-      height,
+      top: Math.floor(offsetTop),
+      left: Math.floor(offsetLeft),
+      height: Math.floor(height),
     };
   }, [anchorRef]);
 

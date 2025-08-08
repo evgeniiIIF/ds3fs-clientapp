@@ -1,17 +1,22 @@
 import { Text } from "@consta/uikit/Text";
-import { IPortalPropsBase } from "@share/services";
 import { ModalWindow } from "@share/services/modals/components/modalWindow/ModalWindow";
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { SwitchGroup } from "@consta/uikit/SwitchGroup";
 import "./subcribesDialog.scss";
+import { ISubscribesDialogProps } from "../../storageModalTypes";
 
 interface Item {
   name: string;
   disabled?: boolean
 }
 
-export const SubscribesDialog: FC<IPortalPropsBase> = ({ resolve }) => {
+export const SubscribesDialog: FC<ISubscribesDialogProps> = ({ resolve, events }) => {
   const [subscribes, setSubscribes] = useState<Item[] | null>(null);
+
+  useEffect(() => {
+    console.log(events);
+  }, [events]);
+
   const items: Item[] = [
     { name: "Добавление файлов в папку", disabled: false },
     { name: "Редактирование файлов в папке", disabled: false },

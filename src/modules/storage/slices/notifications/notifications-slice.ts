@@ -1,5 +1,7 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { onClose, onConnecting, onMessage, onOpen, toggleNotificationPanel } from "./notifications-action";
+import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
+import { getEvents, onClose, onConnecting, onMessage, onOpen, toggleNotificationPanel } from "./notifications-action";
+import { NotificationCategory, NotificationEvents } from "./notifications-types";
+import { RootState } from "../store";
 
 interface NotificationsSlice {
   isConnecting: boolean;
@@ -7,6 +9,7 @@ interface NotificationsSlice {
   notifications: [];
   total: number;
   showNotificationPanel: boolean;
+  events: { isLoading: boolean; } & NotificationEvents
 }
 
 const initialState: NotificationsSlice = {
@@ -15,13 +18,31 @@ const initialState: NotificationsSlice = {
   notifications: [],
   total: 0,
   showNotificationPanel: false,
+  events: {
+    items: [],
+    hasNextpage: false,
+    hasPrevious: false,
+    pageIndex: 1,
+    pageSize: 500,
+    totalCount: 0,
+    totalPages: 0,
+    isLoading: false,
+  }
 };
 
 export const notificationsSlice = createSlice({
   name: "notifications",
   initialState,
   reducers: {},
-  selectors: {},
+  selectors: {
+    getEventsByCategory: createSelector(
+      [
+        (state: NotificationsSlice) => state.events.items,
+        (_state: NotificationsSlice, category: NotificationCategory) => category
+      ],
+      (items, category) => items.filter(item => item.category === category)
+    ),
+  },
   extraReducers: (builder) => {
     builder
       /* WebSocket */
@@ -50,9 +71,26 @@ export const notificationsSlice = createSlice({
             break;
         }
       })
-      
+
       .addCase(toggleNotificationPanel, (state, action) => {
         state.showNotificationPanel = action.payload;
+      })
+      .addCase(getEvents.pending, (state) => {
+        state.events.isLoading = true;
+      })
+      .addCase(getEvents.fulfilled, (state, action) => {
+        state.events = {
+          ...state.events,
+          ...action.payload,
+          isLoading: false,
+        };
+      })
+      .addCase(getEvents.rejected, (state) => {
+        state.events.isLoading = false;
       });
   }
 });
+
+export const {
+  getEventsByCategory
+} = notificationsSlice.selectors as SliceSelectors<RootState>;

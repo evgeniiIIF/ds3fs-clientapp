@@ -1,3 +1,52 @@
 .notification-panel {
   padding: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  overflow: hidden;
+
+  &__counter {
+    font-size: var(--size-text-xs);
+    background-color: var(--ui-color-icon-2);
+    color: var(--ui-color-on-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 2px;
+    line-height: 22px;
+    min-width: 22px;
+    border-radius: 30px;
+  }
+
+  &__read-all {
+    padding: 0;
+    margin-right: auto;
+
+    &:hover {
+      background-color: transparent !important;
+    }
+  }
+
+  &__list {
+    display: grid;
+    row-gap: 24px;
+    max-height: calc(100% - 132px);
+    overflow-y: auto;
+  }
+
+  &__item {
+    &--title {
+      margin-bottom: 8px;
+    }
+
+    &--description {
+      a {
+        color: var(--color-typo-link);
+        text-decoration: none;
+      }
+    }
+  }
 }

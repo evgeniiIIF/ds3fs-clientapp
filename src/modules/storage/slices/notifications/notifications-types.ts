@@ -18,3 +18,32 @@ export type JWTNotificationType = {
   expiresIn: string,
   iat: number
 }
+
+export enum NotificationCategory {
+  Folder = "folder",
+  File = "file"
+}
+
+export interface NotificationTranslate {
+  id: number;
+  language: string;
+  title: string;
+}
+
+export interface NotificationEvent {
+  id: number;
+  name: string;
+  category: NotificationCategory;
+  translations: NotificationTranslate[];
+  placeholders: []
+}
+
+export interface NotificationEvents {
+  items: NotificationEvent[];
+  hasNextpage: boolean;
+  hasPrevious: boolean;
+  pageIndex: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+}

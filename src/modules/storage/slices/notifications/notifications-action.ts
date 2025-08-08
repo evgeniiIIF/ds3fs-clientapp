@@ -1,4 +1,21 @@
-import { createAction } from "@reduxjs/toolkit";
+import { createAction, createAsyncThunk } from "@reduxjs/toolkit";
+import { NotificationsService } from "@storage/services/notification.service";
+
+export const getEvents = createAsyncThunk("notification/getEvents", async (params: {
+  pageIndex?: number,
+  pageSize?: number,
+  notificationService: NotificationsService,
+}) => {
+  const {
+    pageIndex,
+    pageSize,
+    notificationService,
+  } = params;
+
+  const result = await notificationService.getEvents(pageIndex, pageSize);
+
+  return result;
+});
 
 export const toggleNotificationPanel = createAction<boolean, "notifications/toggleNotificationPanel">("notifications/toggleNotificationPanel");
 

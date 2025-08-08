@@ -2,6 +2,7 @@ import { BucketFileInfo, BucketTreeFolder } from "@storage/models";
 import { IPortalPropsBase } from "@share/services";
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { Dispatch, SetStateAction } from "react";
+import { NotificationEvent } from "@storage/slices/notifications/notifications-types";
 import { UplaodFileOptionsEnum } from "../uploadFileProxy.service";
 
 export interface IDocFullscreenDialogProps extends IPortalPropsBase {
@@ -52,3 +53,7 @@ export interface IMoveFolderDialogResult {
   resultFolderName: string;
   isCompleted: boolean;
 };
+
+export interface ISubscribesDialogProps extends IPortalPropsBase {
+  events: NotificationEvent[];
+}
