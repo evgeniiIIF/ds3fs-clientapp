@@ -40,7 +40,10 @@ export const notificationsSlice = createSlice({
         (state: NotificationsSlice) => state.events.items,
         (_state: NotificationsSlice, category: NotificationCategory) => category
       ],
-      (items, category) => items.filter(item => item.category === category)
+      (items, category) => {
+        const res = items.filter(item => item.category === category);
+        return res;
+      }
     ),
   },
   extraReducers: (builder) => {
