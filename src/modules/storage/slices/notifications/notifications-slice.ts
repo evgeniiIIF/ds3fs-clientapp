@@ -1,6 +1,6 @@
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
-import { getEvents, onClose, onConnecting, onMessage, onOpen, toggleNotificationPanel } from "./notifications-action";
-import { NotificationCategory, NotificationEvents } from "./notifications-types";
+import { getEvents, getSubscriptions, onClose, onConnecting, onMessage, onOpen, toggleNotificationPanel } from "./notifications-action";
+import { NotificationCategory, NotificationEvents, Subscribtions } from "./notifications-types";
 import { RootState } from "../store";
 
 interface NotificationsSlice {
@@ -10,7 +10,8 @@ interface NotificationsSlice {
   total: number;
   showNotificationPanel: boolean;
   events: { isLoading: boolean; } & NotificationEvents
-}
+  subscribtions: Subscribtions;
+};
 
 const initialState: NotificationsSlice = {
   isConnecting: false,
@@ -27,6 +28,10 @@ const initialState: NotificationsSlice = {
     totalCount: 0,
     totalPages: 0,
     isLoading: false,
+  },
+  subscribtions: {
+    items: [],
+    total: 0,
   }
 };
 
@@ -38,13 +43,17 @@ export const notificationsSlice = createSlice({
     getEventsByCategory: createSelector(
       [
         (state: NotificationsSlice) => state.events.items,
-        (_state: NotificationsSlice, category: NotificationCategory) => category
+        (_state, category: NotificationCategory) => category
       ],
-      (items, category) => {
-        const res = items.filter(item => item.category === category);
-        return res;
-      }
+      (items, category) => items.filter(item => item.category === category)
     ),
+    getSubscriptionByObjectId: createSelector(
+      [
+        (state: NotificationsSlice) => state.subscribtions.items,
+        (_state, objectId: string) => objectId,
+      ],
+      (items, id) => items.find(item => item.objectId === id)
+    )
   },
   extraReducers: (builder) => {
     builder
@@ -75,9 +84,12 @@ export const notificationsSlice = createSlice({
         }
       })
 
+      /* Panel state */
       .addCase(toggleNotificationPanel, (state, action) => {
         state.showNotificationPanel = action.payload;
       })
+
+      /* Events */
       .addCase(getEvents.pending, (state) => {
         state.events.isLoading = true;
       })
@@ -90,10 +102,19 @@ export const notificationsSlice = createSlice({
       })
       .addCase(getEvents.rejected, (state) => {
         state.events.isLoading = false;
+      })
+      
+      /* Subscribtions */
+      .addCase(getSubscriptions.fulfilled, (state, action) => {
+        state.subscribtions = {
+          ...state.subscribtions,
+          ...action.payload
+        };
       });
   }
 });
 
 export const {
-  getEventsByCategory
+  getEventsByCategory,
+  getSubscriptionByObjectId,
 } = notificationsSlice.selectors as SliceSelectors<RootState>;

@@ -34,8 +34,8 @@ export interface NotificationEvent {
   id: number;
   name: string;
   category: NotificationCategory;
-  translations: NotificationTranslate[];
-  placeholders: []
+  translations?: NotificationTranslate[];
+  placeholders?: []
 }
 
 export interface NotificationEvents {
@@ -46,4 +46,33 @@ export interface NotificationEvents {
   pageSize: number;
   totalCount: number;
   totalPages: number;
+}
+
+export enum NotificationChannel {
+  Push = "push",
+  Email = "email",
+}
+
+export interface Subscriber {
+  "id": number,
+  "name": string,
+  "samaccountname": string,
+  "email": string,
+}
+
+export interface Subscription {
+  id: number;
+  objectId: string;
+  name: string;
+  subscriber: Subscriber;
+  events: Array<{
+    id: number;
+    channel: NotificationChannel;
+    event: NotificationEvent;
+  }>;
+}
+
+export interface Subscribtions {
+  items: Subscription[];
+  total: number;
 }

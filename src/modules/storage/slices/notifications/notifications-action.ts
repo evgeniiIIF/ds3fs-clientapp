@@ -1,18 +1,43 @@
 import { createAction, createAsyncThunk } from "@reduxjs/toolkit";
-import { NotificationsService } from "@storage/services/notification.service";
+import { notificationService } from "@storage/services/notification.service";
+import { NotificationEvent } from "./notifications-types";
 
-export const getEvents = createAsyncThunk("notification/getEvents", async (params: {
+export const getEvents = createAsyncThunk("notification/getEvents", async (params?: {
   pageIndex?: number,
   pageSize?: number,
-  notificationService: NotificationsService,
 }) => {
-  const {
-    pageIndex,
-    pageSize,
-    notificationService,
-  } = params;
+  const pageIndex = params?.pageIndex;
+  const pageSize = params?.pageSize;
 
   const result = await notificationService.getEvents(pageIndex, pageSize);
+
+  return result;
+});
+
+export const getSubscriptions = createAsyncThunk("notification/getSubscriptions", async (params?: {
+  limit?: number,
+  offset?: number,
+}) => {
+  const limit = params?.limit;
+  const offset = params?.offset;
+
+  const result = await notificationService.getSubscriptions(limit, offset);
+
+  return result;
+});
+
+export const createSubscriptions = createAsyncThunk("notification/createSubscriptions", async (params: {
+  objectId: string,
+  name: string,
+  events: NotificationEvent[]
+}) => {
+  const {
+    objectId,
+    name,
+    events,
+  } = params;
+
+  const result = await notificationService.createSubscriptions(objectId, name, events);
 
   return result;
 });

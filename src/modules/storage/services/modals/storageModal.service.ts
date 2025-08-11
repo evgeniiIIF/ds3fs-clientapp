@@ -4,7 +4,6 @@ import { ConfirmDeleteObjectsDialog, CreateFolderDialog } from "@storage/compone
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { Dispatch, SetStateAction } from "react";
 import { MoveFolderDialog } from "@storage/components/MoveFolder/MoveFolderDialog";
-import { NotificationEvent } from "@storage/slices/notifications/notifications-types";
 import {
   IConfirmDeleteObjectsDialogProps,
   ICreateFolderDialogProps,
@@ -14,14 +13,12 @@ import {
   IMoveFolderDialogProps,
   IMoveFolderDialogResult,
   IUnsavedChangesDialogProps,
-  UnsavedChangesDialogReturn,
-  ISubscribesDialogProps
+  UnsavedChangesDialogReturn
 } from "./storageModalTypes";
 import { DocFullscreenDialog } from "./components/docFullscreenDialog/DocFullscreenDialog";
 import { UplaodFileOptionsEnum } from "../uploadFileProxy.service";
 import { ShowSaveConflictDialog } from "./components/showSaveConflictDialog/ShowSaveConflictDialog";
 import { UnsavedChangesDialog } from "./components/unsavedChangesDialog/UnsavedChangesDialog";
-import { SubscribesDialog } from "./components/subcribesDialog/subcribesDialog";
 
 export class StorageModalService extends DomPortalService {
   public static async showDocFullscreenDialog(
@@ -67,17 +64,6 @@ export class StorageModalService extends DomPortalService {
         folders: folders,
         files: files,
       }
-    );
-    this.close(dialogId);
-  }
-
-  public static async showSubscribesDialog(events: NotificationEvent[]) {
-    const dialogId = "subscribesDialog";
-
-    await this.open<ISubscribesDialogProps>(
-      dialogId,
-      SubscribesDialog,
-      { events }
     );
     this.close(dialogId);
   }

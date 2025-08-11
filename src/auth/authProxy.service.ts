@@ -71,7 +71,7 @@ export class AuthProxyService extends ProxyBase {
         return data?.data?.token;
       })
       .catch(e => {
-        console.log(e);
+        console.error(e);
         return null;
       });
   }

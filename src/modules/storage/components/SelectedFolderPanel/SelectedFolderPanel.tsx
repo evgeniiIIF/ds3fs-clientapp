@@ -38,7 +38,7 @@ export const SelectedFolderPanel: FC = () => {
             <Text view="normal" size="l">{folder?.name}</Text>
           </div>
 
-          <FolderActionsControl />
+          {folder && <FolderActionsControl folder={folder} />}
 
           <ObjectsInfoList items={[
             { title: "Кол-во файлов", value: folder?.folders.length ?? 0 },

@@ -4,9 +4,14 @@ import { UIButton } from "@UIKit";
 import { FC, useState } from "react";
 import "./FolderActionsControl.scss";
 import { SubscribesDialog } from "@storage/services/modals/components/subcribesDialog/subcribesDialog";
+import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { ModalContainer } from "../../../../../share/services/modals/components/modalContainer";
 
-export const FolderActionsControl: FC = () => {
+interface IFolderActionsControl {
+  folder: BucketFolder;
+}
+
+export const FolderActionsControl: FC<IFolderActionsControl> = ({ folder }) => {
   const [isModalActive, setIsModalActive] = useState<boolean>(false);
 
   const showSubscribes = () => {
@@ -39,7 +44,7 @@ export const FolderActionsControl: FC = () => {
 
       {isModalActive && (
         <ModalContainer>
-          <SubscribesDialog resolve={() => { setIsModalActive(false); }}></SubscribesDialog>
+          <SubscribesDialog object={folder} onClose={() => { setIsModalActive(false); }}></SubscribesDialog>
         </ModalContainer>
       )}
     </>

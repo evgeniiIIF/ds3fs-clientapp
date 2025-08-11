@@ -9,7 +9,9 @@
     margin-bottom: 16px;
   }
 
-  .SwitchGroup {
+  .subscribes__switch-group {
+    display: flex;
+    flex-direction: column;
     row-gap: 16px;
   }
 
