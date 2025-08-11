@@ -10,8 +10,10 @@ import { StateType } from "@storage/states/model";
 import { TagModel } from "@storage/models/tag.model";
 import { useBucketName } from "@storage/hooks/useBucket";
 import { BucketFileInfo } from "@storage/models";
+import { t } from "i18next";
 import { StorageModalService } from "@storage/services/modals/storageModal.service";
 import "./SelectedFilePanel.scss";
+import { ResponseResultType } from "@core/api";
 
 interface SelectedFilePanelProps {
   onFileDelete(): void;
@@ -26,7 +28,6 @@ export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({ onFileDelete }) 
       StorageModalService.showEditTagsDialog(bucketName, fileInfo, onTagsChange);
     }
   };
-
   const file = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
   const fileIsLoading = useObservable<boolean>(objectsExplorerService.fileIsLoading);
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
@@ -39,15 +40,29 @@ export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({ onFileDelete }) 
 
   const [viewMode, setViewMode] = useState<boolean>(false);
   const [fileInfo, setFileInfo] = useState<BucketFileInfo | null>(null);
-  const [error, setError] = useState<string>("");
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setFileInfo(null);
     if (file?.fileInfo) {
       setFileInfo(file.fileInfo);
     }
-    setError(file?.error ?? "");
+
+    if (file) {
+      setError(getErrorText(file.resultType));
+    }
   }, [file]);
+
+  const getErrorText = (resultType: ResponseResultType) => {
+    switch(resultType) {
+      case ResponseResultType.Success:
+        return null;
+      case ResponseResultType.Forbidden:
+        return t("errors.noFileViewPermission");
+      default: 
+        return t("errors.fileGetContentError");
+    }
+  };
 
   const clearInfo = () => {
     objectsExplorerService.clearSingleFileSelection();

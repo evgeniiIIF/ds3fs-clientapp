@@ -162,5 +162,9 @@
     "modal_title": "Версии Файла",
     "change_version": "Изменение версии",
     "change_version_dialog": "Изменить верисю файла с {{curVersion}} на {{newVersion}} ?"
+  },
+  "errors" : {
+    "noFileViewPermission": "У вас нет прав на просмотр файла",
+    "fileGetContentError": "Ошибка получения содержимого файла"
   }
 }

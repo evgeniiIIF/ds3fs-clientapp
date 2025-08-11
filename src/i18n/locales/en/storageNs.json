@@ -141,5 +141,9 @@
     "modal_title": "Versions file",
     "change_version": "Change version",
     "change_version_dialog": "Change version file from {{curVersion}} to {{newVersion}} ?"
+  },
+  "errors" : {
+    "noFileViewPermission": "У вас нет прав на просмотр файла",
+    "fileGetContentError": "Ошибка получения содержимого файла"
   }
 }
