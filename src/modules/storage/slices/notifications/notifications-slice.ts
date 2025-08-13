@@ -1,14 +1,15 @@
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
 import { addSubscriptionEvent, createSubscription, deleteSubscription, getEvents, getSubscriptions, onClose, onConnecting, onMessage, onOpen, removeSubscriptionEvent, toggleNotificationPanel } from "./notifications-action";
-import { NotificationCategory, NotificationEvents, Subscribtions } from "./notifications-types";
+import { Notification, NotificationCategory, NotificationEvents, Subscribtions } from "./notifications-types";
 import { RootState } from "../store";
 import { mergeItemsById } from "./notification-helper";
 
 interface NotificationsSlice {
   isConnecting: boolean;
   isConnected: boolean;
-  notifications: [];
+  notifications: Notification[];
   total: number;
+  totalUnseen: number;
   showNotificationPanel: boolean;
   events: { isLoading: boolean; } & NotificationEvents
   subscribtions: Subscribtions;
@@ -19,6 +20,7 @@ const initialState: NotificationsSlice = {
   isConnected: false,
   notifications: [],
   total: 0,
+  totalUnseen: 0,
   showNotificationPanel: false,
   events: {
     items: [],
@@ -54,7 +56,18 @@ export const notificationsSlice = createSlice({
         (_state, objectId: string) => objectId,
       ],
       (items, id) => items.find(item => item.objectId === id)
-    )
+    ),
+    hasUnseen: createSelector(
+      [(state: NotificationsSlice) => state.totalUnseen],
+      (totalUnseen) => totalUnseen > 0
+    ),
+    getNotificationsMesssages: createSelector(
+      [(state: NotificationsSlice) => state.notifications],
+      (notifications) => notifications.map(notification => ({
+        ...notification.messages[0],
+        createdAt: notification.eventLog.createdAt,
+      }))
+    ),
   },
   extraReducers: (builder) => {
     builder
@@ -72,12 +85,20 @@ export const notificationsSlice = createSlice({
       })
       .addCase(onMessage, (state, action) => {
         if (action.payload === undefined) return;
-        const { type, response } = action.payload as { type: string; response: { total: number, items: [] } };
+        const { type, response } = action.payload as {
+          type: string;
+          response: {
+            items: Notification[];
+            total: number;
+            totalUnseen: number;
+          }
+        };
 
         switch (type) {
           case "query":
             state.notifications = response.items;
             state.total = response.total;
+            state.totalUnseen = response.totalUnseen;
             break;
 
           default:
@@ -140,4 +161,6 @@ export const notificationsSlice = createSlice({
 export const {
   getEventsByCategory,
   getSubscriptionByObjectId,
+  hasUnseen,
+  getNotificationsMesssages,
 } = notificationsSlice.selectors as SliceSelectors<RootState>;

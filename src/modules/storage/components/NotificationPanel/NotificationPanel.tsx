@@ -7,7 +7,9 @@ import { createClassName } from "@share/helpers/styles.helper";
 import { Button } from "@consta/uikit/Button";
 import { IconAllDone } from "@consta/icons/IconAllDone";
 import { IconSettings } from "@consta/icons/IconSettings";
-import { Link } from "react-router";
+import { getNotificationsMesssages } from "@storage/slices/notifications/notifications-slice";
+import { NotificationMessage } from "@storage/slices/notifications/notifications-types";
+import { getShortDateTimeDisplayFormat } from "@share/helpers";
 
 interface NotificationPanelProps {
   anchorRef?: RefObject<HTMLElement>
@@ -22,12 +24,11 @@ export const NotificationPanel: FC<NotificationPanelProps> = ({ anchorRef }) => 
   const dispatch = useAppDispatch();
 
   const { showNotificationPanel } = useAppSelector(state => state.notifications);
+  const notifications: NotificationMessage[] = useAppSelector(getNotificationsMesssages);
 
   const onClose = () => {
     dispatch(toggleNotificationPanel(false));
   };
-
-  const dataTest = new Array(30).fill(0);
 
   return (
     <UISidebar
@@ -38,30 +39,35 @@ export const NotificationPanel: FC<NotificationPanelProps> = ({ anchorRef }) => 
       className={cn()}
       anchorRef={anchorRef}
     >
-      <UIText size="l" view="normal" className={cn("title")}>Уведомления</UIText>
-      <span className={cn("counter")}>0</span>
+      <div className={cn("title")}>
+        <UIText size="l" view="normal">Уведомления</UIText>
+        <span className={cn("counter")}>0</span>
+      </div>
 
-      <Button
-        label={"Прочитать все"}
-        iconLeft={IconAllDone}
-        view="clear"
-        className={cn("read-all")}
-      />
-
-      <Button
-        label="Настройки уведомлений"
-        onlyIcon={true}
-        iconLeft={IconSettings}
-        view="clear"
-        size="s"
-      />
+      <div className={cn("actions")}>
+        <Button
+          label={"Прочитать все"}
+          iconLeft={IconAllDone}
+          view="clear"
+          className={cn("actions", "read-all")}
+        />
+        <Button
+          label="Настройки уведомлений"
+          onlyIcon={true}
+          iconLeft={IconSettings}
+          view="clear"
+          size="s"
+        />
+      </div>
 
       <ul className={cn("list")}>
-        {dataTest.map((item, key) => (
+        {notifications.map((item, key) => (
           <li className={cn("item")} key={key}>
-            <UIText view="normal" size="m" className={cn("item", "title")}>Добавлен файл</UIText>
-            <UIText view="primary" size="s" className={cn("item", "description")}>Добавлен файл <Link to={"#"}>2024 Руководство по фирменному стилю.mp4</Link></UIText>
-            <UIText view="primary" size="xs">Сегодня, 16:30</UIText>
+            <UIText view="normal" size="m" className={cn("item", "title")}>{item.messageTitle}</UIText>
+            <UIText view="primary" size="s" className={cn("item", "description")}>{item.message}</UIText>
+            {item.createdAt && <UIText view="primary" size="xs">
+              {getShortDateTimeDisplayFormat(item.createdAt)}
+            </UIText>}
           </li>
         ))}
       </ul>
@@ -69,6 +75,7 @@ export const NotificationPanel: FC<NotificationPanelProps> = ({ anchorRef }) => 
       <UIButton
         label={"Все уведомления"}
         width="full"
+        className={cn("all-notifications")}
       />
     </UISidebar>
   );

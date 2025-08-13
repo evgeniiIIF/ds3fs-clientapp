@@ -82,3 +82,38 @@ export interface Subscribtions {
   items: Subscription[];
   total: number;
 }
+
+export interface NotificationChanges {
+  objectIds: string[];
+  title: string;
+  values: object;
+  list: object;
+}
+
+export interface NotificationEventLog {
+  id: number;
+  createdAt: string;
+  updatedAt: string;
+  title: string;
+  createdAtSource: string;
+  changes: NotificationChanges;
+  event: NotificationEvent;
+}
+
+export interface NotificationMessage {
+  emailBody: string;
+  emailSubject: string;
+  language: string;
+  message: string;
+  messageTitle: string;
+  createdAt?: string;
+}
+
+export interface Notification {
+  id: number;
+  eventLog: NotificationEventLog;
+  subscription: Subscription;
+  confirmed: boolean;
+  seen: boolean;
+  messages: NotificationMessage[];
+}

@@ -5,6 +5,7 @@ import "./NotificationButton.scss";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { toggleNotificationPanel } from "@storage/slices/notifications/notifications-action";
 import { NotificationPanel } from "@storage/components/NotificationPanel/NotificationPanel";
+import { hasUnseen } from "@storage/slices/notifications/notifications-slice";
 
 export type IFilesUploadButtonProps = object;
 
@@ -13,13 +14,13 @@ export const NotificationButton: FC<IFilesUploadButtonProps> = () => {
   const anchorRef = useRef<HTMLDivElement>(null);
 
   const { showNotificationPanel } = useAppSelector(state => state.notifications);
+  const hasNotification: boolean = useAppSelector(hasUnseen);
 
   /**
    * TODO:
-   * Переделать hasNotification и hasImportantNotificationна Redux
+   * Переделать hasNotification и hasImportantNotification на Redux
    * после получения подписок
    */
-  const [hasNotification] = useState<boolean>(false);
   const [hasImportantNotification] = useState<boolean>(false); // на будущее, при наличии маркера важных уведомлений
 
   const handleClick = () => {

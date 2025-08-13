@@ -1,11 +1,15 @@
 .notification-panel {
   padding: 24px;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
+  flex-direction: column;
   gap: 12px;
   overflow: hidden;
+  position: relative;
+
+  &__title {
+    display: flex;
+    gap: 12px;
+  }
 
   &__counter {
     font-size: var(--size-text-xs);
@@ -21,12 +25,18 @@
     border-radius: 30px;
   }
 
-  &__read-all {
-    padding: 0;
-    margin-right: auto;
+  &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 
-    &:hover {
-      background-color: transparent !important;
+    &--read-all {
+      padding: 0;
+      margin-right: auto;
+
+      &:hover {
+        background-color: transparent !important;
+      }
     }
   }
 
@@ -48,5 +58,9 @@
         text-decoration: none;
       }
     }
+  }
+
+  &__all-notifications {
+    margin-top: auto;
   }
 }

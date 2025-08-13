@@ -51,11 +51,57 @@ export const getFullDateTimeDisplayFormat = (date: Date, timeZone?: TimeZone) =>
   });
 };
 
+export const getShortDateTimeDisplayFormat = (dateString: string | Date): string => {
+  const date = new Date(dateString);
+  const now = new Date();
+
+  // Функция для приведения даты к началу дня (без времени)
+  const startOfDay = (d: Date): Date => {
+    const newDate = new Date(d);
+    newDate.setHours(0, 0, 0, 0);
+    return newDate;
+  };
+
+  const today = startOfDay(now);
+  const inputDay = startOfDay(date);
+
+  // Разница в днях между текущей датой и переданной
+  const diffDays = Math.round((inputDay.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+  // Форматирование времени (16:20)
+  const timeOptions: Intl.DateTimeFormatOptions = {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false, // 24-часовой формат
+  };
+  const timeString = date.toLocaleTimeString("ru-RU", timeOptions);
+
+  // Определение дня ("Сегодня", "Вчера", "Завтра" или дата)
+  let dayString: string;
+  if (diffDays === 0) {
+    dayString = "Сегодня";
+  } else if (diffDays === -1) {
+    dayString = "Вчера";
+  } else if (diffDays === 1) {
+    dayString = "Завтра";
+  } else {
+    // Форматирование даты (13 августа 2025)
+    const dateOptions: Intl.DateTimeFormatOptions = {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    };
+    dayString = date.toLocaleDateString("ru-RU", dateOptions);
+  }
+
+  return `${dayString} ${timeString}`;
+};
+
 export const getEndDayDate = (date: Date) => {
   const newDate = new Date(date);
   newDate.setDate(newDate.getDate() + 1);
   newDate.setSeconds(newDate.getSeconds() - 1);
-  
+
   return newDate;
 };
 
@@ -68,7 +114,7 @@ export const isMoscowTimeZone = () => {
   }
 };
 
-export const convertingStringToSeconds = (string: string): number  => {
+export const convertingStringToSeconds = (string: string): number => {
   const unit = string.slice(-1); // Получаем последний символ (единицу измерения)
   const value = parseInt(string.slice(0, -1), 10); // Получаем числовое значение
 

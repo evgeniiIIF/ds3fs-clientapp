@@ -6,6 +6,7 @@ import "./App.scss";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { connect, disconnect, send } from "@storage/slices/notifications/notifications-action";
 import { joinPaths } from "@share/helpers";
+import i18next from "i18next";
 import { authService } from "./auth/auth.service";
 import { router } from "./router";
 
@@ -40,7 +41,7 @@ function App() {
       }
 
       if (wss_url) {
-        dispatch(connect(`${joinPaths([wss_url, "notifications/ws", navigator.language.toLowerCase()], true)}?token=${token}`));
+        dispatch(connect(`${joinPaths([wss_url, "notifications/ws", i18next.language], true)}?token=${token}`));
       }
     };
 
@@ -58,7 +59,7 @@ function App() {
         type: "query",
         limit: 10,
         offset: 0,
-        orderBy: "createdAtSource",
+        orderBy: "eventLog.createdAtSource",
       })));
     };
   }, [isConnected, dispatch]);

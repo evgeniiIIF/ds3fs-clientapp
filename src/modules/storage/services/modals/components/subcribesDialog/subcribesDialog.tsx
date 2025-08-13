@@ -8,6 +8,7 @@ import { NotificationCategory, NotificationChannel, NotificationEvent, Subscript
 import { addSubscriptionEvent, createSubscription, deleteSubscription, getEvents, getSubscriptions, removeSubscriptionEvent } from "@storage/slices/notifications/notifications-action";
 import { TreeItem } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { Switch } from "@consta/uikit/Switch";
+import { useBucketName } from "@storage/hooks/useBucket";
 
 interface ISubscribesDialogProps {
   object: TreeItem;
@@ -16,6 +17,7 @@ interface ISubscribesDialogProps {
 
 export const SubscribesDialog: FC<ISubscribesDialogProps> = ({ onClose, object }) => {
   const dispatch = useAppDispatch();
+  const bucketName = useBucketName();
 
   const events: NotificationEvent[] = useAppSelector(state => getEventsByCategory(state, NotificationCategory.Folder));
   const subscription: Subscription | undefined = useAppSelector(state => getSubscriptionByObjectId(state, object.id));
@@ -53,7 +55,7 @@ export const SubscribesDialog: FC<ISubscribesDialogProps> = ({ onClose, object }
       setSubscribes([...subscribes, event]);
 
       if (subscription === undefined) {
-        dispatch(createSubscription({ objectId: object.id, name: object.prefix, events: [event] }));
+        dispatch(createSubscription({ objectId: object.id, name: `${bucketName}/${object.prefix}`, events: [event] }));
         return;
       }
 
