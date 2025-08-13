@@ -4,8 +4,8 @@ import { FC, useEffect, useState } from "react";
 import "./subcribesDialog.scss";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { getEventsByCategory, getSubscriptionByObjectId } from "@storage/slices/notifications/notifications-slice";
-import { NotificationCategory, NotificationEvent, Subscription } from "@storage/slices/notifications/notifications-types";
-import { createSubscriptions, getEvents, getSubscriptions } from "@storage/slices/notifications/notifications-action";
+import { NotificationCategory, NotificationChannel, NotificationEvent, Subscription } from "@storage/slices/notifications/notifications-types";
+import { addSubscriptionEvent, createSubscription, deleteSubscription, getEvents, getSubscriptions, removeSubscriptionEvent } from "@storage/slices/notifications/notifications-action";
 import { TreeItem } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { Switch } from "@consta/uikit/Switch";
 
@@ -18,7 +18,7 @@ export const SubscribesDialog: FC<ISubscribesDialogProps> = ({ onClose, object }
   const dispatch = useAppDispatch();
 
   const events: NotificationEvent[] = useAppSelector(state => getEventsByCategory(state, NotificationCategory.Folder));
-  const subscription: Subscription = useAppSelector(state => getSubscriptionByObjectId(state, object.id));
+  const subscription: Subscription | undefined = useAppSelector(state => getSubscriptionByObjectId(state, object.id));
 
   const [subscribes, setSubscribes] = useState<NotificationEvent[]>([]);
 
@@ -30,14 +30,40 @@ export const SubscribesDialog: FC<ISubscribesDialogProps> = ({ onClose, object }
   const getItemChecked = (item: NotificationEvent) => subscribes.some(sub => item.id === sub.id);
 
   const changeHandler = (event: NotificationEvent) => {
+
     if (subscribes.some(sub => sub.id === event.id)) {
-      setSubscribes([...subscribes.filter(sub => sub.id !== event.id)]);
+      /* Удаление */
+      const newSubscribes = [...subscribes.filter(sub => sub.id !== event.id)];
+      setSubscribes(newSubscribes);
+
+      if (!newSubscribes.length && subscription) {
+        dispatch(deleteSubscription(subscription.id));
+        return;
+      }
+
+      const connectEvent = subscription?.events.find(evt => evt.event.id === event.id);
+      if (connectEvent && subscription) {
+        dispatch(removeSubscriptionEvent({
+          subscriptionId: subscription.id,
+          eventsId: [connectEvent.id]
+        }));
+      }
     } else {
-      setSubscribes([
-        ...subscribes,
-        event
-      ]);
-      dispatch(createSubscriptions({ objectId: object.id, name: object.prefix, events: [event] }));
+      /* Создание */
+      setSubscribes([...subscribes, event]);
+
+      if (subscription === undefined) {
+        dispatch(createSubscription({ objectId: object.id, name: object.prefix, events: [event] }));
+        return;
+      }
+
+      dispatch(addSubscriptionEvent({
+        subscriptionId: subscription.id,
+        events: [{
+          eventId: event.id,
+          channel: NotificationChannel.Push
+        }]
+      }));
     }
   };
 
@@ -47,6 +73,7 @@ export const SubscribesDialog: FC<ISubscribesDialogProps> = ({ onClose, object }
   }, [dispatch]);
 
   useEffect(() => {
+    if (!subscription) return;
     setSubscribes([...subscription.events.map(sub => sub.event)]);
   }, [subscription]);
 

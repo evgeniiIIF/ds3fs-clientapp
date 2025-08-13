@@ -1,6 +1,6 @@
 import { createAction, createAsyncThunk } from "@reduxjs/toolkit";
 import { notificationService } from "@storage/services/notification.service";
-import { NotificationEvent } from "./notifications-types";
+import { NotificationConnectEvent, NotificationEvent } from "./notifications-types";
 
 export const getEvents = createAsyncThunk("notification/getEvents", async (params?: {
   pageIndex?: number,
@@ -26,7 +26,7 @@ export const getSubscriptions = createAsyncThunk("notification/getSubscriptions"
   return result;
 });
 
-export const createSubscriptions = createAsyncThunk("notification/createSubscriptions", async (params: {
+export const createSubscription = createAsyncThunk("notification/createSubscription", async (params: {
   objectId: string,
   name: string,
   events: NotificationEvent[]
@@ -37,7 +37,40 @@ export const createSubscriptions = createAsyncThunk("notification/createSubscrip
     events,
   } = params;
 
-  const result = await notificationService.createSubscriptions(objectId, name, events);
+  const result = await notificationService.createSubscription(objectId, name, events);
+
+  return result;
+});
+
+export const deleteSubscription = createAsyncThunk("notification/deleteSubscription", async (subscriptionId: number) => {
+  const result = await notificationService.deleteSubscription(subscriptionId);
+  return result;
+});
+
+export const addSubscriptionEvent = createAsyncThunk("notification/addSubscriptionEvent", async (params: {
+  subscriptionId: number,
+  events: NotificationConnectEvent[]
+}) => {
+  const {
+    subscriptionId,
+    events,
+  } = params;
+
+  const result = await notificationService.updateSubscription(subscriptionId, { add: events });
+
+  return result;
+});
+
+export const removeSubscriptionEvent = createAsyncThunk("notification/removeSubscriptionEvent", async (params: {
+  subscriptionId: number,
+  eventsId: number[]
+}) => {
+  const {
+    subscriptionId,
+    eventsId,
+  } = params;
+
+  const result = await notificationService.updateSubscription(subscriptionId, { remove: eventsId });
 
   return result;
 });

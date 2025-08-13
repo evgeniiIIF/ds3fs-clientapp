@@ -1,7 +1,8 @@
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
-import { getEvents, getSubscriptions, onClose, onConnecting, onMessage, onOpen, toggleNotificationPanel } from "./notifications-action";
+import { addSubscriptionEvent, createSubscription, deleteSubscription, getEvents, getSubscriptions, onClose, onConnecting, onMessage, onOpen, removeSubscriptionEvent, toggleNotificationPanel } from "./notifications-action";
 import { NotificationCategory, NotificationEvents, Subscribtions } from "./notifications-types";
 import { RootState } from "../store";
+import { mergeItemsById } from "./notification-helper";
 
 interface NotificationsSlice {
   isConnecting: boolean;
@@ -103,13 +104,35 @@ export const notificationsSlice = createSlice({
       .addCase(getEvents.rejected, (state) => {
         state.events.isLoading = false;
       })
-      
+
       /* Subscribtions */
       .addCase(getSubscriptions.fulfilled, (state, action) => {
         state.subscribtions = {
           ...state.subscribtions,
           ...action.payload
         };
+      })
+      .addCase(createSubscription.fulfilled, (state, action) => {
+        state.subscribtions.items = mergeItemsById(state.subscribtions.items, [action.payload]);
+      })
+      .addCase(deleteSubscription.fulfilled, (state, action) => {
+        state.subscribtions.items = [...state.subscribtions.items].filter(item => item.id !== action.meta.arg);
+        state.subscribtions.total = state.subscribtions.items.length;
+      })
+      .addCase(addSubscriptionEvent.fulfilled, (state, action) => {
+        const { id, events } = action.payload;
+        const currentSubscription = state.subscribtions.items.find(sub => sub.id === id);
+        if (!currentSubscription) return;
+
+        currentSubscription.events = mergeItemsById(currentSubscription.events, events);
+      })
+      .addCase(removeSubscriptionEvent.fulfilled, (state, action) => {
+        const { subscriptionId, eventsId } = action.meta.arg;
+        const currentSubscription = state.subscribtions.items.find(sub => sub.id === subscriptionId);
+        if (!currentSubscription) return;
+
+        currentSubscription.events = [...currentSubscription.events]
+          .filter(currentEvent => !eventsId.some(id => id === currentEvent.id));
       });
   }
 });

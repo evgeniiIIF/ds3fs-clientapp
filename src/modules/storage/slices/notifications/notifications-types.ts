@@ -30,6 +30,12 @@ export interface NotificationTranslate {
   title: string;
 }
 
+export interface NotificationConnectEvent {
+  eventId: number;
+  channel: NotificationChannel;
+  event?: NotificationEvent;
+}
+
 export interface NotificationEvent {
   id: number;
   name: string;

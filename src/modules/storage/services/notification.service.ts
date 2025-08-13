@@ -1,5 +1,5 @@
 import { authService } from "@core/auth";
-import { NotificationEvent, NotificationEvents, Subscribtions } from "@storage/slices/notifications/notifications-types";
+import { NotificationConnectEvent, NotificationEvent, NotificationEvents, Subscribtions, Subscription } from "@storage/slices/notifications/notifications-types";
 import i18next from "i18next";
 import Cookies from "universal-cookie";
 
@@ -7,9 +7,11 @@ export class NotificationsService {
   private token = undefined;
 
   private async checkResponse<T>(res: Response): Promise<T> {
-    if (res.ok) return res.json();
+    if (!res.ok) return Promise.reject(`Error ${res.status}`);
 
-    return Promise.reject(`Error ${res.status}`);
+    if (res.status === 204) return res.ok as T;
+
+    return res.json();
   };
 
   private async checkAuth() {
@@ -22,7 +24,11 @@ export class NotificationsService {
     }
   }
 
-  private async request<T = unknown>(endpoint: string, options: RequestInit | undefined = undefined, searchParams?: object) {
+  private async request<T = unknown>(
+    endpoint: string,
+    options: RequestInit | undefined = undefined,
+    searchParams?: object
+  ) {
     if (!process.env.REACT_APP_TING_BASE_URL) {
       throw new Error("Notification base URL is undefined");
     }
@@ -52,6 +58,8 @@ export class NotificationsService {
 
     if (body) {
       options.body = JSON.stringify(body);
+    } else if (method === "DELETE") {
+      options.body = "{}";
     }
 
     return options;
@@ -77,7 +85,7 @@ export class NotificationsService {
     return response;
   }
 
-  public async createSubscriptions(objectId: string, name: string, events: NotificationEvent[]) {
+  public async createSubscription(objectId: string, name: string, events: NotificationEvent[]) {
     if (!events.length) throw new Error("Events is empty");
 
     let addEvents: {
@@ -100,7 +108,20 @@ export class NotificationsService {
       }
     });
 
-    return await this.request<NotificationEvents>("subscription/", options);
+    return await this.request<Subscription>("subscription/", options);
+  }
+
+  public async deleteSubscription(subscriptionId: number) {
+    const options: RequestInit = this.createRequestOptions("DELETE");
+    return await this.request<boolean>(`subscription/${subscriptionId}`, options);
+  }
+
+  public async updateSubscription(subscriptionId: number, events: { add?: NotificationConnectEvent[], remove?: number[] }) {
+    if (!events.add?.length && !events.remove?.length) throw new Error("Events is empty");
+
+    const options: RequestInit = this.createRequestOptions("PATCH", { events });
+
+    return await this.request<Subscription>(`subscription/${subscriptionId}`, options);
   }
 }
 
