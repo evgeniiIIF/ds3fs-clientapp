@@ -5,7 +5,7 @@ import { RootState } from "../../slices/store";
 const RECONNECT_PERIOD = 3000;
 const PING_PERIOD = 25000;
 
-export const socketMiddleware = <R>(wsActions: WsActions<R>): Middleware<Record<string, never>, RootState> => {
+export const socketMiddleware = <R = unknown>(wsActions: WsActions<R>): Middleware<Record<string, never>, RootState> => {
   return (store) => {
     let socket: WebSocket | null = null;
     let isConnected = false;

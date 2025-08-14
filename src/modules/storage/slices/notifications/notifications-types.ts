@@ -101,12 +101,12 @@ export interface NotificationEventLog {
 }
 
 export interface NotificationMessage {
-  emailBody: string;
-  emailSubject: string;
-  language: string;
+  id: number;
   message: string;
-  messageTitle: string;
+  messageTitleHtml: string;
+  messageTitlePlain: string;
   createdAt?: string;
+  seen?: boolean;
 }
 
 export interface Notification {

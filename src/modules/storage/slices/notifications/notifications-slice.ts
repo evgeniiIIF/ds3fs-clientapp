@@ -1,5 +1,5 @@
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
-import { addSubscriptionEvent, createSubscription, deleteSubscription, getEvents, getSubscriptions, onClose, onConnecting, onMessage, onOpen, removeSubscriptionEvent, toggleNotificationPanel } from "./notifications-action";
+import { addSubscriptionEvent, createSubscription, deleteSubscription, getEvents, getSubscriptions, markAsSeen, onClose, onConnecting, onMessage, onOpen, removeSubscriptionEvent, toggleNotificationPanel } from "./notifications-action";
 import { Notification, NotificationCategory, NotificationEvents, Subscribtions } from "./notifications-types";
 import { RootState } from "../store";
 import { mergeItemsById } from "./notification-helper";
@@ -65,7 +65,9 @@ export const notificationsSlice = createSlice({
       [(state: NotificationsSlice) => state.notifications],
       (notifications) => notifications.map(notification => ({
         ...notification.messages[0],
+        id: notification.id,
         createdAt: notification.eventLog.createdAt,
+        seen: !!notification.seen,
       }))
     ),
   },
@@ -154,6 +156,17 @@ export const notificationsSlice = createSlice({
 
         currentSubscription.events = [...currentSubscription.events]
           .filter(currentEvent => !eventsId.some(id => id === currentEvent.id));
+      })
+      
+      /* Notifications */
+      .addCase(markAsSeen, (state, action) => {
+        action.payload.forEach(id => {
+          const notification = state.notifications.find(n => n.id === id);
+          if (!notification) return;
+          notification.seen = true;
+        });
+
+        state.totalUnseen = state.totalUnseen - action.payload.length;
       });
   }
 });

@@ -59,7 +59,7 @@ function App() {
         type: "query",
         limit: 10,
         offset: 0,
-        orderBy: "eventLog.createdAtSource",
+        orderBy: "eventLog.createdAtSource desc",
       })));
     };
   }, [isConnected, dispatch]);

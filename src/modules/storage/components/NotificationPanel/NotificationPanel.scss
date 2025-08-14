@@ -49,7 +49,19 @@
 
   &__item {
     &--title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       margin-bottom: 8px;
+    }
+
+    &--unseen {
+      display: block;
+      width: 8px;
+      height: 8px;
+      background-color: var(--color-control-bg-primary);
+      border-radius: 50%;
+      cursor: pointer;
     }
 
     &--description {

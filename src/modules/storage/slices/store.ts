@@ -1,10 +1,9 @@
 import { combineSlices, configureStore } from "@reduxjs/toolkit";
 import { TypedUseSelectorHook, useDispatch, useSelector, useStore } from "react-redux";
-import { socketMiddleware } from "@storage/services/middleware/socket.middleware";
 import { bucketSlice } from "./buckets/bucket-slice";
 import { bucketObjectsSlice } from "./bucketObjects/bucketObjects-slice";
-import { connect, disconnect, onConnecting, onOpen, onError, onClose, onMessage, send } from "./notifications/notifications-action";
 import { notificationsSlice } from "./notifications/notifications-slice";
+import { notificationMiddleware, notificationSocketMiddleWare } from "./notifications/notification-middleware";
 
 const reducer = combineSlices(
   bucketSlice,
@@ -12,20 +11,11 @@ const reducer = combineSlices(
   notificationsSlice,
 );
 
-const notificationMiddleWare = socketMiddleware({
-  connect,
-  disconnect,
-  onConnecting,
-  onOpen,
-  onError,
-  onClose,
-  onMessage,
-  send,
-});
-
 export const store = configureStore({
   reducer,
-  middleware: getDefaultMiddleware => getDefaultMiddleware().concat(notificationMiddleWare)
+  middleware: getDefaultMiddleware => getDefaultMiddleware()
+    .concat(notificationSocketMiddleWare)
+    .concat(notificationMiddleware)
 });
 
 export type AppStore = typeof store;
