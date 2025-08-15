@@ -19,6 +19,19 @@ export type JWTNotificationType = {
   iat: number
 }
 
+export interface NotificationQueryRequest {
+  type: "query";
+  limit: number;
+  offset: number;
+  orderBy: string;
+}
+
+export interface NotificationQueryResponse {
+  items: Notification[];
+  total: number;
+  totalUnseen: number;
+}
+
 export enum NotificationCategory {
   Folder = "folder",
   File = "file"
@@ -83,10 +96,22 @@ export interface Subscribtions {
   total: number;
 }
 
+export interface NotificationChangesValuesParams {
+  before?: string;
+  after?: string;
+}
+
+export interface NotificationChangesValues {
+  id?: NotificationChangesValuesParams;
+  bucket?: NotificationChangesValuesParams;
+  name?: NotificationChangesValuesParams;
+  path?: NotificationChangesValuesParams;
+}
+
 export interface NotificationChanges {
   objectIds: string[];
   title: string;
-  values: object;
+  values: NotificationChangesValues;
   list: object;
 }
 
@@ -102,7 +127,8 @@ export interface NotificationEventLog {
 
 export interface NotificationMessage {
   id: number;
-  message: string;
+  messagePlain: string;
+  messageHtml: string;
   messageTitleHtml: string;
   messageTitlePlain: string;
   createdAt?: string;

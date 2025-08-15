@@ -16,6 +16,9 @@ import { useUserActions } from "@storage/hooks/useUserActions";
 import "./FileActionsControl.scss";
 import { getPathNameByFilePrefix, joinPaths } from "@share/helpers";
 import { copyText } from "@storage/helper/ui.helper";
+import { ModalContainer } from "@share/services/modals/components/modalContainer";
+import { SubscribesDialog } from "@storage/services/modals/components/subcribesDialog/subcribesDialog";
+import { IconRing } from "@consta/icons/IconRing";
 
 export interface IFileActionsControlProps {
   fileInfo: BucketFileInfo;
@@ -37,11 +40,12 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
   const [downloadButtonEnabled, setDownloadButtonEnabled] = useState<boolean>(false);
   const [viewButtonVisibility, setViewButtonVisibility] = useState<boolean>(false);
   const [tagsButtonVisibility, setTagsButtonVisibility] = useState<boolean>(false);
+  const [isModalActive, setIsModalActive] = useState<boolean>(false);
   const [viewVersionsButtonVisibility, setViewVersionsButtonVisibility] = useState<boolean>(false);
   const [isCopyLink, setIsCopyLink] = useState<boolean>(false);
 
   const userActions = useUserActions(getPathNameByFilePrefix(fileInfo.prefix));
-  
+
   useEffect(() => {
     setDeleteButtonVisibility(userActions.delete);
     setTagsButtonVisibility(userActions.addTags);
@@ -76,70 +80,93 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
     });
   };
 
+  const subscribesClickHandler = () => {
+    setIsModalActive(true);
+  };
+
   const { t } = useTranslation();
 
   return (
-    <ul className={`file-actions-control ${viewMode ? "file-actions-control--view-mode" : ""}`}>
-      <li className="file-actions-control__item">
-        <UIButton
-          label={t("buttons.download")}
-          onClick={() => handleDownloadClick()}
-          loading={isLoadingDownloadFile}
-          iconLeft={IconDownload}
-          customVariant="green"
-          width="full"
-          disabled={!downloadButtonEnabled}
-          onlyIcon={viewMode}
-        />
-      </li>
-      {deleteButtonVisibility && <li className="file-actions-control__item">
-        <UIButton
-          label={t("buttons.delete")}
-          onClick={() => onFileDelete()}
-          iconLeft={IconTrash}
-          customVariant="gray"
-          width="full"
-          onlyIcon={viewMode}
-        />
-      </li>}
-      {!viewMode && enableViewMode && viewButtonVisibility && (
-        <UIButton
-          label={t("buttons.view")}
-          onClick={() => enableViewMode()}
-          iconLeft={IconEye}
-          customVariant="gray"
-          width="full"
-        />
-      )}
-      {fileInfo.fileVersionId && viewVersionsButtonVisibility && (
+    <>
+      <ul className={`file-actions-control ${viewMode ? "file-actions-control--view-mode" : ""}`}>
         <li className="file-actions-control__item">
           <UIButton
-            label={t("buttons.showVersions")}
-            onClick={() => handleFileVersionClick()}
-            iconLeft={IconTree}
+            label={t("buttons.download")}
+            onClick={() => handleDownloadClick()}
+            loading={isLoadingDownloadFile}
+            iconLeft={IconDownload}
+            customVariant="green"
+            width="full"
+            disabled={!downloadButtonEnabled}
+            onlyIcon={viewMode}
+          />
+        </li>
+        {deleteButtonVisibility && <li className="file-actions-control__item">
+          <UIButton
+            label={t("buttons.delete")}
+            onClick={() => onFileDelete()}
+            iconLeft={IconTrash}
+            customVariant="gray"
+            width="full"
+            onlyIcon={viewMode}
+          />
+        </li>}
+        {!viewMode && enableViewMode && viewButtonVisibility && (
+          <UIButton
+            label={t("buttons.view")}
+            onClick={() => enableViewMode()}
+            iconLeft={IconEye}
             customVariant="gray"
             width="full"
           />
+        )}
+        {fileInfo.fileVersionId && viewVersionsButtonVisibility && (
+          <li className="file-actions-control__item">
+            <UIButton
+              label={t("buttons.showVersions")}
+              onClick={() => handleFileVersionClick()}
+              iconLeft={IconTree}
+              customVariant="gray"
+              width="full"
+            />
+          </li>
+        )}
+        {tagsButtonVisibility && <li className="file-actions-control__item">
+          <UIButton
+            label={t("buttons.tags")}
+            onClick={openEditTagsDialog}
+            iconLeft={IconPriceLabel}
+            customVariant="gray"
+            width="full"
+          />
+        </li>}
+        <li className="file-actions-control__item">
+          <UIButton
+            label={t(isCopyLink ? "buttons.copyLinkSuccess" : "buttons.copyLink")}
+            onClick={copyLinkHandler}
+            iconLeft={IconCopy}
+            view={isCopyLink ? "primary" : "ghost"}
+            width="full"
+            onlyIcon={viewMode}
+          />
         </li>
+        <li className="file-actions-control__item">
+          <UIButton
+            label="Подписки"
+            onClick={subscribesClickHandler}
+            iconLeft={IconRing}
+            view={"ghost"}
+            width="full"
+            iconSize="s"
+          />
+        </li>
+      </ul>
+
+      {isModalActive && (
+        <ModalContainer>
+          <SubscribesDialog object={fileInfo} onClose={() => { setIsModalActive(false); }}></SubscribesDialog>
+        </ModalContainer>
       )}
-      {tagsButtonVisibility && <li className="file-actions-control__item">
-        <UIButton
-          label={t("buttons.tags")}
-          onClick={openEditTagsDialog}
-          iconLeft={IconPriceLabel}
-          customVariant="gray"
-          width="full"
-        />
-      </li>}
-      <li className="file-actions-control__item">
-        <UIButton
-          label={t(isCopyLink ? "buttons.copyLinkSuccess" : "buttons.copyLink")}
-          onClick={copyLinkHandler}
-          iconLeft={IconCopy}
-          view={isCopyLink ? "primary" : "ghost"}
-          width="full"
-        />
-      </li>
-    </ul>
+    </>
   );
 };

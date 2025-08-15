@@ -1,6 +1,6 @@
 import { createAction, createAsyncThunk } from "@reduxjs/toolkit";
 import { notificationService } from "@storage/services/notification.service";
-import { NotificationConnectEvent, NotificationEvent } from "./notifications-types";
+import { NotificationConnectEvent, NotificationEvent, NotificationQueryResponse } from "./notifications-types";
 
 export const getEvents = createAsyncThunk("notification/getEvents", async (params?: {
   pageIndex?: number,
@@ -78,6 +78,9 @@ export const removeSubscriptionEvent = createAsyncThunk("notification/removeSubs
 export const toggleNotificationPanel = createAction<boolean, "notifications/toggleNotificationPanel">("notifications/toggleNotificationPanel");
 
 export const markAsSeen = createAction<number[], "notifications/markAsSeen">("notifications/markAsSeen");
+export const loadNextPage = createAction("notifications/loadNextPage");
+export const getNextPage = createAction<NotificationQueryResponse, "notifications/getNextPage">("notifications/getNextPage");
+export const updateNotifications = createAction<NotificationQueryResponse, "notifications/updateNotifications">("notifications/updateNotifications");
 
 export const connect = createAction<string, "notifications/connect">("notifications/connect");
 export const disconnect = createAction("notifications/disconnect");
@@ -86,5 +89,5 @@ export const onConnecting = createAction("notifications/onConnecting");
 export const onOpen = createAction("notifications/onOpen");
 export const onError = createAction<string, "notifications/onError">("notifications/onError");
 export const onClose = createAction("notifications/onClose");
-export const onMessage = createAction<{type: string, response?: unknown}, "notifications/onMessage">("notifications/onMessage");
+export const onMessage = createAction<{ type: string, response?: unknown }, "notifications/onMessage">("notifications/onMessage");
 export const send = createAction<string | ArrayBufferLike | Blob | ArrayBufferView, "notifications/send">("notifications/send");

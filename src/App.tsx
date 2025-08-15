@@ -12,7 +12,7 @@ import { router } from "./router";
 
 function App() {
   const dispatch = useAppDispatch();
-  const { isConnected } = useAppSelector(state => state.notifications);
+  const { isConnected, pageLimit } = useAppSelector(state => state.notifications);
 
   const handleResize = () => {
     if (window.innerWidth) {
@@ -57,7 +57,7 @@ function App() {
     if (isConnected) {
       dispatch(send(JSON.stringify({
         type: "query",
-        limit: 10,
+        limit: pageLimit,
         offset: 0,
         orderBy: "eventLog.createdAtSource desc",
       })));

@@ -6,7 +6,7 @@ import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { getEventsByCategory, getSubscriptionByObjectId } from "@storage/slices/notifications/notifications-slice";
 import { NotificationCategory, NotificationChannel, NotificationEvent, Subscription } from "@storage/slices/notifications/notifications-types";
 import { addSubscriptionEvent, createSubscription, deleteSubscription, getEvents, getSubscriptions, removeSubscriptionEvent } from "@storage/slices/notifications/notifications-action";
-import { TreeItem } from "@storage/slices/bucketObjects/bucketObjects-types";
+import { TreeItem, TreeTypes } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { Switch } from "@consta/uikit/Switch";
 import { useBucketName } from "@storage/hooks/useBucket";
 
@@ -19,7 +19,7 @@ export const SubscribesDialog: FC<ISubscribesDialogProps> = ({ onClose, object }
   const dispatch = useAppDispatch();
   const bucketName = useBucketName();
 
-  const events: NotificationEvent[] = useAppSelector(state => getEventsByCategory(state, NotificationCategory.Folder));
+  const events: NotificationEvent[] = useAppSelector(state => getEventsByCategory(state, object?.type === TreeTypes.folder ? NotificationCategory.Folder : NotificationCategory.File));
   const subscription: Subscription | undefined = useAppSelector(state => getSubscriptionByObjectId(state, object.id));
 
   const [subscribes, setSubscribes] = useState<NotificationEvent[]>([]);
@@ -82,7 +82,7 @@ export const SubscribesDialog: FC<ISubscribesDialogProps> = ({ onClose, object }
   return (
     <ModalWindow onClose={() => onClose()}>
       <div className="subscribes">
-        <Text view="normal" size="xl" className="subscribes__title">Подписка на события папки</Text>
+        <Text view="normal" size="xl" className="subscribes__title">Подписка на события {object?.type === TreeTypes.folder ? "папки" : "файла"}</Text>
         <div className="subscribes__switch-group">
           {events.map((event, key) => (
             <Switch

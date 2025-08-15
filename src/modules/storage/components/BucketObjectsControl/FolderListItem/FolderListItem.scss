@@ -5,6 +5,7 @@
   white-space: nowrap;
   cursor: pointer;
   text-decoration: none;
+  position: relative;
 
   &:hover {
     box-shadow: 0 1px 6px 0 var(--ui-color-shadow-1);
@@ -33,7 +34,7 @@
 
   &__context-button {
     position: absolute;
-    right: 12px;
+    right: 0;
     opacity: 0;
   }
 

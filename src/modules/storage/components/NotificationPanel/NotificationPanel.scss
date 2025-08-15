@@ -59,15 +59,20 @@
       display: block;
       width: 8px;
       height: 8px;
+      flex: 0 0 auto;
       background-color: var(--color-control-bg-primary);
       border-radius: 50%;
       cursor: pointer;
     }
 
     &--description {
+      font-size: var(--size-text-s);
+      color: var(--color-typo-primary);
+
       a {
         color: var(--color-typo-link);
         text-decoration: none;
+        word-break: break-word;
       }
     }
   }

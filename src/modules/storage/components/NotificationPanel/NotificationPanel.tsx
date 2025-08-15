@@ -1,4 +1,4 @@
-import { send, toggleNotificationPanel } from "@storage/slices/notifications/notifications-action";
+import { loadNextPage, send, toggleNotificationPanel } from "@storage/slices/notifications/notifications-action";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { UIButton, UISidebar, UIText } from "@UIKit";
 import { FC, RefObject, useEffect } from "react";
@@ -10,6 +10,7 @@ import { IconSettings } from "@consta/icons/IconSettings";
 import { getNotificationsMesssages } from "@storage/slices/notifications/notifications-slice";
 import { NotificationMessage } from "@storage/slices/notifications/notifications-types";
 import { getShortDateTimeDisplayFormat } from "@share/helpers";
+import { useScrollToBottom } from "@storage/hooks/useScrollToBottom";
 
 interface NotificationPanelProps {
   anchorRef?: RefObject<HTMLElement>
@@ -23,7 +24,7 @@ const cn = (el: string = "", mod: string = "") => {
 export const NotificationPanel: FC<NotificationPanelProps> = ({ anchorRef }) => {
   const dispatch = useAppDispatch();
 
-  const { showNotificationPanel, totalUnseen } = useAppSelector(state => state.notifications);
+  const { showNotificationPanel, totalUnseen, pageLimit, isPageLoading, isLastPage } = useAppSelector(state => state.notifications);
   const notifications: NotificationMessage[] = useAppSelector(getNotificationsMesssages);
 
   const onClose = () => {
@@ -47,14 +48,20 @@ export const NotificationPanel: FC<NotificationPanelProps> = ({ anchorRef }) => 
     })));
   };
 
+  const bottomRef = useScrollToBottom(() => {
+    if (!isPageLoading && !isLastPage) {
+      dispatch(loadNextPage());
+    }
+  });
+
   useEffect(() => {
     dispatch(send(JSON.stringify({
       type: "query",
       orderBy: "eventLog.createdAtSource desc",
-      limit: 10,
+      limit: pageLimit,
       offset: 0,
     })));
-  }, [dispatch]);
+  }, [dispatch, pageLimit]);
 
   return (
     <UISidebar
@@ -94,12 +101,16 @@ export const NotificationPanel: FC<NotificationPanelProps> = ({ anchorRef }) => 
               {!item.seen && <span className={cn("item", "unseen")} onClick={() => { unseenClickHandler(item); }}></span>}
               {item.messageTitlePlain}
             </UIText>
-            <UIText view="primary" size="s" className={cn("item", "description")}>{item.message}</UIText>
+            <div
+              className={cn("item", "description")}
+              dangerouslySetInnerHTML={{ __html: item.messageHtml }}
+            />
             {item.createdAt && <UIText view="primary" size="xs">
               {getShortDateTimeDisplayFormat(item.createdAt)}
             </UIText>}
           </li>
         ))}
+        <li ref={bottomRef} className={cn("bottom-trigger")}></li>
       </ul>
 
       <UIButton
