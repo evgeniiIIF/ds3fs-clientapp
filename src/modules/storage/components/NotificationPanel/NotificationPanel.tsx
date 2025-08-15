@@ -39,12 +39,10 @@ export const NotificationPanel: FC<NotificationPanelProps> = ({ anchorRef }) => 
   };
 
   const markAsSeenAll = () => {
-    const notificationsIds = notifications
-      .map(notification => notification.seen === false && notification.id)
-      .filter(Boolean);
+    const lastNotification = notifications[0];
     dispatch(send(JSON.stringify({
       type: "seen",
-      ids: notificationsIds,
+      lastSeenDate: lastNotification.createdAt,
     })));
   };
 

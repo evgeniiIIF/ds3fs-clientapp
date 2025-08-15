@@ -1,5 +1,5 @@
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
-import { addSubscriptionEvent, createSubscription, deleteSubscription, getEvents, getNextPage, getSubscriptions, loadNextPage, markAsSeen, onClose, onConnecting, onOpen, removeSubscriptionEvent, toggleNotificationPanel, updateNotifications } from "./notifications-action";
+import { addSubscriptionEvent, createSubscription, deleteSubscription, getEvents, getNextPage, getSubscriptions, loadNextPage, markAsSeen, markAsSeenAll, onClose, onConnecting, onOpen, removeSubscriptionEvent, toggleNotificationPanel, updateNotifications } from "./notifications-action";
 import { Notification, NotificationCategory, NotificationEvents, Subscribtions } from "./notifications-types";
 import { RootState } from "../store";
 import { mergeItemsById } from "./notification-helper";
@@ -73,17 +73,18 @@ export const notificationsSlice = createSlice({
       [(state: NotificationsSlice) => state.notifications],
       (notifications) => notifications.map(notification => {
         const message = notification.messages[0];
-        const { changes, event } = notification.eventLog;
-        const category: NotificationCategory = event.category;
+        const { changes } = notification.eventLog;
+        const category = changes.values.objectType?.after;
         const bucket = changes.values?.bucket?.after;
         const prefix = changes.values?.path?.after;
         const link = category === NotificationCategory.Folder
           ? `/b/${bucket}?prefix=${prefix}`
           : `/f/${bucket}/${prefix}`;
+
         return {
           ...message,
           id: notification.id,
-          createdAt: notification.eventLog.createdAt,
+          createdAt: notification.eventLog.createdAtSource,
           seen: !!notification.seen,
           messageHtml: message.messageHtml.includes("#url#") && bucket && prefix
             ? message.messageHtml.replace(/#url#/g, link)
@@ -166,6 +167,10 @@ export const notificationsSlice = createSlice({
         });
 
         state.totalUnseen = state.totalUnseen - action.payload.length;
+      })
+      .addCase(markAsSeenAll, (state) => {
+        state.notifications = state.notifications.map(n => ({ ...n, seen: true }));
+        state.totalUnseen = 0;
       })
       .addCase(loadNextPage, (state) => {
         state.isPageLoading = true;

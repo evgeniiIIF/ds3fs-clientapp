@@ -32,9 +32,22 @@ export interface NotificationQueryResponse {
   totalUnseen: number;
 }
 
+// export enum NotificationCategory {
+//   Folder = "folder",
+//   File = "file"
+// }
+
 export enum NotificationCategory {
-  Folder = "folder",
-  File = "file"
+  File = "8989b43b-43ac-49f5-871e-d43f04ae1084",
+  Comment = "8d21aaf1-af72-4de4-a072-46a3c08632a8",
+  DocumentType = "f401cf9b-5408-46b7-ba19-bda64cc49bb0",
+  FileTag = "02a93b68-0b56-4a31-b1a1-e9b43fdeb60a",
+  FileClassification = "f5479753-bc24-4c60-adc0-04cf7b12ed48",
+  Folder = "289715df-de67-4e1a-9f34-599e15de0b18",
+  Bucket = "2639462e-2de4-4598-b59e-23d22ec9afe6",
+  Permission = "9354189f-a956-4b24-a277-980b7533401f",
+  FileSystemSync = "a9b38804-5a7f-4b8d-86ca-efed1f2fc6e8",
+  FileVersion = "f3b008c5-0fcb-4bd1-a097-fd396a4e7548",
 }
 
 export interface NotificationTranslate {
@@ -96,9 +109,9 @@ export interface Subscribtions {
   total: number;
 }
 
-export interface NotificationChangesValuesParams {
-  before?: string;
-  after?: string;
+export interface NotificationChangesValuesParams<R = string> {
+  before?: R;
+  after?: R;
 }
 
 export interface NotificationChangesValues {
@@ -106,6 +119,7 @@ export interface NotificationChangesValues {
   bucket?: NotificationChangesValuesParams;
   name?: NotificationChangesValuesParams;
   path?: NotificationChangesValuesParams;
+  objectType?: NotificationChangesValuesParams<NotificationCategory>;
 }
 
 export interface NotificationChanges {

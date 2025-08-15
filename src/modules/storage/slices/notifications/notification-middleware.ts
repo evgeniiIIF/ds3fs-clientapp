@@ -14,6 +14,7 @@ import {
   loadNextPage,
   updateNotifications,
   getNextPage,
+  markAsSeenAll,
 } from "./notifications-action";
 import { NotificationQueryResponse } from "./notifications-types";
 
@@ -67,9 +68,13 @@ export const notificationMiddleware: Middleware<Record<string, never>, RootState
     }
 
     if (type === "seen") {
-      const res = response as { ids: number[] };
+      const res = response as { ids?: number[]; lastSeenDate?: string };
 
-      dispatch(markAsSeen(res.ids));
+      if (res.ids) {
+        dispatch(markAsSeen(res.ids));
+      } else {
+        dispatch(markAsSeenAll());
+      }
     }
   }
 

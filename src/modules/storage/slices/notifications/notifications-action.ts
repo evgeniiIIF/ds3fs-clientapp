@@ -78,6 +78,7 @@ export const removeSubscriptionEvent = createAsyncThunk("notification/removeSubs
 export const toggleNotificationPanel = createAction<boolean, "notifications/toggleNotificationPanel">("notifications/toggleNotificationPanel");
 
 export const markAsSeen = createAction<number[], "notifications/markAsSeen">("notifications/markAsSeen");
+export const markAsSeenAll = createAction("notifications/markAsSeenAll");
 export const loadNextPage = createAction("notifications/loadNextPage");
 export const getNextPage = createAction<NotificationQueryResponse, "notifications/getNextPage">("notifications/getNextPage");
 export const updateNotifications = createAction<NotificationQueryResponse, "notifications/updateNotifications">("notifications/updateNotifications");
