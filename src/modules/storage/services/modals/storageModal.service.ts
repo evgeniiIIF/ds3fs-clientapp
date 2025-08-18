@@ -4,6 +4,7 @@ import { ConfirmDeleteObjectsDialog, CreateFolderDialog } from "@storage/compone
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { Dispatch, SetStateAction } from "react";
 import { MoveFolderDialog } from "@storage/components/MoveFolder/MoveFolderDialog";
+import { TagModel } from "@storage/models/tag.model";
 import {
   IConfirmDeleteObjectsDialogProps,
   ICreateFolderDialogProps,
@@ -13,12 +14,14 @@ import {
   IMoveFolderDialogProps,
   IMoveFolderDialogResult,
   IUnsavedChangesDialogProps,
-  UnsavedChangesDialogReturn
+  UnsavedChangesDialogReturn,
+  IEditTagsDialogProps
 } from "./storageModalTypes";
 import { DocFullscreenDialog } from "./components/docFullscreenDialog/DocFullscreenDialog";
 import { UplaodFileOptionsEnum } from "../uploadFileProxy.service";
 import { ShowSaveConflictDialog } from "./components/showSaveConflictDialog/ShowSaveConflictDialog";
 import { UnsavedChangesDialog } from "./components/unsavedChangesDialog/UnsavedChangesDialog";
+import { EditTagsDialog } from "./components/EditTagsDialog/EditTagsDialog";
 
 export class StorageModalService extends DomPortalService {
   public static async showDocFullscreenDialog(
@@ -131,5 +134,23 @@ export class StorageModalService extends DomPortalService {
     );
     this.close(dialogId);
     return data;
+  }
+
+  public static async showEditTagsDialog(
+    bucketName: string,
+    fileInfo: BucketFileInfo,
+    onTagsChange: (tags: TagModel[]) => void,
+  ) {
+    const dialogId = "editTagsDialog";
+    await this.open<IEditTagsDialogProps>(
+      dialogId,
+      EditTagsDialog,
+      {
+        bucketName: bucketName,
+        fileInfo: fileInfo,
+        onTagsChange: onTagsChange,
+      }
+    );
+    this.close(dialogId);
   }
 }

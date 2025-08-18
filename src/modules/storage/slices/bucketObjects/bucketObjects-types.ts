@@ -16,6 +16,7 @@ export interface BucketFolder {
   name: string;
   folders: BucketFolder[];
   files: BucketFile[];
+  allObjectCount?: number;
   type?: TreeTypes;
   isOpen?: boolean;
   isLoading?: boolean;

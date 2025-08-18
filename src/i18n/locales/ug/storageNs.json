@@ -43,7 +43,7 @@
     "TB": "ТБ"
   },  
   "search": {
-    "breadcrumbs": "Результаты поиска \"<strong>{{searchString}}</strong>\"",
+    "breadcrumbs": "Результаты поиска \"<strong>{{searchString}}</strong>\":",
     "emptySearchResult": "Поиск не дал результатов",
     "date": "Дата",
     "from": "От",
@@ -54,8 +54,9 @@
     "tagDuplicate": "Тег уже добавлен",
     "extensionDuplicate": "Тип файла уже добавлен",
     "filters": "Фильтры",
-    "filterSearchResult": "Результаты поиска по фильтрам",
-    "searchResultWithFilters": "Результаты поиска \"<strong>{{searchString}}</strong>\" с уточнением по фильтрам"
+    "filterSearchResult": "Результаты поиска по фильтрам:",
+    "searchResultWithFilters": "Результаты поиска \"<strong>{{searchString}}</strong>\" с уточнением по фильтрам:",
+    "found": "найдено"
   },
   "headers": {
     "title": "Название",
@@ -139,5 +140,9 @@
     "modal_title": "Версии Файла",
     "change_version": "Изменение версии",
     "change_version_dialog": "Изменить верисю файла с {{curVersion}} на {{newVersion}} ?"
+  },
+  "errors" : {
+    "noFileViewPermission": "У вас нет прав на просмотр файла",
+    "fileGetContentError": "Ошибка получения содержимого файла"
   }
 }

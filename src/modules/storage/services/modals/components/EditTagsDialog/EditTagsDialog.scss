@@ -25,16 +25,6 @@
     }
   }
 
-  /* .edit-tags-dialog__title */
-  &__title {}
-
-  /* .edit-tags-dialog__subtitle */
-  &__subtitle {}
-
-  /* .edit-tags-dialog__tags */
-  &__tags {}
-
-  /* .edit-tags-dialog__tags-title */
   &__tags-title {
     margin-bottom: 10px;
     display: flex;
@@ -42,7 +32,6 @@
     justify-content: space-between;
   }
 
-  /* .edit-tags-dialog__tags-items */
   &__tags-items {
     padding: 4px;
     height: 80px;
@@ -52,17 +41,14 @@
     flex-wrap: wrap;
   }
 
-  /* .edit-tags-dialog__inputs */
   &__inputs {
     position: relative;
   }
 
-  /* .edit-tags-dialog__input-key */
   &__input-key {
     margin-bottom: 10px;
   }
 
-  /* .edit-tags-dialog__input-label */
   &__input-label {
     position: relative;
     display: flex;
@@ -85,7 +71,6 @@
     }
   }
 
-  /* .edit-tags-dialog__buttons */
   &__buttons {
     display: flex;
     column-gap: 8px;
