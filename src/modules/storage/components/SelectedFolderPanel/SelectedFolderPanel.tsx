@@ -41,8 +41,8 @@ export const SelectedFolderPanel: FC = () => {
           {folder && <FolderActionsControl folder={folder} />}
 
           <ObjectsInfoList items={[
-            { title: "Кол-во файлов", value: folder?.folders.length ?? 0 },
-            { title: "Кол-во папок", value: folder?.files.length ?? 0 },
+            { title: "Кол-во папок", value: folder?.folders.length ?? 0 },
+            { title: "Кол-во файлов", value: folder?.files.length ?? 0 },
           ]} />
 
           <button className="file-info-preview__close" onClick={handleClose}>

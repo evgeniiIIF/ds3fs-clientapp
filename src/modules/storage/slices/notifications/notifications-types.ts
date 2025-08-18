@@ -32,12 +32,12 @@ export interface NotificationQueryResponse {
   totalUnseen: number;
 }
 
-// export enum NotificationCategory {
-//   Folder = "folder",
-//   File = "file"
-// }
+export enum NotificationCategories {
+  Folder = "folder",
+  File = "file"
+}
 
-export enum NotificationCategory {
+export enum NotificationObjectTypes {
   File = "8989b43b-43ac-49f5-871e-d43f04ae1084",
   Comment = "8d21aaf1-af72-4de4-a072-46a3c08632a8",
   DocumentType = "f401cf9b-5408-46b7-ba19-bda64cc49bb0",
@@ -65,7 +65,7 @@ export interface NotificationConnectEvent {
 export interface NotificationEvent {
   id: number;
   name: string;
-  category: NotificationCategory;
+  category: NotificationCategories;
   translations?: NotificationTranslate[];
   placeholders?: []
 }
@@ -119,7 +119,7 @@ export interface NotificationChangesValues {
   bucket?: NotificationChangesValuesParams;
   name?: NotificationChangesValuesParams;
   path?: NotificationChangesValuesParams;
-  objectType?: NotificationChangesValuesParams<NotificationCategory>;
+  objectType?: NotificationChangesValuesParams<NotificationObjectTypes>;
 }
 
 export interface NotificationChanges {

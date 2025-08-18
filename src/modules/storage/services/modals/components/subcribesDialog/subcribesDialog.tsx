@@ -4,7 +4,7 @@ import { FC, useEffect, useState } from "react";
 import "./subcribesDialog.scss";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { getEventsByCategory, getSubscriptionByObjectId } from "@storage/slices/notifications/notifications-slice";
-import { NotificationCategory, NotificationChannel, NotificationEvent, Subscription } from "@storage/slices/notifications/notifications-types";
+import { NotificationCategories, NotificationChannel, NotificationEvent, Subscription } from "@storage/slices/notifications/notifications-types";
 import { addSubscriptionEvent, createSubscription, deleteSubscription, getEvents, getSubscriptions, removeSubscriptionEvent } from "@storage/slices/notifications/notifications-action";
 import { TreeItem, TreeTypes } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { Switch } from "@consta/uikit/Switch";
@@ -19,7 +19,7 @@ export const SubscribesDialog: FC<ISubscribesDialogProps> = ({ onClose, object }
   const dispatch = useAppDispatch();
   const bucketName = useBucketName();
 
-  const events: NotificationEvent[] = useAppSelector(state => getEventsByCategory(state, object?.type === TreeTypes.folder ? NotificationCategory.Folder : NotificationCategory.File));
+  const events: NotificationEvent[] = useAppSelector(state => getEventsByCategory(state, object?.type === TreeTypes.folder ? NotificationCategories.Folder : NotificationCategories.File));
   const subscription: Subscription | undefined = useAppSelector(state => getSubscriptionByObjectId(state, object.id));
 
   const [subscribes, setSubscribes] = useState<NotificationEvent[]>([]);

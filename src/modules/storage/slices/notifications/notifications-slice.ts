@@ -1,8 +1,8 @@
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
 import { addSubscriptionEvent, createSubscription, deleteSubscription, getEvents, getNextPage, getSubscriptions, loadNextPage, markAsSeen, markAsSeenAll, onClose, onConnecting, onOpen, removeSubscriptionEvent, toggleNotificationPanel, updateNotifications } from "./notifications-action";
-import { Notification, NotificationCategory, NotificationEvents, Subscribtions } from "./notifications-types";
+import { Notification, NotificationCategories, NotificationEvents, Subscribtions } from "./notifications-types";
 import { RootState } from "../store";
-import { mergeItemsById } from "./notification-helper";
+import { mergeItemsById, messageTemplateHandler } from "./notification-helper";
 
 interface NotificationsSlice {
   isConnecting: boolean;
@@ -54,7 +54,7 @@ export const notificationsSlice = createSlice({
     getEventsByCategory: createSelector(
       [
         (state: NotificationsSlice) => state.events.items,
-        (_state, category: NotificationCategory) => category
+        (_state, category: NotificationCategories) => category
       ],
       (items, category) => items.filter(item => item.category === category)
     ),
@@ -72,23 +72,17 @@ export const notificationsSlice = createSlice({
     getNotificationsMesssages: createSelector(
       [(state: NotificationsSlice) => state.notifications],
       (notifications) => notifications.map(notification => {
-        const message = notification.messages[0];
+        const message = { ...notification.messages[0] };
         const { changes } = notification.eventLog;
         const category = changes.values.objectType?.after;
         const bucket = changes.values?.bucket?.after;
         const prefix = changes.values?.path?.after;
-        const link = category === NotificationCategory.Folder
-          ? `/b/${bucket}?prefix=${prefix}`
-          : `/f/${bucket}/${prefix}`;
 
         return {
-          ...message,
+          ...messageTemplateHandler(message, category, bucket, prefix),
           id: notification.id,
           createdAt: notification.eventLog.createdAtSource,
           seen: !!notification.seen,
-          messageHtml: message.messageHtml.includes("#url#") && bucket && prefix
-            ? message.messageHtml.replace(/#url#/g, link)
-            : message.messageHtml
         };
       })
     ),
