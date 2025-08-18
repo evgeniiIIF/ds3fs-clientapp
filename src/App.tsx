@@ -62,7 +62,7 @@ function App() {
         orderBy: "eventLog.createdAtSource desc",
       })));
     };
-  }, [isConnected, dispatch]);
+  }, [isConnected, dispatch, pageLimit]);
 
   return (
     <div className="app">
