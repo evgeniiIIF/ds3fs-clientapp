@@ -1,7 +1,7 @@
 import { BucketFileInfo, BucketFileVersionInfo } from "@storage/models";
 import { Observable } from "@share/hooks";
 import { ObjectType } from "@share/policy/model";
-import { ResponseResult } from "@core/api";
+import { ResponseResult, ResponseResultType } from "@core/api";
 import { authService } from "@core/auth";
 import { TagModel } from "@storage/models/tag.model";
 import { storageService } from "./storage.service";
@@ -9,7 +9,7 @@ import { storageService } from "./storage.service";
 export interface ExplorerFileContent {
   fullName: string;
   fileInfo?: BucketFileInfo;
-  error: string;
+  resultType: ResponseResultType;
 }
 
 export enum UiFileVersionMode {
@@ -34,7 +34,7 @@ class ObjectsExplorerService {
       this.selectedSingleFile.set({
         fullName: fullFileName,
         fileInfo: undefined,
-        error: ""
+        resultType: ResponseResultType.Success
       });
 
       const infoResult = await storageService.getFileInfo(bucket, fullFileName);
@@ -73,7 +73,8 @@ class ObjectsExplorerService {
       this.updateSelectedSingleFile(
         actualFile.fullName,
         infoResult.data,
-        infoResult.success ? "" : "Ошибка получения содержимого файла");
+        infoResult.resultType
+      );
     }
 
     if (!infoResult.success) {
@@ -90,14 +91,14 @@ class ObjectsExplorerService {
     const fileInfo: BucketFileInfo = actualFile.fileInfo ? actualFile.fileInfo : {} as BucketFileInfo;
     fileInfo.tags = params.tags;
 
-    this.updateSelectedSingleFile(actualFile.fullName, fileInfo, "");
+    this.updateSelectedSingleFile(actualFile.fullName, fileInfo, ResponseResultType.Success);
   }
 
-  private updateSelectedSingleFile(fullName: string, fileInfo: BucketFileInfo | undefined, error: string) {
+  private updateSelectedSingleFile(fullName: string, fileInfo: BucketFileInfo | undefined, resultType: ResponseResultType) {
     this.selectedSingleFile.set({
       fullName,
       fileInfo,
-      error
+      resultType
     });
     if (fileInfo) {
       authService.addObjectPolicy(fileInfo.policy, ObjectType.File);
