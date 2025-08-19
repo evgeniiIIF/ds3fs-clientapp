@@ -56,7 +56,7 @@ export const notificationsSlice = createSlice({
         (state: NotificationsSlice) => state.events.items,
         (_state, category: NotificationCategories) => category
       ],
-      (items, category) => items.filter(item => item.category === category)
+      (items, category) => items.filter(item => item.categories.includes(category))
     ),
     getSubscriptionByObjectId: createSelector(
       [

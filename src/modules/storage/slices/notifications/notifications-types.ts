@@ -54,6 +54,7 @@ export interface NotificationTranslate {
   id: number;
   language: string;
   title: string;
+  category: NotificationCategories;
 }
 
 export interface NotificationConnectEvent {
@@ -65,7 +66,7 @@ export interface NotificationConnectEvent {
 export interface NotificationEvent {
   id: number;
   name: string;
-  category: NotificationCategories;
+  categories: NotificationCategories[];
   translations?: NotificationTranslate[];
   placeholders?: []
 }

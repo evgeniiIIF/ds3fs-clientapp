@@ -9,6 +9,7 @@ import { addSubscriptionEvent, createSubscription, deleteSubscription, getEvents
 import { TreeItem, TreeTypes } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { Switch } from "@consta/uikit/Switch";
 import { useBucketName } from "@storage/hooks/useBucket";
+import i18next from "i18next";
 
 interface ISubscribesDialogProps {
   object: TreeItem;
@@ -18,15 +19,16 @@ interface ISubscribesDialogProps {
 export const SubscribesDialog: FC<ISubscribesDialogProps> = ({ onClose, object }) => {
   const dispatch = useAppDispatch();
   const bucketName = useBucketName();
+  const notificationCategory = object.type === TreeTypes.folder ? NotificationCategories.Folder : NotificationCategories.File;
 
-  const events: NotificationEvent[] = useAppSelector(state => getEventsByCategory(state, object?.type === TreeTypes.folder ? NotificationCategories.Folder : NotificationCategories.File));
+  const events: NotificationEvent[] = useAppSelector(state => getEventsByCategory(state, notificationCategory));
   const subscription: Subscription | undefined = useAppSelector(state => getSubscriptionByObjectId(state, object.id));
 
   const [subscribes, setSubscribes] = useState<NotificationEvent[]>([]);
 
-  const getItemLabel = (item: NotificationEvent) => {
-    if (!item.translations || !item.translations.length) return item.name;
-    return item.translations[0].title;
+  const getItemLabel = (item: NotificationEvent): string => {
+    const translation = item.translations?.find(t => t.category === notificationCategory && t.language === i18next.language);
+    return translation?.title ?? item.name;
   };
 
   const getItemChecked = (item: NotificationEvent) => subscribes.some(sub => item.id === sub.id);
