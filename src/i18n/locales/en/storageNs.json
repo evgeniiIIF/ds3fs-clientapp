@@ -82,7 +82,8 @@
     "tags": "Tags",
     "empty": "Empty",
     "searchTags": "Search tags",
-    "fileType": "File Type"
+    "fileType": "File Type",
+    "history": "History"
   },
   "texts": {
     "parentFolder": "Parent Folder",
@@ -111,7 +112,9 @@
     "fileDuplicateError": "It's already in this folder. Replace it with an uploaded file?",
     "createFolderError": "The «{{folderName}}» folder has not been created",
     "expires": "Expires:",
-    "moscowTime": "Moscow time:"
+    "moscowTime": "Moscow time:",
+    "ShowForChildFolders": "Show for child folders",
+    "UserSelection": "User selection"
   },
   "plurals": {
     "singleFolder": "folder",
@@ -140,5 +143,47 @@
     "modal_title": "Versions file",
     "change_version": "Change version",
     "change_version_dialog": "Change version file from {{curVersion}} to {{newVersion}} ?"
+  },
+  "logs": {
+    "CreateFolderInFolder": "<user>{{user}}</user> created folder <object>{{object}}</object> in folder <parentObject>{{parentObject}}</parentObject>",
+    "CreateFolderInBucket": "<user>{{user}}</user> created folder <object>{{object}}</object> in the bucket",
+    "CreateFileInFolder": "<user>{{user}}</user> created file <object>{{object}}</object> in folder <parentObject>{{parentObject}}</parentObject>",
+    "CreateFileInBucket": "<user>{{user}}</user> created file <object>{{object}}</object> in the bucket",
+    "UpdateFileInFolder": "<user>{{user}}</user> edited file <object>{{object}}</object> in folder <parentObject>{{parentObject}}</parentObject>",
+    "UpdateFileInBucket": "<user>{{user}}</user> edited file <object>{{object}}</object> in the bucket",
+    "DeleteFileInFolder": "<user>{{user}}</user> deleted file <object>{{object}}</object> in folder <parentObject>{{parentObject}}</parentObject>",
+    "DeleteFileInBucket": "<user>{{user}}</user> deleted file <object>{{object}}</object> in the bucket",
+    "DeleteFolderInFolder": "<user>{{user}}</user> deleted folder <object>{{object}}</object> in folder <parentObject>{{parentObject}}</parentObject>",
+    "DeleteFolderInBucket": "<user>{{user}}</user> deleted folder <object>{{object}}</object> in the bucket",
+    "UpdateInFolder": "<user>{{user}}</user> updated <object>{{object}}</object> in folder <parentObject>{{parentObject}}</parentObject>",
+    "UpdateInBucket": "<user>{{user}}</user> updated <object>{{object}}</object> in the bucket",
+    "SetPolicyFolder": "<user>{{user}}</user> changed access rights for <object>{{object}}</object>",
+    "SetPolicyBucket": "<user>{{user}}</user> changed access rights for the bucket",
+    "SystemSyncInFolder": "Synchronization of <object>{{object}}</object>",
+    "SystemSyncInBucket": "Synchronization of the bucket",
+    "MoveObjectInFolder": "<user>{{user}}</user> moved <object>{{object}}</object> in folder <parentObject>{{parentObject}}</parentObject>",
+    "MoveObjectInBucket": "<user>{{user}}</user> moved <object>{{object}}</object> in the bucket",
+    "events": {
+      "all": "All events",
+      "create": "Create",
+      "update": "Update",
+      "delete": "Delete",
+      "setPolicyFolder": "Grant permissions",
+      "fileSystemSync": "Synchronization",
+      "moveObject": "Move object",
+      "updateFileContent": "Edit"
+    },
+    "noLogs": "No logs available",
+    "loadError": "An error occurred while loading",
+    "retry": "Try again"
+  },
+  "date": {
+    "AllTime": "All time",
+    "Today": "Today",
+    "Yesterday": "Yesterday",
+    "ThisWeek": "This week",
+    "LastWeek": "Last week",
+    "ThisMonth": "This month",
+    "ThisYear": "This year"
   }
 }

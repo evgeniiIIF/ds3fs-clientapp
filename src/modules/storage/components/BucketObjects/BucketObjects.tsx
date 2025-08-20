@@ -41,6 +41,7 @@ import {
 } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { getCurrentFolder, getSelectedFiles, getSelectedToDelete } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { BucketFile, BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
+import { ActivityLogDialog } from "@activityLog/services/modals/ActivityLogDialog/ActivityLogDialog";
 import { PolicyModalService } from "../../../policy/services/modals/policyModal.service";
 import { BucketObjectsActionsControl } from "../BucketObjectsActionsControl/BucketObjectsActionsControl";
 import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/BucketObjectsExplorerControl";
@@ -76,6 +77,7 @@ export const BucketObjects: FC = () => {
     message: string;
     status: string;
   } | null>(null);
+  const [showActivityLogDialog, setShowActivityLogDialog] = useState<boolean>(false);
 
   const viewFileVersion = currentState.stateType === StateType.FileView && currentState.hasStateParam("FileVerisons");
 
@@ -254,6 +256,10 @@ export const BucketObjects: FC = () => {
     );
   };
 
+  const showFolderChangesLogDialog = () => {
+    setShowActivityLogDialog(true);
+  };
+
   /* Конструктор */
   useEffect(() => {
     return () => {
@@ -336,6 +342,7 @@ export const BucketObjects: FC = () => {
               uploadFiles={uploadFiles}
               toggleShowSideBar={toggleShowMd}
               onAccessRights={showAccessRightsDialog}
+              onFolderChangesLog={showFolderChangesLogDialog}
             ></BucketObjectsActionsControl>
           </div>
           <div className="bucket-control__navigation">
@@ -383,6 +390,9 @@ export const BucketObjects: FC = () => {
           />
         )}
       </div>
+      {showActivityLogDialog && (
+        <ActivityLogDialog closeDialog={() => setShowActivityLogDialog(false)}/>
+      )}
     </div>
   );
 };

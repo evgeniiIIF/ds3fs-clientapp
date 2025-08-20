@@ -48,3 +48,10 @@ export function getFolderPrefixWithoutLastSlash(prefix: string) {
   const parts = prefix.substring(0, prefix.length - 1).split("/");
   return parts.join("/");
 }
+
+export function isFolderPrefix(prefix: string): boolean {
+  if (!prefix) return false;
+
+  const name = getFileNameByPrefix(prefix);
+  return !name.includes(".");
+}

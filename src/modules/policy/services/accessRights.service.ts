@@ -1,14 +1,12 @@
-import { ResponseResult } from "@core/api";
+import { PaginationResult, ResponseResult } from "@core/api";
 import { PolicyActions } from "../models/model";
 import {  
-  IGroupItem,
-  IUserItem,
   ObjectPermissions,
   PermissionModel,
-  PrincipalType,
-  TableItemsData
 } from "../models/policy.model";
 import { policyProxyService } from "./policyProxy.service";
+import { PrincipalType, IGroupItem, IUserItem } from "@share/models/member.model";
+import { userProxyService } from "@share/services/userProxy.service";
 
 export interface IMembersItem {
   id: string,
@@ -59,13 +57,13 @@ class AccessRightsService {
     searchString: string,
     pageIndex: number,
     pageSize: number = 12
-  ): Promise<ResponseResult<TableItemsData<T>>> {
+  ): Promise<ResponseResult<PaginationResult<T>>> {
     const searchObject = {
       searchString,
       pageIndex,
       pageSize
     };
-    const response = await policyProxyService.searchPrincipals<T>(principalType, searchObject);
+    const response = await userProxyService.searchPrincipals<T>(principalType, searchObject);
     return response;
   }
 

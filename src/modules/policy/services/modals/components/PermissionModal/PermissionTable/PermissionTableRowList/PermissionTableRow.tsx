@@ -3,7 +3,7 @@ import { UICheckbox } from "@UIKit";
 import { createClassName } from "@share/helpers/styles.helper";
 import { GlobalModalService } from "@share/index";
 import { isDateExpired } from "@share/helpers";
-import { PrincipalType } from "modules/policy/models/policy.model";
+import { PrincipalType } from "@share/models/member.model";
 import { PermissionTableRowItemName } from "./PermissionTableRowItemName/PermissionTableRowItemName";
 import { ColumnDef, PermissionTableColumnType } from "../../PermissionModal.constants";
 import { PolicyActions } from "../../../../../../models/model";

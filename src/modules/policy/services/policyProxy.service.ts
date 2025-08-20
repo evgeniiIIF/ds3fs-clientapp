@@ -1,20 +1,18 @@
-import { ProxyBase, ResponseResult } from "@core/api";
+import { PaginationResult, ProxyBase, ResponseResult } from "@core/api";
 import { keyCloakService } from "../../../auth/keyCloak.service";
 import { 
-  SearchParamsObject,
   ObjectPermissions,
-  PrincipalType,
-  TableItemsData,
   PermissionModel,
   ObjectPermissionsModel,
 } from "../models/policy.model";
+import { PrincipalType } from "@share/models/member.model";
 
 export class PolicyProxyService extends ProxyBase {
   async getPrincipalPermissions(
     type: PrincipalType,
     bucketId: string,
     folderId?: string
-  ): Promise<ResponseResult<TableItemsData<PermissionModel>>> {
+  ): Promise<ResponseResult<PaginationResult<PermissionModel>>> {
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions();
@@ -23,40 +21,14 @@ export class PolicyProxyService extends ProxyBase {
       options
     )
       .then(res => {
-         return this.getResponseData<TableItemsData<PermissionModel>>(res);
+         return this.getResponseData<PaginationResult<PermissionModel>>(res);
       })
       .catch(e => {
-        return this.getErrorResult<TableItemsData<PermissionModel>>(e.message);
+        return this.getErrorResult<PaginationResult<PermissionModel>>(e.message);
       });
 
     return response;
   }
-
-  async searchPrincipals<T>(type: PrincipalType, searchObject: SearchParamsObject): Promise<ResponseResult<TableItemsData<T>>> {
-    await keyCloakService.checkAuth();
-
-    const options: RequestInit = this.createRequestOptions();
-    const params = this.createSearchParams(searchObject);
-
-    const response = await fetch(this.createUrl(`${this.principalUrl(type)}?${params.toString()}`), options)
-      .then(res => {
-         return this.getResponseData<TableItemsData<T>>(res);
-      })
-      .catch(e => {
-        return this.getErrorResult<TableItemsData<T>>(e.message);
-      });
-
-    return response;
-  }
-
-  private createSearchParams(searchObject: SearchParamsObject): URLSearchParams {
-    const params = new URLSearchParams();
-    params.append("searchString", searchObject.searchString);
-    params.append("pageIndex", searchObject.pageIndex.toString());
-    params.append("pageSize", searchObject.pageSize.toString());
-
-    return params;
-  }  
 
   async addingUsersToGrantAccessRights(userIds: string[], bucketId: string, folderId?: string) {
     await keyCloakService.checkAuth();
@@ -153,29 +125,29 @@ export class PolicyProxyService extends ProxyBase {
       .then(async res => this.processResponse(res));
   }
 
-  async getFoldersPermissons(principalId: string, principalType: PrincipalType, pageIndex: number, pageSize: number = 10): Promise<ResponseResult<TableItemsData<ObjectPermissionsModel>>> {
+  async getFoldersPermissons(principalId: string, principalType: PrincipalType, pageIndex: number, pageSize: number = 10): Promise<ResponseResult<PaginationResult<ObjectPermissionsModel>>> {
     const options: RequestInit = this.createRequestOptions();
 
     const res = await fetch(this.policyUrl(`folders/${principalType}?principalId=${principalId}&pageIndex=${pageIndex}&pageSize=${pageSize}`), options)
       .then(res => {
-        return this.getResponseData<TableItemsData<ObjectPermissionsModel>>(res);
+        return this.getResponseData<PaginationResult<ObjectPermissionsModel>>(res);
       })
       .catch(e => {
-        return this.getErrorResult<TableItemsData<ObjectPermissionsModel>>(e.message);
+        return this.getErrorResult<PaginationResult<ObjectPermissionsModel>>(e.message);
       });
 
     return res;
   }
 
-  async getUserBucketsPermissons(userId: string, principalType: PrincipalType, pageIndex: number, pageSize: number = 10): Promise<ResponseResult<TableItemsData<ObjectPermissionsModel>>> {
+  async getUserBucketsPermissons(userId: string, principalType: PrincipalType, pageIndex: number, pageSize: number = 10): Promise<ResponseResult<PaginationResult<ObjectPermissionsModel>>> {
     const options: RequestInit = this.createRequestOptions();
 
     const res = await fetch(this.policyUrl(`buckets/${principalType}?principalId=${userId}&pageIndex=${pageIndex}&pageSize=${pageSize}`), options)
       .then(res => {
-        return this.getResponseData<TableItemsData<ObjectPermissionsModel>>(res);
+        return this.getResponseData<PaginationResult<ObjectPermissionsModel>>(res);
       })
       .catch(e => {
-        return this.getErrorResult<TableItemsData<ObjectPermissionsModel>>(e.message);
+        return this.getErrorResult<PaginationResult<ObjectPermissionsModel>>(e.message);
       });
 
     return res;

@@ -1,11 +1,20 @@
 import { IconComponent } from "@consta/icons/Icon";
+import { IGroupItem, IUserItem, PrincipalType } from "@share/models/member.model";
 import { DomPortalService } from "../portals/DomPortalService";
-import { IAlertDialogProps, IConfirmDialogProps, ISessionExpiredDialogProps, IUserInfoProps, SessionExpiredDialogResult } from "./GlobalModalTypes";
+import {
+  IAddParticipantsDialogProps,
+  IAlertDialogProps,
+  IConfirmDialogProps,
+  ISessionExpiredDialogProps,
+  IUserInfoProps,
+  SessionExpiredDialogResult
+} from "./GlobalModalTypes";
 import { ConfirmDialog } from "./components/confirmDialog/ConfirmDialog";
 import { GlobalLoader } from "./components/globalLoader/globalLoader";
 import { SessionExpiredDialog } from "./components/sessionExpiredDialog/SessionExpiredDialog";
 import { UserInfo } from "./components/userInfo/UserInfo";
 import { AlertDialog } from "./components/alertDialog/AlertDialog";
+import { MembersAddDialog } from "./components/MembersAddDialog/MembersAddDialog";
 
 export interface ConfirmDialogOptions {
   title: string;
@@ -67,5 +76,23 @@ export  class GlobalModalService extends DomPortalService {
       ...options,
     });
     this.close(dialogId);
+  }
+
+  public static async showMembersAddDialog<T extends IUserItem | IGroupItem>(
+    principalType: PrincipalType,
+    onApply: (selectedMembers: T[]) => Promise<void>,
+  ) {
+    const dialogId = "addParticipantsDialog";
+    const data = await this.open<IAddParticipantsDialogProps<T>>(
+      dialogId,
+      MembersAddDialog<T>,
+      {
+        principalType,
+        onApply
+      }
+    );
+    this.close(dialogId);
+
+    return data;
   }
 }

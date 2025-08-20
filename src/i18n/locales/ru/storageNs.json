@@ -88,7 +88,8 @@
     "tags": "Теги",
     "empty": "Эта папка пуста",
     "searchTags": "Теги для поиска",
-    "fileType": "Тип файла"
+    "fileType": "Тип файла",
+    "history": "История"
   },
   "texts": {
     "buckets": "Бакеты",
@@ -123,7 +124,9 @@
     "language": "Язык",
     "createFolderError": "Папка «{{folderName}}» не создана",
     "expires": "Истекает:",
-    "moscowTime": "По Москве:"
+    "moscowTime": "По Москве:",
+    "UserSelection": "Выбор пользователя",
+    "ShowForChildFolders": "Отобразить для дочерних папок"
   },
   "plurals": {
     "folders_one": "{{count}} папку",
@@ -161,5 +164,47 @@
     "modal_title": "Версии Файла",
     "change_version": "Изменение версии",
     "change_version_dialog": "Изменить верисю файла с {{curVersion}} на {{newVersion}} ?"
+  },
+  "logs": {
+    "CreateFolderInFolder": "<user>{{user}}</user> создал папку <object>{{object}}</object> в папке <parentObject>{{parentObject}}</parentObject>",
+    "CreateFolderInBucket": "<user>{{user}}</user> создал папку <object>{{object}}</object> в бакете",
+    "CreateFileInFolder": "<user>{{user}}</user> создал файл <object>{{object}}</object> в папке <parentObject>{{parentObject}}</parentObject>",
+    "CreateFileInBucket": "<user>{{user}}</user> создал файл <object>{{object}}</object> в бакете",
+    "UpdateFileInFolder": "<user>{{user}}</user> отредактировал файл <object>{{object}}</object> в папке <parentObject>{{parentObject}}</parentObject>",
+    "UpdateFileInBucket": "<user>{{user}}</user> отредактировал файл <object>{{object}}</object> в бакете",
+    "DeleteFileInFolder": "<user>{{user}}</user> удалил файл <object>{{object}}</object> в папке <parentObject>{{parentObject}}</parentObject>",
+    "DeleteFileInBucket": "<user>{{user}}</user> удалил файл <object>{{object}}</object> в бакете",
+    "DeleteFolderInFolder": "<user>{{user}}</user> удалил папку <object>{{object}}</object> в папке <parentObject>{{parentObject}}</parentObject>",
+    "DeleteFolderInBucket": "<user>{{user}}</user> удалил папку <object>{{object}}</object> в бакете",
+    "UpdateInFolder": "<user>{{user}}</user> обновил <object>{{object}}</object> в папке <parentObject>{{parentObject}}</parentObject>",
+    "UpdateInBucket": "<user>{{user}}</user> обновил <object>{{object}}</object> в бакете",
+    "SetPolicyFolder": "<user>{{user}}</user> изменил права доступа для <object>{{object}}</object>",
+    "SetPolicyBucket": "<user>{{user}}</user> изменил права доступа для бакета",
+    "SystemSyncInFolder": "Синхронизация <object>{{object}}</object>",
+    "SystemSyncInBucket": "Синхронизация бакета",
+    "MoveObjectInFolder": "<user>{{user}}</user> переместил <object>{{object}}</object> в папке <parentObject>{{parentObject}}</parentObject>",
+    "MoveObjectInBucket": "<user>{{user}}</user> переместил <object>{{object}}</object> в бакете",
+    "events": {
+      "all": "Все события",
+      "create": "Создание",
+      "update": "Обновление",
+      "delete": "Удаление",
+      "setPolicyFolder": "Выдача прав",
+      "fileSystemSync": "Синхронизация",
+      "moveObject": "Перемещение",
+      "updateFileContent": "Редактирование"
+    },
+    "noLogs": "Логи отсутствуют",
+    "loadError": "Произошла ошибка при загрузке",
+    "retry": "Попробовать снова"
+  },
+  "date": {
+    "AllTime": "За все время",
+    "Today": "Сегодня",
+    "Yesterday": "Вчера",
+    "ThisWeek": "Неделя",
+    "LastWeek": "Прошлую неделя",
+    "ThisMonth": "Месяц",
+    "ThisYear": "Год"
   }
 }
