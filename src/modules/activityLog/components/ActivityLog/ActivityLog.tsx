@@ -7,7 +7,7 @@ import { useCallback, useState } from "react";
 import "./ActivityLog.scss";
 import { BucketTreeFolder } from "@storage/models";
 import { FolderLogModel, LogEventType } from "@activityLog/models/log.model";
-import { formatDateRelative, getFolderPrefixWithoutLastSlash } from "@share/helpers";
+import { dateConverting, formatDateRelative, getFolderPrefixWithoutLastSlash } from "@share/helpers";
 import { useBucketName } from "@storage/hooks/useBucket";
 import { ActivityLogHeader } from "../ActivityLogHeader/ActivityLogHeader";
 import { ActivityLogContent } from "../ActivityLogContent/ActivityLogContent";
@@ -54,18 +54,25 @@ export const ActivityLog = () => {
 
   const groupLogs = (logs: FolderLogModel[]): ILogGroup[] => {
     const groupsMap: Record<string, ILogGroup> = {};
+
     logs.forEach(log => {
-      const date = log.createdDate.split("T")[0];
-      if (!groupsMap[date]) {
-        groupsMap[date] = { date, formattedDate: formatDateRelative(date), logs: [] };
+      const localDate = dateConverting(new Date(log.createdDate));
+
+      if (!groupsMap[localDate]) {
+        groupsMap[localDate] = {
+          date: localDate,
+          formattedDate: formatDateRelative(localDate),
+          logs: []
+        };
       }
-      groupsMap[date].logs.push(log);
+      groupsMap[localDate].logs.push(log);
     });
 
     return Object.values(groupsMap).sort(
       (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
     );
   };
+
 
   const loadLogs = useCallback(
     async (page: number) => {

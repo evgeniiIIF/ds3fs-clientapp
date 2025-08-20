@@ -42,7 +42,7 @@ export const ActivityLogContent: FC<ActivityLogContentProps> = ({ logGroups, inn
             return (
               <div key={i} className={cn("log")}>
                 <UIText size="s" className={cn("log-date")}>
-                  {format(log.createdDate, "HH:mm")}
+                  {format(new Date(log.createdDate), "HH:mm")}
                 </UIText>
                 <FormatLogMessage
                   event={{
