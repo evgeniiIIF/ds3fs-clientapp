@@ -1,4 +1,5 @@
-import { NotificationMessage, NotificationObjectTypes } from "./notifications-types";
+import { HTMLRenderer } from "@storage/components/HTMLRenderer/HTMLRenderer";
+import { NotificationEvent, NotificationMessage, NotificationObjectTypes } from "./notifications-types";
 
 export const mergeItemsById = <R extends { id: string | number }>(
   currentItems: R[],
@@ -29,15 +30,27 @@ export const getObjectLink = (category: NotificationObjectTypes, bucket: string,
   return link;
 };
 
+export const getMessageByLang = (messages: NotificationMessage[], lang: string): NotificationMessage => {
+  if (!messages.length) throw new Error("Messages array is empty");
+
+  return messages.find(m => m.language === lang) ?? messages[0];
+};
+
+export const getEventLabelById = (events: NotificationEvent[], lang: string, id: number) => {
+  const currentEvent = events.find(e => e.id === id);
+  if (!currentEvent) return "";
+  return currentEvent.translations?.find(t => t.language === lang)?.title ?? "";
+};
+
 export const messageTemplateHandler = (
   message: NotificationMessage,
   category?: NotificationObjectTypes,
   bucket?: string,
   prefix?: string,
 ): NotificationMessage => {
-  if (message.messageHtml.includes("#url#") && category && bucket && prefix) {
+  if (typeof message.messageHtml === "string" && message.messageHtml.includes("#url#") && category && bucket && prefix) {
     const link = getObjectLink(category, bucket, prefix);
-    message.messageHtml = message.messageHtml.replace(/#url#/g, link);
+    message.messageHtml = HTMLRenderer({ html: message.messageHtml.replace(/#url#/g, link) });
   }
 
   return message;

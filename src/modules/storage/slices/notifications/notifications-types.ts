@@ -1,4 +1,5 @@
 import { ActionCreatorWithoutPayload, ActionCreatorWithPayload } from "@reduxjs/toolkit";
+import { ReactNode } from "react";
 
 export type WsActions<R> = {
   connect: ActionCreatorWithPayload<string>;
@@ -143,11 +144,12 @@ export interface NotificationEventLog {
 export interface NotificationMessage {
   id: number;
   messagePlain: string;
-  messageHtml: string;
+  messageHtml: ReactNode;
   messageTitleHtml: string;
   messageTitlePlain: string;
   createdAt?: string;
   seen?: boolean;
+  language: string;
 }
 
 export interface Notification {
@@ -157,4 +159,13 @@ export interface Notification {
   confirmed: boolean;
   seen: boolean;
   messages: NotificationMessage[];
+}
+
+export interface NotificationObject {
+  id: number;
+  message: string | HTMLElement;
+  type: string;
+  author: string;
+  date: string;
+  seen: boolean;
 }

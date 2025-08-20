@@ -1,8 +1,8 @@
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
 import { addSubscriptionEvent, createSubscription, deleteSubscription, getEvents, getNextPage, getSubscriptions, loadNextPage, markAsSeen, markAsSeenAll, onClose, onConnecting, onOpen, removeSubscriptionEvent, toggleNotificationPanel, updateNotifications } from "./notifications-action";
-import { Notification, NotificationCategories, NotificationEvents, Subscribtions } from "./notifications-types";
+import { Notification, NotificationCategories, NotificationEvents, NotificationObjectTypes, Subscribtions } from "./notifications-types";
 import { RootState } from "../store";
-import { mergeItemsById, messageTemplateHandler } from "./notification-helper";
+import { getEventLabelById, getMessageByLang, mergeItemsById, messageTemplateHandler } from "./notification-helper";
 
 interface NotificationsSlice {
   isConnecting: boolean;
@@ -86,6 +86,31 @@ export const notificationsSlice = createSlice({
         };
       })
     ),
+    getNotifications: createSelector(
+      [
+        (state: NotificationsSlice) => state.notifications,
+        (state: NotificationsSlice) => state.events,
+        (state: NotificationsSlice) => state.subscribtions,
+        (_state, lang: string) => lang,
+      ],
+      (notifications, events, subscribtions, lang) => notifications.map(n => {
+        const { changes } = n.eventLog;
+        const category = n.eventLog.event.categories[0];
+        const objectCategory = category === NotificationCategories.File ? NotificationObjectTypes.File : NotificationObjectTypes.Folder;
+        const message = getMessageByLang(n.messages, lang);
+        const bucket = changes.values?.bucket?.after;
+        const prefix = changes.values?.path?.after;
+
+        return {
+          id: n.id,
+          message: messageTemplateHandler({ ...message }, objectCategory, bucket, prefix).messageHtml,
+          type: getEventLabelById(events.items, lang, n.eventLog.event.id),
+          author: subscribtions.items.find(s => s.id === n.subscription.id)?.subscriber.name,
+          date: n.eventLog.createdAtSource,
+          seen: !!n.seen,
+        };
+      })
+    )
   },
   extraReducers: (builder) => {
     builder
@@ -199,4 +224,5 @@ export const {
   getSubscriptionByObjectId,
   hasUnseen,
   getNotificationsMesssages,
+  getNotifications,
 } = notificationsSlice.selectors as SliceSelectors<RootState>;

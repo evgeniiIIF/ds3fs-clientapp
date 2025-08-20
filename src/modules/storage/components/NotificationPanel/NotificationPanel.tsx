@@ -100,10 +100,7 @@ export const NotificationPanel: FC<NotificationPanelProps> = ({ anchorRef }) => 
               {!item.seen && <span className={cn("item", "unseen")} onClick={() => { unseenClickHandler(item); }}></span>}
               {item.messageTitlePlain}
             </UIText>
-            <div
-              className={cn("item", "description")}
-              dangerouslySetInnerHTML={{ __html: item.messageHtml }}
-            />
+            <div className={cn("item", "description")}>{item.messageHtml}</div>
             {item.createdAt && <UIText view="primary" size="xs">
               {getShortDateTimeDisplayFormat(item.createdAt)}
             </UIText>}
