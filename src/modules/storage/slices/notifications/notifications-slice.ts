@@ -104,7 +104,7 @@ export const notificationsSlice = createSlice({
         return {
           id: n.id,
           message: messageTemplateHandler({ ...message }, objectCategory, bucket, prefix).messageHtml,
-          type: getEventLabelById(events.items, lang, n.eventLog.event.id),
+          event: getEventLabelById(events.items, lang, n.eventLog.event.id),
           author: subscribtions.items.find(s => s.id === n.subscription.id)?.subscriber.name,
           date: n.eventLog.createdAtSource,
           seen: !!n.seen,

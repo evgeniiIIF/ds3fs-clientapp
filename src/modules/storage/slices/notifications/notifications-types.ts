@@ -164,7 +164,7 @@ export interface Notification {
 export interface NotificationObject {
   id: number;
   message: string | HTMLElement;
-  type: string;
+  event: string;
   author: string;
   date: string;
   seen: boolean;

@@ -5,7 +5,7 @@ import { getNotifications } from "@storage/slices/notifications/notifications-sl
 import { NotificationObject } from "@storage/slices/notifications/notifications-types";
 import { getEvents, getSubscriptions } from "@storage/slices/notifications/notifications-action";
 import i18next from "i18next";
-import { Table, TableColumn } from "@consta/uikit/Table";
+import { Table, TableColumn, TableTextFilter } from "@consta/uikit/Table";
 import { getShortDateTimeDisplayFormat } from "@share/helpers";
 import { Filters } from "@consta/uikit/__internal__/src/components/Table/filtering";
 import { getEventLabelById } from "@storage/slices/notifications/notification-helper";
@@ -19,18 +19,22 @@ const columns: TableColumn<Row>[] = [
   {
     title: "Сообщение",
     accessor: "message",
+    sortable: true,
   },
   {
     title: "Тип",
-    accessor: "type",
+    accessor: "event",
+    sortable: true,
   },
   {
     title: "Автор",
     accessor: "author",
+    sortable: true,
   },
   {
     title: "Дата",
     accessor: "date",
+    sortable: true,
   },
 ];
 
@@ -44,27 +48,52 @@ export const NotificationsObjects: FC = () => {
     return notifications.map(n => ({
       ...n,
       id: n.id.toString(),
+      event: n.event,
       date: getShortDateTimeDisplayFormat(n.date)
     }));
   }, [notifications]);
 
   const getFilters = useCallback((): Filters<Row> => {
-    const typeFilters: Filters<Row> = events.items.map(e => {
-      const label = getEventLabelById(events.items, i18next.language, e.id);
-      return {
-        id: `event-${e.id}`,
-        name: label,
-        field: "type",
-        filterer: (value: string) => {
-          return value === label;
-        }
-      };
-    });
+    const eventsFilters = {
+      id: "event",
+      name: "Тип: ",
+      field: "event",
+      filterer: (
+        cellValue: string,
+        filterValues: Array<{ id: number; value: string; name: string }>,
+      ) => {
+        return filterValues.some(
+          (filterValue) => filterValue && filterValue.value.includes(cellValue),
+        );
+      },
+      component: {
+        name: TableTextFilter,
+        props: {
+          withSearch: true,
+          items: events.items.map(e => {
+            const label = getEventLabelById(events.items, i18next.language, e.id);
+            return {
+              id: e.id,
+              name: label,
+              value: label,
+            };
+          }),
+        },
+      },
+    };
 
     return [
-      ...typeFilters,
-    ];
+      eventsFilters,
+    ] as Filters<Row>;
   }, [events.items]);
+
+  const onFiltersUpdated = (object: any) => {
+    console.log(object);
+  };
+
+  const onSort = (object: any) => {
+    console.log(object);
+  };
 
   useEffect(() => {
     dispatch(getEvents());
@@ -79,7 +108,10 @@ export const NotificationsObjects: FC = () => {
         isResizable={true}
         stickyHeader={true}
         filters={getFilters()}
+        onSortBy={onSort}
+        onFiltersUpdated={onFiltersUpdated}
         emptyRowsPlaceholder={events.isLoading ? <UILoader /> : "Нет уведомлений"}
+        verticalAlign="center"
       />
     </div>
   );
