@@ -346,7 +346,7 @@ export const bucketObjectsSlice = createSlice({
       })
       .addCase(createBucketFolder, (state, action) => {
         const prefix = action.payload.endsWith("/") ? action.payload : `${action.payload}/`;
-        recursiveCreateFolder(prefix.split("/").filter(Boolean), state.bucketTree.folders);
+        recursiveCreateFolder(prefix.split("/").filter(Boolean), state.bucketTree.folders, "", state.orderBy, state.order);
       })
       .addCase(moveBucketFolder, (state, action) => {
         const { from, to } = action.payload;
@@ -358,6 +358,11 @@ export const bucketObjectsSlice = createSlice({
 
         const folderName = from.split("/").filter(Boolean).slice(-1)[0];
         const newPrefix = joinPaths([to, folderName]);
+
+        fromFolder.folders = [];
+        fromFolder.files = [];
+        fromFolder.isLoaded = false;
+        fromFolder.isOpen = false;
 
         fromParentFolder.folders = [...fromParentFolder.folders].filter(folder => folder.prefix !== from);
         toFolder.folders.push({ ...fromFolder, prefix: newPrefix });
@@ -481,6 +486,7 @@ export const bucketObjectsSlice = createSlice({
 
         state.search.results.files = getNormalizedFiles(response.files);
         state.search.results.folders = getNormalizedFolders(response.folders);
+        state.search.results.allObjectCount = response.allObjectCount;
         state.search.params = params;
         state.search.results.isLoading = false;
         state.search.results.isLoaded = true;

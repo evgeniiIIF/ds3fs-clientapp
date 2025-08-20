@@ -24,11 +24,19 @@ export const AlertDialog: FC<IAlertDialogProps> = ({
   return (
     <ModalWindow onClose={resolve}>
       <div className={cn()}>
-        <Icon className={`${cn("icon")} ${iconColor}`} size="s"/> 
-        <div className={cn("title")}>{title}</div>
+        <div className={cn("title")}>
+          <Icon className={`${cn("icon")} ${iconColor}`} size="s" />
+          {title}
+        </div>
         <div className={cn("subtitle")}>{subTitle}</div>
         <div className={cn("action")}>
-          <Button className={`${cn("action-button")} ${cancelColor}`} form="round"  size="s" label={cancelText} onClick={() => resolve()} />
+          <Button
+            className={`${cn("action-button")} ${cancelColor}`}
+            form="round"
+            size="s"
+            width="default"
+            label={cancelText}
+            onClick={() => resolve()} />
         </div>
       </div>
     </ModalWindow>

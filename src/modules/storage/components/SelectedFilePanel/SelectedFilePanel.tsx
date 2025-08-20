@@ -10,8 +10,10 @@ import { StateType } from "@storage/states/model";
 import { TagModel } from "@storage/models/tag.model";
 import { useBucketName } from "@storage/hooks/useBucket";
 import { BucketFileInfo } from "@storage/models";
-import { EditTagsDialog } from "../Dialogs/EditTagsDialog/EditTagsDialog";
+import { t } from "i18next";
+import { StorageModalService } from "@storage/services/modals/storageModal.service";
 import "./SelectedFilePanel.scss";
+import { ResponseResultType } from "@core/api";
 
 interface SelectedFilePanelProps {
   onFileDelete(): void;
@@ -20,12 +22,12 @@ interface SelectedFilePanelProps {
 export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({ onFileDelete }) => {
   const bucketName = useBucketName();
 
-  const [isOpenEditTagsDialog, setIsOpenEditTagsDialog] = useState<boolean>(false);
 
   const openEditTagsDialog = () => {
-    setIsOpenEditTagsDialog(true);
+    if (fileInfo) {
+      StorageModalService.showEditTagsDialog(bucketName, fileInfo, onTagsChange);
+    }
   };
-
   const file = useObservable<ExplorerFileContent | undefined>(objectsExplorerService.selectedSingleFile);
   const fileIsLoading = useObservable<boolean>(objectsExplorerService.fileIsLoading);
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
@@ -38,15 +40,29 @@ export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({ onFileDelete }) 
 
   const [viewMode, setViewMode] = useState<boolean>(false);
   const [fileInfo, setFileInfo] = useState<BucketFileInfo | null>(null);
-  const [error, setError] = useState<string>("");
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setFileInfo(null);
     if (file?.fileInfo) {
       setFileInfo(file.fileInfo);
     }
-    setError(file?.error ?? "");
+
+    if (file) {
+      setError(getErrorText(file.resultType));
+    }
   }, [file]);
+
+  const getErrorText = (resultType: ResponseResultType) => {
+    switch(resultType) {
+      case ResponseResultType.Success:
+        return null;
+      case ResponseResultType.Forbidden:
+        return t("errors.noFileViewPermission");
+      default: 
+        return t("errors.fileGetContentError");
+    }
+  };
 
   const clearInfo = () => {
     objectsExplorerService.clearSingleFileSelection();
@@ -105,14 +121,6 @@ export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({ onFileDelete }) 
           <div className="selected-file-panel__spinner">
             <UILoader />
           </div>
-        )}        
-        {fileInfo && (
-          <EditTagsDialog
-            isOpen={isOpenEditTagsDialog}
-            fileInfo={fileInfo}
-            onClose={() => setIsOpenEditTagsDialog(false)}
-            onTagsChange={onTagsChange}
-          />
         )}
       </div>
     </Sidebar>

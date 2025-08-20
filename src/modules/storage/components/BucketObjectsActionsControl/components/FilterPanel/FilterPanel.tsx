@@ -160,16 +160,14 @@ export const FilterPanel: FC<FilterPanelProps> = ({
   const handleOnSearch = (e: FormEvent) => {
     e.preventDefault();
 
+    const newSearchObject: ISearchParams = { ...searchObject }; 
     if (tagValue && !tagDuplicateError) {
-      searchObject.tagNames = [
-        ...searchObject.tagNames ?? [],
-        tagValue,
-      ];
+      newSearchObject.tagNames = [...newSearchObject.tagNames ?? [], tagValue];
     }
     if (extensionValue && !extensionDuplicateError) {
-      searchObject.extensionFiles = [...searchObject.extensionFiles ?? [], extensionValue];
+      newSearchObject.extensionFiles = [...newSearchObject.extensionFiles ?? [], extensionValue];
     }
-    onSearch(searchObject);
+    onSearch(newSearchObject);
   };
 
   const tagsItemsView = useMemo<TagsItemView[]>(() => {

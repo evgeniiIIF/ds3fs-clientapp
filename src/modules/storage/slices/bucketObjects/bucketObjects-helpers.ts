@@ -109,7 +109,13 @@ export const getParentPrefix = (prefix: string): string => {
   return `${joinPaths(folderNames.slice(0, folderNames.length - 1), true)}/`;
 };
 
-export const recursiveCreateFolder = (parts: string[], currentFolders: BucketFolder[], currentPrefix: string = "") => {
+export const recursiveCreateFolder = (
+  parts: string[],
+  currentFolders: BucketFolder[],
+  currentPrefix: string = "",
+  orderBy: OrderBy = OrderBy.name,
+  sortDirection: SortDirection = SortDirection.Asc,
+) => {
   if (parts.length === 0) return currentFolders;
 
   const [folderName, ...remainingParts] = parts;
@@ -126,6 +132,7 @@ export const recursiveCreateFolder = (parts: string[], currentFolders: BucketFol
       type: TreeTypes.folder,
     };
     currentFolders.push(folder);
+    currentFolders = currentFolders.sort((a, b) => sortFolders(a, b, orderBy, sortDirection));
   }
 
   folder.folders = recursiveCreateFolder(remainingParts, folder.folders, newPrefix);
