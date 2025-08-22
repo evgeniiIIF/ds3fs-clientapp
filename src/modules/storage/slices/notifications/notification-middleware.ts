@@ -32,10 +32,10 @@ export const notificationSocketMiddleWare = socketMiddleware({
 export const notificationMiddleware: Middleware<Record<string, never>, RootState> = store => next => action => {
   const { dispatch } = store;
   const state = store.getState();
-  const { notifications } = state;
+  const { notifications } = state.notifications;
 
   if (loadNextPage.match(action)) {
-    const { page, pageLimit, total } = state.notifications;
+    const { page, pageLimit, total } = notifications;
     const offset = page * pageLimit;
 
     if (offset < total) {
@@ -49,13 +49,13 @@ export const notificationMiddleware: Middleware<Record<string, never>, RootState
   }
 
   if (onMessage.match(action)) {
-    const { isPageLoading, isLastPage } = state.notifications;
+    const { isPageLoading, isLastPage, page, pageLimit } = notifications;
     const { type, response } = action.payload;
 
     if (type === "notification") {
       dispatch(send(JSON.stringify({
         type: "query",
-        limit: notifications.page * notifications.pageLimit,
+        limit: page * pageLimit,
         offset: 0,
         orderBy: "eventLog.createdAtSource desc"
       })));

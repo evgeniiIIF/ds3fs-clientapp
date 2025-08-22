@@ -9,7 +9,7 @@ const cn = (cls?: string, ext?: string) => {
 };
 
 export const NotificationsActionControl = () => {
-  const { total, totalUnseen } = useAppSelector(state => state.notifications);
+  const { total, totalUnseen } = useAppSelector(state => state.notifications.notifications);
 
   const [isGrouping, setIsGrouping] = useState<boolean>(false);
 

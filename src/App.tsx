@@ -12,7 +12,8 @@ import { router } from "./router";
 
 function App() {
   const dispatch = useAppDispatch();
-  const { isConnected, pageLimit } = useAppSelector(state => state.notifications);
+  const { isConnected } = useAppSelector(state => state.notifications);
+  const { pageLimit } = useAppSelector(state => state.notifications.notifications);
 
   const handleResize = () => {
     if (window.innerWidth) {

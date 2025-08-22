@@ -7,13 +7,22 @@ import { getEventLabelById, getMessageByLang, mergeItemsById, messageTemplateHan
 interface NotificationsSlice {
   isConnecting: boolean;
   isConnected: boolean;
-  notifications: Notification[];
-  total: number;
-  totalUnseen: number;
-  page: number;
-  pageLimit: number;
-  isPageLoading: boolean;
-  isLastPage: boolean;
+  // notifications: Notification[];
+  // total: number;
+  // totalUnseen: number;
+  // page: number;
+  // pageLimit: number;
+  // isPageLoading: boolean;
+  // isLastPage: boolean;
+  notifications: {
+    items: Notification[];
+    total: number;
+    totalUnseen: number;
+    page: number;
+    pageLimit: number;
+    isPageLoading: boolean;
+    isLastPage: boolean;
+  }
   showNotificationPanel: boolean;
   events: { isLoading: boolean; } & NotificationEvents
   subscribtions: Subscribtions;
@@ -22,13 +31,15 @@ interface NotificationsSlice {
 const initialState: NotificationsSlice = {
   isConnecting: false,
   isConnected: false,
-  notifications: [],
-  total: 0,
-  totalUnseen: 0,
-  page: 1,
-  pageLimit: 10,
-  isPageLoading: false,
-  isLastPage: false,
+  notifications: {
+    items: [],
+    total: 0,
+    totalUnseen: 0,
+    page: 1,
+    pageLimit: 10,
+    isPageLoading: false,
+    isLastPage: false,
+  },
   showNotificationPanel: false,
   events: {
     items: [],
@@ -66,11 +77,11 @@ export const notificationsSlice = createSlice({
       (items, id) => items.find(item => item.objectId === id)
     ),
     hasUnseen: createSelector(
-      [(state: NotificationsSlice) => state.totalUnseen],
+      [(state: NotificationsSlice) => state.notifications.totalUnseen],
       (totalUnseen) => totalUnseen > 0
     ),
     getNotificationsMesssages: createSelector(
-      [(state: NotificationsSlice) => state.notifications],
+      [(state: NotificationsSlice) => state.notifications.items],
       (notifications) => notifications.map(notification => {
         const message = { ...notification.messages[0] };
         const { changes } = notification.eventLog;
@@ -88,7 +99,7 @@ export const notificationsSlice = createSlice({
     ),
     getNotifications: createSelector(
       [
-        (state: NotificationsSlice) => state.notifications,
+        (state: NotificationsSlice) => state.notifications.items,
         (state: NotificationsSlice) => state.events,
         (state: NotificationsSlice) => state.subscribtions,
         (_state, lang: string) => lang,
@@ -138,7 +149,7 @@ export const notificationsSlice = createSlice({
           orderBy?: string
         };
 
-        if (type === "query" && limit !== undefined) state.pageLimit = limit;
+        if (type === "query" && limit !== undefined) state.notifications.pageLimit = limit;
       })
 
       /* Panel state */
@@ -193,42 +204,43 @@ export const notificationsSlice = createSlice({
 
       /* Notifications */
       .addCase(markAsSeen, (state, action) => {
+        const { items, totalUnseen } = state.notifications;
         action.payload.forEach(id => {
-          const notification = state.notifications.find(n => n.id === id);
+          const notification = items.find(n => n.id === id);
           if (!notification) return;
           notification.seen = true;
         });
 
-        state.totalUnseen = state.totalUnseen - action.payload.length;
+        state.notifications.totalUnseen = totalUnseen - action.payload.length;
       })
       .addCase(markAsSeenAll, (state) => {
-        state.notifications = state.notifications.map(n => ({ ...n, seen: true }));
-        state.totalUnseen = 0;
+        state.notifications.items = state.notifications.items.map(n => ({ ...n, seen: true }));
+        state.notifications.totalUnseen = 0;
       })
       .addCase(loadNextPage, (state) => {
-        state.isPageLoading = true;
-        state.page = state.page + 1;
+        state.notifications.isPageLoading = true;
+        state.notifications.page = state.notifications.page + 1;
       })
       .addCase(getNextPage, (state, action) => {
-        const { page, pageLimit } = state;
+        const { page, pageLimit } = state.notifications;
         const { items, total, totalUnseen } = action.payload;
 
-        state.isPageLoading = false;
-        state.isLastPage = total <= page * pageLimit;
-        state.notifications = [...state.notifications, ...items];
-        state.total = total;
-        state.totalUnseen = totalUnseen;
+        state.notifications.isPageLoading = false;
+        state.notifications.isLastPage = total <= page * pageLimit;
+        state.notifications.items = [...state.notifications.items, ...items];
+        state.notifications.total = total;
+        state.notifications.totalUnseen = totalUnseen;
       })
       .addCase(updateNotifications, (state, action) => {
-        const { pageLimit } = state;
+        const { pageLimit } = state.notifications;
         const { items, total, totalUnseen } = action.payload;
 
-        state.notifications = items;
-        state.total = total;
-        state.totalUnseen = totalUnseen;
-        state.page = initialState.page;
-        state.isLastPage = total <= initialState.page * pageLimit;
-        state.isPageLoading = false;
+        state.notifications.items = items;
+        state.notifications.total = total;
+        state.notifications.totalUnseen = totalUnseen;
+        state.notifications.page = initialState.notifications.page;
+        state.notifications.isLastPage = total <= initialState.notifications.page * pageLimit;
+        state.notifications.isPageLoading = false;
       });
   }
 });

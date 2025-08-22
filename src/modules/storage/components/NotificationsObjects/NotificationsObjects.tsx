@@ -63,7 +63,8 @@ export const NotificationsObjects: FC = () => {
   const dispatch = useAppDispatch();
 
   const notifications: NotificationObject[] = useAppSelector((state) => getNotifications(state, i18next.language));
-  const { events, page, isPageLoading, isLastPage } = useAppSelector(state => state.notifications);
+  const { page, isPageLoading, isLastPage } = useAppSelector(state => state.notifications.notifications);
+  const { events } = useAppSelector(state => state.notifications);
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
 

@@ -25,7 +25,8 @@ const cn = (el: string = "", mod: string = "") => {
 export const NotificationPanel: FC<NotificationPanelProps> = ({ anchorRef }) => {
   const dispatch = useAppDispatch();
 
-  const { showNotificationPanel, totalUnseen, pageLimit, isPageLoading, isLastPage } = useAppSelector(state => state.notifications);
+  const { showNotificationPanel } = useAppSelector(state => state.notifications);
+  const { totalUnseen, pageLimit, isPageLoading, isLastPage } = useAppSelector(state => state.notifications.notifications);
   const notifications: NotificationMessage[] = useAppSelector(getNotificationsMesssages);
 
   const onClose = () => {
