@@ -18,8 +18,11 @@ export const socketMiddleware = <R = unknown>(wsActions: WsActions<R>): Middlewa
     const { dispatch } = store;
 
     return (next) => (action) => {
-      if (!isConnected && connect.match(action)) {
+      if (connect.match(action)) {
         url = action.payload;
+        clearTimeout(reconnectTimer);
+        reconnectTimer = 0;
+
         socket = new WebSocket(url);
 
         if (onConnecting) {
@@ -40,13 +43,12 @@ export const socketMiddleware = <R = unknown>(wsActions: WsActions<R>): Middlewa
 
         socket.onclose = () => {
           if (pingTimer) clearInterval(pingTimer);
-          if (onClose) dispatch(onClose());
 
           if (isConnected) {
-            reconnectTimer = window.setTimeout(() => {
+            reconnectTimer = window.setInterval(() => {
               dispatch(connect(url));
             }, RECONNECT_PERIOD);
-          }
+          } else if (onClose) dispatch(onClose());
         };
 
         socket.onerror = () => {
