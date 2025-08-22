@@ -3,7 +3,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  background-color: var(--color-bg-system);
+  background-color: var(--ui-color-bg-3-no-opacity);
   padding: 4px 42px 4px 12px;
   margin-bottom: 8px;
 
@@ -20,6 +20,7 @@
     padding: 8px 12px;
     border-radius: 8px;
     cursor: pointer;
+    color: var(--color-typo-normal);
 
     &--counter {
       font-size: var(--size-text-xs);

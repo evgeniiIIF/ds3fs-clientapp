@@ -26,6 +26,7 @@ export const NotificationsActionControl = () => {
         <div className={`${cn("item")} `}>
           Не прочитанные <span className={cn("item", "counter")}>{totalUnseen}</span>
         </div>
+
         {/**
          * TODO:
          * Добавить уведомления с пометкой "Важно"

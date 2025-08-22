@@ -63,8 +63,11 @@ export const notificationMiddleware: Middleware<Record<string, never>, RootState
 
     if (type === "query") {
       const res = response as NotificationQueryResponse;
-      if (isPageLoading && !isLastPage) dispatch(getNextPage(res));
-      else dispatch(updateNotifications(res));
+      if (isPageLoading && !isLastPage) {
+        dispatch(getNextPage(res));
+      } else {
+        dispatch(updateNotifications(res));
+      }
     }
 
     if (type === "seen") {

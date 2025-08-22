@@ -1,5 +1,5 @@
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
-import { addSubscriptionEvent, createSubscription, deleteSubscription, getEvents, getNextPage, getSubscriptions, loadNextPage, markAsSeen, markAsSeenAll, onClose, onConnecting, onOpen, removeSubscriptionEvent, toggleNotificationPanel, updateNotifications } from "./notifications-action";
+import { addSubscriptionEvent, createSubscription, deleteSubscription, getEvents, getNextPage, getSubscriptions, loadNextPage, markAsSeen, markAsSeenAll, onClose, onConnecting, onOpen, removeSubscriptionEvent, send, toggleNotificationPanel, updateNotifications } from "./notifications-action";
 import { Notification, NotificationCategories, NotificationEvents, NotificationObjectTypes, Subscribtions } from "./notifications-types";
 import { RootState } from "../store";
 import { getEventLabelById, getMessageByLang, mergeItemsById, messageTemplateHandler } from "./notification-helper";
@@ -103,7 +103,7 @@ export const notificationsSlice = createSlice({
 
         return {
           id: n.id,
-          message: messageTemplateHandler({ ...message }, objectCategory, bucket, prefix).messageHtml,
+          message: messageTemplateHandler({ ...message }, objectCategory, bucket, prefix),
           event: getEventLabelById(events.items, lang, n.eventLog.event.id),
           author: subscribtions.items.find(s => s.id === n.subscription.id)?.subscriber.name,
           date: n.eventLog.createdAtSource,
@@ -125,6 +125,20 @@ export const notificationsSlice = createSlice({
       })
       .addCase(onClose, () => {
         return { ...initialState };
+      })
+      .addCase(send, (state, action) => {
+        if (typeof action.payload !== "string") return;
+        const {
+          type,
+          limit,
+        } = JSON.parse(action.payload) as {
+          type: string,
+          limit?: number,
+          offset?: number,
+          orderBy?: string
+        };
+
+        if (type === "query" && limit !== undefined) state.pageLimit = limit;
       })
 
       /* Panel state */
