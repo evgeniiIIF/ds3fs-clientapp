@@ -15,9 +15,6 @@ import { CustomHeader } from "./components/CustomHeader";
 import "./MembersAddDialog.scss";
 import { IAddParticipantsDialogProps } from "../../GlobalModalTypes";
 
-
-type WithSelected<U> = U & { isSelected: boolean };
-
 interface SelectableItem {
   isSelected: boolean;
 }
@@ -40,8 +37,7 @@ export const MembersAddDialog = <T extends IUserItem | IGroupItem>({
   const [totalPages, setTotalPages] = useState(0);
   const [searchValue, setSearchValue] = useState<string>("");
   const [selectedMembers, setSelectedMembers] = useState<T[]>([]);
-  // const [rows, setRows] = useState<(Row)[]>([]);
-  const [rows, setRows] = useState<WithSelected<T>[]>([]);
+  const [rows, setRows] = useState<T[]>([]);
   const [isRequestRunning, setIsRequestRunning] = useState<boolean>(false);
   const [dataLoading, setDataLoading] = useState<boolean>(false);
   const [dataError, setDataError] = useState<boolean>(false);
@@ -60,16 +56,11 @@ export const MembersAddDialog = <T extends IUserItem | IGroupItem>({
     setDataError(!response.success);
 
     const items = response.data?.items ?? [];
-    setRows(
-      items.map((t) => ({
-        ...t,
-        isSelected: selectedMembers.some((s) => s.id === t.id),
-      })) as WithSelected<T>[]
-    );
+    setRows(items);
     setTotalPages(response.data?.totalPages ?? 0);
 
     setDataLoading(false);
-  }, [currentPage, principalType, searchValue, selectedMembers]);
+  }, [currentPage, principalType, searchValue]);
 
   const searchFunc = useRef(onSearch);
   useEffect(() => {
@@ -83,20 +74,12 @@ export const MembersAddDialog = <T extends IUserItem | IGroupItem>({
   const handleSelectParticipantsClick = async (id: string) => {
     const item = rows.find(row => row.id === id);
 
-    if (item) {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { isSelected: _, ...memberItem } = item;
-      if (selectedMembers.some(member => member.id === memberItem.id)) {
-        setSelectedMembers(selectedMembers.filter(member => member.id !== memberItem.id));
-      } else {
-        setSelectedMembers([...selectedMembers, memberItem as unknown as T]);
-      }
+    if (!item) return;
 
-      const row = rows.find(t => t.id === memberItem.id);
-      if (row) {
-        row.isSelected = !(selectedMembers.some(member => member.id === memberItem.id));
-        setRows([...rows]);
-      }
+    if (selectedMembers.some(member => member.id === id)) {
+      setSelectedMembers(selectedMembers.filter(member => member.id !== id));
+    } else {
+      setSelectedMembers([...selectedMembers, item]);
     }
   };
 
@@ -131,7 +114,7 @@ export const MembersAddDialog = <T extends IUserItem | IGroupItem>({
     );
   };
 
-  const groupColumns: TableColumn<GroupRow>[] = [
+ const groupColumns: TableColumn<GroupRow>[] = [
     {
       title: null,
       accessor: "name",
@@ -194,29 +177,50 @@ export const MembersAddDialog = <T extends IUserItem | IGroupItem>({
     );
   };
 
+  const mapRowsWithSelected = <T extends { id: string }>(
+    rows: T[],
+    selectedMembers: { id: string }[]
+  ): (T & { isSelected: boolean })[] => {
+    return rows.map(row => ({
+      ...row,
+      isSelected: selectedMembers.some(m => m.id === row.id),
+    }));
+  };
+
   const createTableByPrincipal = (type: PrincipalType) => {
-    return <>
-      {(type === PrincipalType.User) && <Table
-        rows={rows as unknown as ItemRow[]}
-        columns={userColumns}
-        stickyHeader
-        isResizable
-        size="m"
-        // onRowClick={(id) => handleSelectParticipantsClick(rows.find(row => row.id === id.id) ?? null)}
-        onRowClick={({ id }) => handleSelectParticipantsClick(id)}
-        emptyRowsPlaceholder={customPlaceHolder()}
-        className=""
-      />}
-      {(type === PrincipalType.Group) && <Table
-        rows={rows as unknown as GroupRow[]}
-        columns={groupColumns}
-        stickyHeader
-        isResizable
-        size="m"
-        onRowClick={({ id }) => handleSelectParticipantsClick(id)}
-        emptyRowsPlaceholder={customPlaceHolder()}
-      />}
-    </>;
+    if (type === PrincipalType.User) {
+      const mappedRows = mapRowsWithSelected(rows as IUserItem[], selectedMembers);
+
+      return (
+        <Table
+          rows={mappedRows}
+          columns={userColumns}
+          stickyHeader
+          isResizable
+          size="m"
+          onRowClick={({ id }) => handleSelectParticipantsClick(id)}
+          emptyRowsPlaceholder={customPlaceHolder()}
+        />
+      );
+    }
+
+    if (type === PrincipalType.Group) {
+      const mappedRows = mapRowsWithSelected(rows as IGroupItem[], selectedMembers);
+
+      return (
+        <Table
+          rows={mappedRows}
+          columns={groupColumns}
+          stickyHeader
+          isResizable
+          size="m"
+          onRowClick={({ id }) => handleSelectParticipantsClick(id)}
+          emptyRowsPlaceholder={customPlaceHolder()}
+        />
+      );
+    }
+
+    return null;
   };
 
   return (
@@ -244,29 +248,29 @@ export const MembersAddDialog = <T extends IUserItem | IGroupItem>({
             )}
           </div>
         </div>
-          <div className={cn("table")}>
-            <Text view="primary" size="xs" style={{ marginBottom: "0.5rem" }}>Выбрано пользователей: {selectedMembers.length}</Text>
-            {dataLoading ? (
-              <div className={cn("table-spinner")}>
-                <UILoader />
-              </div>
-            ) : (
-              <>
-                {createTableByPrincipal(principalType)}
-              </>
-            )}
-          </div>
-          <div className={cn("pagination")}>
-            <Pagination
-              value={currentPage}
-              onChange={setCurrentPage}
-              items={totalPages}
-              visibleCount={5}
-              arrows={[true, true]}
-              outerMostArrows={[currentPage > 1, currentPage < 5]}
-              size="s"
-            />
-          </div>          
+        <div className={cn("table")}>
+          <Text view="primary" size="xs" style={{ marginBottom: "0.5rem" }}>Выбрано пользователей: {selectedMembers.length}</Text>
+          {dataLoading ? (
+            <div className={cn("table-spinner")}>
+              <UILoader />
+            </div>
+          ) : (
+            <>
+              {createTableByPrincipal(principalType)}
+            </>
+          )}
+        </div>
+        <div className={cn("pagination")}>
+          <Pagination
+            value={currentPage}
+            onChange={setCurrentPage}
+            items={totalPages}
+            visibleCount={5}
+            arrows={[true, true]}
+            outerMostArrows={[currentPage > 1, currentPage < 5]}
+            size="s"
+          />
+        </div>      
       </div>
     </ModalWindow>
   );
