@@ -2,47 +2,20 @@ import { LogEventType, LogEvent } from "@activityLog/models/log.model";
 
 const i18nMap = {
   [LogEventType.Create]: {
-    folder: {
-      withParent: "logs.CreateFolderInFolder",
-      withoutParent: "logs.CreateFolderInBucket",
-    },
-    file: {
-      withParent: "logs.CreateFileInFolder",
-      withoutParent: "logs.CreateFileInBucket",
-    },
+    folder: "logs.CreateFolder",
+    file: "logs.CreateFile",
   },
   [LogEventType.UpdateFileContent]: {
-    file: {
-      withParent: "logs.UpdateFileInFolder",
-      withoutParent: "logs.UpdateFileInBucket",
-    },
+    file: "logs.UpdateFile",
   },
-  [LogEventType.SetPolicyFolder]: {
-    withParent: "logs.SetPolicyFolder",
-    withoutParent: "logs.SetPolicyBucket",
-  },
+  [LogEventType.SetPolicyFolder]: "logs.SetPolicyFolder",
   [LogEventType.Delete]: {
-    folder: {
-      withParent: "logs.DeleteFolderInFolder",
-      withoutParent: "logs.DeleteFolderInBucket",
-    },
-    file: {
-      withParent: "logs.DeleteFileInFolder",
-      withoutParent: "logs.DeleteFileInBucket",
-    },
+    folder: "logs.DeleteFolder",
+    file: "logs.DeleteFile",
   },
-  [LogEventType.Update]: {
-    withParent: "logs.UpdateInFolder",
-    withoutParent: "logs.UpdateInBucket",
-  },
-  [LogEventType.FileSystemSync]: {
-    withParent: "logs.SystemSyncInFolder",
-    withoutParent: "logs.SystemSyncInBucket",
-  },
-  [LogEventType.MoveObject]: {
-    withParent: "logs.MoveObjectInFolder",
-    withoutParent: "logs.MoveObjectInBucket",
-  },
+  [LogEventType.Update]: "logs.Update",
+  [LogEventType.FileSystemSync]: "logs.SystemSync",
+  [LogEventType.MoveObject]: "logs.MoveObject",
 } as const;
 
 type LeafValues<T> =
@@ -56,17 +29,12 @@ export const resolveI18nKey = (event: LogEvent, isFolder: boolean): I18nKeyFromM
   const entry = i18nMap[event.type];
   if (typeof entry === "string") return entry;
 
-  const withParent = Boolean(event.parentFolderName);
-
   if (isFolder && "folder" in entry) {
-    return withParent ? entry.folder.withParent : entry.folder.withoutParent;
+    return entry.folder;
   }
   if (!isFolder && "file" in entry) {
-    return withParent ? entry.file.withParent : entry.file.withoutParent;
-  }
-  if ("withParent" in entry && "withoutParent" in entry) {
-    return withParent ? entry.withParent : entry.withoutParent;
+    return entry.file;
   }
 
   return `logs.${event.type}` as I18nKeyFromMap;
-}
+};

@@ -24,7 +24,11 @@ export class ActivityLogService extends ProxyBase {
       pageSize: String(pageSize),
     });
 
-    if (users?.length) params.append('userId', JSON.stringify(users));
+    if (users?.length) {
+      users.forEach(userId => {
+        params.append("users", userId);
+      });
+    }
     if (operationName) params.append('operationName', operationName);
     if (date.startDate) params.append('startDate', date.startDate.toISOString());
     if (date.endDate) params.append('endDate', date.endDate.toISOString());

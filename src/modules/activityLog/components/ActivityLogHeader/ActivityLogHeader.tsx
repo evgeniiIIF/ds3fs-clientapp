@@ -85,7 +85,12 @@ export const ActivityLogHeader: FC<ActivityLogHeaderProps> = ({
   const handleSetSelectedMembers = async (users: IUserItem[]) => {
     setFilters(prev => ({
       ...prev,
-      users: users.map(user => user.id),
+      users: [
+        ...(prev.users ?? []),
+        ...users
+          .map(u => u.id)
+          .filter(id => !(prev.users ?? []).includes(id)),
+      ],
     }));
 
     setSelectedFilters(prev =>
