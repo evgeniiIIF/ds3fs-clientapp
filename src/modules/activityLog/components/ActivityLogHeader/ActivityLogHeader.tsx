@@ -102,7 +102,7 @@ export const ActivityLogHeader: FC<ActivityLogHeaderProps> = ({
                 ...group.items,
                 ...users
                   .filter(user => !group.items.some(item => item.id === user.id))
-                  .map(user => ({ id: user.id, label: user.name })),
+                  .map(user => ({ id: user.id, label: `${user.lastName} ${user.firstName}` })),
               ],
             }
           : group
