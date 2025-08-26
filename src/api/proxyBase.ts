@@ -18,6 +18,16 @@ export enum ResponseResultType {
   Forbidden 
 }
 
+export interface PaginationResult<T> { 
+  pageIndex: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  hasPreviousPage: boolean;
+  hasNextPage: boolean;
+  items: T[];
+}
+
 export abstract class ProxyBase {
   protected createRequestOptions(method = "GET"): RequestInit {
     let headers: HeadersInit | undefined;

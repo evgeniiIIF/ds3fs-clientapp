@@ -9,7 +9,7 @@ import { IconUser } from "@consta/icons/IconUser";
 import { IconLock } from "@consta/icons/IconLock";
 import { IconAllDone } from "@consta/icons/IconAllDone";
 import { IconTrash } from "@consta/icons/IconTrash";
-import { PrincipalType } from "../../../../../../../models/policy.model";
+import { PrincipalType } from "@share/models/member.model";
 import "./PermissionTableRowItemName.scss";
 
 interface PermissionTableRowItemNameProps {

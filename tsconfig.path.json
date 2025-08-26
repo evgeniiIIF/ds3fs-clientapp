@@ -3,6 +3,7 @@
     "baseUrl": "./src",
     "paths": {
       "@storage/*": ["./modules/storage/*"],
+      "@activityLog/*": ["./modules/activityLog/*"],
       "@share/*": ["./share/*"],
       "@UIKit": ["./UIKit/index.ts"],
       "@assets/*":["./assets/*"],

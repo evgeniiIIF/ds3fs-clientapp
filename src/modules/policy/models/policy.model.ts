@@ -14,44 +14,9 @@ export interface PermissionModel extends ObjectPermissions {
   objectPrefix: string;
 }
 
-export interface TableItemsData<T> {
-  pageIndex: number;
-  pageSize: number;
-  totalCount: number;
-  totalPages: number;  
-  hasPreviousPage: true;
-  hasNextPage: false;
-  items: T[];
-}
-
-export interface IUserItem {
-  id: string;
-  name: string;
-  lastName: string;
-  firstName: string;
-  email: string;
-}
-
-export interface IGroupItem {
-  id: string;
-  name: string;
-  description: string;  
-}
-
-export interface SearchParamsObject {
-  searchString: string;
-  pageIndex: number;
-  pageSize: number;
-}
-
 export enum PrincipalUserType {
   Folders = "folders",
   Buckets = "buckets",
-}
-
-export enum PrincipalType {
-  User = "users",
-  Group = "groups"
 }
 
 export interface ObjectPermissionsModel {

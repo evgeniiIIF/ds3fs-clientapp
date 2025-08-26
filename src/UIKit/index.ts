@@ -13,3 +13,4 @@ export * from "./UIDropdown/UIDropdown";
 export * from "./UIMessage/UIMessage";
 export * from "./ContextMenu/UIMenuButton/UIMenuButton";
 export * from "./ContextMenu/MenuDivider/MenuDivider";
+export * from "./SelectedFiltersPanel/SelectedFiltersPanel";

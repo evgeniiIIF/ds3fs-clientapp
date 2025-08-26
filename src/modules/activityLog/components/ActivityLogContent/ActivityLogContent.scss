@@ -1,0 +1,56 @@
+.activity-log-content {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  overflow: auto;
+  flex: 1;
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__logs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__log {
+    display: flex;
+    gap: 12px;
+    color: var(--color-typo-primary);
+  
+    &-date {
+      min-width: 40px;
+    }
+  }
+
+  &__response-info {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 32px;
+  
+    &--initial-load {
+      @extend .activity-log-content__response-info;
+      padding: 0;
+      height: 100%;
+    }
+  }
+
+  &__group-date {
+    position: sticky;
+    top: 0;
+    background-color: var(--ui-color-bg-1);
+    color: var(--color-typo-primary);
+  }
+
+  &__error {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+}

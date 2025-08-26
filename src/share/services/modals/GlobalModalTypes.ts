@@ -1,5 +1,6 @@
 import { IconComponent } from "@consta/icons/Icon";
 import { IPortalPropsBase } from "../portals/Types";
+import { PrincipalType, IGroupItem, IUserItem } from "@share/models/member.model";
 
 export type SessionExpiredDialogResult = "login" | "logout";
 
@@ -28,3 +29,8 @@ export interface IAlertDialogProps extends IPortalPropsBase {
   cancelText?: string;
   cancelColor?: string;
 };
+
+export interface IAddParticipantsDialogProps<T extends IUserItem | IGroupItem> extends IPortalPropsBase {
+  principalType: PrincipalType;
+  onApply: (selectedMembers: T[]) => Promise<void>;
+}

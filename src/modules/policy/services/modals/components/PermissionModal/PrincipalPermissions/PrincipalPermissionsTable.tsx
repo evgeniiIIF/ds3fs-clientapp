@@ -2,14 +2,15 @@ import { FC, ReactNode, useCallback, useEffect, useState } from "react";
 import { createClassName } from "@share/helpers/styles.helper";
 import { Pagination } from "@consta/uikit/Pagination";
 import { UILoader } from "@UIKit";
+import { PaginationResult } from "@core/api";
 import { getPrincipalPermissions, PermissionObject } from "../PermissionModal.constants";
-import { ObjectPermissionsModel, TableItemsData } from "../../../../../models/policy.model";
+import { ObjectPermissionsModel } from "../../../../../models/policy.model";
 import { STable } from "../../../../../../table/STable/STable";
 import { CheckboxTableCell, DateTableCell, FolderInfoTableCell } from "../../../../../../table/components";
 import "./PrincipalPermissionsTable.scss";
 
 interface PrincipalPermissionsTableProps {
-  data: TableItemsData<ObjectPermissionsModel> | null;
+  data: PaginationResult<ObjectPermissionsModel> | null;
   permissionObject: PermissionObject
   dataLoading: boolean;
   onPageChanged(page: number): void;
