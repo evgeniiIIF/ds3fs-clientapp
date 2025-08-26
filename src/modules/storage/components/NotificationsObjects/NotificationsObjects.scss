@@ -11,6 +11,10 @@
       gap: 8px;
       width: 100%;
     }
+
+    &--author {
+      cursor: pointer;
+    }
   }
 
   &__unseen {

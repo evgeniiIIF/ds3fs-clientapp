@@ -14,3 +14,4 @@ export * from "./UIMessage/UIMessage";
 export * from "./ContextMenu/UIMenuButton/UIMenuButton";
 export * from "./ContextMenu/MenuDivider/MenuDivider";
 export * from "./TableSearchFilter/TableSearchFilter";
+export * from "./TableDateFilter/TableDateFilter";

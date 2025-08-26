@@ -204,7 +204,7 @@ export const notificationsSlice = createSlice({
 
       /* Notifications */
       .addCase(markAsSeen, (state, action) => {
-        const { items, totalUnseen } = state.notifications;
+        const { items, totalUnseen, totalUnseenWithFilters } = state.notifications;
         action.payload.forEach(id => {
           const notification = items.find(n => n.id === id);
           if (!notification) return;
@@ -212,10 +212,12 @@ export const notificationsSlice = createSlice({
         });
 
         state.notifications.totalUnseen = totalUnseen - action.payload.length;
+        state.notifications.totalUnseenWithFilters = totalUnseenWithFilters - action.payload.length;
       })
       .addCase(markAsSeenAll, (state) => {
         state.notifications.items = state.notifications.items.map(n => ({ ...n, seen: true }));
         state.notifications.totalUnseen = 0;
+        state.notifications.totalUnseenWithFilters = 0;
       })
       .addCase(loadNextPage, (state) => {
         state.notifications.isPageLoading = true;
