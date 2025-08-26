@@ -9,6 +9,7 @@ import { IconFolderEmpty as IconMove } from "@consta/icons/IconFolderEmpty";
 import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
 import { IconClose } from "@consta/icons/IconClose";
 import { IconHamburger } from "@consta/icons/IconHamburger";
+import { IconBook } from "@consta/icons/IconBook";
 import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { IconUpload } from "@consta/icons/IconUpload";
@@ -38,6 +39,7 @@ export interface IBucketObjectsActionsControlProps {
   uploadFiles: (files: FileList) => void;
   toggleShowSideBar: (value: boolean) => void;
   onAccessRights: () => void;
+  onFolderChangesLog: () => void;
 }
 
 interface UploadStates {
@@ -52,6 +54,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   uploadFiles,
   toggleShowSideBar,
   onAccessRights,
+  onFolderChangesLog
 }) => {
   const currentState = useObservable<NavigationState>(exploreStateService.currentState);
   const isShowUploadingPanel = useObservable<boolean>(uploadFileService.showUploadingPanel);
@@ -245,6 +248,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
 
       <NotificationButton />
       {policyButtonVisibility && <UIIconButton iconLeft={IconLock} onClick={() => onAccessRights()} />}
+      <UIIconButton iconLeft={IconBook} onClick={() => onFolderChangesLog()} />
     </>;
   };
 

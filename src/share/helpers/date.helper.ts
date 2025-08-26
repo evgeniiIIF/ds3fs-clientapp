@@ -133,3 +133,19 @@ export const convertingStringToSeconds = (string: string): number => {
       throw new Error(`Unknown converting unit: ${unit}`);
   }
 };
+
+export const formatDateRelative = (date: string): string => {
+  const newDate = new Date(date);
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  if (newDate.toDateString() === today.toDateString()) return i18next.t("date.Today");
+  if (newDate.toDateString() === yesterday.toDateString()) return i18next.t("date.Yesterday");
+
+  return newDate.toLocaleDateString(i18next.language, {
+    day: "numeric",
+    month: "long",
+    year: newDate.getFullYear() !== today.getFullYear() ? "numeric" : undefined,
+  });
+};

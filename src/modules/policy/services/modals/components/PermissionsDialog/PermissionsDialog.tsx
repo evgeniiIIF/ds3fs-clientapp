@@ -3,12 +3,14 @@ import { Text } from "@consta/uikit/Text";
 import { IconUser } from "@consta/icons/IconUser";
 import { createClassName } from "@share/helpers/styles.helper";
 import { ModalWindow } from "@share/services/modals/components/modalWindow/ModalWindow";
+import { PrincipalType } from "@share/models/member.model";
+import { PaginationResult } from "@core/api";
 import { t } from "i18next";
 import { IconTeam } from "@consta/icons/IconTeam";
 import { policyProxyService } from "../../../policyProxy.service";
 import { IPermissionsDialogProps } from "../../policyModalTypes";
 import { PrincipalPermissionsTable } from "../PermissionModal/PrincipalPermissions/PrincipalPermissionsTable";
-import { ObjectPermissionsModel, PrincipalType, PrincipalUserType, TableItemsData } from "../../../../models/policy.model";
+import { ObjectPermissionsModel, PrincipalUserType } from "../../../../models/policy.model";
 import "./PermissionsDialog.scss";
 import { PermissionObject } from "../PermissionModal/PermissionModal.constants";
 
@@ -28,8 +30,8 @@ export const PermissionsDialog: FC<IPermissionsDialogProps> = ({
   const [currentFoldersPage, setCurrentFoldersPage] = useState(1);
   const [currentBucketsPage, setCurrentBucketsPage] = useState(1);
   const [principalUserType, setPrincipalUserType] = useState<PrincipalUserType>(PrincipalUserType.Folders);
-  const [foldersData, setFoldersData] = useState<TableItemsData<ObjectPermissionsModel> | null>(null);
-  const [bucketsData, setBucketsData] = useState<TableItemsData<ObjectPermissionsModel> | null>(null);
+  const [foldersData, setFoldersData] = useState<PaginationResult<ObjectPermissionsModel> | null>(null);
+  const [bucketsData, setBucketsData] = useState<PaginationResult<ObjectPermissionsModel> | null>(null);
   const [dataLoading, setDataLoading] = useState(false);
   const tabs = Object.values(PrincipalUserType);
 

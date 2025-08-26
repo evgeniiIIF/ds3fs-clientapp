@@ -1,0 +1,12 @@
+.format-log-message {
+  display: flex;
+  gap: 4px;
+  color: var(--color-typo-primary);
+
+  &__link {
+    color: var(--ui-color-typo-5);
+    &:hover {
+      color: var(--ui-color-typo-5-hover)
+    }
+  }
+}

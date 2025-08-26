@@ -83,7 +83,8 @@
     "tags": "Tags",
     "empty": "Empty",
     "searchTags": "Search tags",
-    "fileType": "File Type"
+    "fileType": "File Type",
+    "history": "History"
   },
   "texts": {
     "parentFolder": "Parent Folder",
@@ -112,7 +113,9 @@
     "fileDuplicateError": "It's already in this folder. Replace it with an uploaded file?",
     "createFolderError": "The «{{folderName}}» folder has not been created",
     "expires": "Expires:",
-    "moscowTime": "Moscow time:"
+    "moscowTime": "Moscow time:",
+    "ShowForChildFolders": "Show for child folders",
+    "UserSelection": "User selection"
   },
   "plurals": {
     "singleFolder": "folder",
@@ -141,6 +144,39 @@
     "modal_title": "Versions file",
     "change_version": "Change version",
     "change_version_dialog": "Change version file from {{curVersion}} to {{newVersion}} ?"
+  },
+  "logs": {
+    "CreateFolder": "<user>{{user}}</user> created folder <object>{{object}}</object> in <parentObject>{{parentObject}}</parentObject>",
+    "CreateFile": "<user>{{user}}</user> added file <object>{{object}}</object> to <parentObject>{{parentObject}}</parentObject>",
+    "UpdateFile": "<user>{{user}}</user> updated file <object>{{object}}</object> in <parentObject>{{parentObject}}</parentObject>",
+    "DeleteFile": "<user>{{user}}</user> deleted file <object>{{object}}</object> from <parentObject>{{parentObject}}</parentObject>",
+    "DeleteFolder": "<user>{{user}}</user> deleted folder <object>{{object}}</object> from <parentObject>{{parentObject}}</parentObject>",
+    "Update": "<user>{{user}}</user> updated <object>{{object}}</object> in <parentObject>{{parentObject}}</parentObject>",
+    "SetPolicyFolder": "<user>{{user}}</user> changed access to <object>{{object}}</object>",
+    "SystemSync": "Synchronized <object>{{object}}</object>",
+    "MoveObject": "<user>{{user}}</user> moved <object>{{object}}</object> to <parentObject>{{parentObject}}</parentObject>",
+    "events": {
+      "all": "All events",
+      "create": "Create",
+      "update": "Update",
+      "delete": "Delete",
+      "setPolicyFolder": "Grant permissions",
+      "fileSystemSync": "Synchronization",
+      "moveObject": "Move object",
+      "updateFileContent": "Edit"
+    },
+    "noLogs": "No logs available",
+    "loadError": "An error occurred while loading",
+    "retry": "Try again"
+  },
+  "date": {
+    "AllTime": "All time",
+    "Today": "Today",
+    "Yesterday": "Yesterday",
+    "ThisWeek": "This week",
+    "LastWeek": "Last week",
+    "ThisMonth": "This month",
+    "ThisYear": "This year"
   },
   "errors" : {
     "noFileViewPermission": "У вас нет прав на просмотр файла",

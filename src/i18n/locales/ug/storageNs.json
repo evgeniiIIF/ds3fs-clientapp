@@ -80,7 +80,8 @@
     "tags": "Теги",
     "empty": "Эта папка пуста",
     "searchTags": "Теги для поиска",
-    "fileType": "Тип файла"
+    "fileType": "Тип файла",
+    "history": "История"
   },
   "texts": {
     "parentFolder": "Родительская папка",
@@ -109,7 +110,9 @@
     "fileDuplicateError": "Уже есть в этой папке. Заменить его загружаемым файлом?",
     "createFolderError": "Папка «{{folderName}}» не создана",
     "expires": "Истекает:",
-    "moscowTime": "По Москве:"
+    "moscowTime": "По Москве:",
+    "UserSelection": "Выбор пользователя",
+    "ShowForChildFolders": "Отобразить для дочерних папок"
   },
   "plurals": {
     "folders_one": "{{count}} папку",
@@ -140,6 +143,39 @@
     "modal_title": "Версии Файла",
     "change_version": "Изменение версии",
     "change_version_dialog": "Изменить верисю файла с {{curVersion}} на {{newVersion}} ?"
+  },
+  "logs": {
+    "CreateFolder": "<user>{{user}}</user> создал папку <object>{{object}}</object> в <parentObject>{{parentObject}}</parentObject>",
+    "CreateFile": "<user>{{user}}</user> добавил файл <object>{{object}}</object> в <parentObject>{{parentObject}}</parentObject>",
+    "UpdateFile": "<user>{{user}}</user> изменил файл <object>{{object}}</object> в <parentObject>{{parentObject}}</parentObject>",
+    "DeleteFile": "<user>{{user}}</user> удалил файл <object>{{object}}</object> из <parentObject>{{parentObject}}</parentObject>",
+    "DeleteFolder": "<user>{{user}}</user> удалил папку <object>{{object}}</object> из <parentObject>{{parentObject}}</parentObject>",
+    "Update": "<user>{{user}}</user> обновил <object>{{object}}</object> в <parentObject>{{parentObject}}</parentObject>",
+    "SetPolicyFolder": "<user>{{user}}</user> изменил доступ к <object>{{object}}</object>",
+    "SystemSync": "Синхронизация <object>{{object}}</object>",
+    "MoveObject": "<user>{{user}}</user> переместил <object>{{object}}</object> в <parentObject>{{parentObject}}</parentObject>",
+    "events": {
+      "all": "Все события",
+      "create": "Создание",
+      "update": "Обновление",
+      "delete": "Удаление",
+      "setPolicyFolder": "Выдача прав",
+      "fileSystemSync": "Синхронизация",
+      "moveObject": "Перемещение",
+      "updateFileContent": "Редактирование"
+    },
+    "noLogs": "Логи отсутствуют",
+    "loadError": "Произошла ошибка при загрузке",
+    "retry": "Попробовать снова"
+  },
+  "date": {
+    "AllTime": "За все время",
+    "Today": "Сегодня",
+    "Yesterday": "Вчера",
+    "ThisWeek": "Неделя",
+    "LastWeek": "Прошлую неделя",
+    "ThisMonth": "Месяц",
+    "ThisYear": "Год"
   },
   "errors" : {
     "noFileViewPermission": "У вас нет прав на просмотр файла",

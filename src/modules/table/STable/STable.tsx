@@ -1,9 +1,10 @@
 import { Text } from "@consta/uikit/Text";
-import { PagedData, STableColumnDef } from "../models/modet";
+import { PaginationResult } from "@core/api";
+import { STableColumnDef } from "../models/modet";
 import "./STable.scss";
 
 interface STableProps<T> {
-  data: PagedData<T> | null;
+  data: PaginationResult<T> | null;
   columns: STableColumnDef<T>[]
 }
 

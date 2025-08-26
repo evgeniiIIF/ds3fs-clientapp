@@ -3,10 +3,11 @@ import { Text } from "@consta/uikit/Text";
 import { UIButton, UICheckbox, UILoader } from "@UIKit";
 import { IconAdd } from "@consta/icons/IconAdd";
 import { createClassName } from "@share/helpers/styles.helper";
-import { ObjectPermissions, PrincipalType } from "../../../../../models/policy.model";
+import { PrincipalType, IGroupItem, IUserItem } from "@share/models/member.model";
+import { GlobalModalService } from "@share/services";
+import { ObjectPermissions } from "../../../../../models/policy.model";
 import { PolicyActions } from "../../../../../models/model";
 import { ITableData, ITableDataItem, accessRightsService } from "../../../../accessRights.service";
-import { PolicyModalService } from "../../../policyModal.service";
 import { PermissionTableRowGroup } from "./PermissionTableRowGroup/PermissionTableRowGroup";
 import { PermissionTableRow } from "./PermissionTableRowList/PermissionTableRow";
 import { ColumnDef, getGroupColumns, getUserColumns, PermissionTableColumnType } from "../PermissionModal.constants";
@@ -106,17 +107,24 @@ export const PermissionTable: FC<PermissionTableProps> = ({
     };
   }, [principalType, showInheritedRights, getObjectAccessRights, getObjectInheritedAccessRights]);
 
-  const openAddPanel = async () => {
-    const res = await PolicyModalService.showAddParticipantsDialog(principalType, bucketId, folderId);
-    if (!res?.needReload) {
-      return;
-    }
+  const handleAddMembers = async (selectedMembers: (IGroupItem | IUserItem)[]) => {
+    setDataLoading(true);
+    await accessRightsService.addingMembersToGrantAccessRights(
+      selectedMembers.map(member => member.id),
+      principalType,
+      bucketId,
+      folderId
+    );
 
     if (showInheritedRights) {
       await getObjectInheritedAccessRights(principalType, new CancelationToken());
     } else {
       await getObjectAccessRights(principalType, new CancelationToken());
     }
+  };
+
+  const openAddPanel = async () => {
+    await GlobalModalService.showMembersAddDialog(principalType, handleAddMembers);
   };
 
   const handleInheritedRightsChanged = useCallback(async () => {

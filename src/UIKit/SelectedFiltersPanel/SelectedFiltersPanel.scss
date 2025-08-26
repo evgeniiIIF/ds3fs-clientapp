@@ -1,0 +1,22 @@
+.selected-filters-panel {
+  display: flex;
+  column-gap: 32px;
+  row-gap: 12px;
+  flex-wrap: wrap;
+
+  &__group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    &-icon {
+      flex-shrink: 0;
+      color: var(--ui-color-icon-4);;
+    }
+  }
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  
+}

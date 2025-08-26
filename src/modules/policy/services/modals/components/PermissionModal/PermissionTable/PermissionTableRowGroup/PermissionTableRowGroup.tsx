@@ -3,7 +3,7 @@ import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { primaryTextProps } from "@share/textProps";
 import { createClassName } from "@share/helpers/styles.helper";
 import { UIText } from "@UIKit";
-import { PrincipalType } from "modules/policy/models/policy.model";
+import { PrincipalType } from "@share/models/member.model";
 import { PermissionTableRow } from "../PermissionTableRowList/PermissionTableRow";
 import { ITableDataItem } from "../../../../../accessRights.service";
 import { PolicyActions } from "../../../../../../models/model";
