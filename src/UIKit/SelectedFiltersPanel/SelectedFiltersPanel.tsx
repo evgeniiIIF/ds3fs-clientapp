@@ -28,25 +28,22 @@ export interface SelectedFiltersPanelProps<T extends string> {
 export const SelectedFiltersPanel = <T extends string>({ groups }: SelectedFiltersPanelProps<T>) => {
   return (
     <div className={cn()}>
-      {groups.map((group) => {
-        if (!group.items.length) return;
-        return (
-          <div key={group.id} className={cn("group")}>
-            <group.icon size="s" view="secondary" className={cn("group-icon")}/>
-            <div className={cn("chips")}>
-              {group.items.map((item) => (
-                <ChipsItem
-                  key={item.id}
-                  label={item.label}
-                  iconRight={IconClose}
-                  onRightIconClick={() => group.onClick(item.id, group.id)}
-                  size="xs"
-                />
-              ))}
-            </div>
+      {groups.map((group) => ( group.items.length &&
+        <div key={group.id} className={cn("group")}>
+          <group.icon size="s" view="secondary" className={cn("group-icon")} />
+          <div className={cn("chips")}>
+            {group.items.map((item) => (
+              <ChipsItem
+                key={item.id}
+                label={item.label}
+                iconRight={IconClose}
+                onRightIconClick={() => group.onClick(item.id, group.id)}
+                size="xs"
+              />
+            ))}
           </div>
-        );
-      })}
+        </div>
+      ))}
     </div>
   );
 };
