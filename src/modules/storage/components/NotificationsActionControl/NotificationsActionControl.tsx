@@ -1,7 +1,14 @@
 import { Switch } from "@consta/uikit/Switch";
 import "./NotificationsActionControl.scss";
-import { ChangeEvent, useState } from "react";
-import { useAppSelector } from "@storage/slices/store";
+import { ChangeEvent, useEffect, useMemo, useState } from "react";
+import { useAppDispatch, useAppSelector } from "@storage/slices/store";
+import { deleteFilters, updateFilters } from "@storage/slices/notifications/notifications-action";
+import { Tabs, TabsItemDefault } from "@consta/uikit/Tabs";
+
+interface Tab extends TabsItemDefault {
+  value: string;
+  count: number;
+}
 
 const cssRootName = "notifications-action-control";
 const cn = (cls?: string, ext?: string) => {
@@ -9,32 +16,67 @@ const cn = (cls?: string, ext?: string) => {
 };
 
 export const NotificationsActionControl = () => {
-  const { total, totalUnseen } = useAppSelector(state => state.notifications.notifications);
+  const dispatch = useAppDispatch();
+
+  const { totalUnseenWithFilters, totalIgnoreSeenFilter } = useAppSelector(state => state.notifications.notifications);
+
+  const tabs: Tab[] = useMemo(() => {
+    return [
+      {
+        label: "Все",
+        value: "all",
+        count: totalIgnoreSeenFilter,
+      },
+      {
+        label: "Не прочитанные",
+        value: "unseen",
+        count: totalUnseenWithFilters,
+      },
+    ];
+  }, [totalUnseenWithFilters, totalIgnoreSeenFilter]);
 
   const [isGrouping, setIsGrouping] = useState<boolean>(false);
+  const [tab, setTab] = useState<Tab | null>(tabs[0]);
 
   const groupingHandler = (e: ChangeEvent<HTMLInputElement>) => {
     setIsGrouping(e.target.checked);
   };
 
+  const changeTabHandler = (tab: Tab) => {
+    setTab(tab);
+    switch (tab.value) {
+      case "unseen":
+        dispatch(updateFilters([{
+          key: "seen",
+          condition: {
+            op: "=",
+            value: 0,
+          }
+        }]));
+        break;
+
+      default: {
+        dispatch(deleteFilters(["seen"]));
+      }
+    }
+  };
+
+  useEffect(() => {
+
+  }, []);
+
   return (
     <div className={cn()}>
-      <div className={cn("list")}>
-        <div className={`${cn("item")} active`}>
-          Все <span className={cn("item", "counter")}>{total}</span>
-        </div>
-        <div className={`${cn("item")} `}>
-          Не прочитанные <span className={cn("item", "counter")}>{totalUnseen}</span>
-        </div>
-
-        {/**
-         * TODO:
-         * Добавить уведомления с пометкой "Важно"
-         */}
-        {/* <div className={`${cn("item")} `}>
-          Важно <span className={cn("item", "counter")}>1</span>
-        </div> */}
-      </div>
+      <Tabs
+        value={tab}
+        // onChange={setTab}
+        onChange={changeTabHandler}
+        items={tabs}
+        view="clear"
+        getItemRightSide={tab => (tab.count && <span className={cn("counter")}>{tab.count}</span>)}
+        fitMode="scroll"
+        size="s"
+      />
 
       <div className={cn("settings")}>
         <Switch

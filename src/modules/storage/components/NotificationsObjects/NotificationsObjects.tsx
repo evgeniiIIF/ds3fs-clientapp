@@ -2,14 +2,14 @@ import { FC, useCallback, useEffect, useRef, useState } from "react";
 import "./NotificationsObjects.scss";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { getNotifications } from "@storage/slices/notifications/notifications-slice";
-import { Notification, NotificationMessage, NotificationObject } from "@storage/slices/notifications/notifications-types";
-import { getEvents, getSubscriptions, loadNextPage, send } from "@storage/slices/notifications/notifications-action";
+import { Notification, NotificationFilterCondition, NotificationMessage, NotificationObject } from "@storage/slices/notifications/notifications-types";
+import { deleteFilters, getEvents, getSubscriptions, loadNextPage, send, updateFilters } from "@storage/slices/notifications/notifications-action";
 import i18next from "i18next";
 import { Table, TableColumn, TableProps, TableTextFilter } from "@consta/uikit/Table";
 import { getShortDateTimeDisplayFormat } from "@share/helpers";
-import { Filters } from "@consta/uikit/__internal__/src/components/Table/filtering";
+import { Filters, SelectedFilters } from "@consta/uikit/__internal__/src/components/Table/filtering";
 import { getEventLabelById, isValidKey } from "@storage/slices/notifications/notification-helper";
-import { UILoader } from "@UIKit";
+import { UILoader, TableSearchFilter, FilterValue } from "@UIKit";
 
 interface Row extends Omit<NotificationObject, "id"> {
   id: string;
@@ -45,6 +45,7 @@ const columns: TableColumn<Row>[] = [
     accessor: "author",
     sortable: true,
     withoutPadding: true,
+    renderCell: (n) => n.author.name,
     width: 200,
   },
   {
@@ -59,11 +60,12 @@ const columns: TableColumn<Row>[] = [
 
 const pageLimit = 25;
 
+
 export const NotificationsObjects: FC = () => {
   const dispatch = useAppDispatch();
 
   const notifications: NotificationObject[] = useAppSelector((state) => getNotifications(state, i18next.language));
-  const { page, isPageLoading, isLastPage } = useAppSelector(state => state.notifications.notifications);
+  const { page, isPageLoading, isLastPage, filters } = useAppSelector(state => state.notifications.notifications);
   const { events } = useAppSelector(state => state.notifications);
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -87,66 +89,121 @@ export const NotificationsObjects: FC = () => {
     };
   }), [notifications, unseenClickHandler]);
 
-  const getFilterItems = useCallback((accessor?: string) => {
+  const getFilterSettings = useCallback((accessor?: string) => {
     switch (accessor) {
-      case "event": {
-        return events.items.map(e => {
-          const label = getEventLabelById(events.items, i18next.language, e.id);
-          return {
-            id: e.id,
-            name: label,
-            value: label,
-          };
-        });
+      case "message": {
+        return {
+          component: TableSearchFilter,
+          filterer: (cellValue: NotificationMessage, filterValue: FilterValue): boolean => {
+            const { value } = filterValue;
+            if (!value) return true;
+            return cellValue.messagePlain.toLowerCase().includes(value.toLowerCase());
+          },
+          props: {
+            items: notifications.map(n => ({
+              id: n.message.id,
+              label: n.message.messageHtml,
+              value: n.message.messagePlain,
+            }))
+          }
+        };
       }
-      case "date": {
-        return notifications.map(n => {
-          const label = getShortDateTimeDisplayFormat(n["date"]);
-          return {
-            id: n.id,
-            name: label,
-            value: label,
-          };
-        });
+      case "event": {
+        return {
+          component: TableTextFilter,
+          props: {
+            withSearch: true,
+            items: events.items.map(e => {
+              const label = getEventLabelById(events.items, i18next.language, e.id);
+              return {
+                id: e.id,
+                name: label,
+                value: label,
+              };
+            }),
+          },
+          filterer: (cellValue: string, filterValues: FilterValue[]) => {
+            return filterValues.some(
+              (filterValue) => filterValue && filterValue.value.includes(cellValue),
+            );
+          },
+        };
       }
 
       default: {
-        return notifications.map(n => {
-          if (!accessor || !isValidKey(n, accessor)) throw new Error("Invalid accessor");
-          const label = n[accessor];
-          return {
-            id: n.id,
-            name: label,
-            value: label,
-          };
-        });
+        return {
+          component: TableTextFilter,
+          props: {
+            withSearch: true,
+            items: notifications.map(n => {
+              if (!accessor || !isValidKey(n, accessor)) throw new Error("Invalid accessor");
+              const label = n[accessor];
+              return {
+                id: n.id,
+                name: label,
+                value: label,
+              };
+            }),
+          },
+          filterer: (cellValue: string, filterValues: FilterValue[]) => {
+            return filterValues.some(
+              (filterValue) => filterValue && filterValue.value.includes(cellValue),
+            );
+          }
+        };
       }
     }
   }, [events.items, notifications]);
 
-  const getFilters = useCallback(() => columns.map(col => ({
-    id: col.accessor,
-    name: `${col.title}: `,
-    field: col.accessor,
-    filterer: (
-      cellValue: string,
-      filterValues: Array<{ id: number; value: string; name: string }>,
-    ) => {
-      return filterValues.some(
-        (filterValue) => filterValue && filterValue.value.includes(cellValue),
-      );
-    },
-    component: {
-      name: TableTextFilter,
-      props: {
-        withSearch: true,
-        items: getFilterItems(col.accessor),
-      },
-    },
-  })) as Filters<Row>, [getFilterItems]);
+  const getFilters = useCallback(() => columns.map(col => {
+    const { component, props, filterer } = getFilterSettings(col.accessor);
 
-  const onFiltersUpdated = (object: any) => {
-    console.log(object);
+    return {
+      id: col.accessor,
+      name: `${col.title}: `,
+      field: col.accessor,
+      filterer,
+      component: {
+        name: component,
+        props,
+      },
+    };
+  }) as Filters<Row>, [getFilterSettings]);
+
+  const onFiltersUpdated = (newFilters: SelectedFilters) => {
+    const res: { key: string, condition: NotificationFilterCondition }[] = [];
+    const removeFilterKeys: string[] = [];
+
+    Object.entries(newFilters).forEach((newFilter) => {
+      const [key, selectedFilter] = newFilter;
+
+      if (!selectedFilter.selected.length) {
+        removeFilterKeys.push(key === "message" ? "messages" : `${key}.id`);
+        return;
+      }
+
+      if (key === "message") {
+        res.push({
+          key: "messages",
+          condition: {
+            op: "like",
+            value: `%${selectedFilter.value.value}%`,
+          },
+        });
+        return;
+      }
+
+      res.push({
+        key: `${key}.id`,
+        condition: {
+          op: "in",
+          value: selectedFilter.value.map((v: FilterValue) => v.id),
+        },
+      });
+    });
+
+    if (removeFilterKeys.length) dispatch(deleteFilters(removeFilterKeys));
+    if (res.length) dispatch(updateFilters(res));
   };
 
   const onSort = (object: any) => {
@@ -181,13 +238,15 @@ export const NotificationsObjects: FC = () => {
       orderBy: "eventLog.createdAtSource desc",
       limit: pageLimit,
       offset: 0,
+      filters,
     })));
-  }, [dispatch]);
+  }, [dispatch, filters]);
 
   useEffect(() => {
     setIsLoading(events.isLoading || isPageLoading);
   }, [events.isLoading, isPageLoading]);
 
+  /* Загрузка следующей страницы */
   useEffect(() => {
     const currentRef = tableRef.current;
     if (!currentRef) return;

@@ -31,6 +31,8 @@ export interface NotificationQueryResponse {
   items: Notification[];
   total: number;
   totalUnseen: number;
+  totalIgnoreSeenFilter: number;
+  totalUnseenWithFilters: number;
 }
 
 export enum NotificationCategories {
@@ -122,6 +124,8 @@ export interface NotificationChangesValues {
   name?: NotificationChangesValuesParams;
   path?: NotificationChangesValuesParams;
   objectType?: NotificationChangesValuesParams<NotificationObjectTypes>;
+  updatedByUserId?: NotificationChangesValuesParams;
+  updatedByUserName?: NotificationChangesValuesParams;
 }
 
 export interface NotificationChanges {
@@ -130,6 +134,22 @@ export interface NotificationChanges {
   values: NotificationChangesValues;
   list: object;
 }
+
+export interface NotificationFilterCondition {
+  op: "=" | "!=" | "<>"
+  | ">" | "<" | ">=" | "<="
+  | "like" | "not like" | "ilike" | "not ilike"
+  | "in" | "not in"
+  | "is null" | "is not null"
+  | "between" | "not between"
+  | "exists" | "not exists"
+  | "distinct from" | "is distinct from" | "is not distinct from";
+  value: string | number | boolean;
+};
+
+export interface NotificationFilters {
+  [key: string]: NotificationFilterCondition;
+};
 
 export interface NotificationEventLog {
   id: number;
@@ -165,7 +185,10 @@ export interface NotificationObject {
   id: number;
   message: NotificationMessage;
   event: string;
-  author: string;
+  author: {
+    id: string;
+    name: string;
+  };
   date: string;
   seen: boolean;
   objectCategory: NotificationObjectTypes;
