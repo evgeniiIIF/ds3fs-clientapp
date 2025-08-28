@@ -5,13 +5,14 @@ import { getNotifications } from "@storage/slices/notifications/notifications-sl
 import { Notification, NotificationFilterCondition, NotificationFilterValue, NotificationMessage, NotificationObject } from "@storage/slices/notifications/notifications-types";
 import { deleteFilters, getEvents, getSubscriptions, loadNextPage, send, updateFilters } from "@storage/slices/notifications/notifications-action";
 import i18next from "i18next";
-import { Table, TableColumn, TableProps, TableTextFilter } from "@consta/uikit/Table";
-import { getEndDayDate, getShortDateTimeDisplayFormat } from "@share/helpers";
-import { FilterComponentProps, Filters, onSortBy, SelectedFilters } from "@consta/uikit/__internal__/src/components/Table/filtering";
-import { getEventLabelById } from "@storage/slices/notifications/notification-helper";
-import { UILoader, TableSearchFilter, TableDateFilter, TableSearchFilterProps, TableDateFilterProps } from "@UIKit";
+import { Table, TableColumn, TableProps } from "@consta/uikit/Table";
+import { getShortDateTimeDisplayFormat } from "@share/helpers";
+import { Filters, onSortBy, SelectedFilters } from "@consta/uikit/__internal__/src/components/Table/filtering";
+import { UILoader } from "@UIKit";
 import { GlobalModalService } from "@share/services";
+import { getEventLabelById } from "@storage/slices/notifications/notification-helper";
 import { DateRange } from "@activityLog/components/CombinedDateSelector/CombinedDateSelector";
+import { notificationService } from "@storage/services/notification.service";
 
 interface Row extends Omit<NotificationObject, "id"> {
   id: string;
@@ -91,119 +92,69 @@ export const NotificationsObjects: FC = () => {
     };
   }), [notifications, unseenClickHandler]);
 
-  const getFilterSettings = useCallback((
-    accessor?: string,
-    value?: NotificationFilterValue<string | DateRange> | NotificationFilterValue[]
-  ): {
-    component?: FC<FilterComponentProps> | FC<TableSearchFilterProps> | FC<TableDateFilterProps>;
-    props?: object;
-    filterer?: () => boolean;
-    filterKey?: string;
-    condition?: NotificationFilterCondition;
-  } => {
+  function getFilterSettings(accessor?: string, value?: NotificationFilterValue[]) {
     switch (accessor) {
       case "message": {
-        return {
-          component: TableSearchFilter,
-          props: {
-            placeholder: "Сообщение"
-          },
-          filterer: () => true,
-          filterKey: "messages",
-          condition: value && {
-            op: "like",
-            value: `%${(value as NotificationFilterValue).value}%`,
-          },
-        };
+        const val = value ? (value as NotificationFilterValue<string>[])[0] : undefined;
+        return notificationService.getSearchFilter("messages", val, "Сообщение");
       }
 
       case "event": {
-        return {
-          component: TableTextFilter,
-          props: {
-            withSearch: true,
-            items: events.items.map(e => {
-              const label = getEventLabelById(events.items, i18next.language, e.id);
-              return {
-                id: e.id,
-                name: label,
-                value: label,
-              };
-            }),
-          },
-          filterer: () => true,
-          filterKey: "event.id",
-          condition: Array.isArray(value) ? {
-            op: "in",
-            value: value.map((v: NotificationFilterValue) => v.id ?? v.name),
-          } : undefined,
-        };
+        const val = value as NotificationFilterValue<string>[];
+        return notificationService.getEventsFilter("event.id", events.items.map(e => {
+          const label = getEventLabelById(events.items, i18next.language, e.id);
+          return {
+            id: e.id,
+            name: label,
+            value: label,
+          };
+        }), val);
       }
 
       case "author": {
-        return {
-          component: TableSearchFilter,
-          props: {
-            placeholder: "Автор"
-          },
-          filterer: () => true,
-          filterKey: "eventLog.changes.values.updatedByUserName.after",
-          condition: value && {
-            op: "like",
-            value: `%${(value as NotificationFilterValue).value}%`,
-          },
-        };
+        const val = value ? (value as NotificationFilterValue<string>[])[0] : undefined;
+        return notificationService.getSearchFilter("eventLog.changes.values.updatedByUserName.after", val, "Автор");
       }
-
+      
       case "date": {
-        const date = value && (value as NotificationFilterValue<DateRange>).value;
-        const startDate = !date?.startDate ? new Date(0).toISOString() : date.startDate.toISOString();
-        const endDate = !date?.endDate ? getEndDayDate(new Date()).toISOString() : date.endDate.toISOString();
-
-        return {
-          component: TableDateFilter,
-          filterer: () => true,
-          filterKey: "eventLog.createdAtSource",
-          condition: date && {
-            op: "between",
-            value: [startDate, endDate],
-          },
-        };
-      }
-
-      default: {
-        return {
-          component: undefined,
-          props: undefined,
-          filterer: undefined,
-        };
+        const val = value ? (value as NotificationFilterValue<DateRange>[])[0] : undefined;
+        return notificationService.getDateFilter("eventLog.createdAtSource", val);
       }
     }
-  }, [events.items]);
+  };
 
-  const getFilters = useCallback(() => columns.map(col => {
-    const { component, props, filterer } = getFilterSettings(col.accessor);
+  function getFilters() {
+    return columns.map(col => {
+      const filterSettings = getFilterSettings(col.accessor);
+      if (!filterSettings) return false;
 
-    return {
-      id: col.accessor,
-      name: `${col.title}: `,
-      field: col.accessor,
-      filterer,
-      component: {
-        name: component,
-        props,
-      },
-    };
-  }) as Filters<Row>, [getFilterSettings]);
+      const { component, props, filterer } = filterSettings;
+
+      return {
+        id: col.accessor,
+        name: `${col.title}: `,
+        field: col.accessor,
+        filterer,
+        component: {
+          name: component,
+          props,
+        },
+      };
+    }).filter(Boolean) as Filters<Row>;
+  }
 
   const onFiltersUpdated = (newFilters: SelectedFilters) => {
     const res: { key: string, condition: NotificationFilterCondition }[] = [];
     const removeFilterKeys: string[] = [];
 
     Object.entries(newFilters).forEach(([key, selectedFilter]) => {
-      const { filterKey, condition } = getFilterSettings(key, selectedFilter.value);
+      const { value } = selectedFilter;
+      const filterValue = !value ? undefined : Array.isArray(selectedFilter.value) ? selectedFilter.value : [selectedFilter.value];
 
-      if (!filterKey) return;
+      const filterSettings = getFilterSettings(key, filterValue);
+      if (!filterSettings) return;
+
+      const { filterKey, condition } = filterSettings;
 
       if (!condition) {
         removeFilterKeys.push(filterKey);

@@ -1,5 +1,6 @@
+import { DateRange } from "@activityLog/components/CombinedDateSelector/CombinedDateSelector";
 import { ActionCreatorWithoutPayload, ActionCreatorWithPayload } from "@reduxjs/toolkit";
-import { ReactNode } from "react";
+import { FC, ReactNode } from "react";
 
 export type WsActions<R> = {
   connect: ActionCreatorWithPayload<string>;
@@ -135,23 +136,26 @@ export interface NotificationChanges {
   list: object;
 }
 
-export interface NotificationFilterValue<T = string> {
+export interface NotificationFilterValue<T = string | DateRange> {
   id?: string | number;
   name: string;
   value: T;
 }
 
 export interface NotificationFilterCondition {
-  op: "=" | "!=" | "<>"
+  op: "=" | "!="
   | ">" | "<" | ">=" | "<="
-  | "like" | "not like" | "ilike" | "not ilike"
-  | "in" | "not in"
-  | "is null" | "is not null"
-  | "between" | "not between"
-  | "exists" | "not exists"
-  | "distinct from" | "is distinct from" | "is not distinct from";
+  | "like" | "in" | "between";
   value: string | number | boolean | (string | number)[];
 };
+
+export interface NotificationFilterSettings<P> {
+  component?: FC<P>;
+  props?: P;
+  filterer?: () => boolean;
+  filterKey: string;
+  condition?: NotificationFilterCondition;
+}
 
 export interface NotificationFilters {
   [key: string]: NotificationFilterCondition;

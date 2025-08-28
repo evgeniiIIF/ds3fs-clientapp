@@ -5,7 +5,7 @@ import { FC, useState } from "react";
 
 export interface TableSearchFilterProps extends Omit<TableFilterContainerProps, "onConfirm"> {
   onConfirm: (value: NotificationFilterValue | undefined) => void,
-  filterValue: NotificationFilterValue,
+  filterValue?: NotificationFilterValue,
   placeholder?: string;
 }
 

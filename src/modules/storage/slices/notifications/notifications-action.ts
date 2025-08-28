@@ -1,5 +1,5 @@
 import { createAction, createAsyncThunk } from "@reduxjs/toolkit";
-import { notificationService } from "@storage/services/notification.service";
+import { notificationProxyService } from "@storage/services/notificationProxy.service";
 import { NotificationConnectEvent, NotificationEvent, NotificationFilterCondition, NotificationQueryResponse } from "./notifications-types";
 
 export const getEvents = createAsyncThunk("notification/getEvents", async (params?: {
@@ -9,7 +9,7 @@ export const getEvents = createAsyncThunk("notification/getEvents", async (param
   const pageIndex = params?.pageIndex;
   const pageSize = params?.pageSize;
 
-  const result = await notificationService.getEvents(pageIndex, pageSize);
+  const result = await notificationProxyService.getEvents(pageIndex, pageSize);
 
   return result;
 });
@@ -21,7 +21,7 @@ export const getSubscriptions = createAsyncThunk("notification/getSubscriptions"
   const limit = params?.limit;
   const offset = params?.offset;
 
-  const result = await notificationService.getSubscriptions(limit, offset);
+  const result = await notificationProxyService.getSubscriptions(limit, offset);
 
   return result;
 });
@@ -37,13 +37,13 @@ export const createSubscription = createAsyncThunk("notification/createSubscript
     events,
   } = params;
 
-  const result = await notificationService.createSubscription(objectId, name, events);
+  const result = await notificationProxyService.createSubscription(objectId, name, events);
 
   return result;
 });
 
 export const deleteSubscription = createAsyncThunk("notification/deleteSubscription", async (subscriptionId: number) => {
-  const result = await notificationService.deleteSubscription(subscriptionId);
+  const result = await notificationProxyService.deleteSubscription(subscriptionId);
   return result;
 });
 
@@ -56,7 +56,7 @@ export const addSubscriptionEvent = createAsyncThunk("notification/addSubscripti
     events,
   } = params;
 
-  const result = await notificationService.updateSubscription(subscriptionId, { add: events });
+  const result = await notificationProxyService.updateSubscription(subscriptionId, { add: events });
 
   return result;
 });
@@ -70,7 +70,7 @@ export const removeSubscriptionEvent = createAsyncThunk("notification/removeSubs
     eventsId,
   } = params;
 
-  const result = await notificationService.updateSubscription(subscriptionId, { remove: eventsId });
+  const result = await notificationProxyService.updateSubscription(subscriptionId, { remove: eventsId });
 
   return result;
 });
