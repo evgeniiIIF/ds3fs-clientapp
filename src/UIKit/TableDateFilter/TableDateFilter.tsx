@@ -1,52 +1,55 @@
-import { startOfDay, endOfDay, } from "date-fns";
-import { TableFilterContainerProps } from "@consta/uikit/__internal__/src/components/Table/FilterContainer/TableFilterContainer";
+import { useTranslation } from "react-i18next";
+import { TableFilterContainer, TableFilterContainerProps } from "@consta/uikit/__internal__/src/components/Table/FilterContainer/TableFilterContainer";
 import { NotificationFilterValue } from "@storage/slices/notifications/notifications-types";
-import { FC } from "react";
+import { FC, useState } from "react";
 import { getShortDateDisplayFormat } from "@share/helpers";
 import { CombinedDateSelector, DateRange, PeriodPresetTypeEnum } from "../../modules/activityLog/components/CombinedDateSelector/CombinedDateSelector";
+import "./TableDateFilter.scss";
 
-interface TableSerchFilterProps extends Omit<TableFilterContainerProps, "onConfirm"> {
-  onConfirm: (value: NotificationFilterValue | undefined) => void,
-  filterValue: NotificationFilterValue,
+export interface TableDateFilterProps extends Omit<TableFilterContainerProps, "onConfirm"> {
+  onConfirm: (value: NotificationFilterValue<DateRange> | undefined) => void,
+  filterValue: NotificationFilterValue<DateRange> | undefined,
   placeholder?: string;
 }
 
-export const TableDateFilter: FC<TableSerchFilterProps> = ({
+export const TableDateFilter: FC<TableDateFilterProps> = ({
   onConfirm,
+  onCancel,
+  filterValue,
 }) => {
-  const nameHandler = (dateRange : DateRange) => {
-    const startDateName = dateRange.startDate ? `от ${getShortDateDisplayFormat(new Date(dateRange.startDate))}` : "";
-    const endDateName = dateRange.endDate ? `до ${getShortDateDisplayFormat(new Date(dateRange.endDate))}` : "";
+  const { t } = useTranslation();
+
+  const [dateRange, setDateRange] = useState<DateRange>({
+    startDate: filterValue?.value.startDate ?? null,
+    endDate: filterValue?.value.endDate ?? null,
+  });
+  const [dateName, setDateName] = useState<string>(filterValue?.name ?? "");
+
+  const nameHandler = (currentDateRange: DateRange) => {
+    const startDateName = currentDateRange.startDate ? `от ${getShortDateDisplayFormat(new Date(currentDateRange.startDate))}` : "";
+    const endDateName = currentDateRange.endDate ? `до ${getShortDateDisplayFormat(new Date(currentDateRange.endDate))}` : "";
     return `${startDateName} ${endDateName}`;
   };
 
-  const selectHandler = (dateRange: DateRange) => {
+  const selectHandler = (currentDateRange: DateRange, presetType: PeriodPresetTypeEnum) => {
+    setDateName(presetType === PeriodPresetTypeEnum.Custom ? nameHandler(currentDateRange) : t(presetType));
+    setDateRange(currentDateRange);
+  };
+
+  const confirmHandler = () => {
     onConfirm({
-      name: nameHandler(dateRange),
+      name: dateName,
       value: dateRange
     });
   };
 
   return (
-    <CombinedDateSelector
-      handleSelect={selectHandler}
-      presets={[
-        {
-          label: "Все время",
-          type: PeriodPresetTypeEnum.AllTime,
-          getRange: (): [null, null] => {
-            return [null, null];
-          }
-        },
-        {
-          label: "Сегодня",
-          type: PeriodPresetTypeEnum.Today,
-          getRange: (): [Date, Date] => {
-            const now = new Date();
-            return [startOfDay(now), endOfDay(now)];
-          }
-        },
-      ]}
-    />
+    <TableFilterContainer onCancel={onCancel} onConfirm={confirmHandler}>
+      <CombinedDateSelector
+        handleSelect={selectHandler}
+        defaultValue={filterValue?.value ? [filterValue?.value.startDate ?? undefined, filterValue?.value.endDate ?? undefined] : undefined}
+        isRange={true}
+      />
+    </TableFilterContainer>
   );
 };

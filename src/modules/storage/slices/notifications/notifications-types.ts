@@ -1,5 +1,4 @@
 import { ActionCreatorWithoutPayload, ActionCreatorWithPayload } from "@reduxjs/toolkit";
-import { DateRange } from "modules/activityLog/components/CombinedDateSelector/CombinedDateSelector";
 import { ReactNode } from "react";
 
 export type WsActions<R> = {
@@ -136,10 +135,10 @@ export interface NotificationChanges {
   list: object;
 }
 
-export interface NotificationFilterValue {
+export interface NotificationFilterValue<T = string> {
   id?: string | number;
   name: string;
-  value: string | DateRange;
+  value: T;
 }
 
 export interface NotificationFilterCondition {

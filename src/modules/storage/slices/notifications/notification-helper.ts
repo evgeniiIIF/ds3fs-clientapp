@@ -1,5 +1,5 @@
 import { HTMLRenderer } from "@storage/components/HTMLRenderer/HTMLRenderer";
-import { NotificationEvent, NotificationFilterCondition, NotificationFilterValue, NotificationMessage, NotificationObjectTypes } from "./notifications-types";
+import { NotificationEvent, NotificationMessage, NotificationObjectTypes } from "./notifications-types";
 
 export const mergeItemsById = <R extends { id: string | number }>(
   currentItems: R[],
@@ -61,40 +61,4 @@ export const isValidKey = <T extends object>(
   key: string | number | symbol
 ): key is keyof T => {
   return key in obj;
-};
-
-export const getFilterObjectByKey = (filterKey: string, value: NotificationFilterValue | NotificationFilterValue[]): { key: string, condition?: NotificationFilterCondition } => {
-  switch (filterKey) {
-    case "message": return {
-      key: "messages",
-      condition: value && {
-        op: "like",
-        value: `%${(value as NotificationFilterValue).value}%`,
-      },
-    };
-
-    case "author": return {
-      key: "eventLog.changes.values.updatedByUserName.after",
-      condition: value && {
-        op: "like",
-        value: `%${(value as NotificationFilterValue).value}%`,
-      },
-    };
-
-    case "date": return {
-      key: "eventLog.createdAtSource",
-      condition: value && {
-        op: "like",
-        value: `%${(value as NotificationFilterValue).value}%`,
-      },
-    };
-
-    default: return {
-      key: `${filterKey}.id`,
-      condition: Array.isArray(value) ? {
-        op: "in",
-        value: value.map((v: NotificationFilterValue) => v.id ?? v.name),
-      } : undefined,
-    };
-  }
 };

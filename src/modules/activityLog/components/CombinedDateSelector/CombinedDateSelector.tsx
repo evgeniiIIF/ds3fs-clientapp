@@ -1,9 +1,11 @@
 import { DateTime } from "@consta/uikit/DateTime";
+import { startOfDay, endOfDay, startOfYear, endOfYear, startOfMonth, endOfMonth, endOfWeek, startOfWeek, subWeeks, subDays, } from "date-fns";
 import { createClassName } from "@share/helpers/styles.helper";
-import { FC } from "react";
+import { FC, useMemo, useState } from "react";
 import "./CombinedDateSelector.scss";
 import { UIButton } from "@UIKit";
 import { getEndDayDate } from "@share/helpers";
+import { useTranslation } from "react-i18next";
 
 const cssRootName = "combined-date-selector";
 const cn = (el: string = "", mod: string = "") => {
@@ -11,14 +13,14 @@ const cn = (el: string = "", mod: string = "") => {
 };
 
 export enum PeriodPresetTypeEnum {
-  AllTime,
-  Today,
-  Yesterday,
-  ThisWeek,
-  LastWeek,
-  ThisMonth,
-  ThisYear,
-  Custom
+  AllTime = "date.AllTime",
+  Today = "date.Today",
+  Yesterday = "date.Yesterday",
+  ThisWeek = "date.ThisWeek",
+  LastWeek = "date.LastWeek",
+  ThisMonth = "date.ThisMonth",
+  ThisYear = "date.ThisYear",
+  Custom = 0,
 }
 
 export interface PresetItem {
@@ -27,41 +29,130 @@ export interface PresetItem {
   getRange: () => [Date | null, Date | null];
 }
 
-export interface DateRange  {
+export interface DateRange {
   startDate: Date | null;
   endDate: Date | null;
 }
 
 export interface CombinedDateSelectorProps {
   handleSelect: (dateRange: DateRange, presetType: PeriodPresetTypeEnum) => void;
-  presets: PresetItem[];
+  presets?: PresetItem[];
+  defaultValue?: [Date?, Date?];
+  isRange?: boolean;
 }
 
 export const CombinedDateSelector: FC<CombinedDateSelectorProps> = ({
   handleSelect,
   presets,
+  isRange,
+  defaultValue,
 }) => {
+  const { t } = useTranslation();
 
-  const handlePeriodSelect = (value: [Date | null, Date | null], presetType: PeriodPresetTypeEnum) => {
+  const [dateRange, setDateRange] = useState<[Date?, Date?]>(defaultValue ?? []);
+
+  const handlePeriodSelect = (value: [Date?, Date?], presetType: PeriodPresetTypeEnum) => {
     const [start, end] = value;
-    handleSelect({ startDate: start, endDate: end }, presetType);
+    setDateRange(value);
+    handleSelect({ startDate: start ? start : null, endDate: end ? getEndDayDate(end) : null }, presetType);
   };
+
+  const currentPresets = useMemo(() => {
+    if (presets) return presets;
+
+    const periodLablel = {
+      [PeriodPresetTypeEnum.AllTime]: t("date.AllTime"),
+      [PeriodPresetTypeEnum.Today]: t("date.Today"),
+      [PeriodPresetTypeEnum.Yesterday]: t("date.Yesterday"),
+      [PeriodPresetTypeEnum.ThisWeek]: t("date.ThisWeek"),
+      [PeriodPresetTypeEnum.LastWeek]: t("date.LastWeek"),
+      [PeriodPresetTypeEnum.ThisMonth]: t("date.ThisMonth"),
+      [PeriodPresetTypeEnum.ThisYear]: t("date.ThisYear"),
+    };
+
+    const defaultPeriodPresets = [
+      {
+        label: periodLablel[PeriodPresetTypeEnum.AllTime],
+        type: PeriodPresetTypeEnum.AllTime,
+        getRange: (): [null, null] => {
+          return [null, null];
+        }
+      },
+      {
+        label: periodLablel[PeriodPresetTypeEnum.Today],
+        type: PeriodPresetTypeEnum.Today,
+        getRange: (): [Date, Date] => {
+          const now = new Date();
+          return [startOfDay(now), endOfDay(now)];
+        }
+      },
+      {
+        label: periodLablel[PeriodPresetTypeEnum.Yesterday],
+        type: PeriodPresetTypeEnum.Yesterday,
+        getRange: (): [Date, Date] => {
+          const yesterday = subDays(new Date(), 1);
+          return [startOfDay(yesterday), endOfDay(yesterday)];
+        }
+      },
+      {
+        label: periodLablel[PeriodPresetTypeEnum.ThisWeek],
+        type: PeriodPresetTypeEnum.ThisWeek,
+        getRange: (): [Date, Date] => {
+          const now = new Date();
+          return [startOfWeek(now), endOfWeek(now)];
+        }
+      },
+      {
+        label: periodLablel[PeriodPresetTypeEnum.LastWeek],
+        type: PeriodPresetTypeEnum.LastWeek,
+        getRange: (): [Date, Date] => {
+          const lastWeek = subWeeks(new Date(), 1);
+          return [startOfWeek(lastWeek), endOfWeek(lastWeek)];
+        }
+      },
+      {
+        label: periodLablel[PeriodPresetTypeEnum.ThisMonth],
+        type: PeriodPresetTypeEnum.ThisMonth,
+        getRange: (): [Date, Date] => {
+          const now = new Date();
+          return [startOfMonth(now), endOfMonth(now)];
+        }
+      },
+      {
+        label: periodLablel[PeriodPresetTypeEnum.ThisYear],
+        type: PeriodPresetTypeEnum.ThisYear,
+        getRange: (): [Date, Date] => {
+          const now = new Date();
+          return [startOfYear(now), endOfYear(now)];
+        }
+      }
+    ];
+
+    return defaultPeriodPresets;
+  }, [t, presets]);
 
   return (
     <div className={cn()}>
       <div className={cn("body")}>
-        <div className={cn("preset-list")}>
-          {presets.map((item, index) => (
-          <UIButton 
-            key={index}
-            label={item.label}
-            onClick={() => handlePeriodSelect(item.getRange(), item.type)}
-          />
-        ))}
-        </div>
+        {currentPresets &&
+          <div className={cn("preset-list")}>
+            {(currentPresets).map((item, index) => (
+              <UIButton
+                key={index}
+                label={item.label}
+                onClick={() => {
+                  const [start, end] = item.getRange();
+                  handlePeriodSelect([start ?? undefined, end ?? undefined], item.type);
+                }}
+              />
+            ))}
+          </div>
+        }
         <div className={cn("date-time")}>
           <DateTime
-            onChange={(value) => handlePeriodSelect([ null, getEndDayDate(value)], PeriodPresetTypeEnum.Custom)}
+            value={dateRange}
+            onChangeRange={isRange ? (value) => handlePeriodSelect(value, PeriodPresetTypeEnum.Custom) : undefined}
+            onChange={!isRange ? (value) => handlePeriodSelect([undefined, getEndDayDate(value)], PeriodPresetTypeEnum.Custom) : undefined}
             maxDate={new Date()}
           />
         </div>

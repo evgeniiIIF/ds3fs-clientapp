@@ -3,13 +3,13 @@ import { TextField } from "@consta/uikit/TextField";
 import { NotificationFilterValue } from "@storage/slices/notifications/notifications-types";
 import { FC, useState } from "react";
 
-interface TableSerchFilterProps extends Omit<TableFilterContainerProps, "onConfirm"> {
+export interface TableSearchFilterProps extends Omit<TableFilterContainerProps, "onConfirm"> {
   onConfirm: (value: NotificationFilterValue | undefined) => void,
   filterValue: NotificationFilterValue,
   placeholder?: string;
 }
 
-export const TableSearchFilter: FC<TableSerchFilterProps> = ({
+export const TableSearchFilter: FC<TableSearchFilterProps> = ({
   onConfirm,
   onCancel,
   filterValue,
