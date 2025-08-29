@@ -1,6 +1,6 @@
 import { createAction, createAsyncThunk } from "@reduxjs/toolkit";
 import { notificationProxyService } from "@storage/services/notificationProxy.service";
-import { NotificationConnectEvent, NotificationEvent, NotificationFilterCondition, NotificationQueryResponse } from "./notifications-types";
+import { NotificationConnectEvent, NotificationEvent, NotificationFilterCondition, NotificationQueryResponse, NotificationSorting } from "./notifications-types";
 
 export const getEvents = createAsyncThunk("notification/getEvents", async (params?: {
   pageIndex?: number,
@@ -82,6 +82,10 @@ export const markAsSeenAll = createAction("notifications/markAsSeenAll");
 export const loadNextPage = createAction("notifications/loadNextPage");
 export const getNextPage = createAction<NotificationQueryResponse, "notifications/getNextPage">("notifications/getNextPage");
 export const updateNotifications = createAction<NotificationQueryResponse, "notifications/updateNotifications">("notifications/updateNotifications");
+
+export const changeSort = createAction<NotificationSorting, "notifications/changeSort">("notifications/changeSort");
+export const clearSort = createAction("notifications/clearSort");
+
 export const updateFilters = createAction<Array<{key: string, condition: NotificationFilterCondition}>, "notifications/updateFilters">("notifications/updateFilters");
 export const deleteFilters = createAction<string[], "notifications/deleteFilter">("notifications/deleteFilter");
 export const clearFilters = createAction("notifications/clearFilters");

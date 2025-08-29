@@ -17,6 +17,7 @@ import {
   markAsSeenAll,
 } from "./notifications-action";
 import { NotificationQueryResponse } from "./notifications-types";
+import { getSortingValue } from "./notifications-slice";
 
 export const notificationSocketMiddleWare = socketMiddleware({
   connect,
@@ -33,6 +34,8 @@ export const notificationMiddleware: Middleware<Record<string, never>, RootState
   const { dispatch } = store;
   const state = store.getState();
   const { notifications } = state.notifications;
+  const sorting = getSortingValue(state);
+  const { filters } = notifications;
 
   if (loadNextPage.match(action)) {
     const { page, pageLimit, total } = notifications;
@@ -41,7 +44,8 @@ export const notificationMiddleware: Middleware<Record<string, never>, RootState
     if (offset < total) {
       dispatch(send(JSON.stringify({
         type: "query",
-        orderBy: "eventLog.createdAtSource desc",
+        orderBy: sorting,
+        filters,
         limit: pageLimit,
         offset,
       })));
@@ -56,8 +60,9 @@ export const notificationMiddleware: Middleware<Record<string, never>, RootState
       dispatch(send(JSON.stringify({
         type: "query",
         limit: page * pageLimit,
+        filters,
         offset: 0,
-        orderBy: "eventLog.createdAtSource desc"
+        orderBy: sorting
       })));
     }
 

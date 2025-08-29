@@ -1,6 +1,6 @@
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
-import { addSubscriptionEvent, updateFilters, clearFilters, createSubscription, deleteFilters, deleteSubscription, getEvents, getNextPage, getSubscriptions, loadNextPage, markAsSeen, markAsSeenAll, onClose, onConnecting, onOpen, removeSubscriptionEvent, send, toggleNotificationPanel, updateNotifications } from "./notifications-action";
-import { Notification, NotificationCategories, NotificationEvents, NotificationFilters, NotificationObjectTypes, Subscribtions } from "./notifications-types";
+import { addSubscriptionEvent, updateFilters, clearFilters, createSubscription, deleteFilters, deleteSubscription, getEvents, getNextPage, getSubscriptions, loadNextPage, markAsSeen, markAsSeenAll, onClose, onConnecting, onOpen, removeSubscriptionEvent, send, toggleNotificationPanel, updateNotifications, changeSort, clearSort } from "./notifications-action";
+import { Notification, NotificationCategories, NotificationEvents, NotificationFilters, NotificationObjectTypes, NotificationSorting, Subscribtions } from "./notifications-types";
 import { RootState } from "../store";
 import { getEventLabelById, getMessageByLang, mergeItemsById, messageTemplateHandler } from "./notification-helper";
 
@@ -18,6 +18,7 @@ interface NotificationsSlice {
     isPageLoading: boolean;
     isLastPage: boolean;
     filters: NotificationFilters | null;
+    sorting: NotificationSorting
   }
   showNotificationPanel: boolean;
   events: { isLoading: boolean; } & NotificationEvents
@@ -38,6 +39,10 @@ const initialState: NotificationsSlice = {
     isPageLoading: false,
     isLastPage: false,
     filters: null,
+    sorting: {
+      key: "eventLog.createdAtSource",
+      order: "desc",
+    }
   },
   showNotificationPanel: false,
   events: {
@@ -61,6 +66,13 @@ export const notificationsSlice = createSlice({
   initialState,
   reducers: {},
   selectors: {
+    getSortingValue: createSelector(
+      [
+        (state: NotificationsSlice) => state.notifications.sorting.key,
+        (state: NotificationsSlice) => state.notifications.sorting.order,
+      ],
+      (key, value) => `${key} ${value}`
+    ),
     getEventsByCategory: createSelector(
       [
         (state: NotificationsSlice) => state.events.items,
@@ -246,6 +258,8 @@ export const notificationsSlice = createSlice({
           isPageLoading: false,
         };
       })
+      
+      /* Filters */
       .addCase(updateFilters, (state, action) => {
         if (state.notifications.filters === null) state.notifications.filters = {};
         const { filters } = state.notifications;
@@ -266,6 +280,14 @@ export const notificationsSlice = createSlice({
       })
       .addCase(clearFilters, (state) => {
         state.notifications.filters = initialState.notifications.filters;
+      })
+
+      /* Sorting */
+      .addCase(changeSort, (state, action) => {
+        state.notifications.sorting = action.payload;
+      })
+      .addCase(clearSort, (state) => {
+        state.notifications.sorting = initialState.notifications.sorting;
       });
   }
 });
@@ -276,4 +298,5 @@ export const {
   hasUnseen,
   getNotificationsMesssages,
   getNotifications,
+  getSortingValue,
 } = notificationsSlice.selectors as SliceSelectors<RootState>;

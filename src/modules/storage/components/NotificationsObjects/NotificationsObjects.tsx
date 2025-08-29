@@ -1,9 +1,9 @@
 import { FC, useCallback, useEffect, useRef, useState } from "react";
 import "./NotificationsObjects.scss";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
-import { getNotifications } from "@storage/slices/notifications/notifications-slice";
+import { getNotifications, getSortingValue } from "@storage/slices/notifications/notifications-slice";
 import { Notification, NotificationFilterCondition, NotificationFilterValue, NotificationMessage, NotificationObject } from "@storage/slices/notifications/notifications-types";
-import { deleteFilters, getEvents, getSubscriptions, loadNextPage, send, updateFilters } from "@storage/slices/notifications/notifications-action";
+import { changeSort, clearFilters, clearSort, deleteFilters, getEvents, getSubscriptions, loadNextPage, send, updateFilters } from "@storage/slices/notifications/notifications-action";
 import i18next from "i18next";
 import { Table, TableColumn, TableProps } from "@consta/uikit/Table";
 import { getShortDateTimeDisplayFormat } from "@share/helpers";
@@ -70,7 +70,8 @@ export const NotificationsObjects: FC = () => {
   const dispatch = useAppDispatch();
 
   const notifications: NotificationObject[] = useAppSelector((state) => getNotifications(state, i18next.language));
-  const { page, isPageLoading, isLastPage, filters } = useAppSelector(state => state.notifications.notifications);
+  const { page, isPageLoading, isLastPage, filters, } = useAppSelector(state => state.notifications.notifications);
+  const sorting = useAppSelector(getSortingValue);
   const { events } = useAppSelector(state => state.notifications);
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -92,7 +93,7 @@ export const NotificationsObjects: FC = () => {
     };
   }), [notifications, unseenClickHandler]);
 
-  function getFilterSettings(accessor?: string, value?: NotificationFilterValue[]) {
+  const getFilterSettings = (accessor?: string, value?: NotificationFilterValue[]) => {
     switch (accessor) {
       case "message": {
         const val = value ? (value as NotificationFilterValue<string>[])[0] : undefined;
@@ -115,7 +116,7 @@ export const NotificationsObjects: FC = () => {
         const val = value ? (value as NotificationFilterValue<string>[])[0] : undefined;
         return notificationService.getSearchFilter("eventLog.changes.values.updatedByUserName.after", val, "Автор");
       }
-      
+
       case "date": {
         const val = value ? (value as NotificationFilterValue<DateRange>[])[0] : undefined;
         return notificationService.getDateFilter("eventLog.createdAtSource", val);
@@ -123,7 +124,7 @@ export const NotificationsObjects: FC = () => {
     }
   };
 
-  function getFilters() {
+  const getFilters = () => {
     return columns.map(col => {
       const filterSettings = getFilterSettings(col.accessor);
       if (!filterSettings) return false;
@@ -141,7 +142,7 @@ export const NotificationsObjects: FC = () => {
         },
       };
     }).filter(Boolean) as Filters<Row>;
-  }
+  };
 
   const onFiltersUpdated = (newFilters: SelectedFilters) => {
     const res: { key: string, condition: NotificationFilterCondition }[] = [];
@@ -168,8 +169,14 @@ export const NotificationsObjects: FC = () => {
     if (res.length) dispatch(updateFilters(res));
   };
 
-  const onSort: onSortBy<Row> = (props) => {
-    console.log(props);
+  const onSort: onSortBy<Row> = (sorting) => {
+    const filterSettings = getFilterSettings(sorting?.sortingBy);
+    if (!sorting || !filterSettings) {
+      dispatch(clearSort());
+      return;
+    }
+
+    dispatch(changeSort({ key: filterSettings.filterKey, order: sorting.sortOrder }));
   };
 
   const getAdditionalClassName = ({ row }: AdditionalClassNameProps) => {
@@ -182,8 +189,15 @@ export const NotificationsObjects: FC = () => {
 
   /* Конструктор */
   useEffect(() => {
+    alert("mount");
     dispatch(getEvents());
     dispatch(getSubscriptions());
+    
+    return () => {
+      alert("unmount");
+      dispatch(clearSort());
+      dispatch(clearFilters());
+    };
   }, [dispatch]);
 
   /* Рассчет высоты таблицы */
@@ -197,12 +211,12 @@ export const NotificationsObjects: FC = () => {
   useEffect(() => {
     dispatch(send(JSON.stringify({
       type: "query",
-      orderBy: "eventLog.createdAtSource desc",
+      orderBy: sorting,
       limit: pageLimit,
       offset: 0,
       filters,
     })));
-  }, [dispatch, filters]);
+  }, [dispatch, filters, sorting]);
 
   useEffect(() => {
     setIsLoading(events.isLoading || isPageLoading);

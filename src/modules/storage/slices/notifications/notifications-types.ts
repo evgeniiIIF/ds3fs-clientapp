@@ -85,6 +85,13 @@ export interface NotificationEvents {
   totalPages: number;
 }
 
+export type NotificationOrder = "asc" | "desc";
+
+export interface NotificationSorting {
+  key: string;
+  order: NotificationOrder;
+}
+
 export enum NotificationChannel {
   Push = "push",
   Email = "email",

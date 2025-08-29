@@ -44,8 +44,8 @@ export class NotificationsProxyService {
     return await this.checkResponse<T>(res);
   }
 
-  private createRequestOptions(method = "GET", body?: object): RequestInit {
-    this.checkAuth();
+  private async createRequestOptions(method = "GET", body?: object): Promise<RequestInit> {
+    await this.checkAuth();
 
     const options: RequestInit = {
       mode: "cors",
@@ -66,7 +66,7 @@ export class NotificationsProxyService {
   }
 
   public async getEvents(pageIndex?: number, pageSize?: number) {
-    const options: RequestInit = this.createRequestOptions("GET");
+    const options = await this.createRequestOptions("GET");
     const response = await this.request<NotificationEvents>(`event/query/${i18next.language}`, options, {
       pageIndex,
       pageSize
@@ -76,7 +76,7 @@ export class NotificationsProxyService {
   }
 
   public async getSubscriptions(limit?: number, offset?: number) {
-    const options: RequestInit = this.createRequestOptions("GET");
+    const options: RequestInit = await this.createRequestOptions("GET");
     const response = await this.request<Subscribtions>("subscription/query/", options, {
       limit,
       offset
@@ -100,7 +100,7 @@ export class NotificationsProxyService {
       });
     });
 
-    const options: RequestInit = this.createRequestOptions("POST", {
+    const options: RequestInit = await this.createRequestOptions("POST", {
       objectId,
       name,
       events: {
@@ -112,14 +112,14 @@ export class NotificationsProxyService {
   }
 
   public async deleteSubscription(subscriptionId: number) {
-    const options: RequestInit = this.createRequestOptions("DELETE");
+    const options: RequestInit = await this.createRequestOptions("DELETE");
     return await this.request<boolean>(`subscription/${subscriptionId}`, options);
   }
 
   public async updateSubscription(subscriptionId: number, events: { add?: NotificationConnectEvent[], remove?: number[] }) {
     if (!events.add?.length && !events.remove?.length) throw new Error("Events is empty");
 
-    const options: RequestInit = this.createRequestOptions("PATCH", { events });
+    const options: RequestInit = await this.createRequestOptions("PATCH", { events });
 
     return await this.request<Subscription>(`subscription/${subscriptionId}`, options);
   }
