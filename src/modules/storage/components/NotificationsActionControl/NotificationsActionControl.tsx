@@ -1,4 +1,3 @@
-import { Switch } from "@consta/uikit/Switch";
 import "./NotificationsActionControl.scss";
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
@@ -78,13 +77,16 @@ export const NotificationsActionControl = () => {
         size="s"
       />
 
-      <div className={cn("settings")}>
+      {/**
+       * TODO: сделать группировку
+       */}
+      {/* <div className={cn("settings")}>
         <Switch
           label="Группировать"
           checked={isGrouping}
           onChange={groupingHandler}
         />
-      </div>
+      </div> */}
     </div>
   );
 };
