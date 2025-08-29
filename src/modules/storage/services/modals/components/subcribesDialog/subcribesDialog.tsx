@@ -27,7 +27,7 @@ export const SubscribesDialog: FC<ISubscribesDialogProps> = ({ onClose, object }
   const [subscribes, setSubscribes] = useState<NotificationEvent[]>([]);
 
   const getItemLabel = (item: NotificationEvent): string => {
-    const translation = item.translations?.find(t => t.category === notificationCategory && t.language === i18next.language);
+    const translation = item.translations?.find(t => t.language === i18next.language);
     return translation?.title ?? item.name;
   };
 

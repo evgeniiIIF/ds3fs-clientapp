@@ -41,7 +41,7 @@ const columns: TableColumn<Row>[] = [
     accessor: "event",
     sortable: true,
     withoutPadding: true,
-    width: 200,
+    width: 280,
   },
   {
     title: "Автор",
@@ -51,7 +51,7 @@ const columns: TableColumn<Row>[] = [
     renderCell: ({ author }) => (
       <div onClick={() => GlobalModalService.showUserInfoDialog(author.id)} className="notifications-objects__cell--author">{author.name}</div>
     ),
-    width: 200,
+    width: 150,
   },
   {
     title: "Дата",
@@ -60,7 +60,7 @@ const columns: TableColumn<Row>[] = [
     withoutPadding: true,
     renderCell: ({ date }) => getShortDateTimeDisplayFormat(date),
     align: "right",
-    width: 200,
+    width: 210,
   },
 ];
 
@@ -189,12 +189,10 @@ export const NotificationsObjects: FC = () => {
 
   /* Конструктор */
   useEffect(() => {
-    alert("mount");
     dispatch(getEvents());
     dispatch(getSubscriptions());
-    
+
     return () => {
-      alert("unmount");
       dispatch(clearSort());
       dispatch(clearFilters());
     };
@@ -254,6 +252,7 @@ export const NotificationsObjects: FC = () => {
       rows={getRows()}
       columns={columns}
       isResizable={true}
+      minColumnWidth={150}
       stickyHeader={true}
       filters={getFilters()}
       onSortBy={onSort}
@@ -262,7 +261,7 @@ export const NotificationsObjects: FC = () => {
       verticalAlign="center"
       headerVerticalAlign="center"
       getAdditionalClassName={getAdditionalClassName}
-      getCellWrap={() => "truncate"}
+      getCellWrap={() => "break"}
       lazyLoad={{ maxVisibleRows: page * pageLimit }}
       size="m"
       className="notifications-objects"

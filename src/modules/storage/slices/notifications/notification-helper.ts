@@ -1,5 +1,7 @@
 import { HTMLRenderer } from "@storage/components/HTMLRenderer/HTMLRenderer";
 import { NotificationEvent, NotificationMessage, NotificationObjectTypes } from "./notifications-types";
+import { TreeTypes } from "../bucketObjects/bucketObjects-types";
+import { getParentPrefix } from "../bucketObjects/bucketObjects-helpers";
 
 export const mergeItemsById = <R extends { id: string | number }>(
   currentItems: R[],
@@ -10,24 +12,6 @@ export const mergeItemsById = <R extends { id: string | number }>(
     return exist ? exist : newItem;
   });
   return result;
-};
-
-export const getObjectLink = (category: NotificationObjectTypes, bucket: string, prefix: string): string => {
-  let link = "";
-  switch (category) {
-    case NotificationObjectTypes.Folder:
-      link = `/b/${bucket}?prefix=${prefix}`;
-      break;
-    case NotificationObjectTypes.File:
-      link = `/f/${bucket}/${prefix}`;
-      break;
-
-    default:
-      link = "";
-      break;
-  }
-
-  return link;
 };
 
 export const getMessageByLang = (messages: NotificationMessage[], lang: string): NotificationMessage => {
@@ -42,17 +26,47 @@ export const getEventLabelById = (events: NotificationEvent[], lang: string, id:
   return currentEvent.translations?.find(t => t.language === lang)?.title ?? "";
 };
 
+export const getObjectLink = (category?: NotificationObjectTypes, bucket?: string, prefix?: string): { link: string; objectType: TreeTypes } | undefined => {
+  if (!category || !bucket || !prefix) return;
+
+  let link = "";
+  let objectType: TreeTypes = TreeTypes.folder;
+
+  switch (category) {
+    case NotificationObjectTypes.Folder:
+      link = `/b/${bucket}?prefix=${prefix}`;
+      break;
+    case NotificationObjectTypes.File:
+      link = `/b/${bucket}?prefix=${getParentPrefix(prefix)}`;
+      objectType = TreeTypes.file;
+      break;
+  }
+
+  return { link, objectType };
+};
+
 export const messageTemplateHandler = (
   message: NotificationMessage,
   category?: NotificationObjectTypes,
   bucket?: string,
   prefix?: string,
 ): NotificationMessage => {
-  if (typeof message.messageHtml === "string" && message.messageHtml.includes("#url#") && category && bucket && prefix) {
-    const link = getObjectLink(category, bucket, prefix);
-    message.messageHtml = HTMLRenderer({ html: message.messageHtml.replace(/#url#/g, link) });
+  if (typeof message.messageHtml === "string") {
+    const objectLink = getObjectLink(category, bucket, prefix);
+    const link = objectLink?.link;
+    const objectType = objectLink?.objectType;
+    message.messageHtml = HTMLRenderer({
+      html: message.messageHtml,
+      to: link,
+      linkState: link ? {
+        object: {
+          type: objectType,
+          prefix: prefix,
+        }
+      } : undefined
+    });
   }
-
+  
   return message;
 };
 

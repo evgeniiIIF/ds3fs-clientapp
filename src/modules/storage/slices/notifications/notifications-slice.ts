@@ -1,6 +1,6 @@
 import { createSelector, createSlice, SliceSelectors } from "@reduxjs/toolkit";
 import { addSubscriptionEvent, updateFilters, clearFilters, createSubscription, deleteFilters, deleteSubscription, getEvents, getNextPage, getSubscriptions, loadNextPage, markAsSeen, markAsSeenAll, onClose, onConnecting, onOpen, removeSubscriptionEvent, send, toggleNotificationPanel, updateNotifications, changeSort, clearSort } from "./notifications-action";
-import { Notification, NotificationCategories, NotificationEvents, NotificationFilters, NotificationObjectTypes, NotificationSorting, Subscribtions } from "./notifications-types";
+import { Notification, NotificationCategories, NotificationEvents, NotificationFilters, NotificationSorting, Subscribtions } from "./notifications-types";
 import { RootState } from "../store";
 import { getEventLabelById, getMessageByLang, mergeItemsById, messageTemplateHandler } from "./notification-helper";
 
@@ -116,14 +116,12 @@ export const notificationsSlice = createSlice({
         (_state, lang: string) => lang,
       ],
       (notifications, events, subscribtions, lang) => notifications.map(n => {
-        const { bucket, path, updatedByUserId, updatedByUserName } = n.eventLog.changes.values;
-        const category = n.eventLog.event.categories[0];
-        const objectCategory = category === NotificationCategories.File ? NotificationObjectTypes.File : NotificationObjectTypes.Folder;
+        const { bucket, path, updatedByUserId, updatedByUserName, objectType } = n.eventLog.changes.values;
         const message = getMessageByLang(n.messages, lang);
 
         return {
           id: n.id,
-          message: messageTemplateHandler({ ...message }, objectCategory, bucket?.after, path?.after),
+          message: messageTemplateHandler({ ...message }, objectType?.after, bucket?.after, path?.after),
           event: getEventLabelById(events.items, lang, n.eventLog.event.id),
           author: {
             id: updatedByUserId?.after,
