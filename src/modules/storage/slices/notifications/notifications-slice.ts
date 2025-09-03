@@ -131,6 +131,12 @@ export const notificationsSlice = createSlice({
           seen: !!n.seen,
         };
       })
+    ),
+    getLastNotification: createSelector(
+      [(state: NotificationsSlice) => state.notifications.items],
+      (items) => items.length ? items.reduce(
+        (prev, current) => new Date(prev.eventLog.createdAt) > new Date(current.eventLog.createdAt) ? prev : current
+      ) : undefined
     )
   },
   extraReducers: (builder) => {
@@ -297,4 +303,5 @@ export const {
   getNotificationsMesssages,
   getNotifications,
   getSortingValue,
+  getLastNotification,
 } = notificationsSlice.selectors as SliceSelectors<RootState>;

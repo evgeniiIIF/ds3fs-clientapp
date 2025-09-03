@@ -57,7 +57,12 @@ export const SubscribesDialog: FC<ISubscribesDialogProps> = ({ onClose, object }
       setSubscribes([...subscribes, event]);
 
       if (subscription === undefined) {
-        dispatch(createSubscription({ objectId: object.id, name: `${bucketName}/${object.prefix}`, events: [event] }));
+        dispatch(createSubscription({
+          objectId: object.id,
+          name: `${bucketName}/${object.prefix}`,
+          events: [event],
+          category: object.type === TreeTypes.folder ? NotificationCategories.Folder : NotificationCategories.File
+        }));
         return;
       }
 

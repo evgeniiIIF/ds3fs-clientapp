@@ -1,5 +1,5 @@
 import { authService } from "@core/auth";
-import { NotificationConnectEvent, NotificationEvent, NotificationEvents, Subscribtions, Subscription } from "@storage/slices/notifications/notifications-types";
+import { NotificationCategories, NotificationConnectEvent, NotificationEvent, NotificationEvents, Subscribtions, Subscription } from "@storage/slices/notifications/notifications-types";
 import i18next from "i18next";
 import Cookies from "universal-cookie";
 
@@ -85,7 +85,7 @@ export class NotificationsProxyService {
     return response;
   }
 
-  public async createSubscription(objectId: string, name: string, events: NotificationEvent[]) {
+  public async createSubscription(objectId: string, name: string, events: NotificationEvent[], category: NotificationCategories) {
     if (!events.length) throw new Error("Events is empty");
 
     let addEvents: {
@@ -105,7 +105,8 @@ export class NotificationsProxyService {
       name,
       events: {
         add: addEvents
-      }
+      },
+      category,
     });
 
     return await this.request<Subscription>("subscription/", options);

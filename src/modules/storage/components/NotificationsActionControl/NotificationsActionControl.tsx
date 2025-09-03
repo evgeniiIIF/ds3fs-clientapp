@@ -1,8 +1,12 @@
 import "./NotificationsActionControl.scss";
-import { ChangeEvent, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
-import { deleteFilters, updateFilters } from "@storage/slices/notifications/notifications-action";
+import { deleteFilters, send, updateFilters } from "@storage/slices/notifications/notifications-action";
 import { Tabs, TabsItemDefault } from "@consta/uikit/Tabs";
+import { getLastNotification } from "@storage/slices/notifications/notifications-slice";
+import { Button } from "@consta/uikit/Button";
+import { IconAllDone } from "@consta/icons/IconAllDone";
+import { Notification } from "@storage/slices/notifications/notifications-types";
 
 interface Tab extends TabsItemDefault {
   value: string;
@@ -18,6 +22,7 @@ export const NotificationsActionControl = () => {
   const dispatch = useAppDispatch();
 
   const { totalUnseenWithFilters, totalIgnoreSeenFilter } = useAppSelector(state => state.notifications.notifications);
+  const lastNotification: Notification | undefined = useAppSelector(getLastNotification);
 
   const tabs: Tab[] = useMemo(() => {
     return [
@@ -27,19 +32,19 @@ export const NotificationsActionControl = () => {
         count: totalIgnoreSeenFilter,
       },
       {
-        label: "Не прочитанные",
+        label: "Непрочитанные",
         value: "unseen",
         count: totalUnseenWithFilters,
       },
     ];
   }, [totalUnseenWithFilters, totalIgnoreSeenFilter]);
 
-  const [isGrouping, setIsGrouping] = useState<boolean>(false);
+  // const [isGrouping, setIsGrouping] = useState<boolean>(false);
   const [tab, setTab] = useState<Tab | null>(tabs[0]);
 
-  const groupingHandler = (e: ChangeEvent<HTMLInputElement>) => {
-    setIsGrouping(e.target.checked);
-  };
+  // const groupingHandler = (e: ChangeEvent<HTMLInputElement>) => {
+  //   setIsGrouping(e.target.checked);
+  // };
 
   const changeTabHandler = (tab: Tab) => {
     setTab(tab);
@@ -60,9 +65,13 @@ export const NotificationsActionControl = () => {
     }
   };
 
-  useEffect(() => {
-
-  }, []);
+  const markAsSeenAll = useCallback(() => {
+    if (!lastNotification) return;
+    dispatch(send(JSON.stringify({
+      type: "seen",
+      lastSeenDate: lastNotification.eventLog.createdAtSource,
+    })));
+  }, [dispatch, lastNotification]);
 
   return (
     <div className={cn()}>
@@ -77,16 +86,23 @@ export const NotificationsActionControl = () => {
         size="s"
       />
 
-      {/**
-       * TODO: сделать группировку
-       */}
-      {/* <div className={cn("settings")}>
-        <Switch
+      <div className={cn("settings")}>
+        {/**
+         * TODO: сделать группировку
+         */}
+        {/* <Switch
           label="Группировать"
           checked={isGrouping}
           onChange={groupingHandler}
+        /> */}
+        <Button
+          label={"Прочитать все"}
+          iconLeft={IconAllDone}
+          view="clear"
+          className={cn("actions", "read-all")}
+          onClick={markAsSeenAll}
         />
-      </div> */}
+      </div>
     </div>
   );
 };

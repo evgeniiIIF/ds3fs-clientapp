@@ -1,6 +1,6 @@
 import { createAction, createAsyncThunk } from "@reduxjs/toolkit";
 import { notificationProxyService } from "@storage/services/notificationProxy.service";
-import { NotificationConnectEvent, NotificationEvent, NotificationFilterCondition, NotificationQueryResponse, NotificationSorting } from "./notifications-types";
+import { NotificationCategories, NotificationConnectEvent, NotificationEvent, NotificationFilterCondition, NotificationQueryResponse, NotificationSorting } from "./notifications-types";
 
 export const getEvents = createAsyncThunk("notification/getEvents", async (params?: {
   pageIndex?: number,
@@ -29,15 +29,17 @@ export const getSubscriptions = createAsyncThunk("notification/getSubscriptions"
 export const createSubscription = createAsyncThunk("notification/createSubscription", async (params: {
   objectId: string,
   name: string,
-  events: NotificationEvent[]
+  events: NotificationEvent[],
+  category: NotificationCategories,
 }) => {
   const {
     objectId,
     name,
     events,
+    category,
   } = params;
 
-  const result = await notificationProxyService.createSubscription(objectId, name, events);
+  const result = await notificationProxyService.createSubscription(objectId, name, events, category);
 
   return result;
 });

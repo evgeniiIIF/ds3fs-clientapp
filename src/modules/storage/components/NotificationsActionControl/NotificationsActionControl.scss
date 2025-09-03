@@ -7,6 +7,12 @@
   padding: 4px 42px 4px 12px;
   margin-bottom: 8px;
 
+  &__settings {
+    .Button {
+      padding: 0;
+    }
+  }
+
   .TabsLine {
     display: none;
   }

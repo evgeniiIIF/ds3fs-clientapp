@@ -1,14 +1,14 @@
 import { loadNextPage, send, toggleNotificationPanel } from "@storage/slices/notifications/notifications-action";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { UISidebar, UIText } from "@UIKit";
-import { FC, RefObject, useEffect } from "react";
+import { FC, RefObject, useCallback, useEffect } from "react";
 import "./NotificationPanel.scss";
 import { createClassName } from "@share/helpers/styles.helper";
 import { Button } from "@consta/uikit/Button";
 import { IconAllDone } from "@consta/icons/IconAllDone";
 import { IconSettings } from "@consta/icons/IconSettings";
-import { getNotificationsMesssages } from "@storage/slices/notifications/notifications-slice";
-import { NotificationMessage } from "@storage/slices/notifications/notifications-types";
+import { getLastNotification, getNotificationsMesssages } from "@storage/slices/notifications/notifications-slice";
+import { Notification, NotificationMessage } from "@storage/slices/notifications/notifications-types";
 import { getShortDateTimeDisplayFormat } from "@share/helpers";
 import { useScrollToBottom } from "@storage/hooks/useScrollToBottom";
 import { Link } from "react-router";
@@ -28,6 +28,7 @@ export const NotificationPanel: FC<NotificationPanelProps> = ({ anchorRef }) => 
   const { showNotificationPanel } = useAppSelector(state => state.notifications);
   const { totalUnseen, pageLimit, isPageLoading, isLastPage } = useAppSelector(state => state.notifications.notifications);
   const notifications: NotificationMessage[] = useAppSelector(getNotificationsMesssages);
+  const lastNotification: Notification | undefined = useAppSelector(getLastNotification);
 
   const onClose = () => {
     dispatch(toggleNotificationPanel(false));
@@ -40,13 +41,14 @@ export const NotificationPanel: FC<NotificationPanelProps> = ({ anchorRef }) => 
     })));
   };
 
-  const markAsSeenAll = () => {
-    const lastNotification = notifications[0];
+  const markAsSeenAll = useCallback(() => {
+    if (!lastNotification) return;
+    
     dispatch(send(JSON.stringify({
       type: "seen",
-      lastSeenDate: lastNotification.createdAt,
+      lastSeenDate: lastNotification.eventLog.createdAtSource,
     })));
-  };
+  }, [dispatch, lastNotification]);
 
   const bottomRef = useScrollToBottom(() => {
     if (!isPageLoading && !isLastPage) {
