@@ -241,14 +241,14 @@ export const notificationsSlice = createSlice({
       })
       .addCase(getNextPage, (state, action) => {
         const { page, pageLimit } = state.notifications;
-        const { items, total } = action.payload;
+        const { result, total } = action.payload;
 
         state.notifications = {
           ...state.notifications,
           ...action.payload,
           isPageLoading: false,
           isLastPage: total <= page * pageLimit,
-          items: [...state.notifications.items, ...items],
+          items: [...state.notifications.items, ...result],
         };
       })
       .addCase(updateNotifications, (state, action) => {
@@ -257,6 +257,7 @@ export const notificationsSlice = createSlice({
         state.notifications = {
           ...state.notifications,
           ...action.payload,
+          items: action.payload.result,
           page: initialState.notifications.page,
           isLastPage: action.payload.total <= initialState.notifications.page * pageLimit,
           isPageLoading: false,

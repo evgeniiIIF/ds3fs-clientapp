@@ -29,7 +29,7 @@ export interface NotificationQueryRequest {
 }
 
 export interface NotificationQueryResponse {
-  items: Notification[];
+  result: Notification[];
   total: number;
   totalUnseen: number;
   totalIgnoreSeenFilter: number;
