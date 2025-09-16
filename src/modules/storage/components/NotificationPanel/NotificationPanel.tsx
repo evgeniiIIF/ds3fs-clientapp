@@ -1,5 +1,3 @@
-import { loadNextPage, send, toggleNotificationPanel } from "@storage/slices/notifications/notifications-action";
-import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { UISidebar, UIText } from "@UIKit";
 import { FC, RefObject, useCallback, useEffect } from "react";
 import "./NotificationPanel.scss";
@@ -7,11 +5,10 @@ import { createClassName } from "@share/helpers/styles.helper";
 import { Button } from "@consta/uikit/Button";
 import { IconAllDone } from "@consta/icons/IconAllDone";
 import { IconSettings } from "@consta/icons/IconSettings";
-import { getLastNotification, getNotificationsMesssages } from "@storage/slices/notifications/notifications-slice";
-import { Notification, NotificationMessage } from "@storage/slices/notifications/notifications-types";
 import { getShortDateTimeDisplayFormat } from "@share/helpers";
 import { useScrollToBottom } from "@storage/hooks/useScrollToBottom";
 import { Link } from "react-router";
+import { getItems, getNotificationsMesssages, loadNextPage, setAsSeen, setAsSeenAll, toggleNotificationPanel, useNotificationDispatch, useNotificationSelector } from "@djem-solutions/dzyn";
 
 interface NotificationPanelProps {
   anchorRef?: RefObject<HTMLElement>
@@ -23,32 +20,23 @@ const cn = (el: string = "", mod: string = "") => {
 };
 
 export const NotificationPanel: FC<NotificationPanelProps> = ({ anchorRef }) => {
-  const dispatch = useAppDispatch();
+  const dispatch = useNotificationDispatch();
 
-  const { showNotificationPanel } = useAppSelector(state => state.notifications);
-  const { totalUnseen, pageLimit, isPageLoading, isLastPage } = useAppSelector(state => state.notifications.notifications);
-  const notifications: NotificationMessage[] = useAppSelector(getNotificationsMesssages);
-  const lastNotification: Notification | undefined = useAppSelector(getLastNotification);
+  const { showNotificationPanel } = useNotificationSelector(state => state.notifications);
+  const { totalUnseen, pageLimit, isPageLoading, isLastPage } = useNotificationSelector(state => state.notifications.notifications);
+  const notifications = useNotificationSelector(getNotificationsMesssages);
 
   const onClose = () => {
     dispatch(toggleNotificationPanel(false));
   };
 
-  const unseenClickHandler = (message: NotificationMessage) => {
-    dispatch(send(JSON.stringify({
-      type: "seen",
-      ids: [message.id],
-    })));
+  const unseenClickHandler = (messageId: number) => {
+    dispatch(setAsSeen([messageId]));
   };
 
   const markAsSeenAll = useCallback(() => {
-    if (!lastNotification) return;
-    
-    dispatch(send(JSON.stringify({
-      type: "seen",
-      lastSeenDate: lastNotification.eventLog.createdAtSource,
-    })));
-  }, [dispatch, lastNotification]);
+    dispatch(setAsSeenAll());
+  }, [dispatch]);
 
   const bottomRef = useScrollToBottom(() => {
     if (!isPageLoading && !isLastPage) {
@@ -57,12 +45,11 @@ export const NotificationPanel: FC<NotificationPanelProps> = ({ anchorRef }) => 
   });
 
   useEffect(() => {
-    dispatch(send(JSON.stringify({
-      type: "query",
+    dispatch(getItems({
       orderBy: "eventLog.createdAtSource desc",
       limit: pageLimit,
       offset: 0,
-    })));
+    }));
   }, [dispatch, pageLimit]);
 
   return (
@@ -100,7 +87,7 @@ export const NotificationPanel: FC<NotificationPanelProps> = ({ anchorRef }) => 
         {notifications.map((item, key) => (
           <li className={cn("item")} key={key}>
             <UIText view="normal" size="m" className={cn("item", "title")} weight={!item.seen ? "semibold" : undefined}>
-              {!item.seen && <span className={cn("item", "unseen")} onClick={() => { unseenClickHandler(item); }}></span>}
+              {!item.seen && <span className={cn("item", "unseen")} onClick={() => { unseenClickHandler(item.id); }}></span>}
               {item.messageTitlePlain}
             </UIText>
             <div className={cn("item", "description")}>{item.messageHtml}</div>

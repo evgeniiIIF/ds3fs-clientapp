@@ -1,22 +1,18 @@
 import { FC, useCallback, useEffect, useRef, useState } from "react";
 import "./NotificationsObjects.scss";
-import { useAppDispatch, useAppSelector } from "@storage/slices/store";
-import { getNotifications, getSortingValue } from "@storage/slices/notifications/notifications-slice";
-import { Notification, NotificationFilterCondition, NotificationFilterValue, NotificationMessage, NotificationObject } from "@storage/slices/notifications/notifications-types";
-import { changeSort, clearFilters, clearSort, deleteFilters, getEvents, getSubscriptions, loadNextPage, send, updateFilters } from "@storage/slices/notifications/notifications-action";
 import i18next from "i18next";
 import { Table, TableColumn, TableProps } from "@consta/uikit/Table";
 import { getShortDateTimeDisplayFormat } from "@share/helpers";
 import { Filters, onSortBy, SelectedFilters } from "@consta/uikit/__internal__/src/components/Table/filtering";
 import { UILoader } from "@UIKit";
 import { GlobalModalService } from "@share/services";
-import { getEventLabelById } from "@storage/slices/notifications/notification-helper";
 import { DateRange } from "@activityLog/components/CombinedDateSelector/CombinedDateSelector";
-import { notificationService } from "@storage/services/notification.service";
+import { NotificationFilterValue, notificationService } from "@storage/services/notification.service";
+import { NotificationObject, getNotifications, getSortingValue, getEventLabelById, NotificationFilterCondition, deleteFilters, updateFilters, clearSort, changeSort, getEvents, getSubscriptions, clearFilters, loadNextPage, useNotificationSelector, setAsSeen, useNotificationDispatch, notificationSettingsService, getItems } from "@djem-solutions/dzyn";
 
 interface Row extends Omit<NotificationObject, "id"> {
   id: string;
-  unseenClickHandler: (notificationId: Notification["id"]) => void;
+  unseenClickHandler: (notificationId: number) => void;
 }
 
 type AdditionalClassNameProps = Parameters<NonNullable<TableProps<Row>["getAdditionalClassName"]>>[0];
@@ -67,22 +63,19 @@ const columns: TableColumn<Row>[] = [
 const pageLimit = 25;
 
 export const NotificationsObjects: FC = () => {
-  const dispatch = useAppDispatch();
+  const dispatch = useNotificationDispatch();
 
-  const notifications: NotificationObject[] = useAppSelector((state) => getNotifications(state, i18next.language));
-  const { page, isPageLoading, isLastPage, filters, } = useAppSelector(state => state.notifications.notifications);
-  const sorting = useAppSelector(getSortingValue);
-  const { events } = useAppSelector(state => state.notifications);
+  const notifications: NotificationObject[] = useNotificationSelector((state) => getNotifications(state, i18next.language));
+  const { page, isPageLoading, isLastPage, filters, } = useNotificationSelector(state => state.notifications.notifications);
+  const sorting = useNotificationSelector(getSortingValue);
+  const { isConnected, events } = useNotificationSelector(state => state.notifications);
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const tableRef = useRef<HTMLDivElement | null>(null);
 
-  const unseenClickHandler = useCallback((messageId: NotificationMessage["id"]) => {
-    dispatch(send(JSON.stringify({
-      type: "seen",
-      ids: [messageId],
-    })));
+  const unseenClickHandler = useCallback((messageId: number) => {
+    dispatch(setAsSeen([messageId]));
   }, [dispatch]);
 
   const getRows = useCallback((): Row[] => notifications.map(n => {
@@ -102,14 +95,19 @@ export const NotificationsObjects: FC = () => {
 
       case "event": {
         const val = value as NotificationFilterValue<string>[];
-        return notificationService.getEventsFilter("event.id", events.items.map(e => {
-          const label = getEventLabelById(events.items, i18next.language, e.id);
-          return {
-            id: e.id,
-            name: label,
-            value: label,
-          };
-        }), val);
+        return notificationService.getEventsFilter(
+          "event.id",
+          events.items.map((e) => {
+            const label = getEventLabelById(events.items, notificationSettingsService.lang, e.id) ?? "";
+
+            return {
+              id: e.id,
+              name: label,
+              value: label,
+            };
+          }),
+          val
+        );
       }
 
       case "author": {
@@ -205,16 +203,17 @@ export const NotificationsObjects: FC = () => {
     tableRef.current.style.maxHeight = `${window.innerHeight - rect.top}px`;
   }, []);
 
-  /* Получение|обнолвение уведомлений */
+  /* Получение/обновление уведомлений */
   useEffect(() => {
-    dispatch(send(JSON.stringify({
-      type: "query",
+    if (!isConnected) return;
+    dispatch(getItems({
       orderBy: sorting,
       limit: pageLimit,
       offset: 0,
       filters,
-    })));
-  }, [dispatch, filters, sorting]);
+    })
+    );
+  }, [dispatch, filters, sorting, isConnected]);
 
   useEffect(() => {
     setIsLoading(events.isLoading || isPageLoading);

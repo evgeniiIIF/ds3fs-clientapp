@@ -2,14 +2,11 @@ import { Text } from "@consta/uikit/Text";
 import { ModalWindow } from "@share/services/modals/components/modalWindow/ModalWindow";
 import { FC, useEffect, useState } from "react";
 import "./subcribesDialog.scss";
-import { useAppDispatch, useAppSelector } from "@storage/slices/store";
-import { getEventsByCategory, getSubscriptionByObjectId } from "@storage/slices/notifications/notifications-slice";
-import { NotificationCategories, NotificationChannel, NotificationEvent, Subscription } from "@storage/slices/notifications/notifications-types";
-import { addSubscriptionEvent, createSubscription, deleteSubscription, getEvents, getSubscriptions, removeSubscriptionEvent } from "@storage/slices/notifications/notifications-action";
 import { TreeItem, TreeTypes } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { Switch } from "@consta/uikit/Switch";
 import { useBucketName } from "@storage/hooks/useBucket";
 import i18next from "i18next";
+import { NotificationEvent, getSubscriptionByObjectId, deleteSubscription, removeSubscriptionEvent, createSubscription, addSubscriptionEvent, NotificationChannel, getEvents, getSubscriptions, getEventsByCategoryId, useNotificationDispatch, useNotificationSelector } from "@djem-solutions/dzyn";
 
 interface ISubscribesDialogProps {
   object: TreeItem;
@@ -17,12 +14,10 @@ interface ISubscribesDialogProps {
 }
 
 export const SubscribesDialog: FC<ISubscribesDialogProps> = ({ onClose, object }) => {
-  const dispatch = useAppDispatch();
+  const dispatch = useNotificationDispatch();
   const bucketName = useBucketName();
-  const notificationCategory = object.type === TreeTypes.folder ? NotificationCategories.Folder : NotificationCategories.File;
-
-  const events: NotificationEvent[] = useAppSelector(state => getEventsByCategory(state, notificationCategory));
-  const subscription: Subscription | undefined = useAppSelector(state => getSubscriptionByObjectId(state, object.id));
+  const currentEvents = useNotificationSelector(state => getEventsByCategoryId(state, 1));
+  const subscription = useNotificationSelector(state => getSubscriptionByObjectId(state, object.id));
 
   const [subscribes, setSubscribes] = useState<NotificationEvent[]>([]);
 
@@ -57,11 +52,13 @@ export const SubscribesDialog: FC<ISubscribesDialogProps> = ({ onClose, object }
       setSubscribes([...subscribes, event]);
 
       if (subscription === undefined) {
+        const categoryId = event.categories.find(cat => cat.name === object.type)?.id;
+
         dispatch(createSubscription({
           objectId: object.id,
           name: `${bucketName}/${object.prefix}`,
           events: [event],
-          category: object.type === TreeTypes.folder ? NotificationCategories.Folder : NotificationCategories.File
+          categoryId: categoryId ? categoryId : event.categories[0].id,
         }));
         return;
       }
@@ -91,7 +88,7 @@ export const SubscribesDialog: FC<ISubscribesDialogProps> = ({ onClose, object }
       <div className="subscribes">
         <Text view="normal" size="xl" className="subscribes__title">Подписка на события {object?.type === TreeTypes.folder ? "папки" : "файла"}</Text>
         <div className="subscribes__switch-group">
-          {events.map((event, key) => (
+          {currentEvents.map((event, key) => (
             <Switch
               key={key}
               label={getItemLabel(event)}

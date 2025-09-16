@@ -1,12 +1,9 @@
 import "./NotificationsActionControl.scss";
 import { useCallback, useMemo, useState } from "react";
-import { useAppDispatch, useAppSelector } from "@storage/slices/store";
-import { deleteFilters, send, updateFilters } from "@storage/slices/notifications/notifications-action";
 import { Tabs, TabsItemDefault } from "@consta/uikit/Tabs";
-import { getLastNotification } from "@storage/slices/notifications/notifications-slice";
 import { Button } from "@consta/uikit/Button";
 import { IconAllDone } from "@consta/icons/IconAllDone";
-import { Notification } from "@storage/slices/notifications/notifications-types";
+import { deleteFilters, setAsSeenAll, updateFilters, useNotificationDispatch, useNotificationSelector } from "@djem-solutions/dzyn";
 
 interface Tab extends TabsItemDefault {
   value: string;
@@ -19,10 +16,9 @@ const cn = (cls?: string, ext?: string) => {
 };
 
 export const NotificationsActionControl = () => {
-  const dispatch = useAppDispatch();
+  const dispatch = useNotificationDispatch();
 
-  const { totalUnseenWithFilters, totalIgnoreSeenFilter } = useAppSelector(state => state.notifications.notifications);
-  const lastNotification: Notification | undefined = useAppSelector(getLastNotification);
+  const { totalUnseenWithFilters, totalIgnoreSeenFilter } = useNotificationSelector(state => state.notifications.notifications);
 
   const tabs: Tab[] = useMemo(() => {
     return [
@@ -66,18 +62,13 @@ export const NotificationsActionControl = () => {
   };
 
   const markAsSeenAll = useCallback(() => {
-    if (!lastNotification) return;
-    dispatch(send(JSON.stringify({
-      type: "seen",
-      lastSeenDate: lastNotification.eventLog.createdAtSource,
-    })));
-  }, [dispatch, lastNotification]);
+    dispatch(setAsSeenAll());
+  }, [dispatch]);
 
   return (
     <div className={cn()}>
       <Tabs
         value={tab}
-        // onChange={setTab}
         onChange={changeTabHandler}
         items={tabs}
         view="clear"

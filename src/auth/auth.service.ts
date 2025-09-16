@@ -2,7 +2,7 @@ import Cookies from "universal-cookie";
 import { Observable } from "@share/hooks/observable";
 import { convertingStringToSeconds, getPathNameByFilePrefix } from "@share/helpers";
 import { parseJwt } from "@share/helpers/decode.helper";
-import { JWTNotificationType } from "@storage/slices/notifications/notifications-types";
+import { JWTNotificationType } from "@djem-solutions/dzyn";
 import { ObjectsPolicy, ObjectType, PolicyModel } from "../modules/policy/models/model";
 import { UserData, UserSettings } from "./model/userSettings";
 import { AuthData } from "./model/authData";

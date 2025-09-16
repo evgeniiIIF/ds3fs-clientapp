@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { TableFilterContainer, TableFilterContainerProps } from "@consta/uikit/__internal__/src/components/Table/FilterContainer/TableFilterContainer";
-import { NotificationFilterValue } from "@storage/slices/notifications/notifications-types";
 import { FC, useState } from "react";
 import { getShortDateDisplayFormat } from "@share/helpers";
+import { NotificationFilterValue } from "@storage/services/notification.service";
 import { CombinedDateSelector, DateRange, PeriodPresetTypeEnum } from "../../modules/activityLog/components/CombinedDateSelector/CombinedDateSelector";
 import "./TableDateFilter.scss";
 

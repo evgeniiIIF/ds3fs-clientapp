@@ -1,6 +1,6 @@
 import { TableFilterContainer, TableFilterContainerProps } from "@consta/uikit/__internal__/src/components/Table/FilterContainer/TableFilterContainer";
 import { TextField } from "@consta/uikit/TextField";
-import { NotificationFilterValue } from "@storage/slices/notifications/notifications-types";
+import { NotificationFilterValue } from "@storage/services/notification.service";
 import { FC, useState } from "react";
 
 export interface TableSearchFilterProps extends Omit<TableFilterContainerProps, "onConfirm"> {

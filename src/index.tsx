@@ -2,6 +2,8 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import { store } from "@storage/slices/store";
+import { NotificationProvider } from "@djem-solutions/dzyn";
+import { AuthProxyService } from "./auth/authProxy.service";
 import App from "./App";
 import ThemeProvider from "./layout/components/ThemeProvider/ThemeProvider";
 import { SettingsContextProvider } from "./modules/storage/context/SettingsContext";
@@ -16,17 +18,23 @@ const root = createRoot(
 );
 root.render(
   // <React.StrictMode>
-  <Provider store={store}>
-    <SettingsContextProvider>
-      <ThemeProvider>
-        <SettingsProvider>
-          <StorageProvider>
-            <App />
-          </StorageProvider>
-        </SettingsProvider>
-      </ThemeProvider>
-    </SettingsContextProvider>
-  </Provider>
+  <SettingsContextProvider>
+    <ThemeProvider>
+      <SettingsProvider>
+        <StorageProvider>
+          <NotificationProvider
+            apiBaseUrl="https://dzyn.xp.team/api"
+            wssBaseUrl="wss://dzyn.xp.team/api/notifications/ws/ru"
+            getNotificationToken={async () => await AuthProxyService.instance.getNotificationToken()}
+          >
+            <Provider store={store}>
+              <App />
+            </Provider>
+          </NotificationProvider>
+        </StorageProvider>
+      </SettingsProvider>
+    </ThemeProvider>
+  </SettingsContextProvider>
   // </React.StrictMode>
 );
 

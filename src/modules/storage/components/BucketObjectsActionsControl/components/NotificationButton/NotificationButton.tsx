@@ -2,19 +2,17 @@ import { IconRing } from "@consta/icons/IconRing";
 import { UIIconButton } from "@UIKit";
 import { FC, useRef, useState } from "react";
 import "./NotificationButton.scss";
-import { useAppDispatch, useAppSelector } from "@storage/slices/store";
-import { toggleNotificationPanel } from "@storage/slices/notifications/notifications-action";
 import { NotificationPanel } from "@storage/components/NotificationPanel/NotificationPanel";
-import { hasUnseen } from "@storage/slices/notifications/notifications-slice";
+import { hasUnseen, toggleNotificationPanel, useNotificationDispatch, useNotificationSelector } from "@djem-solutions/dzyn";
 
 export type IFilesUploadButtonProps = object;
 
 export const NotificationButton: FC<IFilesUploadButtonProps> = () => {
-  const dispatch = useAppDispatch();
+  const dispatch = useNotificationDispatch();
   const anchorRef = useRef<HTMLDivElement>(null);
 
-  const { showNotificationPanel } = useAppSelector(state => state.notifications);
-  const hasNotification: boolean = useAppSelector(hasUnseen);
+  const { showNotificationPanel } = useNotificationSelector(state => state.notifications);
+  const hasNotification: boolean = useNotificationSelector(hasUnseen);
 
   /**
    * TODO:
