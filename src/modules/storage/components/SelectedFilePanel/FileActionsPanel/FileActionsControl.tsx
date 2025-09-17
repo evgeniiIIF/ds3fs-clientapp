@@ -19,6 +19,7 @@ import { copyText } from "@storage/helper/ui.helper";
 import { ModalContainer } from "@share/services/modals/components/modalContainer";
 import { SubscribesDialog } from "@storage/services/modals/components/subcribesDialog/subcribesDialog";
 import { IconRing } from "@consta/icons/IconRing";
+import { TreeTypes } from "@storage/slices/bucketObjects/bucketObjects-types";
 
 export interface IFileActionsControlProps {
   fileInfo: BucketFileInfo;
@@ -164,7 +165,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
 
       {isModalActive && (
         <ModalContainer>
-          <SubscribesDialog object={fileInfo} onClose={() => { setIsModalActive(false); }}></SubscribesDialog>
+          <SubscribesDialog object={{ ...fileInfo, type: TreeTypes.file }} onClose={() => { setIsModalActive(false); }}></SubscribesDialog>
         </ModalContainer>
       )}
     </>

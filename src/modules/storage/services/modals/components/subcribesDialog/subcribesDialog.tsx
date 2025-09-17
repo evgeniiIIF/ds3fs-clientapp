@@ -6,7 +6,7 @@ import { TreeItem, TreeTypes } from "@storage/slices/bucketObjects/bucketObjects
 import { Switch } from "@consta/uikit/Switch";
 import { useBucketName } from "@storage/hooks/useBucket";
 import i18next from "i18next";
-import { NotificationEvent, getSubscriptionByObjectId, deleteSubscription, removeSubscriptionEvent, createSubscription, addSubscriptionEvent, NotificationChannel, getEvents, getSubscriptions, getEventsByCategoryId, useNotificationDispatch, useNotificationSelector } from "@djem-solutions/dzyn";
+import { NotificationEvent, getSubscriptionByObjectId, deleteSubscription, removeSubscriptionEvent, createSubscription, addSubscriptionEvent, NotificationChannel, getEvents, getSubscriptions, useNotificationDispatch, useNotificationSelector, getEventsByCategoryName } from "@djem-solutions/dzyn";
 
 interface ISubscribesDialogProps {
   object: TreeItem;
@@ -16,7 +16,7 @@ interface ISubscribesDialogProps {
 export const SubscribesDialog: FC<ISubscribesDialogProps> = ({ onClose, object }) => {
   const dispatch = useNotificationDispatch();
   const bucketName = useBucketName();
-  const currentEvents = useNotificationSelector(state => getEventsByCategoryId(state, 1));
+  const currentEvents = useNotificationSelector(state => getEventsByCategoryName(state, object.type));
   const subscription = useNotificationSelector(state => getSubscriptionByObjectId(state, object.id));
 
   const [subscribes, setSubscribes] = useState<NotificationEvent[]>([]);
