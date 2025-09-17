@@ -6,7 +6,7 @@
     "@consta/icons": "^1.1.0",
     "@consta/uikit": "^5.13.0",
     "@craco/craco": "^7.1.0",
-    "@djem-solutions/dzyn": "^2.0.35",
+    "@djem-solutions/dzyn": "^2.0.36",
     "@react-pdf-viewer/core": "3.6.0",
     "@react-pdf-viewer/default-layout": "3.6.0",
     "@react-pdf-viewer/locales": "^1.0.0",
