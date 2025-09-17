@@ -8,16 +8,9 @@ import i18next from "i18next";
 import { connect, disconnect, getItems, useNotificationDispatch, useNotificationSelector } from "@djem-solutions/dzyn";
 import { authService } from "./auth/auth.service";
 import { router } from "./router";
-import { useAppSelector } from "@storage/slices/store";
 
 function App() {
   const dispatch = useNotificationDispatch();
-
-  /* Redux state test */
-  const NotificationState = useNotificationSelector(state => state);
-  const FileState = useAppSelector(state => state);
-  console.log({ NotificationState, FileState });
-  /* /Redux state test */
 
   const { isConnected } = useNotificationSelector(state => state.notifications);
   const { pageLimit } = useNotificationSelector(state => state.notifications.notifications);
