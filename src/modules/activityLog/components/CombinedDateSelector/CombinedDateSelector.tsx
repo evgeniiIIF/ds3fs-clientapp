@@ -1,11 +1,11 @@
 import { DateTime } from "@consta/uikit/DateTime";
-import { startOfDay, endOfDay, startOfYear, endOfYear, startOfMonth, endOfMonth, endOfWeek, startOfWeek, subWeeks, subDays, } from "date-fns";
 import { createClassName } from "@share/helpers/styles.helper";
 import { FC, useMemo, useState } from "react";
 import "./CombinedDateSelector.scss";
 import { UIButton } from "@UIKit";
 import { getEndDayDate } from "@share/helpers";
 import { useTranslation } from "react-i18next";
+import { endOfDay, endOfMonth, endOfWeek, endOfYear, startOfDay, startOfMonth, startOfWeek, startOfYear, subDays, subWeeks } from "@djem-solutions/dzyn";
 
 const cssRootName = "combined-date-selector";
 const cn = (el: string = "", mod: string = "") => {
