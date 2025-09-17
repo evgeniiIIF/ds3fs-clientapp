@@ -9,6 +9,7 @@ import { getShortDateTimeDisplayFormat } from "@share/helpers";
 import { useScrollToBottom } from "@storage/hooks/useScrollToBottom";
 import { Link } from "react-router";
 import { getItems, getNotificationsMesssages, loadNextPage, setAsSeen, setAsSeenAll, toggleNotificationPanel, useNotificationDispatch, useNotificationSelector } from "@djem-solutions/dzyn";
+import { HTMLRenderer } from "../HTMLRenderer/HTMLRenderer";
 
 interface NotificationPanelProps {
   anchorRef?: RefObject<HTMLElement>
@@ -90,7 +91,7 @@ export const NotificationPanel: FC<NotificationPanelProps> = ({ anchorRef }) => 
               {!item.seen && <span className={cn("item", "unseen")} onClick={() => { unseenClickHandler(item.id); }}></span>}
               {item.messageTitlePlain}
             </UIText>
-            <div className={cn("item", "description")}>{item.messageHtml}</div>
+            <div className={cn("item", "description")}>{<HTMLRenderer html={item.messageHtml as string} />}</div>
             {item.createdAt && <UIText view="primary" size="xs">
               {getShortDateTimeDisplayFormat(item.createdAt)}
             </UIText>}

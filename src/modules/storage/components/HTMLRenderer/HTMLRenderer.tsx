@@ -20,7 +20,7 @@ export const HTMLRenderer: FC<{
 
     const [fullMatch, matchUrl, text] = match;
     // Заменяем placeholder #url# на фактический URL, если необходимо
-    const resolvedUrl = to ? to : matchUrl;
+    const resolvedUrl = to ? to : matchUrl === "#url#" ? undefined : matchUrl;
 
     // Разделяем строку на части: до ссылки и после
     const parts = html.split(fullMatch);

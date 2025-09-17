@@ -1,6 +1,5 @@
 import { FC, useCallback, useEffect, useRef, useState } from "react";
 import "./NotificationsObjects.scss";
-import i18next from "i18next";
 import { Table, TableColumn, TableProps } from "@consta/uikit/Table";
 import { getShortDateTimeDisplayFormat } from "@share/helpers";
 import { Filters, onSortBy, SelectedFilters } from "@consta/uikit/__internal__/src/components/Table/filtering";
@@ -8,11 +7,14 @@ import { UILoader } from "@UIKit";
 import { GlobalModalService } from "@share/services";
 import { DateRange } from "@activityLog/components/CombinedDateSelector/CombinedDateSelector";
 import { NotificationFilterValue, notificationService } from "@storage/services/notification.service";
-import { NotificationObject, getNotifications, getSortingValue, getEventLabelById, NotificationFilterCondition, deleteFilters, updateFilters, clearSort, changeSort, getEvents, getSubscriptions, clearFilters, loadNextPage, useNotificationSelector, setAsSeen, useNotificationDispatch, notificationSettingsService, getItems } from "@djem-solutions/dzyn";
+import { NotificationObject, getSortingValue, getEventLabelById, NotificationFilterCondition, deleteFilters, updateFilters, clearSort, changeSort, getEvents, getSubscriptions, clearFilters, loadNextPage, useNotificationSelector, setAsSeen, useNotificationDispatch, notificationSettingsService, getItems, getMessageByLang } from "@djem-solutions/dzyn";
+import { getParentPrefix } from "@storage/slices/bucketObjects/bucketObjects-helpers";
+import { HTMLRenderer } from "../HTMLRenderer/HTMLRenderer";
 
 interface Row extends Omit<NotificationObject, "id"> {
   id: string;
   unseenClickHandler: (notificationId: number) => void;
+  prefix: string;
 }
 
 type AdditionalClassNameProps = Parameters<NonNullable<TableProps<Row>["getAdditionalClassName"]>>[0];
@@ -23,14 +25,12 @@ const columns: TableColumn<Row>[] = [
     accessor: "message",
     sortable: true,
     withoutPadding: true,
-    renderCell: (n) => {
-      return (
-        <div className="notifications-objects__cell--message">
-          {!n.seen && <span className="notifications-objects__unseen" onClick={() => n.unseenClickHandler(+n.id)}></span>}
-          {n.message.messageHtml}
-        </div>
-      );
-    },
+    renderCell: (n) => (
+      <div className="notifications-objects__cell--message">
+        {!n.seen && <span className="notifications-objects__unseen" onClick={() => n.unseenClickHandler(+n.id)}></span>}
+        {<HTMLRenderer html={n.message.messageHtml as string} to={`/b/verbucket?prefix=${getParentPrefix(n.prefix)}`} />}
+      </div>
+    ),
   },
   {
     title: "Тип",
@@ -65,7 +65,7 @@ const pageLimit = 25;
 export const NotificationsObjects: FC = () => {
   const dispatch = useNotificationDispatch();
 
-  const notifications: NotificationObject[] = useNotificationSelector((state) => getNotifications(state, i18next.language));
+  const notifications = useNotificationSelector((state) => state.notifications.notifications.items);
   const { page, isPageLoading, isLastPage, filters, } = useNotificationSelector(state => state.notifications.notifications);
   const sorting = useNotificationSelector(getSortingValue);
   const { isConnected, events } = useNotificationSelector(state => state.notifications);
@@ -79,12 +79,24 @@ export const NotificationsObjects: FC = () => {
   }, [dispatch]);
 
   const getRows = useCallback((): Row[] => notifications.map(n => {
+    const { updatedByUserId, updatedByUserName } = n.eventLog.changes.values;
+    const message = getMessageByLang(n.messages, notificationSettingsService.lang);
+    const eventLabel = getEventLabelById(events.items, notificationSettingsService.lang, n.eventLog.event.id);
+
     return {
-      ...n,
       id: n.id.toString(),
+      message,
+      event: eventLabel ? eventLabel : n.eventLog.event.translations[0].title,
+      author: {
+        id: updatedByUserId?.after ?? "",
+        name: updatedByUserName?.after ?? "",
+      },
+      date: n.eventLog.createdAtSource,
+      seen: !!n.seen,
+      prefix: n.eventLog.changes.values.path.after ?? "",
       unseenClickHandler
     };
-  }), [notifications, unseenClickHandler]);
+  }), [notifications, unseenClickHandler, events.items]);
 
   const getFilterSettings = (accessor?: string, value?: NotificationFilterValue[]) => {
     switch (accessor) {
