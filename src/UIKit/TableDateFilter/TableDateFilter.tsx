@@ -1,9 +1,8 @@
-import { useTranslation } from "react-i18next";
 import { FC, useState } from "react";
 import { getShortDateDisplayFormat } from "@share/helpers";
 import { NotificationFilterValue } from "@storage/services/notification.service";
 import { TableFilterContainer } from "@consta/uikit/Table";
-import { CombinedDateSelector, DateRange, PeriodPresetTypeEnum } from "../../modules/activityLog/components/CombinedDateSelector/CombinedDateSelector";
+import { CombinedDateSelector, DateRange, getPeriodLabel, PeriodPresetTypeEnum } from "../../modules/activityLog/components/CombinedDateSelector/CombinedDateSelector";
 import "./TableDateFilter.scss";
 
 export interface TableDateFilterProps {
@@ -18,8 +17,6 @@ export const TableDateFilter: FC<TableDateFilterProps> = ({
   onCancel,
   filterValue,
 }) => {
-  const { t } = useTranslation();
-
   const [dateRange, setDateRange] = useState<DateRange>({
     startDate: filterValue?.value.startDate ?? null,
     endDate: filterValue?.value.endDate ?? null,
@@ -33,7 +30,7 @@ export const TableDateFilter: FC<TableDateFilterProps> = ({
   };
 
   const selectHandler = (currentDateRange: DateRange, presetType: PeriodPresetTypeEnum) => {
-    setDateName(presetType === PeriodPresetTypeEnum.Custom ? nameHandler(currentDateRange) : t(`date.${presetType}`));
+    setDateName(presetType === PeriodPresetTypeEnum.Custom ? nameHandler(currentDateRange) : getPeriodLabel(presetType));
     setDateRange(currentDateRange);
   };
 

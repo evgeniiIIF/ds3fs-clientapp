@@ -6,6 +6,7 @@ import { UIButton } from "@UIKit";
 import { getEndDayDate } from "@share/helpers";
 import { useTranslation } from "react-i18next";
 import { endOfDay, endOfMonth, endOfWeek, endOfYear, startOfDay, startOfMonth, startOfWeek, startOfYear, subDays, subWeeks } from "@djem-solutions/dzyn";
+import { t } from "i18next";
 
 const cssRootName = "combined-date-selector";
 const cn = (el: string = "", mod: string = "") => {
@@ -41,6 +42,8 @@ export interface CombinedDateSelectorProps {
   isRange?: boolean;
 }
 
+export const getPeriodLabel = (preset: Exclude<PeriodPresetTypeEnum, PeriodPresetTypeEnum.Custom>) => t(`date.${preset}`);
+
 export const CombinedDateSelector: FC<CombinedDateSelectorProps> = ({
   handleSelect,
   presets,
@@ -60,26 +63,16 @@ export const CombinedDateSelector: FC<CombinedDateSelectorProps> = ({
   const currentPresets = useMemo(() => {
     if (presets) return presets;
 
-    const periodLabel = {
-      [PeriodPresetTypeEnum.AllTime]: t("date.AllTime"),
-      [PeriodPresetTypeEnum.Today]: t("date.Today"),
-      [PeriodPresetTypeEnum.Yesterday]: t("date.Yesterday"),
-      [PeriodPresetTypeEnum.ThisWeek]: t("date.ThisWeek"),
-      [PeriodPresetTypeEnum.LastWeek]: t("date.LastWeek"),
-      [PeriodPresetTypeEnum.ThisMonth]: t("date.ThisMonth"),
-      [PeriodPresetTypeEnum.ThisYear]: t("date.ThisYear"),
-    };
-
     const defaultPeriodPresets = [
       {
-        label: periodLabel[PeriodPresetTypeEnum.AllTime],
+        label: getPeriodLabel(PeriodPresetTypeEnum.AllTime),
         type: PeriodPresetTypeEnum.AllTime,
         getRange: (): [null, null] => {
           return [null, null];
         }
       },
       {
-        label: periodLabel[PeriodPresetTypeEnum.Today],
+        label: getPeriodLabel(PeriodPresetTypeEnum.Today),
         type: PeriodPresetTypeEnum.Today,
         getRange: (): [Date, Date] => {
           const now = new Date();
@@ -87,7 +80,7 @@ export const CombinedDateSelector: FC<CombinedDateSelectorProps> = ({
         }
       },
       {
-        label: periodLabel[PeriodPresetTypeEnum.Yesterday],
+        label: getPeriodLabel(PeriodPresetTypeEnum.Yesterday),
         type: PeriodPresetTypeEnum.Yesterday,
         getRange: (): [Date, Date] => {
           const yesterday = subDays(new Date(), 1);
@@ -95,7 +88,7 @@ export const CombinedDateSelector: FC<CombinedDateSelectorProps> = ({
         }
       },
       {
-        label: periodLabel[PeriodPresetTypeEnum.ThisWeek],
+        label: getPeriodLabel(PeriodPresetTypeEnum.ThisWeek),
         type: PeriodPresetTypeEnum.ThisWeek,
         getRange: (): [Date, Date] => {
           const now = new Date();
@@ -103,7 +96,7 @@ export const CombinedDateSelector: FC<CombinedDateSelectorProps> = ({
         }
       },
       {
-        label: periodLabel[PeriodPresetTypeEnum.LastWeek],
+        label: getPeriodLabel(PeriodPresetTypeEnum.LastWeek),
         type: PeriodPresetTypeEnum.LastWeek,
         getRange: (): [Date, Date] => {
           const lastWeek = subWeeks(new Date(), 1);
@@ -111,7 +104,7 @@ export const CombinedDateSelector: FC<CombinedDateSelectorProps> = ({
         }
       },
       {
-        label: periodLabel[PeriodPresetTypeEnum.ThisMonth],
+        label: getPeriodLabel(PeriodPresetTypeEnum.ThisMonth),
         type: PeriodPresetTypeEnum.ThisMonth,
         getRange: (): [Date, Date] => {
           const now = new Date();
@@ -119,7 +112,7 @@ export const CombinedDateSelector: FC<CombinedDateSelectorProps> = ({
         }
       },
       {
-        label: periodLabel[PeriodPresetTypeEnum.ThisYear],
+        label: getPeriodLabel(PeriodPresetTypeEnum.ThisYear),
         type: PeriodPresetTypeEnum.ThisYear,
         getRange: (): [Date, Date] => {
           const now = new Date();
