@@ -20,13 +20,9 @@ export const ObjectsInfoList: FC<ObjectsInfoListProps> = ({ items, row }) => {
           <div className="object-info__item-name">
             <UIText view="primary" size="xs">{title}</UIText>
           </div>
-          {typeof value === "string" ?
-            <div className="object-info__item-value" title={value}>
-              <UIText view="secondary" size="s" lineHeight="m">{value}</UIText>
-            </div>
-            : value
-          }
-
+          <div className="object-info__item-value">
+            <UIText view="secondary" size="s" lineHeight="m">{value}</UIText>
+          </div>
         </li>
       ))}
     </ul>

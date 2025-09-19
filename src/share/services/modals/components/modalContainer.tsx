@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 
 export const ModalContainer: FC<{ children: ReactNode }> = ({ children }) => {
   const { themeClassNames } = useTheme();
-  const modals = document.getElementById("modal-app");
+  const modals = document.getElementById("modal");
 
   /* Запись классов темы в контейнер модальных окон */
   useEffect(() => {
