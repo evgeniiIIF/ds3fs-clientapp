@@ -68,7 +68,7 @@ export class AuthProxyService extends ProxyBase {
           throw new Error("Failed to get notification token");
         }
 
-        return data?.data?.token;
+        return data.data.token;
       })
       .catch(e => {
         console.error(e);
