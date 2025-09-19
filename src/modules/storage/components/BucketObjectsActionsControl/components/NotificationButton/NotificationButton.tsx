@@ -16,8 +16,7 @@ export const NotificationButton: FC<IFilesUploadButtonProps> = () => {
 
   /**
    * TODO:
-   * Переделать hasNotification и hasImportantNotification на Redux
-   * после получения подписок
+   * Переделать hasImportantNotification на Redux
    */
   const [hasImportantNotification] = useState<boolean>(false); // на будущее, при наличии маркера важных уведомлений
 
