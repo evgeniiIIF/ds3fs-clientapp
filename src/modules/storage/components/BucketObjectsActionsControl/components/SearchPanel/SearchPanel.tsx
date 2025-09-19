@@ -5,12 +5,12 @@ import { Button } from "@consta/uikit/Button";
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "./SearchPanel.scss";
-import { UIPopover } from "@UIKit";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { cancelSearch, searchBucketObjects, toggleFilterPanel, toggleSearchPanel, updateSearchParams } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { storageService } from "@storage/services";
 import { getHasFilter } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-types";
+import { Popover } from "@consta/uikit/Popover";
 import { FilterPanel } from "../FilterPanel/FilterPanel";
 
 export const SearchPanel: React.FC = () => {
@@ -94,7 +94,7 @@ export const SearchPanel: React.FC = () => {
             />
           </div>
           {search.isOpenFilter && (
-            <UIPopover
+            <Popover
               direction="downCenter"
               offset="3xs"
               arrowOffset={0}
@@ -105,7 +105,7 @@ export const SearchPanel: React.FC = () => {
               className="search-panel__filter-popover"
             >
               <FilterPanel onSearch={handleOnSearch} />
-            </UIPopover>
+            </Popover>
           )}
         </>
       )}
