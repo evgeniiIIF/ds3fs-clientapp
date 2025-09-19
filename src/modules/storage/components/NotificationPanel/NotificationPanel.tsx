@@ -1,4 +1,4 @@
-import { UISidebar, UIText } from "@UIKit";
+import { UIText } from "@UIKit";
 import { FC, RefObject, useCallback, useEffect } from "react";
 import "./NotificationPanel.scss";
 import { createClassName } from "@share/helpers/styles.helper";
@@ -9,6 +9,7 @@ import { getShortDateTimeDisplayFormat } from "@share/helpers";
 import { useScrollToBottom } from "@storage/hooks/useScrollToBottom";
 import { Link } from "react-router";
 import { getItems, getNotificationsMesssages, loadNextPage, setAsSeen, setAsSeenAll, toggleNotificationPanel, useNotificationDispatch, useNotificationSelector } from "@djem-solutions/dzyn";
+import { Tooltip } from "@consta/uikit/Tooltip";
 import { HTMLRenderer } from "../HTMLRenderer/HTMLRenderer";
 
 interface NotificationPanelProps {
@@ -54,13 +55,13 @@ export const NotificationPanel: FC<NotificationPanelProps> = ({ anchorRef }) => 
   }, [dispatch, pageLimit]);
 
   return (
-    <UISidebar
+    <Tooltip
       isOpen={showNotificationPanel}
-      size="m"
-      hasOverlay={false}
-      onClose={onClose}
+      size="l"
       className={cn()}
       anchorRef={anchorRef}
+      onClickOutside={onClose}
+      direction="downRight"
     >
       <div className={cn("title")}>
         <UIText size="l" view="normal">Уведомления</UIText>
@@ -100,6 +101,6 @@ export const NotificationPanel: FC<NotificationPanelProps> = ({ anchorRef }) => 
         <li ref={bottomRef} className={cn("bottom-trigger")}></li>
       </ul>
       <Link to="/notifications" className={`${cn("all-notifications")} Button Button_size_s Button_view_ghost Button_width_full Button_form_round MixFocus ui-button`}>Все уведомления</Link>
-    </UISidebar>
+    </Tooltip>
   );
 };
