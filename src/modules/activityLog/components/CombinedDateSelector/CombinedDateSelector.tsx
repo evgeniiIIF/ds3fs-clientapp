@@ -4,7 +4,6 @@ import { FC, useMemo, useState } from "react";
 import "./CombinedDateSelector.scss";
 import { UIButton } from "@UIKit";
 import { getEndDayDate } from "@share/helpers";
-import { useTranslation } from "react-i18next";
 import { endOfDay, endOfMonth, endOfWeek, endOfYear, startOfDay, startOfMonth, startOfWeek, startOfYear, subDays, subWeeks } from "@djem-solutions/dzyn";
 import { t } from "i18next";
 
@@ -50,8 +49,6 @@ export const CombinedDateSelector: FC<CombinedDateSelectorProps> = ({
   isRange,
   defaultValue,
 }) => {
-  const { t } = useTranslation();
-
   const [dateRange, setDateRange] = useState<[Date?, Date?]>(defaultValue ?? []);
 
   const handlePeriodSelect = (value: [Date?, Date?], presetType: PeriodPresetTypeEnum) => {
@@ -122,7 +119,7 @@ export const CombinedDateSelector: FC<CombinedDateSelectorProps> = ({
     ];
 
     return defaultPeriodPresets;
-  }, [t, presets]);
+  }, [presets]);
 
   return (
     <div className={cn()}>

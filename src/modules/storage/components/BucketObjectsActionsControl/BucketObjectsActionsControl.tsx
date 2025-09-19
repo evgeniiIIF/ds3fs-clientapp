@@ -1,4 +1,4 @@
-import React, { ChangeEvent, FC, useEffect, useMemo, useRef, useState } from "react";
+import React, { ChangeEvent, FC, useCallback, useEffect, useRef, useState } from "react";
 import { globalService } from "@share/services/globalService";
 import { UIButton, UIDropdown, UIIconButton } from "@UIKit";
 import { IconRevert } from "@consta/icons/IconRevert";
@@ -24,7 +24,6 @@ import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { storageService, uploadFileService } from "@storage/services";
 import { getCurrentFolder, getSelectedToDelete } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { UploadFile, UploadFileState } from "@storage/models";
-import { ContextMenuStatus } from "@consta/uikit/ContextMenu";
 import { BucketFolder, TreeItem, TreeTypes } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { SearchPanel } from "./components/SearchPanel/SearchPanel";
 import { NotificationButton } from "./components/NotificationButton";
@@ -128,12 +127,6 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
     }
   };
 
-  const getUploadStatus: ContextMenuStatus | undefined = useMemo(() => {
-    if (uploadStates.hasErrors) return "alert";
-    if (uploadStates.hasActive && !uploadStates.hasErrors) return "success";
-    return undefined;
-  }, [uploadStates]);
-
   const uploadFilesHandler = () => {
     if (!uploadFilesRef?.current?.files) return;
     uploadFiles(uploadFilesRef?.current?.files);
@@ -158,6 +151,12 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
   const showUploadingPanel = () => {
     uploadFileService.setUploadingPanelState(!isShowUploadingPanel);
   };
+
+  const getUploadStatus = useCallback(() => {
+    if (uploadStates.hasErrors) return "danger";
+    if (uploadStates.hasActive) return "success";
+    return "no-active";
+  }, [uploadStates.hasErrors, uploadStates.hasActive]);
 
   const allDefBtn = () => {
     return <>
@@ -197,40 +196,44 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
       />}
 
       {uploadButtonVisibility &&
-        <UIDropdown
-          buttonProps={{
-            label: t("buttons.upload"),
-            iconLeft: IconUpload,
-            disabled: uploadDisabled,
-            customVariant: "green",
-            view: "primary",
-          }}
-          contextMenuProps={{
-            items: [
-              {
-                groupId: 0,
-                label: t("buttons.uploadFile"),
-                rightIcon: IconDocFilled,
-                onClick: uploadFile
-              },
-              {
-                groupId: 0,
-                label: t("buttons.uploadDir"),
-                rightIcon: IconFolderClosed,
-                onClick: uploadDir
-              },
-              {
-                groupId: 1,
-                label: "Просмотреть все",
-                rightIcon: IconUpload,
-                onClick: showUploadingPanel,
-                status: getUploadStatus,
-              },
-            ],
-            getItemLabel: (item) => item.label,
-            getItemRightIcon: (item) => item.rightIcon,
-          }}
-        />
+        <div className="upload-button">
+          <UIDropdown
+            buttonProps={{
+              label: t("buttons.upload"),
+              iconLeft: IconUpload,
+              disabled: uploadDisabled,
+              customVariant: "green",
+              view: "primary",
+            }}
+            contextMenuProps={{
+              items: [
+                {
+                  groupId: 0,
+                  label: t("buttons.uploadFile"),
+                  rightIcon: IconDocFilled,
+                  onClick: uploadFile
+                },
+                {
+                  groupId: 0,
+                  label: t("buttons.uploadDir"),
+                  rightIcon: IconFolderClosed,
+                  onClick: uploadDir
+                },
+                {
+                  groupId: 1,
+                  label: "Просмотреть все",
+                  rightIcon: IconUpload,
+                  onClick: showUploadingPanel,
+                },
+              ],
+              getItemLabel: (item) => item.label,
+              getItemRightIcon: (item) => item.rightIcon,
+            }}
+          />
+          <div className="upload-button__state">
+            <div className={getUploadStatus()}></div>
+          </div>
+        </div>
       }
 
       <input hidden type="file" multiple ref={uploadFilesRef} onChange={() => uploadFilesHandler()} />
