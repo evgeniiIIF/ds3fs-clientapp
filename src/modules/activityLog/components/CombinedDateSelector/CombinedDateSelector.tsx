@@ -13,13 +13,13 @@ const cn = (el: string = "", mod: string = "") => {
 };
 
 export enum PeriodPresetTypeEnum {
-  AllTime = "date.AllTime",
-  Today = "date.Today",
-  Yesterday = "date.Yesterday",
-  ThisWeek = "date.ThisWeek",
-  LastWeek = "date.LastWeek",
-  ThisMonth = "date.ThisMonth",
-  ThisYear = "date.ThisYear",
+  AllTime = "AllTime",
+  Today = "Today",
+  Yesterday = "Yesterday",
+  ThisWeek = "ThisWeek",
+  LastWeek = "LastWeek",
+  ThisMonth = "ThisMonth",
+  ThisYear = "ThisYear",
   Custom = 0,
 }
 

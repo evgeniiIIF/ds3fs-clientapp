@@ -33,7 +33,7 @@ export const TableDateFilter: FC<TableDateFilterProps> = ({
   };
 
   const selectHandler = (currentDateRange: DateRange, presetType: PeriodPresetTypeEnum) => {
-    setDateName(presetType === PeriodPresetTypeEnum.Custom ? nameHandler(currentDateRange) : t(presetType));
+    setDateName(presetType === PeriodPresetTypeEnum.Custom ? nameHandler(currentDateRange) : t(`date.${presetType}`));
     setDateRange(currentDateRange);
   };
 
