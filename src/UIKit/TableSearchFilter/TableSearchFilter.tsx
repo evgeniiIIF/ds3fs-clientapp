@@ -1,12 +1,13 @@
-import { TableFilterContainer, TableFilterContainerProps } from "@consta/uikit/__internal__/src/components/Table/FilterContainer/TableFilterContainer";
+import { TableFilterContainer } from "@consta/uikit/Table";
 import { TextField } from "@consta/uikit/TextField";
 import { NotificationFilterValue } from "@storage/services/notification.service";
 import { FC, useState } from "react";
 
-export interface TableSearchFilterProps extends Omit<TableFilterContainerProps, "onConfirm"> {
+export interface TableSearchFilterProps {
   onConfirm: (value: NotificationFilterValue | undefined) => void,
   filterValue?: NotificationFilterValue,
   placeholder?: string;
+  onCancel: () => void;
 }
 
 export const TableSearchFilter: FC<TableSearchFilterProps> = ({
