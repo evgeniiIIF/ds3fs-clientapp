@@ -1,0 +1,8 @@
+{
+  "custom": [
+    {
+      "extension": ["docx", "doc", "dotx", "docm", "dotm", "dot"],
+      "icon": "word.svg"
+    }
+  ]
+}

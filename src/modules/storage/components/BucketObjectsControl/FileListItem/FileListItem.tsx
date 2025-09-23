@@ -1,11 +1,7 @@
 import { FC, useRef } from "react";
-import { IconColoredPDFModelling } from "@consta/icons/IconColoredPDFModelling";
-import { IconDocFilled } from "@consta/icons/IconDocFilled";
-import { IconPhoto } from "@consta/icons/IconPhoto";
-import { IconVolumeUp } from "@consta/icons/IconVolumeUp";
 import { getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
 import { primaryTextProps } from "@share/textProps";
-import { UICheckbox, UIText } from "@UIKit";
+import { UICheckbox, UIFileIcon, UIText } from "@UIKit";
 import { getPathNameByFilePrefix } from "@share/helpers/fileNames.helper";
 import { getFullDateTimeDisplayFormat } from "@share/helpers";
 import { getIsSelected } from "@storage/slices/bucketObjects/bucketObjects-slice";
@@ -14,6 +10,7 @@ import { useTooltipVisibility } from "@share/hooks/useTooltipVisibility";
 import "./FileListItem.scss";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { removeSelected, addSelected } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { getFileExtension } from "@share/helpers/fileType.helper";
 import { ObjectLocationTemplate } from "../ObjectLocationTemplate/ObjectLocationTemplate";
 
 export interface IFileListItemProps {
@@ -42,24 +39,6 @@ export const FileListItem: FC<IFileListItemProps> = ({
     }
   };
 
-  const getFileIcon = (format: string) => {
-    format = format ?? "";
-    let formatTemplate = format;
-    if (format.indexOf("image/") === 0) {
-      formatTemplate = "image/*";
-    }
-    switch (formatTemplate) {
-      case "audio/mpeg":
-        return <IconVolumeUp size="s" view="brand" />;
-      case "image/*":
-        return <IconPhoto size="s" view="brand" />;
-      case "application/pdf":
-        return <IconColoredPDFModelling size="s" view="brand" />;
-      default:
-        return <IconDocFilled size="s" view="brand" />;
-    }
-  };
-
   const sourceRef = useRef<HTMLDivElement>(null);
   const targetRef = useRef<HTMLDivElement>(null);
   useTooltipVisibility(sourceRef, targetRef);
@@ -79,7 +58,7 @@ export const FileListItem: FC<IFileListItemProps> = ({
             />
           </div>
         }
-        <div className="item-file__icon">{getFileIcon(file.contentType)}</div>
+        <div className="item-file__icon"><UIFileIcon extension={getFileExtension(file.name)} group="custom" /></div>
         <div className="item-file__name">
           <div className="item-file__name--source" ref={sourceRef}>
             <UIText {...primaryTextProps} truncate={true}>

@@ -5,3 +5,4 @@ export * from "./storage.service";
 export * from "./uploadFile.service";
 export * from "./uploadFileProxy.service";
 export * from "./download.service";
+export * from "./icon.service";
