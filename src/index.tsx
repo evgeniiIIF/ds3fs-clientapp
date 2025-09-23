@@ -2,6 +2,8 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import { store } from "@storage/slices/store";
+import { DndProvider } from "react-dnd";
+import { HTML5Backend } from "react-dnd-html5-backend";
 import App from "./App";
 import ThemeProvider from "./layout/components/ThemeProvider/ThemeProvider";
 import { SettingsContextProvider } from "./modules/storage/context/SettingsContext";
@@ -21,7 +23,9 @@ root.render(
       <ThemeProvider>
         <SettingsProvider>
           <StorageProvider>
-            <App />
+            <DndProvider backend={HTML5Backend}>
+              <App />
+            </DndProvider>
           </StorageProvider>
         </SettingsProvider>
       </ThemeProvider>

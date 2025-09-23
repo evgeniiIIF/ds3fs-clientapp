@@ -5,7 +5,9 @@ import { IconArrowDown } from "@consta/icons/IconArrowDown";
 import { useTooltipVisibility } from "@share/hooks/useTooltipVisibility";
 import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { Loader } from "@consta/uikit/Loader";
+import { ConnectDragSource, ConnectDropTarget } from "react-dnd";
 import { IconBucketObject } from "./IconBucketObject";
+import { DndBucketObjectsTreeNode } from "./DndBucketObjectsTreeNode";
 
 export interface IBucketObjectsTreeNodeProps {
   folder: BucketFolder;
@@ -14,6 +16,7 @@ export interface IBucketObjectsTreeNodeProps {
   onClose?: (folder: BucketFolder) => void;
   prefix?: string;
   isBucket?: boolean;
+  dndRefs?: { dragRef: ConnectDragSource, dropRef: ConnectDropTarget };
 }
 
 export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
@@ -23,8 +26,14 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
   onClose = () => { },
   prefix,
   isBucket = false,
+  dndRefs,
 }) => {
   const itemRef = useRef<HTMLDivElement>(null);
+
+  if (dndRefs) {
+    const { dragRef, dropRef } = dndRefs;
+    dragRef(dropRef(itemRef));
+  }
 
   const folders = folder.folders ?? [];
   const {
@@ -93,13 +102,23 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
           key={i}
           style={isOpen ? { display: "block" } : { display: "none" }}
         >
-          <BucketObjectsTreeNode
-            selectedFolder={selectedFolder}
-            folder={folder}
-            onOpen={onOpen}
-            onClose={onClose}
-            prefix={prefix}
-          />
+          {dndRefs
+            ? <DndBucketObjectsTreeNode
+              selectedFolder={selectedFolder}
+              folder={folder}
+              onOpen={onOpen}
+              onClose={onClose}
+              prefix={prefix}
+            />
+            : <BucketObjectsTreeNode
+              selectedFolder={selectedFolder}
+              folder={folder}
+              onOpen={onOpen}
+              onClose={onClose}
+              prefix={prefix}
+            />
+          }
+
         </div>
       ))}
     </div>
