@@ -5,6 +5,7 @@ import { useDrag, useDrop } from "react-dnd";
 import { StorageModalService } from "@storage/services/modals/storageModal.service";
 import { useNavigate } from "react-router";
 import { useRef } from "react";
+import { getParentPrefix } from "@storage/slices/bucketObjects/bucketObjects-helpers";
 import { useBucketName } from "./useBucket";
 import { useUserActions } from "./useUserActions";
 
@@ -27,6 +28,7 @@ export const useMoveFolder = <T extends HTMLElement = HTMLDivElement>(folder: Bu
     accept: "bucketFolder",
     drop: async (dragItem: BucketFolder) => {
       if (dragItem.id === folder.id) return;
+      if (folder.prefix === getParentPrefix(dragItem.prefix)) return;
 
       const result = await StorageModalService.showMoveFolderDialog(bucketName, dragItem.prefix, folder.prefix);
       if (!result.isCompleted && result.resultFolderName) {
@@ -45,7 +47,7 @@ export const useMoveFolder = <T extends HTMLElement = HTMLDivElement>(folder: Bu
       }
     },
     collect: (monitor) => ({
-      isOver: monitor.isOver() && monitor.getItem().id !== folder.id,
+      isOver: monitor.isOver() && monitor.getItem().id !== folder.id && folder.prefix !== getParentPrefix(monitor.getItem().prefix),
     }),
   });
 
