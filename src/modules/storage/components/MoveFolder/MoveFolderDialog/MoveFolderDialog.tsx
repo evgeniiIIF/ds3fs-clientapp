@@ -11,12 +11,13 @@ import "./MoveFolderDialog.scss";
 
 export const MoveFolderDialog: React.FC<IMoveFolderDialogProps> = ({
   moveFolderPrefix,
+  defaultTargetFolderPrefix,
   bucketName,
   resolve
 }) => {
 
-  const [targetPrefix, setTargetPrefix] = useState<string | undefined>(undefined);
-  const [actionDisabled, setActionDisabled] = useState<boolean>(true);
+  const [targetPrefix, setTargetPrefix] = useState<string | undefined>(defaultTargetFolderPrefix);
+  const [actionDisabled, setActionDisabled] = useState<boolean>(!defaultTargetFolderPrefix);
   const [isRequestRunning, setRequestRunning] = useState<boolean>(false);
 
   const close = () => {

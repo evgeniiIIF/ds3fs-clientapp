@@ -121,7 +121,8 @@ export class StorageModalService extends DomPortalService {
 
   public static async showMoveFolderDialog(
     bucketName: string,
-    moveFolderPrefix: string
+    moveFolderPrefix: string,
+    defaultTargetFolderPrefix?: string,
   ): Promise<IMoveFolderDialogResult> {
     const dialogId = "moveFolderDialog";
     const data = await this.open<IMoveFolderDialogProps, IMoveFolderDialogResult>(
@@ -129,7 +130,8 @@ export class StorageModalService extends DomPortalService {
       MoveFolderDialog,
       {
         bucketName: bucketName,
-        moveFolderPrefix: moveFolderPrefix
+        moveFolderPrefix: moveFolderPrefix,
+        defaultTargetFolderPrefix: defaultTargetFolderPrefix,
       }
     );
     this.close(dialogId);

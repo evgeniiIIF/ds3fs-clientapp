@@ -50,9 +50,10 @@ export interface ISaveConflictDialogProps extends IPortalPropsBase {
   onSave: (option: UplaodFileOptionsEnum) => void;
 };
 
-export interface IMoveFolderDialogProps  extends IPortalPropsBase<IMoveFolderDialogResult> {
+export interface IMoveFolderDialogProps extends IPortalPropsBase<IMoveFolderDialogResult> {
   moveFolderPrefix: string;
   bucketName: string;
+  defaultTargetFolderPrefix?: string,
 };
 
 export interface IMoveFolderDialogResult {
