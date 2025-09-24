@@ -3,7 +3,7 @@ import { useMoveFolder } from "@storage/hooks/useMoveFolder";
 import { BucketObjectsTreeNode, IBucketObjectsTreeNodeProps } from "./BucketObjectsTreeNode";
 
 export const DndBucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({ folder, ...props }) => {
-  const { isDragging, isOver, dragRef, dropRef } = useMoveFolder(folder);
+  const { isDragging, isOver, moveFolderRef } = useMoveFolder(folder);
 
   return (
     <div
@@ -13,7 +13,7 @@ export const DndBucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({ fold
         opacity: isDragging ? 0.5 : undefined,
       }}
     >
-      <BucketObjectsTreeNode folder={folder} dndRefs={{ dragRef, dropRef }} {...props} />
+      <BucketObjectsTreeNode folder={folder} moveFolderRef={moveFolderRef} {...props} />
     </div>
   );
 };

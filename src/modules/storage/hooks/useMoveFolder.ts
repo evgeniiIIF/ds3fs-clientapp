@@ -1,22 +1,19 @@
 import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { moveBucketFolder, setErrorMessage } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { useAppDispatch } from "@storage/slices/store";
-import { ConnectDragSource, ConnectDropTarget, useDrag, useDrop } from "react-dnd";
+import { useDrag, useDrop } from "react-dnd";
 import { StorageModalService } from "@storage/services/modals/storageModal.service";
 import { useNavigate } from "react-router";
+import { useRef } from "react";
 import { useBucketName } from "./useBucket";
+import { useUserActions } from "./useUserActions";
 
-export interface MoveFolderProps {
-  isDragging: boolean;
-  isOver: boolean;
-  dragRef: ConnectDragSource;
-  dropRef: ConnectDropTarget;
-}
-
-export const useMoveFolder = (folder: BucketFolder): MoveFolderProps => {
+export const useMoveFolder = <T extends HTMLElement = HTMLDivElement>(folder: BucketFolder) => {
   const bucketName = useBucketName();
+  const userActions = useUserActions(folder.prefix);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const moveFolderRef = useRef<T>(null);
 
   const [{ isDragging }, dragRef] = useDrag({
     type: "bucketFolder",
@@ -52,10 +49,13 @@ export const useMoveFolder = (folder: BucketFolder): MoveFolderProps => {
     }),
   });
 
+  if (userActions.moveFolder) {
+    dragRef(dropRef(moveFolderRef));
+  }
+
   return {
+    moveFolderRef,
     isOver,
     isDragging,
-    dragRef,
-    dropRef,
   };
 };

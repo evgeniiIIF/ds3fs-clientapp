@@ -1,4 +1,4 @@
-import { FC, useEffect, useRef } from "react";
+import { FC, useEffect } from "react";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { UICheckbox } from "@UIKit";
 import { Text } from "@consta/uikit/Text";
@@ -24,9 +24,7 @@ export const FolderListItem: FC<IFolderListItemProps> = ({
 }) => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { isDragging, isOver, dragRef, dropRef } = useMoveFolder(folder);
-
-  const folderRef = useRef<HTMLDivElement>(null);
+  const { isDragging, isOver, moveFolderRef } = useMoveFolder(folder);
 
   const isSelected = useAppSelector((state) => getIsSelected(state, folder));
   const { isSearch } = useAppSelector(state => state.bucketObjects.search);
@@ -44,31 +42,29 @@ export const FolderListItem: FC<IFolderListItemProps> = ({
     }
   };
 
-  dragRef(dropRef(folderRef));
-
   useEffect(() => {
-    if (!folderRef.current) return;
+    if (!moveFolderRef.current) return;
 
     if (isOver) {
-      folderRef.current.style.background = "var(--ui-color-bg-2-hover)";
-      folderRef.current.style.borderRadius = "8px";
-      folderRef.current.style.boxShadow = "0 1px 6px 0 var(--ui-color-shadow-1)";
+      moveFolderRef.current.style.background = "var(--ui-color-bg-2-hover)";
+      moveFolderRef.current.style.borderRadius = "8px";
+      moveFolderRef.current.style.boxShadow = "0 1px 6px 0 var(--ui-color-shadow-1)";
       return;
     }
 
     if (isDragging) {
-      folderRef.current.style.opacity = "0.5";
+      moveFolderRef.current.style.opacity = "0.5";
       return;
     }
 
-    folderRef.current.style = "";
-  }, [isOver, isDragging]);
+    moveFolderRef.current.style = "";
+  }, [isOver, isDragging, moveFolderRef]);
 
   return (
     <div
       className="item-folder bucket-objects-control-row"
       onClick={clickHandler}
-      ref={folderRef}
+      ref={moveFolderRef}
     >
       <div
         className="col-to-resize"

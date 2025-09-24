@@ -1,22 +1,21 @@
 import "./BucketObjectsTreeNode.scss";
 import { Text } from "@consta/uikit/Text";
-import { FC, useRef } from "react";
+import { FC, RefObject, useRef } from "react";
 import { IconArrowDown } from "@consta/icons/IconArrowDown";
 import { useTooltipVisibility } from "@share/hooks/useTooltipVisibility";
 import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { Loader } from "@consta/uikit/Loader";
-import { ConnectDragSource, ConnectDropTarget } from "react-dnd";
 import { IconBucketObject } from "./IconBucketObject";
 import { DndBucketObjectsTreeNode } from "./DndBucketObjectsTreeNode";
 
-export interface IBucketObjectsTreeNodeProps {
+export interface IBucketObjectsTreeNodeProps<T extends HTMLElement = HTMLDivElement> {
   folder: BucketFolder;
   selectedFolder: BucketFolder | null;
   onOpen: (folder: BucketFolder) => void;
   onClose?: (folder: BucketFolder) => void;
   prefix?: string;
   isBucket?: boolean;
-  dndRefs?: { dragRef: ConnectDragSource, dropRef: ConnectDropTarget };
+  moveFolderRef?: RefObject<T>;
 }
 
 export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
@@ -26,15 +25,8 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
   onClose = () => { },
   prefix,
   isBucket = false,
-  dndRefs,
+  moveFolderRef,
 }) => {
-  const itemRef = useRef<HTMLDivElement>(null);
-
-  if (dndRefs) {
-    const { dragRef, dropRef } = dndRefs;
-    dragRef(dropRef(itemRef));
-  }
-
   const folders = folder.folders ?? [];
   const {
     isOpen = false,
@@ -63,7 +55,7 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
   return (
     <div className="item-objects-tree">
       <div
-        ref={itemRef}
+        ref={moveFolderRef}
         className="item-objects-tree__item"
         style={isSelected ? { backgroundColor: "var(--ui-color-bg-1-selected)" } : {}}
         onClick={() => {
@@ -102,7 +94,7 @@ export const BucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({
           key={i}
           style={isOpen ? { display: "block" } : { display: "none" }}
         >
-          {dndRefs
+          {moveFolderRef
             ? <DndBucketObjectsTreeNode
               selectedFolder={selectedFolder}
               folder={folder}
