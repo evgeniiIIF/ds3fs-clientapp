@@ -1,4 +1,4 @@
-import { FC } from "react";
+import { FC, useEffect, useRef } from "react";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { UICheckbox } from "@UIKit";
 import { Text } from "@consta/uikit/Text";
@@ -8,6 +8,7 @@ import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types"
 import "./FolderListItem.scss";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { addSelected, cancelSearch, removeSelected } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { useMoveFolder } from "@storage/hooks/useMoveFolder";
 import { ObjectLocationTemplate } from "../ObjectLocationTemplate/ObjectLocationTemplate";
 
 export interface IFolderListItemProps {
@@ -23,6 +24,10 @@ export const FolderListItem: FC<IFolderListItemProps> = ({
 }) => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const { isDragging, isOver, dragRef, dropRef } = useMoveFolder(folder);
+
+  const folderRef = useRef<HTMLDivElement>(null);
+
   const isSelected = useAppSelector((state) => getIsSelected(state, folder));
   const { isSearch } = useAppSelector(state => state.bucketObjects.search);
 
@@ -39,9 +44,43 @@ export const FolderListItem: FC<IFolderListItemProps> = ({
     }
   };
 
+  dragRef(dropRef(folderRef));
+
+  useEffect(() => {
+    if (!folderRef.current) return;
+
+    if (isOver) {
+      folderRef.current.style.background = "var(--ui-color-bg-2-hover)";
+      folderRef.current.style.borderRadius = "8px";
+      folderRef.current.style.boxShadow = "0 1px 6px 0 var(--ui-color-shadow-1)";
+      return;
+    }
+
+    if (isDragging) {
+      folderRef.current.style.opacity = "0.5";
+      return;
+    }
+
+    folderRef.current.style = "";
+  }, [isOver, isDragging]);
+
   return (
-    <div className="item-folder bucket-objects-control-row" onClick={clickHandler}>
-      <div className="col-to-resize" style={{ display: "flex", alignItems: "center", gap: "9px", whiteSpace: "nowrap", cursor: "pointer", overflow: "hidden" }}>
+    <div
+      className="item-folder bucket-objects-control-row"
+      onClick={clickHandler}
+      ref={folderRef}
+    >
+      <div
+        className="col-to-resize"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "9px",
+          whiteSpace: "nowrap",
+          cursor: "pointer",
+          overflow: "hidden",
+        }}
+      >
         {withSelection &&
           <div className="item-folder__checkbox">
             <UICheckbox
