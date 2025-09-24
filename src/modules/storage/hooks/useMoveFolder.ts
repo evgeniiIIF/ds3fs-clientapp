@@ -7,11 +7,9 @@ import { useNavigate } from "react-router";
 import { useRef } from "react";
 import { getParentPrefix } from "@storage/slices/bucketObjects/bucketObjects-helpers";
 import { useBucketName } from "./useBucket";
-import { useUserActions } from "./useUserActions";
 
 export const useMoveFolder = <T extends HTMLElement = HTMLDivElement>(folder: BucketFolder) => {
   const bucketName = useBucketName();
-  const userActions = useUserActions(folder.prefix);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const moveFolderRef = useRef<T>(null);
@@ -31,10 +29,11 @@ export const useMoveFolder = <T extends HTMLElement = HTMLDivElement>(folder: Bu
       if (folder.prefix === getParentPrefix(dragItem.prefix)) return;
 
       const result = await StorageModalService.showMoveFolderDialog(bucketName, dragItem.prefix, folder.prefix);
+
       if (!result.isCompleted && result.resultFolderName) {
         dispatch(setErrorMessage({
           key: `${Date()}createFolder`,
-          message: "Ошибка перемещения папки",
+          message: result.message ?? "Ошибка перемещения папки",
           status: "alert",
         }));
       }
@@ -51,9 +50,7 @@ export const useMoveFolder = <T extends HTMLElement = HTMLDivElement>(folder: Bu
     }),
   });
 
-  if (userActions.moveFolder) {
-    dragRef(dropRef(moveFolderRef));
-  }
+  dragRef(dropRef(moveFolderRef));
 
   return {
     moveFolderRef,

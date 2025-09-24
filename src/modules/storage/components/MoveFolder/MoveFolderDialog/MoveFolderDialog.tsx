@@ -34,7 +34,7 @@ export const MoveFolderDialog: React.FC<IMoveFolderDialogProps> = ({
     setRequestRunning(true);
     try {
       const result = await workerService.moveObject(bucketName, moveFolderPrefix, targetPrefix);
-      resolve({ isCompleted: result, resultFolderName: targetPrefix });
+      resolve({ isCompleted: result.isSuccess, resultFolderName: targetPrefix, message: result.message });
     } finally {
       setRequestRunning(false);
     }

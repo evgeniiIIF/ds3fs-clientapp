@@ -59,4 +59,5 @@ export interface IMoveFolderDialogProps extends IPortalPropsBase<IMoveFolderDial
 export interface IMoveFolderDialogResult {
   resultFolderName: string;
   isCompleted: boolean;
+  message?: string;
 };
