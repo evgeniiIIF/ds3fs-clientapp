@@ -1,9 +1,15 @@
 import { FC } from "react";
 import { useDrag, useDrop } from "react-dnd";
 import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
+import { useBucketName } from "@storage/hooks/useBucket";
+import { workerService } from "@storage/services/workerProxy.service";
+import { useAppDispatch } from "@storage/slices/store";
+import { moveBucketFolder, setErrorMessage } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { BucketObjectsTreeNode, IBucketObjectsTreeNodeProps } from "./BucketObjectsTreeNode";
 
 export const DndBucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({ folder, ...props }) => {
+  const bucketName = useBucketName();
+  const dispatch = useAppDispatch();
 
   const [{ isDragging }, dragRef] = useDrag({
     type: "bucketObject",
@@ -15,9 +21,22 @@ export const DndBucketObjectsTreeNode: FC<IBucketObjectsTreeNodeProps> = ({ fold
 
   const [{ isOver }, dropRef] = useDrop({
     accept: "bucketObject",
-    drop: (dragItem: BucketFolder) => {
+    drop: async (dragItem: BucketFolder) => {
       if (dragItem.id === folder.id) return;
-      console.log({ dragItem, dropItem: folder });
+      const isMoved = await workerService.moveObject(bucketName, dragItem.prefix, folder.prefix);
+
+      if (isMoved) {
+        dispatch(moveBucketFolder({
+          from: dragItem.prefix,
+          to: folder.prefix,
+        }));
+      } else {
+        dispatch(setErrorMessage({
+          key: `${Date()}createFolder`,
+          message: "Ошибка перемещения папки",
+          status: "alert",
+        }));
+      }
     },
     collect: (monitor) => ({
       isOver: monitor.isOver(),
