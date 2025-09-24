@@ -12,7 +12,7 @@ export class WorkerService extends ProxyBase {
       .then(async res => this.processResponse(res))
       .then(res => res.json());
 
-    return { isSuccess: result.IsSuccess, message: result.Message };
+    return { isSuccess: result.isSuccess ?? result.isSuccess, message: result.Message };
   }
 }
 
