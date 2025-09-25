@@ -15,7 +15,6 @@ const formats = {
   images: ["jpg", "jpeg", "png", "gif", "bmp", "tiff", "tif", "webp", "svg", "ico", "raw", "heic", "heif", "psd", "ai", "eps"],
 };
 
-/* eslint-disable @typescript-eslint/no-require-imports */
 export const UIFileIcon: FC<UIIconProps> = ({ extension, group }) => {
   const iconName = group ? iconService.getIconName(extension, group) : undefined;
 
