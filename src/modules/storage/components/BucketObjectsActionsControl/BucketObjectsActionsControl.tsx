@@ -5,7 +5,7 @@ import { IconRevert } from "@consta/icons/IconRevert";
 import { IconTrash } from "@consta/icons/IconTrash";
 import { IconAdd } from "@consta/icons/IconAdd";
 import { IconLock } from "@consta/icons/IconLock";
-import { IconFolderEmpty as IconMove } from "@consta/icons/IconFolderEmpty";
+import { IconFolders } from "@consta/icons/IconFolders";
 import { IconPanelLeft } from "@consta/icons/IconPanelLeft";
 import { IconClose } from "@consta/icons/IconClose";
 import { IconHamburger } from "@consta/icons/IconHamburger";
@@ -159,7 +159,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
 
       {moveFolderButtonVisibility && <UIButton
         label={"Переместить"}
-        iconLeft={IconMove}
+        iconLeft={IconFolders}
         onClick={() => onMoveFolder()}
         view="ghost"
         disabled={moveFolderDisabled}
