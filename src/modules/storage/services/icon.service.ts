@@ -4,6 +4,7 @@ import userIcons from "../../../assets/icons/userIconSettings/icons.config.json"
 export interface IconItem {
   extension: string | string[];
   icon: string;
+  isGlobal?: boolean;
 }
 
 export interface IconGroup {
@@ -14,23 +15,34 @@ class IconService {
   private icons = icons as IconGroup;
   private userIcons = userIcons as IconGroup;
 
-  private findIcon(ext: string, group: keyof IconGroup, isGlobalIcons: boolean = false): IconItem | undefined {
+  private findIcon(ext: string, group: keyof IconGroup, isGlobalIcons?: boolean): IconItem | undefined {
     const icons = isGlobalIcons ? this.icons : this.userIcons;
 
     const icon = icons[group].find((t) => (
       typeof t.extension === "string" ? t.extension === ext : t.extension.includes(ext)
     )) ?? icons[group].find(t => t.extension === "*");
 
-    if (!icon && !isGlobalIcons) {
-      return this.findIcon(ext, group, true);
-    }
-
-    return icon;
+    return icon ? { ...icon, isGlobal: isGlobalIcons } : undefined;
   }
 
-  public getIconName(ext: string, group: keyof IconGroup) {
-    const current = this.findIcon(ext, group);
-    return current?.icon;
+  private requireIcon(iconName: string, isGlobalIcon: boolean = false): string | undefined {
+    try {
+      if (isGlobalIcon) {
+        return require(`../../../assets/icons/${iconName}`);
+      }
+
+      return require(`../../../assets/icons/userIconSettings/${iconName}`);
+    } catch {
+      return undefined;
+    }
+  }
+
+  public getIcon(ext: string, group: keyof IconGroup, isGlobalIcons?: boolean): string | undefined {
+    const iconItem = this.findIcon(ext, group, isGlobalIcons);
+    if (iconItem) {
+      const icon = this.requireIcon(iconItem.icon, isGlobalIcons);
+      return !icon && !isGlobalIcons ? this.getIcon(ext, group, true) : icon;
+    }
   }
 }
 

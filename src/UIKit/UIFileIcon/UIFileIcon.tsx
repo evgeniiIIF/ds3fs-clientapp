@@ -16,18 +16,9 @@ const formats = {
 };
 
 export const UIFileIcon: FC<UIIconProps> = ({ extension, group }) => {
-  const iconName = group ? iconService.getIconName(extension, group) : undefined;
+  const icon = group ? iconService.getIcon(extension, group) : undefined;
 
-  const isIconExists = (iconName: string) => {
-    try {
-      require(`../../assets/icons/${iconName}`);
-      return true;
-    } catch {
-      return false;
-    }
-  };
-
-  if (!iconName || !isIconExists(iconName)) {
+  if (!icon) {
     if (formats.audio.includes(extension)) {
       return <IconVolumeUp size="s" view="brand" />;
     }
@@ -43,6 +34,5 @@ export const UIFileIcon: FC<UIIconProps> = ({ extension, group }) => {
     return <IconDocFilled size="s" view="brand" />;
   }
 
-  const icon: string = require(`../../assets/icons/${iconName}`);
   return <img width={16} height={16} src={icon} alt="" />;
 };
