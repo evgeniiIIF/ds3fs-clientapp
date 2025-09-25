@@ -1,16 +1,2 @@
 {
-  "custom": [
-    {
-      "extension": ["docx", "doc"],
-      "icon": "1.svg"
-    },
-    {
-      "extension": ["jpg"],
-      "icon": "2.svg"
-    },
-    {
-      "extension": "*",
-      "icon": "2.svg"
-    }    
-  ]
 }

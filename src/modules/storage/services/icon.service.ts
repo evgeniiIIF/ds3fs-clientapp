@@ -15,12 +15,12 @@ class IconService {
   private icons = icons as IconGroup;
   private userIcons = userIcons as IconGroup;
 
-  private findIcon(ext: string, group: keyof IconGroup, isGlobalIcons?: boolean): IconItem | undefined {
+  private findIcon(ext: string, group: string, isGlobalIcons?: boolean): IconItem | undefined {
     const icons = isGlobalIcons ? this.icons : this.userIcons;
 
-    const icon = icons[group].find((t) => (
+    const icon = icons[group]?.find((t) => (
       typeof t.extension === "string" ? t.extension === ext : t.extension.includes(ext)
-    )) ?? icons[group].find(t => t.extension === "*");
+    )) ?? icons[group]?.find(t => t.extension === "*");
 
     return icon ? { ...icon, isGlobal: isGlobalIcons } : undefined;
   }
@@ -37,8 +37,13 @@ class IconService {
     }
   }
 
-  public getIcon(ext: string, group: keyof IconGroup, isGlobalIcons?: boolean): string | undefined {
+  public getIcon(ext: string, group: string, isGlobalIcons?: boolean): string | undefined {
     const iconItem = this.findIcon(ext, group, isGlobalIcons);
+
+    if (!iconItem && !isGlobalIcons) {
+      return this.getIcon(ext, group, true);
+    }
+
     if (iconItem) {
       const icon = this.requireIcon(iconItem.icon, isGlobalIcons);
       return !icon && !isGlobalIcons ? this.getIcon(ext, group, true) : icon;

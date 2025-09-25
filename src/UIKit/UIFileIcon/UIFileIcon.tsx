@@ -7,7 +7,6 @@ import { FC } from "react";
 
 export interface UIIconProps {
   extension: string;
-  group?: string;
 }
 
 const formats = {
@@ -15,7 +14,9 @@ const formats = {
   images: ["jpg", "jpeg", "png", "gif", "bmp", "tiff", "tif", "webp", "svg", "ico", "raw", "heic", "heif", "psd", "ai", "eps"],
 };
 
-export const UIFileIcon: FC<UIIconProps> = ({ extension, group }) => {
+export const UIFileIcon: FC<UIIconProps> = ({ extension }) => {
+  /* TODO: Сделать переключатель тем иконок */
+  const group = "custom";
   const icon = group ? iconService.getIcon(extension, group) : undefined;
 
   if (!icon) {
