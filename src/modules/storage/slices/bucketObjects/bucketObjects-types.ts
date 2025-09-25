@@ -61,3 +61,9 @@ export interface ISearchParams {
 }
 
 export const fileSizeTypeDefault = FileSizeType.KB;
+
+export interface ErrorMessage {
+  key: string;
+  message: string;
+  status: string;
+}

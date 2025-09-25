@@ -2,8 +2,9 @@ import { createAction, createAsyncThunk } from "@reduxjs/toolkit";
 import { StorageService } from "@storage/services";
 import { SortDirection } from "@storage/helper/comparison.helper";
 import { BucketFileModel } from "@storage/models";
-import { TreeItem, BucketFolder, ISearchParams, OrderBy } from "./bucketObjects-types";
+import { TreeItem, BucketFolder, ISearchParams, OrderBy, ErrorMessage } from "./bucketObjects-types";
 
+/* Async actions */
 export const loadBucketObjects = createAsyncThunk("bucketObjects/loadBucketObjects", async (params: {
   prefix?: string,
   bucketId: string,
@@ -61,26 +62,36 @@ export const searchBucketObjects = createAsyncThunk("bucketObjects/searchBucketO
   return result;
 });
 
+/* Search */
 export const updateSearchParams = createAction<ISearchParams>("bucketObjects/updateSearchParams");
 export const toggleSearchPanel = createAction<boolean>("bucketObjects/toggleSearchPanel");
 export const toggleFilterPanel = createAction<boolean>("bucketObjects/toggleFilterPanel");
 export const cancelSearch = createAction("bucketObjects/cancelSearch");
 export const clearSearch = createAction("bucketObjects/clearSearch");
 
-export const changeSort = createAction<{ orderBy?: OrderBy, order?: SortDirection }>("bucketObjects/changeSort");
+/* Reset */
 export const resetObjects = createAction("bucketObjects/resetObjects");
 
+/* Dialog */
 export const toggleDeleteDialog = createAction<boolean>("bucketObjects/toggleDeleteDialog");
 
+/* Bucket objects */
 export const createBucketFile = createAction<BucketFileModel>("bucketObjects/createBucketFile");
 export const createBucketFolder = createAction<string>("bucketObjects/createBucketFolder");
 export const moveBucketFolder = createAction<{from: string, to: string}>("bucketObjects/moveBucketFolder");
 export const removeBucketObjects = createAction<string[]>("bucketObjects/removeBucketObjects");
+export const changeSort = createAction<{ orderBy?: OrderBy, order?: SortDirection }>("bucketObjects/changeSort");
 
+/* Fodler */
 export const closeFolder = createAction<BucketFolder>("bucketObjects/closeFolder");
 export const openFolder = createAction<string>("bucketObjects/openFolder");
 
+/* Selection */
 export const addSelected = createAction<TreeItem>("bucketObjects/addSelected");
 export const addAllSelected = createAction<TreeItem[]>("bucketObjects/addAllSelected");
 export const removeSelected = createAction<TreeItem>("bucketObjects/removeSelected");
 export const clearSelected = createAction("bucketObjects/clearSelected");
+
+/* Errors */
+export const setErrorMessage = createAction<ErrorMessage>("bucketObjects/setErrorMessage");
+export const clearErrorMessage = createAction("bucketObjects/clearErrorMessage");

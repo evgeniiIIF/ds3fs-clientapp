@@ -1,5 +1,4 @@
 import { FC } from "react";
-import { BucketObjectsTreeNode } from "@storage/components";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { getCurrentFolder, getFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
@@ -12,6 +11,7 @@ import { useNavigate, useParams } from "react-router";
 import "./BucketObjectsTreeControl.scss";
 import { cancelSearch, closeFolder, openFolder, resetObjects } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { HeaderLogo } from "../Layout/HeaderLogo";
+import { DndBucketObjectsTreeNode } from "./BucketObjectsTreeNode/DndBucketObjectsTreeNode";
 
 export interface IBucketObjectsTreeControlProps {
   toggleShowMd: (state: boolean) => void;
@@ -73,7 +73,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
           folders.map((folder, i) => {
             return (
               <div key={i} className="bucket-objects-tree__item">
-                <BucketObjectsTreeNode
+                <DndBucketObjectsTreeNode
                   selectedFolder={selectedFolder}
                   folder={folder}
                   onOpen={clickFolderHandler}

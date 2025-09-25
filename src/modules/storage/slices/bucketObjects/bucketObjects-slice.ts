@@ -26,9 +26,11 @@ import {
   createBucketFile,
   removeBucketObjects,
   moveBucketFolder,
+  setErrorMessage,
+  clearErrorMessage,
 } from "./bucketObjects-action";
 import { RootState } from "../store";
-import { BucketFile, BucketFolder, fileSizeTypeDefault, ISearchParams, OrderBy, TreeItem, TreeTypes } from "./bucketObjects-types";
+import { BucketFile, BucketFolder, ErrorMessage, fileSizeTypeDefault, ISearchParams, OrderBy, TreeItem, TreeTypes } from "./bucketObjects-types";
 import { deleteFromTree, findFolderByPrefix, getNormalizedFiles, getNormalizedFolders, getParentPrefix, mergeTreeItems, recursiveCreateFolder, sortFiles, sortFolders } from "./bucketObjects-helpers";
 
 export interface BucketObjectsSlice {
@@ -50,6 +52,7 @@ export interface BucketObjectsSlice {
   isOpenDeleteDialog: boolean;
   isLoadingDelete: boolean;
   isSuccessCreateFolder?: boolean;
+  error: ErrorMessage | null;
 }
 
 export const initialBucketObjectsState: BucketObjectsSlice = {
@@ -88,6 +91,7 @@ export const initialBucketObjectsState: BucketObjectsSlice = {
   isRootInit: false,
   isOpenDeleteDialog: false,
   isLoadingDelete: false,
+  error: null,
 };
 
 export const bucketObjectsSlice = createSlice({
@@ -496,6 +500,14 @@ export const bucketObjectsSlice = createSlice({
         state.search.results.isLoading = false;
         state.search.results.isLoaded = false;
         state.search.isOpenFilter = false;
+      })
+      
+      /* Errors */
+      .addCase(setErrorMessage, (state, action) => {
+        state.error = action.payload;
+      })
+      .addCase(clearErrorMessage, (state) => {
+        state.error = initialBucketObjectsState.error;
       });
   }
 });
