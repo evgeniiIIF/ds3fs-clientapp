@@ -43,21 +43,11 @@ export const FolderListItem: FC<IFolderListItemProps> = ({
   };
 
   useEffect(() => {
-    if (!moveFolderRef.current) return;
-
-    if (isOver) {
-      moveFolderRef.current.style.background = "var(--ui-color-bg-2-hover)";
-      moveFolderRef.current.style.borderRadius = "8px";
-      moveFolderRef.current.style.boxShadow = "0 1px 6px 0 var(--ui-color-shadow-1)";
-      return;
+    const folderRef = moveFolderRef.current;
+    if (folderRef) {
+      folderRef.classList.toggle("isOver", isOver);
+      folderRef.classList.toggle("isDragged", isDragging);
     }
-
-    if (isDragging) {
-      moveFolderRef.current.style.opacity = "0.5";
-      return;
-    }
-
-    moveFolderRef.current.style = "";
   }, [isOver, isDragging, moveFolderRef]);
 
   return (
