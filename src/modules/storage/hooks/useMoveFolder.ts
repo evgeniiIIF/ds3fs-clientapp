@@ -10,7 +10,7 @@ import { getCurrentFolder } from "@storage/slices/bucketObjects/bucketObjects-sl
 import { useNavigate } from "react-router";
 import { useBucketName } from "./useBucket";
 
-export const useMoveFolder = <T extends HTMLElement = HTMLDivElement>(folder: BucketFolder) => {
+export const useMoveFolder = <T extends HTMLElement = HTMLDivElement>(folder: BucketFolder, isDrag = true, isDrop = true) => {
   const bucketName = useBucketName();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -39,6 +39,12 @@ export const useMoveFolder = <T extends HTMLElement = HTMLDivElement>(folder: Bu
     }
   };
 
+  const getIsDrop = (dragFolder: BucketFolder, dropFolder: BucketFolder) => {
+    let parentPrefix = getParentPrefix(dragFolder.prefix);
+    if (parentPrefix === "/") parentPrefix = "";
+    return dragFolder.id !== dropFolder.id && dropFolder.prefix !== parentPrefix;
+  };
+
   const [{ isDragging }, dragRef] = useDrag({
     type: "bucketFolder",
     item: folder,
@@ -50,23 +56,24 @@ export const useMoveFolder = <T extends HTMLElement = HTMLDivElement>(folder: Bu
   const [{ isOver }, dropRef] = useDrop({
     accept: "bucketFolder",
     drop: async (dragItem: BucketFolder) => {
-      if (dragItem.id === folder.id) return;
-      if (folder.prefix === getParentPrefix(dragItem.prefix)) return;
+      if (!getIsDrop(dragItem, folder)) return;
 
       GlobalModalService.showConfirmDialog({
         title: "Переместить папку?",
-        subTitle: `Вы действительно хотите переместить папку ${dragItem.prefix} в ${folder.prefix}?`,
+        subTitle: `Вы действительно хотите переместить папку ${dragItem.prefix} в ${folder.prefix.length ? folder.prefix : "корневую папку"}?`,
         confirmText: "Переместить",
         confirmColor: "green",
         onConfirm: () => onMoveFolder(bucketName, dragItem.prefix, folder.prefix),
       });
     },
     collect: (monitor) => ({
-      isOver: monitor.isOver() && monitor.getItem().id !== folder.id && folder.prefix !== getParentPrefix(monitor.getItem().prefix),
+      isOver:
+        monitor.isOver() && getIsDrop(monitor.getItem(), folder),
     }),
   });
 
-  dragRef(dropRef(moveFolderRef));
+  if (isDrag) dragRef(moveFolderRef);
+  if (isDrop) dropRef(moveFolderRef);
 
   return {
     moveFolderRef,
