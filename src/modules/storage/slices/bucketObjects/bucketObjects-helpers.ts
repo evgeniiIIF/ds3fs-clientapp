@@ -104,9 +104,16 @@ export const getNormalizedFolders = (folders: BucketFolderModel[]): BucketFolder
     .sort((a, b) => sortFolders(a, b, OrderBy.name, SortDirection.Asc)) ?? []
 );
 
-export const getParentPrefix = (prefix: string): string => {
+export const getParentPrefix = (prefix: string, isRootLastSlash = true): string => {
   const folderNames = prefix.split("/").filter(Boolean);
-  return `${joinPaths(folderNames.slice(0, folderNames.length - 1), true)}/`;
+  const pathNames = folderNames.slice(0, folderNames.length - 1);
+  const path = joinPaths(pathNames, true);
+
+  if (pathNames.length === 0 && !isRootLastSlash) {
+    return path;
+  }
+
+  return `${path}/`;
 };
 
 export const recursiveCreateFolder = (

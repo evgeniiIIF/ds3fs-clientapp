@@ -40,8 +40,7 @@ export const useMoveFolder = <T extends HTMLElement = HTMLDivElement>(folder: Bu
   };
 
   const getIsDrop = (dragFolder: BucketFolder, dropFolder: BucketFolder) => {
-    let parentPrefix = getParentPrefix(dragFolder.prefix);
-    if (parentPrefix === "/") parentPrefix = "";
+    const parentPrefix = getParentPrefix(dragFolder.prefix, false);
     return dragFolder.id !== dropFolder.id && dropFolder.prefix !== parentPrefix;
   };
 
