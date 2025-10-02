@@ -1,8 +1,56 @@
 {
   "custom": [
     {
-      "extension": ["docx", "doc", "dotx", "docm", "dotm", "dot"],
-      "icon": "word.svg"
+      "extension": ["doc", "docx", "docm", "dot", "dotx", "dotm", "odt", "rtf", "txt", "pdf", "xps", "oxps", "epub"],
+      "icon": "file-type-word.svg"
+    },
+    {
+      "extension": ["xls", "xlsx", "xlsm", "xlt", "xltx", "xltm", "xlsb", "xla", "xlam", "xlw", "xlr", "csv", "ods", "tsv"],
+      "icon": "file-type-excel.svg"
+    },
+    {
+      "extension": ["ppt", "pptx", "pptm", "pot", "potx", "potm", "pps", "ppsx", "ppsm", "odp", "key"],
+      "icon": "file-type-powerpoint.svg"
+    },
+    {
+      "extension": ["jpg", "jpeg", "png", "gif", "bmp", "webp", "tiff", "tif", "svg", "svgz", "ico", "heic", "heif", "psd", "ai", "eps", "indd", "raw", "cr2", "nef", "arw"],
+      "icon": "file-type-image.svg"
+    },
+    {
+      "extension": ["mp4", "avi", "mov", "mkv", "wmv", "flv", "webm", "m4v", "3gp", "mpeg", "mpg", "m2v", "vob", "ogv", "mts", "m2ts"],
+      "icon": "file-type-video.svg"
+    },
+    {
+      "extension": ["mp3", "wav", "flac", "aac", "ogg", "oga", "wma", "m4a", "aiff", "aif", "amr", "mid", "midi"],
+      "icon": "file-type-audio.svg"
+    },
+    {
+      "extension": ["zip", "rar", "7z", "tar", "gz", "gzip", "bz2", "xz", "iso", "dmg", "pkg", "deb", "rpm"],
+      "icon": "file-type-archive.svg"
+    },
+    {
+      "extension": ["ai", "eps", "svg", "svgz", "fig", "xd", "sketch", "afdesign", "cdr"],
+      "icon": "file-type-vector.svg"
+    },
+    {
+      "extension": ["exe", "msi", "bat", "cmd", "sh", "bash", "ps1", "app", "apk", "com", "jar", "deb", "rpm"],
+      "icon": "file-type-binary.svg"
+    },
+    {
+      "extension": ["json", "xml", "yml", "yaml", "sql", "db", "sqlite", "mdb", "accdb", "ini", "cfg", "conf", "config"],
+      "icon": "file-type-data.svg"
+    },
+    {
+      "extension": ["html", "htm", "css", "js", "jsx", "ts", "tsx", "php", "py", "java", "cpp", "c", "h", "cs", "go", "rb", "swift", "kt"],
+      "icon": "file-type-code.svg"
+    },
+    {
+      "extension": ["ttf", "otf", "woff", "woff2", "eot", "fon"],
+      "icon": "file-type-font.svg"
+    },
+    {
+      "extension": ["*"],
+      "icon": "file-type-universal.svg"
     }
   ]
 }

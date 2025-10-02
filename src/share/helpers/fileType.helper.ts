@@ -26,13 +26,5 @@ export const getFileTypeByExtension = (fileExtension: string): string => {
 };
 
 export const getFileExtension = (filename: string): string => {
-  // Регулярное выражение для поиска расширения
-  // \. - точка
-  // [0-9a-z]+ - одна или более цифр/букв
-  // $ - конец строки
-  // i - регистронезависимый поиск
-  const regex = /^[^.]+\.([0-9a-z]+)$/i;
-  const match = filename.match(regex);
-
-  return match ? match[1].toLowerCase() : "";
+  return filename.split(".").slice(-1)[0].toLowerCase();
 };
