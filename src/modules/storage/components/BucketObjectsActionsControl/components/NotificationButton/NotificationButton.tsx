@@ -1,9 +1,9 @@
 import { IconRing } from "@consta/icons/IconRing";
 import { UIIconButton } from "@UIKit";
-import { FC, useRef, useState } from "react";
+import { FC, useEffect, useRef, useState } from "react";
 import "./NotificationButton.scss";
 import { NotificationPanel } from "@storage/components/NotificationPanel/NotificationPanel";
-import { hasUnseen, toggleNotificationPanel, useNotificationDispatch, useNotificationSelector } from "@djem-solutions/dzyn";
+import { getItems, hasUnseen, toggleNotificationPanel, useNotificationDispatch, useNotificationSelector } from "@djem-solutions/dzyn";
 
 export type IFilesUploadButtonProps = object;
 
@@ -11,8 +11,9 @@ export const NotificationButton: FC<IFilesUploadButtonProps> = () => {
   const dispatch = useNotificationDispatch();
   const anchorRef = useRef<HTMLDivElement>(null);
 
-  const { showNotificationPanel } = useNotificationSelector(state => state.notifications);
-  const hasNotification: boolean = useNotificationSelector(hasUnseen);
+  const { isConnected, showNotificationPanel } = useNotificationSelector(state => state.notifications);
+  const { pageLimit } = useNotificationSelector(state => state.notifications.notifications);
+  const hasNotification = useNotificationSelector(hasUnseen);
 
   /**
    * TODO:
@@ -23,6 +24,16 @@ export const NotificationButton: FC<IFilesUploadButtonProps> = () => {
   const handleClick = () => {
     dispatch(toggleNotificationPanel(!showNotificationPanel));
   };
+
+  useEffect(() => {
+    if (isConnected) {
+      dispatch(getItems({
+        limit: pageLimit,
+        offset: 0,
+        orderBy: "eventLog.createdAtSource desc",
+      }));
+    };
+  }, [isConnected, dispatch, pageLimit]);
 
   return (
     <div className="notification-button" ref={anchorRef}>
