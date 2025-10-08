@@ -34,12 +34,14 @@ import { useTranslation } from "react-i18next";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import {
   cancelSearch,
+  clearErrorMessage,
   deleteBucketObjects,
   loadBucketObjects as loadBucketObjectsAction,
   moveBucketFolder,
   openFolder,
   removeBucketObjects,
-  searchBucketObjects
+  searchBucketObjects,
+  setErrorMessage
 } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { getCurrentFolder, getSelectedFiles, getSelectedToDelete } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { BucketFile, BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
@@ -59,10 +61,11 @@ export const BucketObjects: FC = () => {
   const dispatch = useAppDispatch();
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const { isRootInit, selected, search, bucketTree } = useAppSelector(state => state.bucketObjects);
+  const { isRootInit, selected, search, bucketTree, error: errorMessage } = useAppSelector(state => state.bucketObjects);
   const selectedFiles: BucketFile[] = useAppSelector(getSelectedFiles);
   const selectedFoldersToDelete: BucketFolder[] = useAppSelector(getSelectedToDelete);
   const selectedFolder: BucketFolder = useAppSelector(getCurrentFolder);
+
   const prefix = searchParams.get("prefix") ?? "";
   const searchString = searchParams.get("search") ?? undefined;
 
@@ -74,11 +77,6 @@ export const BucketObjects: FC = () => {
   const isRootInitRef = useRef<boolean>(false);
   const [isRequestRunning] = useState<boolean>(false);
   const [isShowMd, setIsShowMd] = useState<boolean>(false);
-  const [lastErrorMessage, setLastErrorMessage] = useState<{
-    key: string;
-    message: string;
-    status: string;
-  } | null>(null);
   const [showActivityLogDialog, setShowActivityLogDialog] = useState<boolean>(false);
 
   const viewFileVersion = currentState.stateType === StateType.FileView && currentState.hasStateParam("FileVerisons");
@@ -179,11 +177,11 @@ export const BucketObjects: FC = () => {
   };
 
   const processError = (message: string) => {
-    setLastErrorMessage({ key: "0", message: message, status: "alert" });
+    dispatch(setErrorMessage({ key: "0", message: message, status: "alert" }));
   };
 
   const onClearError = () => {
-    setLastErrorMessage(null);
+    dispatch(clearErrorMessage());
   };
 
   const toggleShowMd = (state: boolean) => {
@@ -213,11 +211,11 @@ export const BucketObjects: FC = () => {
     if (moveFolder) {
       const result = await StorageModalService.showMoveFolderDialog(bucketName, moveFolder);
       if (!result.isCompleted && result.resultFolderName) {
-        setLastErrorMessage({
+        dispatch(setErrorMessage({
           key: `${Date()}createFolder`,
           message: "Ошибка перемещения папки",
           status: "alert",
-        });
+        }));
       }
       if (result.isCompleted) {
         dispatch(moveBucketFolder({
@@ -238,13 +236,13 @@ export const BucketObjects: FC = () => {
     if (!result) return;
 
     if (result.isError) {
-      setLastErrorMessage({
+      dispatch(setErrorMessage({
         key: `${result.folderName}createFolder`,
         message: t("texts.createFolderError", {
           folderName: result.folderName,
         }),
         status: "alert",
-      });
+      }));
     } else {
       navigate(`?prefix=${result.folderPrefix}`);
     }
@@ -383,9 +381,9 @@ export const BucketObjects: FC = () => {
           minWidth: "400px",
         }}
       >
-        {lastErrorMessage && (
+        {errorMessage && (
           <SnackBar
-            items={[lastErrorMessage]}
+            items={[errorMessage]}
             progressView="spinText"
             onItemClose={() => {
               onClearError();
@@ -394,7 +392,7 @@ export const BucketObjects: FC = () => {
         )}
       </div>
       {showActivityLogDialog && (
-        <ActivityLogDialog closeDialog={() => setShowActivityLogDialog(false)}/>
+        <ActivityLogDialog closeDialog={() => setShowActivityLogDialog(false)} />
       )}
     </div>
   );

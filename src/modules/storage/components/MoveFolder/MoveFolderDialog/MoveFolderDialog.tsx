@@ -11,12 +11,13 @@ import "./MoveFolderDialog.scss";
 
 export const MoveFolderDialog: React.FC<IMoveFolderDialogProps> = ({
   moveFolderPrefix,
+  defaultTargetFolderPrefix,
   bucketName,
   resolve
 }) => {
 
-  const [targetPrefix, setTargetPrefix] = useState<string | undefined>(undefined);
-  const [actionDisabled, setActionDisabled] = useState<boolean>(true);
+  const [targetPrefix, setTargetPrefix] = useState<string | undefined>(defaultTargetFolderPrefix);
+  const [actionDisabled, setActionDisabled] = useState<boolean>(!defaultTargetFolderPrefix);
   const [isRequestRunning, setRequestRunning] = useState<boolean>(false);
 
   const close = () => {
@@ -33,7 +34,7 @@ export const MoveFolderDialog: React.FC<IMoveFolderDialogProps> = ({
     setRequestRunning(true);
     try {
       const result = await workerService.moveObject(bucketName, moveFolderPrefix, targetPrefix);
-      resolve({ isCompleted: result, resultFolderName: targetPrefix });
+      resolve({ isCompleted: result.isSuccess, resultFolderName: targetPrefix, message: result.message });
     } finally {
       setRequestRunning(false);
     }

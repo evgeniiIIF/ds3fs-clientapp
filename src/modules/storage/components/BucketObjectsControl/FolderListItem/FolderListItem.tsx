@@ -1,4 +1,4 @@
-import { FC, MouseEvent } from "react";
+import { FC, MouseEvent, useEffect } from "react";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { UICheckbox } from "@UIKit";
 import { Text } from "@consta/uikit/Text";
@@ -13,6 +13,7 @@ import { IconKebab } from "@consta/icons/IconKebab";
 import { objectsExplorerService } from "@storage/services";
 import { runControlAction } from "@storage/states/exploreState.service";
 import { ControlAction } from "@storage/states/model";
+import { useMoveFolder } from "@storage/hooks/useMoveFolder";
 import { ObjectLocationTemplate } from "../ObjectLocationTemplate/ObjectLocationTemplate";
 
 export interface IFolderListItemProps {
@@ -28,6 +29,8 @@ export const FolderListItem: FC<IFolderListItemProps> = ({
 }) => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const { isDragging, isOver, moveFolderRef } = useMoveFolder(folder);
+
   const isSelected = useAppSelector((state) => getIsSelected(state, folder));
   const { isSearch } = useAppSelector(state => state.bucketObjects.search);
 
@@ -48,14 +51,35 @@ export const FolderListItem: FC<IFolderListItemProps> = ({
     e.preventDefault();
     e.stopPropagation();
 
-
     runControlAction(ControlAction.SelectFolder);
     objectsExplorerService.selectSingleFolder(folder);
   };
 
+  useEffect(() => {
+    const folderRef = moveFolderRef.current;
+    if (folderRef) {
+      folderRef.classList.toggle("isOver", isOver);
+      folderRef.classList.toggle("isDragged", isDragging);
+    }
+  }, [isOver, isDragging, moveFolderRef]);
+
   return (
-    <div className="item-folder bucket-objects-control-row" onClick={clickHandler}>
-      <div className="col-to-resize" style={{ display: "flex", alignItems: "center", gap: "9px", whiteSpace: "nowrap", cursor: "pointer", overflow: "hidden" }}>
+    <div
+      className="item-folder bucket-objects-control-row"
+      onClick={clickHandler}
+      ref={moveFolderRef}
+    >
+      <div
+        className="col-to-resize"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "9px",
+          whiteSpace: "nowrap",
+          cursor: "pointer",
+          overflow: "hidden",
+        }}
+      >
         {withSelection &&
           <div className="item-folder__checkbox">
             <UICheckbox

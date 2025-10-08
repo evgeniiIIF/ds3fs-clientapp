@@ -97,6 +97,7 @@ export const CreateFolderDialog: FC<ICreateFolderDialogProps> = ({
         </div>
         <div className="create-folder-card__input">
           <UIInput
+            autoFocus
             value={folderName}
             onChange={(value) => handleChangeFolderName(value ?? "")}
             placeholder={t("texts.enterText")}

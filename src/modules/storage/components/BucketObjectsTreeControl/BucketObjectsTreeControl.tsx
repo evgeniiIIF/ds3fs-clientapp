@@ -1,5 +1,4 @@
 import { FC } from "react";
-import { BucketObjectsTreeNode } from "@storage/components";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { getCurrentFolder, getFolders } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
@@ -11,7 +10,9 @@ import { UIButton } from "@UIKit";
 import { useNavigate, useParams } from "react-router";
 import "./BucketObjectsTreeControl.scss";
 import { cancelSearch, closeFolder, openFolder, resetObjects } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { useMoveFolder } from "@storage/hooks/useMoveFolder";
 import { HeaderLogo } from "../Layout/HeaderLogo";
+import { DndBucketObjectsTreeNode } from "./BucketObjectsTreeNode/DndBucketObjectsTreeNode";
 
 export interface IBucketObjectsTreeControlProps {
   toggleShowMd: (state: boolean) => void;
@@ -25,8 +26,9 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   const { bucketId } = useParams();
   const folders: BucketFolder[] = useAppSelector(getFolders);
   const selectedFolder: BucketFolder | null = useAppSelector(getCurrentFolder);
-  const { prefix, isRootInit, isVersioning } = useAppSelector(state => state.bucketObjects);
-  const { isLoading } = useAppSelector(state => state.bucketObjects.bucketTree);
+  const { prefix, isRootInit, isVersioning, bucketTree } = useAppSelector(state => state.bucketObjects);
+  const { isLoading } = bucketTree;
+  const { moveFolderRef, isOver } = useMoveFolder(bucketTree, false);
 
   const clickBucketHandler = () => {
     dispatch(resetObjects());
@@ -50,7 +52,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
           customVariant="gray"
           className="button-md"
         />
-        <div className="bucket-objects-tree__top-controls" onClick={clickBucketHandler}>
+        <div className={`bucket-objects-tree__top-controls ${isOver ? "is-over" : ""}`} ref={moveFolderRef} onClick={clickBucketHandler}>
           <div className="bucket-objects-tree__top-control">
             {isLoading
               ? <Loader size="s" type="circle" />
@@ -73,7 +75,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
           folders.map((folder, i) => {
             return (
               <div key={i} className="bucket-objects-tree__item">
-                <BucketObjectsTreeNode
+                <DndBucketObjectsTreeNode
                   selectedFolder={selectedFolder}
                   folder={folder}
                   onOpen={clickFolderHandler}

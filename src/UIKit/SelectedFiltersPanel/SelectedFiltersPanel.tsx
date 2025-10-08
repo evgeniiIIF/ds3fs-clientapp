@@ -28,7 +28,7 @@ export interface SelectedFiltersPanelProps<T extends string> {
 export const SelectedFiltersPanel = <T extends string>({ groups }: SelectedFiltersPanelProps<T>) => {
   return (
     <div className={cn()}>
-      {groups.map((group) => ( group.items.length &&
+      {groups.filter((group) => group.items.length).map((group) => (
         <div key={group.id} className={cn("group")}>
           <group.icon size="s" view="secondary" className={cn("group-icon")} />
           <div className={cn("chips")}>

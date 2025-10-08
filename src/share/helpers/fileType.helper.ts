@@ -1,10 +1,10 @@
 export const getFileTypeByExtension = (fileExtension: string): string => {
-  const extension = (fileExtension.startsWith(".") 
+  const extension = (fileExtension.startsWith(".")
     ? fileExtension.slice(1)
     : fileExtension)
     .toLocaleLowerCase();
 
-    switch (extension) {
+  switch (extension) {
     case "jpg":
     case "jpeg":
       return "image/jpeg";
@@ -23,4 +23,8 @@ export const getFileTypeByExtension = (fileExtension: string): string => {
     default:
       return "unknown";
   }
+};
+
+export const getFileExtension = (filename: string): string => {
+  return filename.split(".").slice(-1)[0].toLowerCase();
 };

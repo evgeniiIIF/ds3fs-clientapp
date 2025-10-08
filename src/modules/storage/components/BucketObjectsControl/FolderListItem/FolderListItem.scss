@@ -7,7 +7,7 @@
   text-decoration: none;
   position: relative;
 
-  &:hover {
+  &:is(:hover, .isOver) {
     box-shadow: 0 1px 6px 0 var(--ui-color-shadow-1);
     border-radius: 8px;
     background: var(--ui-color-bg-2-hover);
@@ -20,6 +20,10 @@
 
   &.bucket-objects-control-row {
     padding-right: 32px;
+  }
+
+  &.isDragged {
+    opacity: 0.5;
   }
 
   &__checkbox {

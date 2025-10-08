@@ -16,3 +16,4 @@ export * from "./ContextMenu/MenuDivider/MenuDivider";
 export * from "./TableSearchFilter/TableSearchFilter";
 export * from "./TableDateFilter/TableDateFilter";
 export * from "./SelectedFiltersPanel/SelectedFiltersPanel";
+export * from "./UIFileIcon/UIFileIcon";
