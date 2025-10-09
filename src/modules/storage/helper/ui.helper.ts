@@ -43,3 +43,7 @@ export const copyText = async (strToCopy: string, callback: (() => void) | undef
     }
   }
 };
+
+export const isNotification = () => {
+  return process.env.REACT_APP_TING_IS_ON === "1";
+};

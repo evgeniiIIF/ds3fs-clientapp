@@ -6,6 +6,7 @@ import { NotificationProvider } from "@djem-solutions/dzyn";
 import { DndProvider } from "react-dnd";
 import GlobalProvider from "@storage/providers/GlobalProvider";
 import { HTML5Backend } from "react-dnd-html5-backend";
+import { isNotification } from "@storage/helper/ui.helper";
 import { AuthProxyService } from "./auth/authProxy.service";
 import App from "./App";
 import ThemeProvider from "./layout/components/ThemeProvider/ThemeProvider";
@@ -16,10 +17,11 @@ import StorageProvider from "./modules/storage/providers/StorageProvider";
 import "./i18n/i18n";
 import "./index.scss";
 
-
 const root = createRoot(
   document.getElementById("root") as HTMLElement
 );
+
+const { REACT_APP_TING_BASE_URL, REACT_APP_TING_WSS_URL } = process.env;
 
 const providers = [
   // { provider: React.StrictMode },
@@ -28,9 +30,10 @@ const providers = [
   { provider: SettingsProvider },
   { provider: StorageProvider },
   {
-    provider: NotificationProvider, props: {
-      apiBaseUrl: "https://dzyn.xp.team/api",
-      wssBaseUrl: "wss://dzyn.xp.team/api/notifications/ws/ru",
+    // provider: NotificationProvider, props: {
+    provider: isNotification() ? NotificationProvider : undefined, props: {
+      apiBaseUrl: REACT_APP_TING_BASE_URL,
+      wssBaseUrl: REACT_APP_TING_WSS_URL,
       getNotificationToken: async () => await AuthProxyService.instance.getNotificationToken(),
     }
   },

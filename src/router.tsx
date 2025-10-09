@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import { Layout } from "./layout/Layout";
 import { BucketFilesPage, MainPage, FilePage, NotificationsPage } from "./pages";
+import { isNotification } from "@storage/helper/ui.helper";
 
 export const router = createBrowserRouter([
   {
@@ -27,7 +28,7 @@ export const router = createBrowserRouter([
   },
   {
     path: "notifications",
-    element: <NotificationsPage />,
+    element: isNotification() ? <NotificationsPage /> : <h1>404</h1>,
   },
   {
     path: "*",

@@ -4,11 +4,12 @@ import { IconUser } from "@consta/icons/IconUser";
 import { SplitPanel } from "@core/layout";
 import { HeaderLogo } from "@storage/components/Layout/HeaderLogo";
 import { UIButton } from "@UIKit";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./NotificationsPage.scss";
 import { BreadcrumbsPanelControl } from "@storage/components";
 import { NotificationsActionControl } from "@storage/components/NotificationsActionControl/NotificationsActionControl";
 import { NotificationsObjects } from "@storage/components/NotificationsObjects/NotificationsObjects";
+import { useNotificationDispatch, useNotificationSelector, getItems } from "@djem-solutions/dzyn";
 
 const cssRootName = "notifications-page";
 const cn = (cls?: string, ext?: string) => {
@@ -16,7 +17,22 @@ const cn = (cls?: string, ext?: string) => {
 };
 
 export const NotificationsPage = () => {
+  const dispatch = useNotificationDispatch();
+
+  const { isConnected } = useNotificationSelector(state => state.notifications);
+  const { pageLimit } = useNotificationSelector(state => state.notifications.notifications);
+
   const [isShowMd, setIsShowMd] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (isConnected) {
+      dispatch(getItems({
+        limit: pageLimit,
+        offset: 0,
+        orderBy: "eventLog.createdAtSource desc",
+      }));
+    };
+  }, [isConnected, dispatch, pageLimit]);
 
   return (
     <div className={cn()}>

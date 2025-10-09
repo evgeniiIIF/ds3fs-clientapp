@@ -14,6 +14,7 @@ import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { IconUpload } from "@consta/icons/IconUpload";
 import { Modal } from "@consta/uikit/Modal";
+import { isNotification } from "@storage/helper/ui.helper";
 import { useObservable } from "@share/hooks";
 import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
 import { DeviceSize, StateType } from "@storage/states/model";
@@ -249,7 +250,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
         onChange={(e) => uploadDirHandler(e)}
       />
 
-      <NotificationButton />
+      {isNotification() ? <NotificationButton /> : undefined}
       {policyButtonVisibility && <UIIconButton iconLeft={IconLock} onClick={() => onAccessRights()} />}
       <UIIconButton iconLeft={IconBook} onClick={() => onFolderChangesLog()} />
     </>;

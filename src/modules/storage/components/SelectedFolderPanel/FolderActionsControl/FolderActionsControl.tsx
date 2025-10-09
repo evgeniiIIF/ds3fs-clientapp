@@ -5,6 +5,7 @@ import { FC, useState } from "react";
 import "./FolderActionsControl.scss";
 import { SubscribesDialog } from "@storage/services/modals/components/subcribesDialog/subcribesDialog";
 import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
+import { isNotification } from "@storage/helper/ui.helper";
 import { ModalContainer } from "../../../../../share/services/modals/components/modalContainer";
 
 interface IFolderActionsControl {
@@ -30,7 +31,7 @@ export const FolderActionsControl: FC<IFolderActionsControl> = ({ folder }) => {
             width="full"
           />
         </li>
-        <li className="folder-actions-control__item">
+        {isNotification() && <li className="folder-actions-control__item">
           <UIButton
             label={"Подписка"}
             onClick={() => showSubscribes()}
@@ -39,10 +40,10 @@ export const FolderActionsControl: FC<IFolderActionsControl> = ({ folder }) => {
             customVariant="gray"
             width="full"
           />
-        </li>
+        </li>}
       </ul>
 
-      {isModalActive && (
+      {isModalActive && isNotification() && (
         <ModalContainer>
           <SubscribesDialog object={folder} onClose={() => { setIsModalActive(false); }}></SubscribesDialog>
         </ModalContainer>
