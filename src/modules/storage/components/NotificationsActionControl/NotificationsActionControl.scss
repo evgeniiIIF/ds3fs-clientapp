@@ -1,0 +1,85 @@
+.notifications-action-control {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background-color: var(--ui-color-bg-3-no-opacity);
+  padding: 4px 42px 4px 12px;
+  margin-bottom: 8px;
+
+  &__settings {
+    .Button {
+      padding: 0;
+    }
+  }
+
+  .TabsLine {
+    display: none;
+  }
+
+  .Tabs-Tab_direction_horizontal {
+    margin-right: var(--space-xs);
+  }
+
+  .Text.ListItem.TabsTab {
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: 8px;
+    color: var(--color-typo-normal);
+    transition: .3s;
+
+    &_checked {
+      background-color: var(--ui-color-bg-1);
+      box-shadow: var(--shadow-layer);
+      color: var(--color-typo-normal) !important;
+
+      .notifications-action-control__counter {
+        background-color: var(--ui-color-icon-2);
+        border-color: var(--ui-color-icon-2);
+        color: var(--ui-color-on-bg);
+        font-weight: var(--font-weight-text-regular);
+      }
+    }
+
+    &::before {
+      display: none !important;
+    }
+  }
+
+  &__counter {
+    font-size: var(--size-text-xs);
+    font-weight: var(--font-weight-text-semibold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 6px;
+    line-height: 22px;
+    min-width: 20px;
+    border-radius: 30px;
+    border: 1px solid var(--control-default-bg-border);
+    transition: .3s;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--color-typo-normal);
+
+    &.active {
+      background-color: var(--ui-color-bg-1);
+      box-shadow: var(--shadow-layer);
+    }
+
+    &.active &--counter {
+      background-color: var(--ui-color-icon-2);
+      border-color: var(--ui-color-icon-2);
+      color: var(--ui-color-on-bg);
+      font-weight: var(--font-weight-text-regular);
+    }
+  }
+}

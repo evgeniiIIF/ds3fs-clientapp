@@ -1,0 +1,17 @@
+.TableFilterContainer {
+  width: auto;
+  max-width: unset;
+
+  .combined-date-selector {
+    padding: 0;
+    box-shadow: unset;
+
+    &__body {
+      gap: 12px;
+    }
+
+    &__preset-list {
+      padding: 0;
+    }
+  }
+}

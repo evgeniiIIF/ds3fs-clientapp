@@ -8,13 +8,16 @@ interface UISidebarProps {
   size: SidebarPropSize;
   hasOverlay: boolean;
   onClose: () => void;
+  className?: string;
 }
 export const UISidebar: FC<UISidebarProps> = ({
   isOpen,
   onClose,
   children,
+  className,
   ...props
 }) => {
+
   return (
     <div className="ui-sidebar">
       <Sidebar
@@ -24,7 +27,7 @@ export const UISidebar: FC<UISidebarProps> = ({
         onClose={onClose}
         {...props}
       >
-        <Sidebar.Content className="ui-sidebar__content">
+        <Sidebar.Content className={`ui-sidebar__content ${className ? className : ""}`} >
           {children}
         </Sidebar.Content>
       </Sidebar>

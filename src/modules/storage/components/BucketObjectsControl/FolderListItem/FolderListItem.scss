@@ -5,6 +5,7 @@
   white-space: nowrap;
   cursor: pointer;
   text-decoration: none;
+  position: relative;
 
   &:is(:hover, .isOver) {
     box-shadow: 0 1px 6px 0 var(--ui-color-shadow-1);
@@ -15,6 +16,10 @@
     .ui-text {
       color: var(--ui-color-typo-1-hover);
     }
+  }
+
+  &.bucket-objects-control-row {
+    padding-right: 32px;
   }
 
   &.isDragged {
@@ -29,5 +34,15 @@
   &__icon {
     display: flex;
     align-items: center;
+  }
+
+  &__context-button {
+    position: absolute;
+    right: 0;
+    opacity: 0;
+  }
+
+  &:hover &__context-button {
+    opacity: 1;
   }
 }

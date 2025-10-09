@@ -2,7 +2,7 @@ import React, { ReactNode } from "react";
 
 // Типы для провайдеров
 interface ProviderConfig {
-  provider: React.ComponentType<any>;
+  provider?: React.ComponentType<any>;
   props?: Record<string, any>;
 }
 
@@ -21,6 +21,10 @@ const GlobalProvider: React.FC<GlobalProviderProps> = ({ providers, children }) 
 
     const [currentProvider, ...remainingProviders] = providerConfigs;
     const { provider: ProviderComponent, props = {} } = currentProvider;
+
+    if (!ProviderComponent) {
+      return wrapWithProviders(element, remainingProviders);
+    }
 
     return (
       <ProviderComponent {...props}>

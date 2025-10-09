@@ -1,0 +1,33 @@
+.notifications-page {
+  height: 100%;
+
+  &__sidebar {
+    border-right: 1px solid var(--ui-color-bg-border-1);
+    height: 100%;
+
+    .header-logo {
+      border-bottom: 1px solid var(--ui-color-bg-border-1);
+    }
+  }
+
+  &__menu {
+    padding: 20px 8px;
+
+    &--item {
+      justify-content: flex-start;
+      color: var(--ui-color-typo-2);
+
+      &:hover {
+        color: var(--ui-color-typo-2) !important;
+      }
+
+      .Button-Icon {
+        color: var(--color-control-bg-primary);
+      }
+    }
+  }
+
+  &__main {
+    height: 100%;
+  }
+}

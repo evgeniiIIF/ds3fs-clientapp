@@ -1,26 +1,16 @@
+import { UIDarkSelector } from "@assets/themes/presets/presetUIDark";
+import { UIDefaultSelector } from "@assets/themes/presets/presetUIDefault";
 import { Popover, PopoverProps } from "@consta/uikit/Popover";
-import { useThemeVars } from "@consta/uikit/useThemeVars";
 import { settingsService, UITheme } from "@share/services";
-import { CSSProperties, FC, useMemo } from "react";
+import { FC } from "react";
 
-export const UIPopover: FC<PopoverProps> = ({ ...props }) => {
-  const themeVars = useThemeVars();
-  const themeMode = settingsService.getTheme();
-
-  const colors = useMemo(() => {
-    switch (themeMode) {
-      case UITheme.Dark:
-        return themeVars.color.invert as CSSProperties;
-    
-      default:
-        return themeVars.color.primary as CSSProperties;
-    }
-  }, [themeMode, themeVars.color.invert, themeVars.color.primary]);
+export const UIPopover: FC<PopoverProps> = ({ className, ...props }) => {
+  const theme = settingsService.getTheme() === UITheme.Dark ? UIDarkSelector : UIDefaultSelector;
 
   return (
     <Popover
       {...props}
-      style={colors}
+      className={`${className} ${theme}`}
     />
   );
 };

@@ -10,6 +10,7 @@ import "./FileInfoPreview.scss";
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { StorageModalService } from "@storage/services/modals/storageModal.service";
 import { UplaodFileOptionsEnum } from "@storage/services";
+import { ObjectsInfoList } from "@storage/components/ObjectsInfoList/ObjectsInfoList";
 
 export interface FileInfoPreviewProps {
   fileInfo: BucketFileInfo;
@@ -31,7 +32,7 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
   const [loading, setLoading] = useState<boolean>(false);
 
   const mimeType = fileInfo.contentType;
-  
+
   const handleClose = () => {
     setViewMode(false);
   };
@@ -93,26 +94,13 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
           openEditTagsDialog={openEditTagsDialog}
         ></FileActionsControl>
       </div>
-      <ul className="file-info-preview__info" style={{ display: "flex", flexDirection: "row" }}>
-        <li className="file-info-preview__item">
-          <div className="file-info-preview__item-name">
-            <UIText view="primary" size="xs">{t("headers.format")}</UIText>
-          </div>
-          <div className="file-info-preview__item-value" title={mimeType}>
-            <UIText view="secondary" size="s" lineHeight="m">{mimeType}</UIText>
-          </div>
-        </li>
-        <li className="file-info-control__item">
-          <div className="file-info-control__item-name">
-            <UIText view="primary" size="xs">{t("headers.size")}</UIText>
-          </div>
-          <div className="file-info-control__item-value">
-            <UIText view="secondary" size="s" lineHeight="m">
-              {getFileSizeDisplayFormat(fileInfo.size)}
-            </UIText>
-          </div>
-        </li>
-      </ul>
+      <ObjectsInfoList
+        items={[
+          { title: t("headers.format"), value: mimeType },
+          { title: t("headers.size"), value: getFileSizeDisplayFormat(fileInfo.size) },
+        ]}
+        row={true}
+      />
       <div className="file-info-preview__view">
         {loading ? (
           <div className="file-info-preview__view-loader">

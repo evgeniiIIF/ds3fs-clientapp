@@ -1,13 +1,13 @@
 import { IconClose } from "@consta/icons/IconClose";
-import { Text } from "@consta/uikit/Text";
 import { FileActionsControl } from "@storage/components";
 import { BucketFileInfo } from "@storage/models";
 import { getFileSizeDisplayFormat, getValueOrDashDisplayFormat } from "@storage/helper/ui.helper";
 import { getFullDateTimeDisplayFormat } from "@share/helpers";
 import { UIText } from "@UIKit";
-import { Dispatch, FC, ReactElement, SetStateAction } from "react";
+import { Dispatch, FC, SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import "./FileInfoControl.scss";
+import { ObjectsInfoList } from "@storage/components/ObjectsInfoList/ObjectsInfoList";
 
 export interface IFileInfoControlProps {
   fileInfo: BucketFileInfo;
@@ -49,17 +49,6 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
 
   const { t } = useTranslation();
 
-  const createListElement = (caption: string, value: string): ReactElement<HTMLLIElement> => {
-    return <li className={cn("item")}>
-      <div className={cn("item-name")}>
-        <Text view="primary" size="xs" lineHeight="m">{caption}</Text>
-      </div>
-      <div className={cn("item-value")} title={value}>
-        <Text view="secondary" size="s" lineHeight="m">{value}</Text>
-      </div>
-    </li>;
-  };
-
   const sizeValue = getFileSizeDisplayFormat(fileInfo.size) +
     (fileInfo.size >= 1024
       ? ` (${new Intl.NumberFormat("ru-RU").format(fileInfo.size)} ${t("measure.B")})`
@@ -79,19 +68,16 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
           openEditTagsDialog={openEditTagsDialog}
         ></FileActionsControl>
       </div>
-      <ul className={cn("info")}>
 
-        {createListElement(t("headers.format"), contentType)}
-        {createListElement(t("headers.size"), sizeValue)}
-        {createListElement(t("headers.uploadedBy"), getValueOrDashDisplayFormat(fileInfo.userName))}
-        {createListElement(t("headers.dateModified"), getFullDateTimeDisplayFormat(fileInfo.lastModifiedDate))}
-        {createListElement(t("headers.uploadDate"), getFullDateTimeDisplayFormat(fileInfo.createDate))}
-
-        <li className={cn("item")}>
-          <div className={cn("item-name")}>
-            <Text view="primary" size="xs">{t("headers.tags")}</Text>
-          </div>
-          {tags.length > 0 ? (
+      <ObjectsInfoList items={[
+        { title: t("headers.format"), value: contentType },
+        { title: t("headers.size"), value: sizeValue },
+        { title: t("headers.uploadedBy"), value: getValueOrDashDisplayFormat(fileInfo.userName) },
+        { title: t("headers.dateModified"), value: getFullDateTimeDisplayFormat(fileInfo.lastModifiedDate) },
+        { title: t("headers.uploadDate"), value: getFullDateTimeDisplayFormat(fileInfo.createDate) },
+        {
+          title: t("headers.tags"),
+          value: tags.length > 0 ? (
             <div className={cn("tag-list")}>
               {tags.map((t) => (
                 <div key={t.id} className={cn("tag-list__tag")}>
@@ -99,11 +85,10 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
                 </div>
               ))}
             </div>
-          ) : <div className={cn("item-value")}>
-            <Text view="secondary" size="s">-</Text>
-          </div>}
-        </li>
-      </ul>
+          ) : "-"
+        },
+      ]} />
+
       <button className={cn("close")} onClick={handleClose}>
         <IconClose view="primary" size="s" />
       </button>

@@ -382,7 +382,13 @@ export const bucketObjectsSlice = createSlice({
 
         const targetFolder = findFolderByPrefix(state.bucketTree, targetFolderPrefix);
         if (!targetFolder) return;
+
+        if (targetFolder.files.some(f => f.id === file.id)) {
+          targetFolder.files = targetFolder.files.filter(f => f.id !== file.id);
+        }
+
         targetFolder.files.push(file);
+        targetFolder.files.sort((a, b) => sortFiles(a, b, state.orderBy, state.order));
       })
 
       /* Sort */

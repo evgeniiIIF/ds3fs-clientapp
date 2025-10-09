@@ -1,0 +1,53 @@
+import { FC, useState } from "react";
+import { getShortDateDisplayFormat } from "@share/helpers";
+import { NotificationFilterValue } from "@storage/services/notification.service";
+import { TableFilterContainer } from "@consta/uikit/Table";
+import { CombinedDateSelector, DateRange, getPeriodLabel, PeriodPresetTypeEnum } from "../../modules/activityLog/components/CombinedDateSelector/CombinedDateSelector";
+import "./TableDateFilter.scss";
+
+export interface TableDateFilterProps {
+  onConfirm: (value: NotificationFilterValue<DateRange> | undefined) => void;
+  onCancel: () => void;
+  filterValue: NotificationFilterValue<DateRange> | undefined;
+  placeholder?: string;
+}
+
+export const TableDateFilter: FC<TableDateFilterProps> = ({
+  onConfirm,
+  onCancel,
+  filterValue,
+}) => {
+  const [dateRange, setDateRange] = useState<DateRange>({
+    startDate: filterValue?.value.startDate ?? null,
+    endDate: filterValue?.value.endDate ?? null,
+  });
+  const [dateName, setDateName] = useState<string>(filterValue?.name ?? "");
+
+  const nameHandler = (currentDateRange: DateRange) => {
+    const startDateName = currentDateRange.startDate ? `от ${getShortDateDisplayFormat(new Date(currentDateRange.startDate))}` : "";
+    const endDateName = currentDateRange.endDate ? `до ${getShortDateDisplayFormat(new Date(currentDateRange.endDate))}` : "";
+    return `${startDateName} ${endDateName}`;
+  };
+
+  const selectHandler = (currentDateRange: DateRange, presetType: PeriodPresetTypeEnum) => {
+    setDateName(presetType === PeriodPresetTypeEnum.Custom ? nameHandler(currentDateRange) : getPeriodLabel(presetType));
+    setDateRange(currentDateRange);
+  };
+
+  const confirmHandler = () => {
+    onConfirm({
+      name: dateName,
+      value: dateRange
+    });
+  };
+
+  return (
+    <TableFilterContainer onCancel={onCancel} onConfirm={confirmHandler}>
+      <CombinedDateSelector
+        handleSelect={selectHandler}
+        defaultValue={filterValue?.value ? [filterValue?.value.startDate ?? undefined, filterValue?.value.endDate ?? undefined] : undefined}
+        isRange={true}
+      />
+    </TableFilterContainer>
+  );
+};

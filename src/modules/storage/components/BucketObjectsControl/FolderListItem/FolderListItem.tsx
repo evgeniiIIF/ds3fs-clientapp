@@ -1,4 +1,4 @@
-import { FC, useEffect } from "react";
+import { FC, MouseEvent, useEffect } from "react";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { UICheckbox } from "@UIKit";
 import { Text } from "@consta/uikit/Text";
@@ -8,6 +8,11 @@ import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types"
 import "./FolderListItem.scss";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { addSelected, cancelSearch, removeSelected } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { Button } from "@consta/uikit/Button";
+import { IconKebab } from "@consta/icons/IconKebab";
+import { objectsExplorerService } from "@storage/services";
+import { runControlAction } from "@storage/states/exploreState.service";
+import { ControlAction } from "@storage/states/model";
 import { useMoveFolder } from "@storage/hooks/useMoveFolder";
 import { ObjectLocationTemplate } from "../ObjectLocationTemplate/ObjectLocationTemplate";
 
@@ -40,6 +45,14 @@ export const FolderListItem: FC<IFolderListItemProps> = ({
     } else {
       dispatch(addSelected(folder));
     }
+  };
+
+  const contextHandler = (e: MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    runControlAction(ControlAction.SelectFolder);
+    objectsExplorerService.selectSingleFolder(folder);
   };
 
   useEffect(() => {
@@ -88,6 +101,14 @@ export const FolderListItem: FC<IFolderListItemProps> = ({
       <div className="col-to-resize">
       </div>
       {showFileLocation && <ObjectLocationTemplate locationPrefix={folder.prefix} />}
+      <Button
+        view="clear"
+        onlyIcon={true}
+        iconLeft={IconKebab}
+        size="s"
+        className="item-folder__context-button"
+        onClick={contextHandler}
+      />
     </div>
   );
 };

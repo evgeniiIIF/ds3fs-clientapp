@@ -1,0 +1,59 @@
+.upload-button {
+  position: relative;
+
+  /* .upload-button__state */
+  &__state {
+    position: absolute;
+    right: 0;
+    top: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+
+    .no-active {
+      background-color: transparent;
+      width: 8px;
+      height: 8px;
+      border-radius: 10px;
+    }
+
+    .success {
+      background-color: var(--ui-color-icon-2);
+      width: 8px;
+      height: 8px;
+      border-radius: 10px;
+      animation: blink 1s linear infinite;
+    }
+
+    // .success {
+    //   background-color: var(--color-control-bg-primary);
+    //   width: 8px;
+    //   height: 8px;
+    //   border-radius: 10px;
+    //   animation: blink 1s linear infinite;
+    // }
+
+    .danger {
+      background-color: red;
+      width: 8px;
+      height: 8px;
+      border-radius: 10px;
+      animation: blink 1s linear infinite;
+    }
+  }
+}
+
+@keyframes blink {
+  0% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}

@@ -1,3 +1,4 @@
+/* eslint-disable no-unreachable */
 /* eslint-disable no-console */
 import { FC, useState, useCallback, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router";
@@ -11,7 +12,8 @@ import {
 } from "@storage/services";
 import {
   BucketObjectsTreeControl,
-  SelectedFilePanel
+  SelectedFilePanel,
+  SelectedFolderPanel
 } from "@storage/components";
 import { SplitPanel } from "@core/layout";
 import {
@@ -360,6 +362,7 @@ export const BucketObjects: FC = () => {
           />
           <div className="bucket-control__selected-file">
             <SelectedFilePanel onFileDelete={showDeleteSingleFileDialog} />
+            <SelectedFolderPanel />
           </div>
         </div>
       </SplitPanel>

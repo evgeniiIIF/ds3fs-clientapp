@@ -1,0 +1,35 @@
+@import "../../../../../../styles/var.scss";
+
+.subscribes {
+  padding: 16px;
+  min-width: 400px;
+
+  &__title {
+    padding-right: 32px;
+    margin-bottom: 16px;
+  }
+
+  .subscribes__switch-group {
+    display: flex;
+    flex-direction: column;
+    row-gap: 16px;
+  }
+
+  .Switch {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    column-gap: 16px;
+
+    &-Label {
+      margin-left: 0;
+      color: var(--color-typo-normal);
+    }
+  }
+
+  &__not-found {
+    min-height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

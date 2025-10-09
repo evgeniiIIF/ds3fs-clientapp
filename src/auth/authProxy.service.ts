@@ -51,10 +51,30 @@ export class AuthProxyService extends ProxyBase {
   }
 
   public async saveUserData(userData: UserData): Promise<void> {
-    const options: RequestInit = this.createRequestOptions("PUT");    
-    options.body = JSON.stringify(userData);    
+    const options: RequestInit = this.createRequestOptions("PUT");
+    options.body = JSON.stringify(userData);
     await fetch(this.createUrl("users/me"), options);
   };
+
+  public async getNotificationToken(): Promise<string | null> {
+    const options: RequestInit = this.createRequestOptions();
+
+    return await fetch(this.createUrl("notifications/tokenForRealTime"), options)
+      .then((response) => {
+        return this.getResponseData<{ token: string }>(response);
+      })
+      .then(data => {
+        if (!data?.data?.token) {
+          throw new Error("Failed to get notification token");
+        }
+
+        return data.data.token;
+      })
+      .catch(e => {
+        console.error(e);
+        return null;
+      });
+  }
 
   private static _instance: AuthProxyService | null = null;
   public static get instance(): AuthProxyService {

@@ -9,11 +9,11 @@ const reducer = combineSlices(
 );
 
 export const store = configureStore({
-  reducer
+  reducer,
 });
 
 export type AppStore = typeof store;
-export type RootState = ReturnType<typeof store.getState>
+export type RootState = ReturnType<typeof reducer>
 export type AppDispatch = typeof store.dispatch
 
 export const useAppDispatch = useDispatch.withTypes<AppDispatch>();
