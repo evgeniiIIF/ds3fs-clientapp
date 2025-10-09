@@ -25,6 +25,21 @@ export const findFolderByPrefix = (folder: BucketFolder, prefix: string): Bucket
   return foundFolder;
 };
 
+export const findFolderById = (folder: BucketFolder, targetId: string): BucketFolder | null => {
+  if (folder.id === targetId) {
+    return folder;
+  }
+
+  for (const childFolder of folder.folders) {
+    const found = findFolderById(childFolder, targetId);
+    if (found) {
+      return found;
+    }
+  }
+
+  return null;
+};
+
 export const mergeTreeItems = <R extends TreeItem>(
   currentItems: R[],
   newItems: R[]

@@ -3,8 +3,8 @@ import { keyCloakService } from "@core/auth";
 import { BucketContainer, BucketFileInfo, BucketFileVersionInfo } from "@storage/models";
 import { BaseResponseModel } from "@storage/models/response/baseResponseModel";
 import { CheckFileExistsResult } from "@storage/models/response/checkFileExistsResult";
-import { fileSizeTypeDefault } from "@storage/slices/bucketObjects/bucketObjects-types";
-import { ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-types";
+import { IRenameFolderResult } from "@storage/models/response/renameFolderResult";
+import { fileSizeTypeDefault, ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-types";
 
 export class StorageService extends ProxyBase {
 
@@ -32,6 +32,35 @@ export class StorageService extends ProxyBase {
     options.body = JSON.stringify({ objects });
     return await fetch(this.createUrl(`objects/removeObjects/${bucketId}`), options)
       .then(async res => this.processResponse(res));
+  }
+
+  private async renameFolder(bucketId: string, newFolderName: string, prefix?: string, folderId?: string) {
+    const url = new URL(`${window.location.origin}${this.createUrl(`objects/renameFolder/${bucketId}`)}`);
+
+    if (prefix) {
+      url.searchParams.append("prefix", prefix);
+    } else if (folderId) {
+      url.searchParams.append("folderId", folderId);
+    } else {
+      throw new Error("renameFolder must have 1 of 2 required arguments: prefix or folderId");
+    }
+
+    const options: RequestInit = this.createRequestOptions("PUT");
+    options.body = JSON.stringify({ newFolderName });
+    
+    const result: IRenameFolderResult = await fetch(url.toString(), options)
+      .then(async res => await this.processResponse(res))
+      .then(async res => await res.json());
+
+    return result;
+  }
+
+  async renameFolderByPrefix(bucketId: string, prefix: string, newFolderName: string) {
+    return await this.renameFolder(bucketId, newFolderName, prefix);
+  }
+
+  async renameFolderById(bucketId: string, folderId: string, newFolderName: string) {
+    return await this.renameFolder(bucketId, newFolderName, undefined, folderId);
   }
 
   async checkFileExists(bucket: string, fileFullName: string): Promise<CheckFileExistsResult> {
@@ -87,7 +116,7 @@ export class StorageService extends ProxyBase {
       options
     )
       .then(async res => this.processResponse(res));
-  }  
+  }
 
   async createFolder(bucketId: string, folderPrefix: string) {
     await keyCloakService.checkAuth();

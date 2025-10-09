@@ -28,10 +28,12 @@ import {
   moveBucketFolder,
   setErrorMessage,
   clearErrorMessage,
+  renameFolderById,
+  renameFolderByPrefix,
 } from "./bucketObjects-action";
 import { RootState } from "../store";
 import { BucketFile, BucketFolder, ErrorMessage, fileSizeTypeDefault, ISearchParams, OrderBy, TreeItem, TreeTypes } from "./bucketObjects-types";
-import { deleteFromTree, findFolderByPrefix, getNormalizedFiles, getNormalizedFolders, getParentPrefix, mergeTreeItems, recursiveCreateFolder, sortFiles, sortFolders } from "./bucketObjects-helpers";
+import { deleteFromTree, findFolderById, findFolderByPrefix, getNormalizedFiles, getNormalizedFolders, getParentPrefix, mergeTreeItems, recursiveCreateFolder, sortFiles, sortFolders } from "./bucketObjects-helpers";
 
 export interface BucketObjectsSlice {
   bucketTree: BucketFolder;
@@ -372,6 +374,99 @@ export const bucketObjectsSlice = createSlice({
         toFolder.folders.push({ ...fromFolder, prefix: newPrefix });
         toFolder.folders.sort((a, b) => sortFolders(a, b, state.orderBy, state.order));
       })
+      .addCase(renameFolderById.pending, (state, action) => {
+        const { folderId } = action.meta.arg;
+        const targetFolder = findFolderById(state.bucketTree, folderId);
+        
+        if (!targetFolder) return;
+        targetFolder.isLoading = true;
+
+        const parentFolder = findFolderByPrefix(state.bucketTree, getParentPrefix(targetFolder.prefix));
+        if (parentFolder) {
+          parentFolder.isLoading = true;
+        }
+      })
+      .addCase(renameFolderById.fulfilled, (state, action) => {
+        const { id: folderId, name: newFolderName, prefix: newFolderPrefix } = action.payload;
+        const targetFolder = findFolderById(state.bucketTree, folderId);
+
+        if (!targetFolder) return;
+
+        targetFolder.name = newFolderName;
+        targetFolder.prefix = newFolderPrefix;
+        targetFolder.isLoading = false;
+        targetFolder.isLoaded = false;
+        targetFolder.folders = [];
+        targetFolder.files = [];
+
+        const parentFolder = findFolderByPrefix(state.bucketTree, getParentPrefix(targetFolder.prefix));
+        if (parentFolder) {
+          parentFolder.isLoading = false;
+        }
+      })
+      .addCase(renameFolderById.rejected, (state, action) => {
+        const { folderId } = action.meta.arg;
+        const targetFolder = findFolderById(state.bucketTree, folderId);
+
+        if (!targetFolder) return;
+
+        targetFolder.isLoading = false;
+        targetFolder.isLoaded = false;
+        targetFolder.folders = [];
+        targetFolder.files = [];
+
+        const parentFolder = findFolderByPrefix(state.bucketTree, getParentPrefix(targetFolder.prefix));
+        if (parentFolder) {
+          parentFolder.isLoading = false;
+        }
+      })
+      .addCase(renameFolderByPrefix.pending, (state, action) => {
+        const { prefix } = action.meta.arg;
+        const targetFolder = findFolderByPrefix(state.bucketTree, prefix);
+
+        if (!targetFolder) return;
+
+        targetFolder.isLoading = true;
+
+        const parentFolder = findFolderByPrefix(state.bucketTree, getParentPrefix(targetFolder.prefix));
+        if (parentFolder) {
+          parentFolder.isLoading = true;
+        }
+      })
+      .addCase(renameFolderByPrefix.fulfilled, (state, action) => {
+        const { id: folderId, name: newFolderName, prefix: newFolderPrefix } = action.payload;
+        const targetFolder = findFolderById(state.bucketTree, folderId);
+
+        if (!targetFolder) return;
+
+        targetFolder.name = newFolderName;
+        targetFolder.prefix = newFolderPrefix;
+        targetFolder.isLoading = false;
+        targetFolder.isLoaded = false;
+        targetFolder.folders = [];
+        targetFolder.files = [];
+
+        const parentFolder = findFolderByPrefix(state.bucketTree, getParentPrefix(targetFolder.prefix));
+        if (parentFolder) {
+          parentFolder.isLoading = false;
+        }
+      })
+      .addCase(renameFolderByPrefix.rejected, (state, action) => {
+        const { prefix } = action.meta.arg;
+        const targetFolder = findFolderByPrefix(state.bucketTree, prefix);
+
+        if (!targetFolder) return;
+
+        targetFolder.isLoading = false;
+        targetFolder.isLoaded = false;
+        targetFolder.folders = [];
+        targetFolder.files = [];
+
+        const parentFolder = findFolderByPrefix(state.bucketTree, getParentPrefix(targetFolder.prefix));
+        if (parentFolder) {
+          parentFolder.isLoading = false;
+        }
+      })
 
       /* File */
       .addCase(createBucketFile, (state, action) => {
@@ -507,7 +602,7 @@ export const bucketObjectsSlice = createSlice({
         state.search.results.isLoaded = false;
         state.search.isOpenFilter = false;
       })
-      
+
       /* Errors */
       .addCase(setErrorMessage, (state, action) => {
         state.error = action.payload;
