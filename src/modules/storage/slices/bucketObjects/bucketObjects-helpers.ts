@@ -25,6 +25,11 @@ export const findFolderByPrefix = (folder: BucketFolder, prefix: string): Bucket
   return foundFolder;
 };
 
+export const findParentFolderByPrefix = (folder: BucketFolder, prefix: string) => {
+  const parentPrefix = getParentPrefix(prefix);
+  return findFolderByPrefix(folder, parentPrefix);
+};
+
 export const findFolderById = (folder: BucketFolder, targetId: string): BucketFolder | null => {
   if (folder.id === targetId) {
     return folder;
@@ -38,6 +43,16 @@ export const findFolderById = (folder: BucketFolder, targetId: string): BucketFo
   }
 
   return null;
+};
+
+export const findFolderByParam = (folder: BucketFolder, searchValue?: string, searchKey?: "id" | "prefix") => {
+  if (!searchValue) return null;
+  
+  switch (searchKey) {
+    case "id": return findFolderById(folder, searchValue);
+    case "prefix": return findFolderByPrefix(folder, searchValue);
+    default: return null;
+  }
 };
 
 export const mergeTreeItems = <R extends TreeItem>(

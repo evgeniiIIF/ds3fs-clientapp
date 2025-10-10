@@ -11,7 +11,7 @@ import { GlobalModalService } from "@share/services";
 import { storageService } from "@storage/services";
 import { useBucketName } from "@storage/hooks/useBucket";
 import { useAppDispatch } from "@storage/slices/store";
-import { renameFolderById } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { renameFolder } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { runControlAction } from "@storage/states/exploreState.service";
 import { ControlAction } from "@storage/states/model";
 import { ModalContainer } from "../../../../../share/services/modals/components/modalContainer";
@@ -31,7 +31,7 @@ export const FolderActionsControl: FC<IFolderActionsControl> = ({ folder }) => {
   };
 
   const onConfirmHandler = (value: string) => {
-    dispatch(renameFolderById({
+    dispatch(renameFolder({
       folderId: folder.id,
       bucketName,
       storageService,

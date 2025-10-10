@@ -43,38 +43,30 @@ export const deleteBucketObjects = createAsyncThunk("bucketObjects/deleteBucketO
   return selectedPrefixes;
 });
 
-export const renameFolderById = createAsyncThunk("bucketObjects/renameFolderById", async (params: {
+export const renameFolder = createAsyncThunk("bucketObjects/renameFolderById", async (params: {
   bucketName: string
-  folderId: string,
+  folderId?: string,
+  prefix?: string,
   newFolderName: string,
   storageService: StorageService,
 }) => {
   const {
     folderId,
-    newFolderName,
-    storageService,
-    bucketName,
-  } = params;
-
-  const result = await storageService.renameFolderById(bucketName, folderId, newFolderName);
-  return result;
-});
-
-export const renameFolderByPrefix = createAsyncThunk("bucketObjects/renameFolderByPrefix", async (params: {
-  bucketName: string
-  prefix: string,
-  newFolderName: string,
-  storageService: StorageService,
-}) => {
-  const {
     prefix,
     newFolderName,
     storageService,
     bucketName,
   } = params;
 
-  const result = await storageService.renameFolderByPrefix(bucketName, prefix, newFolderName);
-  return result;
+  if (folderId) {
+    return await storageService.renameFolderById(bucketName, folderId, newFolderName);
+  }
+
+  if (prefix) {
+    return await storageService.renameFolderByPrefix(bucketName, prefix, newFolderName);
+  }
+
+  throw new Error("renameFolder action expected folderId or prefix params");
 });
 
 export const searchBucketObjects = createAsyncThunk("bucketObjects/searchBucketObjects", async (params: {
@@ -112,7 +104,7 @@ export const toggleDeleteDialog = createAction<boolean>("bucketObjects/toggleDel
 /* Bucket objects */
 export const createBucketFile = createAction<BucketFileModel>("bucketObjects/createBucketFile");
 export const createBucketFolder = createAction<string>("bucketObjects/createBucketFolder");
-export const moveBucketFolder = createAction<{from: string, to: string}>("bucketObjects/moveBucketFolder");
+export const moveBucketFolder = createAction<{ from: string, to: string }>("bucketObjects/moveBucketFolder");
 export const removeBucketObjects = createAction<string[]>("bucketObjects/removeBucketObjects");
 export const changeSort = createAction<{ orderBy?: OrderBy, order?: SortDirection }>("bucketObjects/changeSort");
 
