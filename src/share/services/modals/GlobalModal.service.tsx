@@ -5,6 +5,7 @@ import {
   IAddParticipantsDialogProps,
   IAlertDialogProps,
   IConfirmDialogProps,
+  IInputDialogProps,
   ISessionExpiredDialogProps,
   IUserInfoProps,
   SessionExpiredDialogResult
@@ -15,6 +16,7 @@ import { SessionExpiredDialog } from "./components/sessionExpiredDialog/SessionE
 import { UserInfo } from "./components/userInfo/UserInfo";
 import { AlertDialog } from "./components/alertDialog/AlertDialog";
 import { MembersAddDialog } from "./components/MembersAddDialog/MembersAddDialog";
+import { InputDialog } from "./components/inputDialog/InputDialog";
 
 export interface ConfirmDialogOptions {
   title: string;
@@ -25,6 +27,20 @@ export interface ConfirmDialogOptions {
   confirmIcon?: IconComponent;
   cancelText?: string;
   cancelColor?: "red" | "green" | "gray";
+}
+
+export interface InputDialogOptions {
+  title: string;
+  subTitle: string;
+  onConfirm: (value: string) => void;
+  confirmText?: string;
+  confirmColor?: "red" | "green" | "gray";
+  confirmIcon?: IconComponent;
+  cancelText?: string;
+  cancelColor?: "red" | "green" | "gray";
+  placeholder?: string;
+  onChange?: (value: string) => void;
+  defaultValue?: string;
 }
 
 export interface AlertDialogOptions {
@@ -65,6 +81,14 @@ export  class GlobalModalService extends DomPortalService {
   public static async showConfirmDialog(options: ConfirmDialogOptions) {
     const dialogId = "ConfirmDialog";
     await this.open<IConfirmDialogProps>(dialogId, ConfirmDialog, { 
+      ...options,
+    });
+    this.close(dialogId);
+  }
+
+  public static async showInputDialog(options: InputDialogOptions) {
+    const dialogId = "InputDialog";
+    await this.open<IInputDialogProps>(dialogId, InputDialog, { 
       ...options,
     });
     this.close(dialogId);
