@@ -1,4 +1,5 @@
 import { FC, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { IInputDialogProps } from "@share/services";
 import { createClassName } from "@share/helpers/styles.helper";
 import { TextFieldPropValue } from "@consta/uikit/TextField";
@@ -16,17 +17,18 @@ const cn = (el: string = "", mod: string = "") => {
 export const InputDialog: FC<IInputDialogProps> = ({
   title,
   subTitle,
-  confirmText = "Подтвердить",
+  confirmText,
   confirmColor = "green",
   confirmIcon,
   cancelText = "Отменить",
   cancelColor = "gray",
   onConfirm,
   placeholder = "",
-  onChange = () => {},
+  onChange = () => { },
   defaultValue = "",
   resolve
 }) => {
+  const { t } = useTranslation();
   const [value, setValue] = useState<string>(defaultValue);
 
   const changeHandler = (value: TextFieldPropValue) => {
@@ -46,12 +48,11 @@ export const InputDialog: FC<IInputDialogProps> = ({
         <div className={cn("title")}>{title}</div>
         <div className={cn("subtitle")}>{subTitle}</div>
         <div className={cn("input")}>
-          {/* <input type="text" value={value} onChange={changeHandler} /> */}
           <UIInput placeholder={placeholder} value={value} onChange={changeHandler} />
         </div>
         <div className={cn("actions")}>
           <Button className={`${cn("actions-button")} ${cancelColor}`} form="round" size="s" label={cancelText} onClick={() => resolve()} />
-          <Button className={`${cn("actions-button")} ${confirmColor}`} form="round" size="s" iconSize="s" label={confirmText} iconLeft={confirmIcon} onClick={confirmClickHandler} />
+          <Button className={`${cn("actions-button")} ${confirmColor}`} form="round" size="s" iconSize="s" label={confirmText ?? t("buttons.submit")} iconLeft={confirmIcon} onClick={confirmClickHandler} />
         </div>
       </div>
     </ModalWindow>

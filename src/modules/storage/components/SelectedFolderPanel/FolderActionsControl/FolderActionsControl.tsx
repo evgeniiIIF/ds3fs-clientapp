@@ -48,6 +48,7 @@ export const FolderActionsControl: FC<IFolderActionsControl> = ({ folder }) => {
       onConfirm: onConfirmHandler,
       placeholder: t("buttons.newNameFolder"),
       defaultValue: folder.name,
+      confirmText: t("buttons.rename"),
     });
   };
 
