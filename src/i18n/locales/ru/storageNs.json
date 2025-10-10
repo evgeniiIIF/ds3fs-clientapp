@@ -9,7 +9,11 @@
   "buttons": {
     "delete": "Удалить",
     "update": "Обновить",
+    "rename": "Переименовать",
+    "subscribe": "Подписка",
     "createFolder": "Создать папку",
+    "renameFolder": "Переименовать папку",
+    "newNameFolder": "Новое имя папки",
     "upload": "Загрузить",
     "uploadFile": "Загрузить файл",
     "uploadDir": "Загрузить папку",

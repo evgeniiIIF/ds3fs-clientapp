@@ -1,6 +1,7 @@
 import { IconRing } from "@consta/icons/IconRing";
 import { UIButton } from "@UIKit";
 import { FC, useState } from "react";
+import { useTranslation } from "react-i18next";
 import "./FolderActionsControl.scss";
 import { SubscribesDialog } from "@storage/services/modals/components/subcribesDialog/subcribesDialog";
 import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
@@ -22,6 +23,7 @@ interface IFolderActionsControl {
 export const FolderActionsControl: FC<IFolderActionsControl> = ({ folder }) => {
   const dispatch = useAppDispatch();
   const bucketName = useBucketName();
+  const { t } = useTranslation();
   const [isModalActive, setIsModalActive] = useState<boolean>(false);
 
   const showSubscribes = () => {
@@ -41,10 +43,10 @@ export const FolderActionsControl: FC<IFolderActionsControl> = ({ folder }) => {
 
   const renameHandler = () => {
     GlobalModalService.showInputDialog({
-      title: "Переименовать папку",
+      title: t("buttons.renameFolder"),
       subTitle: folder.prefix,
       onConfirm: onConfirmHandler,
-      placeholder: "Новое имя папки",
+      placeholder: t("buttons.newNameFolder"),
       defaultValue: folder.name,
     });
   };
@@ -52,18 +54,9 @@ export const FolderActionsControl: FC<IFolderActionsControl> = ({ folder }) => {
   return (
     <>
       <ul className={"folder-actions-control"}>
-        {/* <li className="folder-actions-control__item">
-          <UIButton
-            label={"История действий"}
-            onClick={() => { }}
-            iconLeft={IconWatchFilled}
-            customVariant="gray"
-            width="full"
-          />
-        </li> */}
         <li className="folder-actions-control__item">
           <UIButton
-            label={"Переименовать"}
+            label={t("buttons.rename")}
             onClick={renameHandler}
             iconLeft={IconEdit}
             iconSize="s"
@@ -73,7 +66,7 @@ export const FolderActionsControl: FC<IFolderActionsControl> = ({ folder }) => {
         </li>
         {isNotification() && <li className="folder-actions-control__item">
           <UIButton
-            label={"Подписка"}
+            label={t("buttons.subscribe")}
             onClick={() => showSubscribes()}
             iconLeft={IconRing}
             iconSize="s"
