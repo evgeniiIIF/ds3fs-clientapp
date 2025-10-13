@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { UIButton, UILoader } from "@UIKit";
 import { IMoveFolderDialogProps } from "@storage/services/modals/storageModalTypes";
 import { Text } from "@consta/uikit/Text";
@@ -6,6 +6,8 @@ import { ModalWindow } from "@share/services/modals/components/modalWindow/Modal
 import { getFolderNameByPrefix, getFolderPrefixWithoutLastSlash, joinPaths } from "@share/helpers/fileNames.helper";
 import { workerService } from "@storage/services/workerProxy.service";
 import { getParentPrefix } from "@storage/slices/bucketObjects/bucketObjects-helpers";
+import { IconFolderOpen } from "@consta/icons/IconFolderOpen";
+import { IconDataNull } from "@consta/icons/IconDataNull";
 import { MoveFolderObjectSelector } from "../MoveFolderObjectSelector/MoveFolderObjectSelector";
 import "./MoveFolderDialog.scss";
 
@@ -45,19 +47,44 @@ export const MoveFolderDialog: React.FC<IMoveFolderDialogProps> = ({
     setActionDisabled(joinPaths(folder.split("/").filter(Boolean)) === joinPaths(getParentPrefix(moveFolderPrefix).split("/").filter(Boolean)));
   };
 
+  const targetName = useMemo(() => {
+    return targetPrefix !== undefined ? getFolderNameByPrefix(targetPrefix, !targetPrefix.length) : "-";
+  }, [targetPrefix]);
+
+  const getFolderPrefix = (prefix?: string) => {
+    if (prefix === undefined) return "-";
+    prefix = getFolderPrefixWithoutLastSlash(prefix).replaceAll("/", " / ");
+    return prefix.length ? prefix : "/";
+  };
+
   return (
     <ModalWindow isOpen={true} onClose={onClose}>
       <div className="modal-ui">
-        <Text size="xl" view="primary">
+        <Text size="l" view="normal">
           Перемещение папки
         </Text>
-        <div className="modal-ui__body" style={{ display: "flex", flexDirection: "column", position: "relative" }}>
-          <div style={{ height: "70px", marginTop: "4px" }}>
-            <Text size="s" view="normal">Перемещаемая папка (что?): {getFolderNameByPrefix(moveFolderPrefix)}</Text>
-            <Text size="xs" view="primary">{getFolderPrefixWithoutLastSlash(moveFolderPrefix)}</Text>
-            <Text size="s" style={{ marginTop: "2px" }} view="normal">Перемещаем в (куда?): {targetPrefix !== undefined ? getFolderNameByPrefix(targetPrefix, !targetPrefix.length) : "-"}</Text>
-            <Text size="xs" view="primary">{targetPrefix !== undefined ? `/${getFolderPrefixWithoutLastSlash(targetPrefix)}` : "-"}</Text>
+        <div className="modal-ui__header">
+          <div className="modal-ui__header__item">
+            <Text size="s" view="primary" className="modal-ui__header__item--title" weight="bold">Перемещаемая папка (что?):</Text>
+            <IconFolderOpen view="ghost" className="modal-ui__header__item--icon" size="l" />
+            <Text size="s" view="normal" className="modal-ui__header__item--name">{getFolderNameByPrefix(moveFolderPrefix)}</Text>
+            <Text size="s" view="primary" className="modal-ui__header__item--prefix">{getFolderPrefix(moveFolderPrefix)}</Text>
           </div>
+          <div className="modal-ui__header__item">
+            <Text size="s" view="primary" className="modal-ui__header__item--title" weight="bold">Перемещаем в (куда?):</Text>
+            {getFolderPrefix(targetPrefix) === "/"
+              ? (<>
+                <IconDataNull view="ghost" className="modal-ui__header__item--icon" size="l" />
+                <Text size="s" view="normal" className="modal-ui__header__item--bucketname">{bucketName}</Text>
+              </>)
+              : (<>
+                <IconFolderOpen view="ghost" className="modal-ui__header__item--icon" size="l" />
+                <Text size="s" view="normal" className="modal-ui__header__item--name">{targetName}</Text>
+                <Text size="s" view="primary" className="modal-ui__header__item--prefix">{getFolderPrefix(targetPrefix)}</Text>
+              </>)}
+          </div>
+        </div>
+        <div className="modal-ui__body" style={{ display: "flex", flexDirection: "column", position: "relative" }}>
           <MoveFolderObjectSelector moveFolderPrefix="" bucketName={bucketName} onFolderSelect={folderSelectHandler}></MoveFolderObjectSelector>
           {isRequestRunning && <div className="modal-ui__spinner-container">
             <UILoader></UILoader>
