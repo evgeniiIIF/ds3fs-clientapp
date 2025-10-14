@@ -94,7 +94,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
     setUploadButtonVisibility(userActions?.upload ?? false);
     setPolicyButtonVisibility(userActions?.policy ?? false);
 
-    if (selectedToDelete.every((f) => f.type === TreeTypes.folder && (f as BucketFolder).isDelete === false)) {
+    if (selectedToDelete.length && selectedToDelete.every((f) => f.type === TreeTypes.folder && (f as BucketFolder).isDelete === false)) {
       setDeleteButtonVisibility(false); // Запрет на удаление если каждая выделенная папка имеет запрет
     } else {
       setDeleteButtonVisibility(userActions?.delete ?? false);
@@ -161,11 +161,11 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
 
   const allDefBtn = () => {
     return <>
-      {<UIButton
+      {deleteButtonVisibility && <UIButton
         label={`${t("buttons.delete")} ${selectedToDelete.length > 0 ? ` (${selectedToDelete.length})` : ""}`}
         iconLeft={IconTrash}
         onClick={() => onDelete()}
-        disabled={!selectedToDelete.length || !deleteButtonVisibility}
+        disabled={!selectedToDelete.length}
         customVariant="gray"
       />}
 

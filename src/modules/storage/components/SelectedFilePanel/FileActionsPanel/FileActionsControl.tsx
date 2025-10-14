@@ -90,7 +90,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
   return (
     <>
       <ul className={`file-actions-control ${viewMode ? "file-actions-control--view-mode" : ""}`}>
-        <li className="file-actions-control__item">
+        {downloadButtonEnabled && <li className="file-actions-control__item">
           <UIButton
             label={t("buttons.download")}
             onClick={() => handleDownloadClick()}
@@ -98,10 +98,9 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
             iconLeft={IconDownload}
             customVariant="green"
             width="full"
-            disabled={!downloadButtonEnabled}
             onlyIcon={viewMode}
           />
-        </li>
+        </li>}
         {deleteButtonVisibility && <li className="file-actions-control__item">
           <UIButton
             label={t("buttons.delete")}
