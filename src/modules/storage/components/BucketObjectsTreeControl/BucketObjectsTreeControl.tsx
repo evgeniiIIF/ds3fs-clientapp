@@ -38,7 +38,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   };
 
   const clickFolderHandler = (f: BucketFolder) => {
-    runControlAction(ControlAction.CloseFileProperties);
+    runControlAction(ControlAction.FolderClick);
     dispatch(cancelSearch());
     dispatch(openFolder(f.prefix));
     navigate(`?prefix=${f.prefix}`);
