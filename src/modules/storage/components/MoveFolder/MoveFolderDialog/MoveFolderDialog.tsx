@@ -63,24 +63,24 @@ export const MoveFolderDialog: React.FC<IMoveFolderDialogProps> = ({
         <Text size="l" view="normal">
           Перемещение папки
         </Text>
-        <div className="modal-ui__header">
-          <div className="modal-ui__header__item">
-            <Text size="s" view="primary" className="modal-ui__header__item--title" weight="bold">Перемещаемая папка (что?):</Text>
-            <IconFolderOpen view="ghost" className="modal-ui__header__item--icon" size="l" />
-            <Text size="s" view="normal" className="modal-ui__header__item--name">{getFolderNameByPrefix(moveFolderPrefix)}</Text>
-            <Text size="s" view="primary" className="modal-ui__header__item--prefix">{getFolderPrefix(moveFolderPrefix)}</Text>
+        <div className="modal-ui__move-folder">
+          <div className="modal-ui__move-folder__item">
+            <Text size="s" view="primary" className="modal-ui__move-folder__item--title" weight="bold">Перемещаемая папка (что?):</Text>
+            <IconFolderOpen view="ghost" className="modal-ui__move-folder__item--icon" size="l" />
+            <Text size="s" view="normal" className="modal-ui__move-folder__item--name">{getFolderNameByPrefix(moveFolderPrefix)}</Text>
+            <Text size="s" view="primary" className="modal-ui__move-folder__item--prefix">{getFolderPrefix(moveFolderPrefix)}</Text>
           </div>
-          <div className="modal-ui__header__item">
-            <Text size="s" view="primary" className="modal-ui__header__item--title" weight="bold">Перемещаем в (куда?):</Text>
+          <div className="modal-ui__move-folder__item">
+            <Text size="s" view="primary" className="modal-ui__move-folder__item--title" weight="bold">Перемещаем в (куда?):</Text>
             {getFolderPrefix(targetPrefix) === "/"
               ? (<>
-                <IconDataNull view="ghost" className="modal-ui__header__item--icon" size="l" />
-                <Text size="s" view="normal" className="modal-ui__header__item--bucketname">{bucketName}</Text>
+                <IconDataNull view="ghost" className="modal-ui__move-folder__item--icon" size="l" />
+                <Text size="s" view="normal" className="modal-ui__move-folder__item--bucketname">{bucketName}</Text>
               </>)
               : (<>
-                <IconFolderOpen view="ghost" className="modal-ui__header__item--icon" size="l" />
-                <Text size="s" view="normal" className="modal-ui__header__item--name">{targetName}</Text>
-                <Text size="s" view="primary" className="modal-ui__header__item--prefix">{getFolderPrefix(targetPrefix)}</Text>
+                <IconFolderOpen view="ghost" className="modal-ui__move-folder__item--icon" size="l" />
+                <Text size="s" view="normal" className="modal-ui__move-folder__item--name">{targetName}</Text>
+                <Text size="s" view="primary" className="modal-ui__move-folder__item--prefix">{getFolderPrefix(targetPrefix)}</Text>
               </>)}
           </div>
         </div>
