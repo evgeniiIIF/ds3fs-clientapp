@@ -53,11 +53,7 @@ function columnsFilter(columns: ColumnDef[], args?: { isVerBucket?: boolean }) {
   if (!args) return columns;
   const { isVerBucket } = args;
 
-  return columns.filter((col) => {
-    /* Проверка версионности бакета */
-    if (!isVerBucket && col.fieldName === PolicyActions.GetFileVersions) return false;
-    return true;
-  });
+  return columns.filter((col) => !(!isVerBucket && col.fieldName === PolicyActions.GetFileVersions));
 }
 
 export function getUserColumns(forBucket: boolean, isVerBucket?: boolean) {
