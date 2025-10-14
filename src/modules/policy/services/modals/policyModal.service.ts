@@ -1,15 +1,16 @@
 import { BucketTreeFolder } from "@storage/models";
 import { DomPortalService } from "@share/services/portals/DomPortalService";
+import { PrincipalType } from "@share/models/member.model";
 import { IAccessRightsDialogProps, IPermissionsDialogProps } from "./policyModalTypes";
 import { PermissionModal } from "./components/PermissionModal/PermissionModal";
 import { PermissionsDialog } from "./components/PermissionsDialog/PermissionsDialog";
-import { PrincipalType } from "@share/models/member.model";
 
 export class PolicyModalService extends DomPortalService {
   public static async showAccessRightsDialog(
     bucketId: string,
     bucketName: string,
-    folder: BucketTreeFolder | null
+    folder: BucketTreeFolder | null,
+    isVerBucket?: boolean,
   ) {
     const dialogId = "accessRightsDialog";
     const data = await this.open<IAccessRightsDialogProps>(
@@ -18,7 +19,8 @@ export class PolicyModalService extends DomPortalService {
       {
         bucketId,
         bucketName,
-        folder
+        folder,
+        isVerBucket,
       }
     );
     this.close(dialogId);

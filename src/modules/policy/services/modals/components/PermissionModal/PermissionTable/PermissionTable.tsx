@@ -17,6 +17,7 @@ interface PermissionTableProps {
   bucketId: string;
   folderId: string;
   isActive: boolean;
+  isVerBucket?: boolean;
 }
 
 class CancelationToken {
@@ -52,7 +53,8 @@ const cn = (el: string = "", mod: string = "") => {
 
 export const PermissionTable: FC<PermissionTableProps> = ({
   bucketId,
-  folderId
+  folderId,
+  isVerBucket,
 }) => {
   const [showInheritedRights, setShowInheritedRights] = useState<boolean>(false);
   const [principalType, setPrincipalType] = useState<PrincipalType>(PrincipalType.User);
@@ -62,15 +64,16 @@ export const PermissionTable: FC<PermissionTableProps> = ({
   const [columns, setColumns] = useState<ColumnDef[]>([]);
 
   useEffect(() => {
-    setColumns(principalType === PrincipalType.User
-      ? getUserColumns(!folderId)
-      : getGroupColumns(!folderId)
+    setColumns(
+      principalType === PrincipalType.User
+        ? getUserColumns(!folderId, isVerBucket)
+        : getGroupColumns(!folderId, isVerBucket)
     );
-  }, [principalType, folderId]);
+  }, [principalType, folderId, isVerBucket]);
 
   const getObjectAccessRights = useCallback(async (type: PrincipalType, token: CancelationToken) => {
     setDataLoading(true);
-  
+
     const response = await accessRightsService.getMembersAccessRight(type, bucketId, folderId);
     if (token.cancel) {
       return;
@@ -145,8 +148,8 @@ export const PermissionTable: FC<PermissionTableProps> = ({
 
   const handleToggleAllAccessRights = async (item: ITableDataItem) => {
     const valueActions = columns.filter(col => col.type === PermissionTableColumnType.permission).map(col => col.fieldName as PolicyActions);
-    const currentActions: PolicyActions[] = valueActions.every(action => item.actions.includes(action)) 
-      ? [] 
+    const currentActions: PolicyActions[] = valueActions.every(action => item.actions.includes(action))
+      ? []
       : valueActions;
 
     item.actions = currentActions;
@@ -243,7 +246,7 @@ export const PermissionTable: FC<PermissionTableProps> = ({
               {columns.map(column => {
                 return (
                   <th key={column.fieldName} style={{ maxWidth: column.width ?? "auto", width: column.width ?? "auto" }}>
-                    <Text  view="primary" size="xs" weight="regular">
+                    <Text view="primary" size="xs" weight="regular">
                       {column.header}
                     </Text>
                   </th>
