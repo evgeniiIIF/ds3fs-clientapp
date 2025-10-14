@@ -281,7 +281,7 @@ export const BucketObjects: FC = () => {
 
   /* Загрузка текущей директории */
   useEffect(() => {
-    runControlAction(ControlAction.CloseFileProperties);
+    runControlAction(ControlAction.FolderClick);
     dispatch(openFolder(prefix));
     dispatch(loadBucketObjectsAction({
       storageService,

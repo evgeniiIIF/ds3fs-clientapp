@@ -111,7 +111,7 @@ export function runControlAction(action: ControlAction) {
       if (state.stateType !== StateType.FolderView) {
         return;
       }
-      
+
       service.changeStateWith(state.parent?.stateType ?? StateType.Explore);
       break;
     }
@@ -121,6 +121,10 @@ export function runControlAction(action: ControlAction) {
     }
     case ControlAction.ShowFileVersions: {
       service.addChildState(StateType.FileView, ["FileVerisons"]);
+      break;
+    }
+    case ControlAction.FolderClick: {
+      service.changeStateWith(StateType.Explore);
       break;
     }
     case ControlAction.CloseFileProperties: {

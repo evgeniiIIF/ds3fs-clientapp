@@ -11,6 +11,8 @@ import { useNavigate, useParams } from "react-router";
 import "./BucketObjectsTreeControl.scss";
 import { cancelSearch, closeFolder, openFolder, resetObjects } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { useMoveFolder } from "@storage/hooks/useMoveFolder";
+import { runControlAction } from "@storage/states/exploreState.service";
+import { ControlAction } from "@storage/states/model";
 import { HeaderLogo } from "../Layout/HeaderLogo";
 import { DndBucketObjectsTreeNode } from "./BucketObjectsTreeNode/DndBucketObjectsTreeNode";
 
@@ -36,6 +38,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   };
 
   const clickFolderHandler = (f: BucketFolder) => {
+    runControlAction(ControlAction.FolderClick);
     dispatch(cancelSearch());
     dispatch(openFolder(f.prefix));
     navigate(`?prefix=${f.prefix}`);
