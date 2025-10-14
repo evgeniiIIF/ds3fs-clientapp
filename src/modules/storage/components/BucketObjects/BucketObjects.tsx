@@ -61,7 +61,8 @@ export const BucketObjects: FC = () => {
   const dispatch = useAppDispatch();
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const { isRootInit, selected, search, bucketTree, error: errorMessage } = useAppSelector(state => state.bucketObjects);
+
+  const { isRootInit, selected, search, bucketTree, error: errorMessage, isVersioning } = useAppSelector(state => state.bucketObjects);
   const selectedFiles: BucketFile[] = useAppSelector(getSelectedFiles);
   const selectedFoldersToDelete: BucketFolder[] = useAppSelector(getSelectedToDelete);
   const selectedFolder: BucketFolder = useAppSelector(getCurrentFolder);
@@ -252,7 +253,8 @@ export const BucketObjects: FC = () => {
     await PolicyModalService.showAccessRightsDialog(
       bucketTree.id,
       bucketName,
-      selectedFolder
+      selectedFolder,
+      isVersioning
     );
   };
 

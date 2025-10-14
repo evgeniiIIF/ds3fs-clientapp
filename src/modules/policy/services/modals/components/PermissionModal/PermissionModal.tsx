@@ -24,6 +24,7 @@ export const PermissionModal: FC<IAccessRightsDialogProps> = ({
   bucketName,
   folder,
   resolve,
+  isVerBucket,
 }) => {
   const isBucket = objectIsBucket(folder);
   const folderId = isBucket ? "" : folder?.id ?? "";
@@ -64,6 +65,7 @@ export const PermissionModal: FC<IAccessRightsDialogProps> = ({
             bucketId={bucketId}
             folderId={folderId}
             isActive={true}
+            isVerBucket={isVerBucket}
           /> :
             <>Некорретные данные о папке</>
           }

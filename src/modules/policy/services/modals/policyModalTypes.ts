@@ -6,6 +6,7 @@ export interface IAccessRightsDialogProps extends IPortalPropsBase {
   bucketId: string;
   bucketName: string;
   folder: BucketTreeFolder | null;
+  isVerBucket?: boolean;
 }
 
 export interface IPermissionsDialogProps extends IPortalPropsBase {

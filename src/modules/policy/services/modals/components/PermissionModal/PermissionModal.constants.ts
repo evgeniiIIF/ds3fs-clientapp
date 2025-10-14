@@ -48,12 +48,26 @@ export function getPermissionColumns() {
   return [...defaultColumns];
 }
 
-export function getUserColumns(forBucket: boolean) {
-  return forBucket ? getUserBucketColumns : getUserFolderColumns;
+/* Функция фильтрации колонок */
+function columnsFilter(columns: ColumnDef[], args?: { isVerBucket?: boolean }) {
+  if (!args) return columns;
+  const { isVerBucket } = args;
+
+  return columns.filter((col) => {
+    /* Проверка версионности бакета */
+    if (!isVerBucket && col.fieldName === PolicyActions.GetFileVersions) return false;
+    return true;
+  });
 }
 
-export function getGroupColumns(forBucket: boolean) {
-  return forBucket ? getGroupBucketColumns : getGroupFolderColumns;
+export function getUserColumns(forBucket: boolean, isVerBucket?: boolean) {
+  const cols = forBucket ? getUserBucketColumns() : getUserFolderColumns();
+  return columnsFilter(cols, { isVerBucket });
+}
+
+export function getGroupColumns(forBucket: boolean, isVerBucket?: boolean) {
+  const cols = forBucket ? getGroupBucketColumns() : getGroupFolderColumns();
+  return columnsFilter(cols, { isVerBucket });
 }
 
 export function getPrincipalPermissions(permissionObject: PermissionObject) {
