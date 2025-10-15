@@ -306,7 +306,7 @@ export const bucketObjectsSlice = createSlice({
 
       /* Folder */
       .addCase(openFolder, (state, action) => {
-        const prefix = action.payload;
+        const { prefix, isNavigateToPrefix } = action.payload;
 
         /* Создаем структуру папок-заглушек если нужно */
         if (!findFolderByPrefix(state.bucketTree, prefix)) {
@@ -339,7 +339,9 @@ export const bucketObjectsSlice = createSlice({
 
         state.selected = initialBucketObjectsState.selected;
         targetFolder.isOpen = true;
-        state.prefix = action.payload;
+        if (isNavigateToPrefix) {
+          state.prefix = prefix;
+        }
       })
       .addCase(closeFolder, (state, action) => {
         const folder = action.payload;
@@ -376,7 +378,7 @@ export const bucketObjectsSlice = createSlice({
       .addCase(renameFolder.pending, (state, action) => {
         const { folderId, prefix } = action.meta.arg;
         const targetFolder = findFolderByParam(state.bucketTree, folderId ?? prefix, folderId ? "id" : "prefix");
-        
+
         if (!targetFolder) return;
         targetFolder.isLoading = true;
 
@@ -407,7 +409,7 @@ export const bucketObjectsSlice = createSlice({
       .addCase(renameFolder.rejected, (state, action) => {
         const { folderId, prefix } = action.meta.arg;
         const targetFolder = findFolderByParam(state.bucketTree, folderId ?? prefix, folderId ? "id" : "prefix");
-        
+
         if (!targetFolder) return;
 
         /* Обнуление состояний загрузки папки */
