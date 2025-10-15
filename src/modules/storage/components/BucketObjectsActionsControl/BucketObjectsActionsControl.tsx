@@ -191,7 +191,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
       />}
 
       {moveFolderButtonVisibility && <UIButton
-        label={"Переместить"}
+        label={t("buttons.moving")}        
         iconLeft={IconFolders}
         onClick={() => onMoveFolder()}
         view="ghost"
