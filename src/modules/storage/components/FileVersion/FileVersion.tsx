@@ -189,7 +189,12 @@ export const FileVersion: React.FC<FileVersionProps> = ({ selectedSingleFile }) 
                 showSaveConflictDialog={showSaveConflictDialog}
                 showUnsavedChangesDialog={showUnsavedChangesDialog}
               />
-              <ChangeFileVersion onClose={handleCloseChangeDialog} file={selectedSingleFile} currentVersion={fileVersions.length} changeVersionId={changeVersionDialog} />
+              <ChangeFileVersion
+                onClose={handleCloseChangeDialog}
+                file={selectedSingleFile}
+                currentVersion={fileVersions.length - fileVersions.findIndex(fv => fv.id === selectedSingleFile.fileVersionId)}
+                changeVersionId={changeVersionDialog}
+              />
             </>
           )}
         </>

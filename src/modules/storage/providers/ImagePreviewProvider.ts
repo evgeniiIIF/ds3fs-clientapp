@@ -9,7 +9,7 @@ export class ImagePreviewProvider extends PreviewProvider {
     const response = await storageService.getFileContent(
       fileInfo.bucket,
       fileInfo.prefix,
-      version
+      version ?? fileInfo.fileVersionId,
     );
     const blob = await response.blob();
     return URL.createObjectURL(blob);
