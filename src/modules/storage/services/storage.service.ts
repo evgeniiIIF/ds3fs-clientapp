@@ -107,12 +107,12 @@ export class StorageService extends ProxyBase {
       .then(async res => this.processResponse(res));
   }
 
-  async getFileContent(bucketId: string, fileFullName: string, versionId?: string) {
+  async getFileContent(bucketId: string, fileFullName: string, fileVersionId?: string) {
     await keyCloakService.checkAuth();
 
     const options: RequestInit = this.createRequestOptions();
     return await fetch(
-      this.createUrl(`objects/content/${bucketId}?name=${fileFullName}${versionId ? "&versionId=" + versionId : ""}`),
+      this.createUrl(`objects/content/${bucketId}?name=${fileFullName}${fileVersionId ? "&versionId=" + fileVersionId : ""}`),
       options
     )
       .then(async res => this.processResponse(res));
