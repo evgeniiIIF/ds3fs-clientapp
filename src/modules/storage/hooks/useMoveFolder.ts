@@ -1,21 +1,18 @@
 import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
-import { moveBucketFolder, setErrorMessage } from "@storage/slices/bucketObjects/bucketObjects-action";
-import { useAppDispatch, useAppSelector } from "@storage/slices/store";
+import { loadBucketObjects, moveBucketFolder, openFolder, setErrorMessage } from "@storage/slices/bucketObjects/bucketObjects-action";
+import { useAppDispatch } from "@storage/slices/store";
 import { useDrag, useDrop } from "react-dnd";
 import { useRef } from "react";
 import { getParentPrefix } from "@storage/slices/bucketObjects/bucketObjects-helpers";
 import { GlobalModalService } from "@share/services";
 import { workerService } from "@storage/services/workerProxy.service";
-import { getCurrentFolder } from "@storage/slices/bucketObjects/bucketObjects-slice";
-import { useNavigate } from "react-router";
+import { storageService } from "@storage/services";
 import { useBucketName } from "./useBucket";
 
 export const useMoveFolder = <T extends HTMLElement = HTMLDivElement>(folder: BucketFolder, isDrag = true, isDrop = true) => {
   const bucketName = useBucketName();
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
   const moveFolderRef = useRef<T>(null);
-  const currentFolder = useAppSelector(getCurrentFolder);
 
   const onMoveFolder = async (bucketName: string, moveFolderPrefix: string, targetPrefix: string) => {
     const result = await workerService.moveObject(bucketName, moveFolderPrefix, targetPrefix);
@@ -34,9 +31,8 @@ export const useMoveFolder = <T extends HTMLElement = HTMLDivElement>(folder: Bu
       to: targetPrefix,
     }));
 
-    if (currentFolder.prefix === moveFolderPrefix) {
-      navigate(`?prefix=${targetPrefix}`);
-    }
+    dispatch(openFolder({ prefix: targetPrefix }));
+    dispatch(loadBucketObjects({ prefix: targetPrefix, bucketId: bucketName, storageService: storageService }));
   };
 
   const getIsDrop = (dragFolder: BucketFolder, dropFolder: BucketFolder) => {

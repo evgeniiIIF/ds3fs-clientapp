@@ -41,7 +41,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   const clickFolderHandler = (f: BucketFolder) => {
     runControlAction(ControlAction.FolderClick);
     dispatch(cancelSearch());
-    dispatch(openFolder(f.prefix));
+    dispatch(openFolder({ prefix: f.prefix, isNavigateToPrefix: true }));
     navigate(`?prefix=${f.prefix}`);
   };
 
