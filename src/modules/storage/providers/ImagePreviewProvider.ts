@@ -5,11 +5,11 @@ import { PreviewProvider } from "./PreviewProvider";
 export class ImagePreviewProvider extends PreviewProvider {
   protected allowedMimeTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
 
-  async getPreviewUrl(fileInfo: BucketFileInfo, version?: string): Promise<string> {
+  async getPreviewUrl(fileInfo: BucketFileInfo, fileVersionId?: string): Promise<string> {
     const response = await storageService.getFileContent(
       fileInfo.bucket,
       fileInfo.prefix,
-      version
+      fileVersionId ?? fileInfo.fileVersionId,
     );
     const blob = await response.blob();
     return URL.createObjectURL(blob);
