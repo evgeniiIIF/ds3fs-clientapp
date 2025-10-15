@@ -16,6 +16,8 @@ import { DocViewerModel, IVisibleActionsComponents } from "@storage/models/docVi
 import { IconDocAdd } from "@consta/icons/IconDocAdd";
 import { UplaodFileOptionsEnum } from "@storage/services";
 import { t } from "i18next";
+import { useUserActions } from "@storage/hooks/useUserActions";
+import { getParentPrefix } from "@storage/slices/bucketObjects/bucketObjects-helpers";
 
 interface ViewerActionPanelProps {
   loading: boolean;
@@ -46,6 +48,8 @@ export const ViewerActionPanel: FC<ViewerActionPanelProps> = ({
   const visibleActions = useObservable<IVisibleActionsComponents>(docViewerModel.visibleActions);
   const docName = useObservable<string>(docViewerModel.docName);
   const isFullscreen = useObservable<boolean>(docViewerModel.isFullscreen);
+
+  const userActions = useUserActions(getParentPrefix(docName));
 
   const [scaleValue, setScaleValue] = useState<number>(Math.round(scale * 100));
   const [visiblePageValue, setVisiblePageValue] = useState<number>(visiblePage);
@@ -183,7 +187,7 @@ export const ViewerActionPanel: FC<ViewerActionPanelProps> = ({
                 title={t("buttons.saveNewVersion")}
               />
             )}
-            {visibleActions.edit && (
+            {visibleActions.edit && userActions.editFiles && (
               <Button
                 view="clear"
                 size="xs"
