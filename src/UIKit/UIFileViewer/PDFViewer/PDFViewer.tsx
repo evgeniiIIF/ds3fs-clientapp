@@ -4,7 +4,7 @@ import "react-pdf/dist/esm/Page/AnnotationLayer.css";
 import "react-pdf/dist/esm/Page/TextLayer.css";
 import { useObservable } from "@share/hooks";
 import { DocViewerModel, DocViewerType } from "@storage/models/docViewer.model";
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ListItem, Virtuoso, VirtuosoHandle } from "react-virtuoso";
 import { PageCallback } from "react-pdf/dist/cjs/shared/types";
 import { UILoader } from "../../UILoader/UILoader";
@@ -39,7 +39,7 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
   const [previewOpen, setPreviewOpen] = useState<boolean>(false);
   const virtuosoRef = useRef<VirtuosoHandle>(null);
   const scrollTopRef = useRef<number>(0);
-  const [isScrolling, setScrolling] = useState<boolean>(false);
+  const isScrolling = useRef<boolean>(false);
   const [isScrollingByClick, setScrollingByClick] = useState<boolean>(false);
   const listData: React.MutableRefObject<Array<ListItem<unknown>>> = useRef([]);
   const itemsRenderedHandler = useCallback(
@@ -101,7 +101,7 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
   };
 
   const onScrollHandler = (scrollTop: number) => {
-    if (!scrollTop || !isScrolling) {
+    if (!scrollTop || !isScrolling.current) {
       return;
     }
     if (isScrollingByClick) {
@@ -136,6 +136,12 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
       openFullscreen();
     }
   };
+
+  useEffect(() => {
+    if (!isScrolling.current) {
+      scrollToIndex(visiblePage);
+    }
+  }, [visiblePage]);
 
   return (
     <div className="doc-container">
@@ -177,7 +183,7 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
                 totalCount={numPages || 0}
                 itemContent={renderPage}
                 onScroll={(scroll) => onScrollHandler(scroll.currentTarget.scrollTop)}
-                isScrolling={(isScrolling) => setScrolling(isScrolling)}
+                isScrolling={(t) => { isScrolling.current = t; }}
                 itemsRendered={itemsRenderedHandler}
               />
             ))}
