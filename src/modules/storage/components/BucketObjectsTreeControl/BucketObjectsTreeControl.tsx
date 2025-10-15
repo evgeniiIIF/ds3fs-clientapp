@@ -33,6 +33,7 @@ export const BucketObjectsTreeControl: FC<IBucketObjectsTreeControlProps> = ({
   const { moveFolderRef, isOver } = useMoveFolder(bucketTree, false);
 
   const clickBucketHandler = () => {
+    runControlAction(ControlAction.FolderClick);
     dispatch(resetObjects());
     navigate("?");
   };
