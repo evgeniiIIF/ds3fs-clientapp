@@ -123,6 +123,7 @@ export const SearchPanel: React.FC = () => {
         onClick={() => {
           dispatch(toggleSearchPanel(!search.isOpen));
           if (search.isOpen) {
+            runControlAction(ControlAction.CloseSearch);
             dispatch(cancelSearch());
           }
         }}
