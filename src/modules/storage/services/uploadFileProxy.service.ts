@@ -47,11 +47,14 @@ export class UploadFileProxyService extends ProxyBase {
           }
         });
         xhr.addEventListener("loadend", () => {
-          const response: PutObjectResponseModel = JSON.parse(xhr.responseText);
-          if (xhr.responseText && xhr.status === 200) {
-            resolve(response);
-          } else {
-            resolve(response ? response : ({ isSuccess: false, error: "error" } as PutObjectResponseModel));
+          const responseText = xhr.responseText;
+          if (responseText) {
+            const response: PutObjectResponseModel = JSON.parse(responseText);
+            if (xhr.responseText && xhr.status === 200) {
+              resolve(response);
+            } else {
+              resolve(response ? response : ({ isSuccess: false, error: "error" } as PutObjectResponseModel));
+            }
           }
         });
 
