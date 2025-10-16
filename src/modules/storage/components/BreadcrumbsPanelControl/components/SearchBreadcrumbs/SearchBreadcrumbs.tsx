@@ -9,6 +9,8 @@ import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { getHasFilter } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { cancelSearch, toggleSearchPanel } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { t } from "i18next";
+import { runControlAction } from "@storage/states/exploreState.service";
+import { ControlAction } from "@storage/states/model";
 
 export const SearchBreadcrumbs: FC = () => {
   const navigate = useNavigate();
@@ -29,6 +31,7 @@ export const SearchBreadcrumbs: FC = () => {
   };
 
   const returnClickHandler = () => {
+    runControlAction(ControlAction.CloseSearch);
     dispatch(toggleSearchPanel(false));
     dispatch(cancelSearch());
     navigate("?");
