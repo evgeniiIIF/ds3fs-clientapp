@@ -28,7 +28,7 @@ export const FilePage = () => {
   const deviceSize = useObservable(globalService.deviceSize);
   const userActions = useUserActions(file?.prefix ?? "");
   const [hasViewPermission, setHasViewPermission] = useState<boolean>(false);
-  
+
   const handleGetPreviewUrl = useCallback(async () => {
     if (!file) {
       setPreviewUrl(null);
