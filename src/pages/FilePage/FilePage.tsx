@@ -12,7 +12,6 @@ import { IconDownload } from "@consta/icons/IconDownload";
 import { useObservable } from "@share/hooks";
 import { ObjectType } from "@share/policy/model";
 import { globalService } from "@share/services/globalService";
-import { getPathNameByFilePrefix } from "@share/helpers";
 import { DeviceSize } from "@storage/states/model";
 import { StorageModalService } from "@storage/services/modals/storageModal.service";
 import { DocViewerModel } from "@storage/models/docViewer.model";
@@ -27,9 +26,9 @@ export const FilePage = () => {
   const [ file, setFile] = useState<BucketFileInfo | undefined>(undefined);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const deviceSize = useObservable(globalService.deviceSize);
-  const userActions = useUserActions(file?.prefix ? getPathNameByFilePrefix(file.prefix) : "");
+  const userActions = useUserActions(file?.prefix ?? "");
   const [hasViewPermission, setHasViewPermission] = useState<boolean>(false);
-
+  
   const handleGetPreviewUrl = useCallback(async () => {
     if (!file) {
       setPreviewUrl(null);
