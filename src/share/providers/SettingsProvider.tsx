@@ -4,6 +4,7 @@ import { keyCloakService } from "@core/auth";
 import { PageError, PageLoader } from "@core/layout";
 import { settingsService } from "@share/services/settings.service";
 import { useObservable } from "@share/hooks/observable.hook";
+import { isNotification } from "@storage/helper/ui.helper";
 import { authService } from "../../auth/auth.service";
 import { UserSettings } from "../../auth/model/userSettings";
 
@@ -42,7 +43,9 @@ export const SettingsProvider: FC<ISettingsProviderProps> = ({ children }) => {
           const res = await keyCloakService.login();
           if (res) {
             await authService.loadUserSettings();
-            await authService.loadNotificationToken();
+            if (isNotification()) {
+              await authService.loadNotificationToken();
+            }
           }
         } else {
           setErrorState();

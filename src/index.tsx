@@ -30,7 +30,6 @@ const providers = [
   { provider: SettingsProvider },
   { provider: StorageProvider },
   {
-    // provider: NotificationProvider, props: {
     provider: isNotification() ? NotificationProvider : undefined, props: {
       apiBaseUrl: REACT_APP_TING_BASE_URL,
       wssBaseUrl: REACT_APP_TING_WSS_URL,
