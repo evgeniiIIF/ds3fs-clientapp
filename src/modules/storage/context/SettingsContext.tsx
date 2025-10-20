@@ -4,6 +4,7 @@ import { FC, createContext, useContext, useState, useEffect } from "react";
 interface SettingsContextProps {
   theme: UITheme;
   setTheme: (theme: UITheme) => void;
+  withNotifications: boolean;
 }
 
 const SettingsContext = createContext<SettingsContextProps | undefined>(
@@ -18,6 +19,7 @@ export const SettingsContextProvider: FC<SettingsContextProviderProps> = ({
   children,
 }) => {
   const [theme, setTheme] = useState<UITheme>(settingsService.getTheme());
+  const withNotifications = process.env.REACT_APP_TING_IS_ON === "1";
 
   useEffect(() => {
     const handleStorageChange = () => {
@@ -32,7 +34,7 @@ export const SettingsContextProvider: FC<SettingsContextProviderProps> = ({
   }, []);
 
   return (
-    <SettingsContext.Provider value={{ theme, setTheme }}>
+    <SettingsContext.Provider value={{ theme, setTheme, withNotifications }}>
       {children}
     </SettingsContext.Provider>
   );
