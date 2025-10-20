@@ -56,7 +56,7 @@ export const SettingsProvider: FC<ISettingsProviderProps> = ({ children }) => {
         console.error(e);
       }
     })();
-  }, []);
+  }, [withNotifications]);
 
   const body = error ? <PageError></PageError> : <PageLoader />;
 
