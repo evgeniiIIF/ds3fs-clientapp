@@ -1,11 +1,11 @@
-.video-viewer{
+.video-viewer {
   width: 100%;
   height: 100%;
   display: grid;
   place-items: center;
   overflow: hidden;
   background: transparent;
-  &__canvas{
+  &__canvas {
     display: block;
     position: relative;
     max-width: 100%;
@@ -21,19 +21,19 @@
       border-radius: 0;
     }
   }
-  &__media{
+  &__media {
     width: 100%;
     height: 100%;
     display: block;
   }
-  &__start{
+  &__start {
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: center;
     z-index: 100;
     background: rgba(0, 0, 0, 0.5);
-    &__btn{
+    &__btn {
       outline: none;
       border: none;
       background-color: transparent;
@@ -42,15 +42,15 @@
       width: 100px;
       position: relative;
       pointer-events: auto;
-      &:hover{
+      &:hover {
         opacity: 0.7;
       }
-      img{
+      img {
         height: 100%;
       }
     }
   }
-  &__control{
+  &__control {
     width: 100%;
     display: flex;
     flex-direction: row;
@@ -76,17 +76,17 @@
       opacity: 0;
       transition: opacity linear 0.2s;
       pointer-events: none;
-      &.show{
+      &.show {
         opacity: 1;
       }
-      &:hover{
+      &:hover {
         opacity: 1;
       }
-      > *{
+      > * {
         pointer-events: auto;
       }
     }
-    &__progress-bar{
+    &__progress-bar {
     width: 100%;
     display: flex;
     flex-direction: row;
@@ -95,26 +95,26 @@
     gap: 11px;
     padding: 0 20px;
     box-sizing: border-box;
-    &__time{
+    &__time {
       min-width: 50px;
       flex-shrink: 0;
       font-size: 16px;
       display: inline-block;
       color: #FFFFFF;
     }
-    .video-viewer__control__slider{
-      & + .video-viewer__control__progress-bar__time{
+    .video-viewer__control__slider {
+      & + .video-viewer__control__progress-bar__time {
         text-align: right;
       }
     }
   }
-    &__slider{
+    &__slider {
       width: 100%;
       display: flex;
       flex-direction: row;
       align-items: center;
       justify-content: center;
-      input{
+      input {
         -webkit-appearance: none;
         appearance: none;
         width: 100%;
@@ -145,7 +145,7 @@
         }
       }
     }
-    &__btn{
+    &__btn {
       width: 40px;
       height: 40px;
       background-color: transparent;
@@ -159,7 +159,7 @@
         opacity: 1;
       }
     }
-    &__volume{
+    &__volume {
       margin-right: 1px;
       height: 40px;
       display: flex;
@@ -172,12 +172,12 @@
       padding: 0 15px;
       border-radius: 10px 0 0 10px;
       color: var(--color-video-viewer-icon-1);
-      .video-viewer__control__slider{
+      .video-viewer__control__slider {
         margin-left: 12px;
         width: 150px;
       }
     }
-    &__general{
+    &__general {
       height: 40px;
       display: flex;
       flex-direction: row;
@@ -189,7 +189,7 @@
       padding: 0 20px;
       gap: 5px;
     }
-    &__fullscreen{
+    &__fullscreen {
       margin-left: 1px;
       height: 40px;
       display: flex;

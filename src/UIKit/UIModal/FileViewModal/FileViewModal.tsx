@@ -77,13 +77,13 @@ export const FileViewModal: React.FC<ChangeFileVersionProps> = ({
             </button>
           </div>
           <div className="modal-ui__body">
-              <FileViewer
-                previewUrl={previewUrl}
-                fileInfo={file}
-                showDocFullscreenDialog={showDocFullscreenDialog}
-                showSaveConflictDialog={showSaveConflictDialog}
-                showUnsavedChangesDialog={showUnsavedChangesDialog}
-              />
+            <FileViewer
+              previewUrl={previewUrl}
+              fileInfo={file}
+              showDocFullscreenDialog={showDocFullscreenDialog}
+              showSaveConflictDialog={showSaveConflictDialog}
+              showUnsavedChangesDialog={showUnsavedChangesDialog}
+            />
           </div>
           <div className="modal-ui__footer">
           </div>

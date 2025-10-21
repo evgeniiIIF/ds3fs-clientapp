@@ -106,6 +106,7 @@ export const VideoViewer: FC<VideoViewerProps> = ({
     }
     return fullTime;
   };
+
   const timeToPercent = (curr: number , all: number) => {
     return Math.round(curr / all * 100000);
   };
@@ -119,6 +120,7 @@ export const VideoViewer: FC<VideoViewerProps> = ({
       }
     }
   };
+
   const handleRewind = (num: number) => {
     if(vi) {
       vi.currentTime = vi.currentTime + num;
@@ -160,13 +162,16 @@ export const VideoViewer: FC<VideoViewerProps> = ({
       }
     }
   };
+
   const handleOnError = (e: SyntheticEvent<HTMLVideoElement, Event>) => {
     console.log("error", e);
     setIsLoading(false);
   };
+
   const handleOnPlayPause = (e: SyntheticEvent<HTMLVideoElement, Event>, state: boolean) => {
     setIsPlay(state);
   };
+
   const handleOnData = () => {
     if (vi) {
       setDuration(secondsToTime(vi.duration));
@@ -178,12 +183,14 @@ export const VideoViewer: FC<VideoViewerProps> = ({
       }
     }
   };
+
   const handleOnTimeUpdate = () => {
     if (vi) {
       setCurrTime(secondsToTime(vi.currentTime));
       setCurrTimePosition(timeToPercent(vi.currentTime, metaDuration).toString());
     }
   };
+
   const handleOnChangeVolume = (e: ChangeEvent<HTMLInputElement>) => {
     const newVolume = Number(e.target.value) / 100;
     setIsMuted(false);
@@ -192,6 +199,7 @@ export const VideoViewer: FC<VideoViewerProps> = ({
       vi.volume = newVolume;
     }
   };
+
   const handleOnChangeProgress = (e: ChangeEvent<HTMLInputElement>) => {
     setCurrTimePosition(e.target.value);
     if (vi && metaDuration) {
@@ -253,64 +261,64 @@ export const VideoViewer: FC<VideoViewerProps> = ({
 
   return (
     <div className="video-viewer" ref={wrapRef} onMouseMove={() => handleUserActive()}>
-        <div 
-          className={`video-viewer__canvas ${isFullscreen ? "fullscreen" : ""} ${isLoading ? "loading" : ""}`}
-          style={{
-            width: box.w ? `${box.w}px` : 0,
-            height: box.h ? `${box.h}px` : 0,
-          }}
+      <div 
+        className={`video-viewer__canvas ${isFullscreen ? "fullscreen" : ""} ${isLoading ? "loading" : ""}`}
+        style={{
+          width: box.w ? `${box.w}px` : 0,
+          height: box.h ? `${box.h}px` : 0,
+        }}
+      >
+        <video playsInline preload="none" id="video-element"
+          ref={videoRef}
+          className="video-viewer__media"
+          autoPlay
+          onError={(e) => handleOnError(e)}
+          onPause={(e) => handleOnPlayPause(e, false)}
+          onPlay={(e) => handleOnPlayPause(e, true)}
+          onLoadedMetadata={() => handleOnData()}
+          onLoadStart={() => setIsLoading(true)}
+          onTimeUpdate={() => handleOnTimeUpdate()}
         >
-            <video playsInline preload="none" id="video-element"
-              ref={videoRef}
-              className="video-viewer__media"
-              autoPlay
-              onError={(e) => handleOnError(e)}
-              onPause={(e) => handleOnPlayPause(e, false)}
-              onPlay={(e) => handleOnPlayPause(e, true)}
-              onLoadedMetadata={() => handleOnData()}
-              onLoadStart={() => setIsLoading(true)}
-              onTimeUpdate={() => handleOnTimeUpdate()}
-            >
-              {minioVideoUrl && <source src={minioVideoUrl} type="video/mp4"></source>}
-            </video>
-            <div className={`video-viewer__control__wrap ${isUserActive ? "show" : ""}`}>
-              <div className="video-viewer__control__progress-bar">
-                <span className="video-viewer__control__progress-bar__time">{currTime}</span>
-                <div className="video-viewer__control__slider">
-                  <input value={currTimePosition} type="range" min="1" step="2" max="100000" onChange={(e) => handleOnChangeProgress(e)}/>
-                </div>
-                <span className="video-viewer__control__progress-bar__time">{duration}</span>
-              </div>
-              <div className="video-viewer__control">
-                <div className="video-viewer__control__volume">
-                  <button className="video-viewer__control__btn" onClick={() => toggleMute(!isMuted)}>
-                    {getVolumeIcon()}
-                  </button>
-                  <div className="video-viewer__control__slider">
-                    <input value={isMuted ? 0 : volume * 100} type="range" min="1" step="1" max="100" onChange={(e) => handleOnChangeVolume(e)}/>
-                  </div>
-                </div>
-                <div className="video-viewer__control__general">
-                  <button className="video-viewer__control__btn" onClick={() => handleRewind(-10)}>
-                    <IconArrowNext size="s"/>
-                  </button>
-                  <button className="video-viewer__control__btn" onClick={() => handlePausePlay()}>
-                    {isPlay ? <IconPause size="s"/> : <IconPlay size="s"/>}
-
-                  </button>
-                  <button className="video-viewer__control__btn" onClick={() => handleRewind(10)}>
-                    <IconArrowPrevious size="s"/>
-                  </button>
-                </div>
-                <div className="video-viewer__control__fullscreen">
-                  <button className="video-viewer__control__btn" onClick={() => handleFullscreen()}>
-                    <IconExpand size="s"/>
-                  </button>
-                </div>
+          {minioVideoUrl && <source src={minioVideoUrl} type="video/mp4"></source>}
+        </video>
+        <div className={`video-viewer__control__wrap ${isUserActive ? "show" : ""}`}>
+          <div className="video-viewer__control__progress-bar">
+            <span className="video-viewer__control__progress-bar__time">{currTime}</span>
+            <div className="video-viewer__control__slider">
+              <input value={currTimePosition} type="range" min="1" step="2" max="100000" onChange={(e) => handleOnChangeProgress(e)}/>
+            </div>
+            <span className="video-viewer__control__progress-bar__time">{duration}</span>
+          </div>
+          <div className="video-viewer__control">
+            <div className="video-viewer__control__volume">
+              <button className="video-viewer__control__btn" onClick={() => toggleMute(!isMuted)}>
+                {getVolumeIcon()}
+              </button>
+              <div className="video-viewer__control__slider">
+                <input value={isMuted ? 0 : volume * 100} type="range" min="1" step="1" max="100" onChange={(e) => handleOnChangeVolume(e)}/>
               </div>
             </div>
+            <div className="video-viewer__control__general">
+              <button className="video-viewer__control__btn" onClick={() => handleRewind(-10)}>
+                <IconArrowNext size="s"/>
+              </button>
+              <button className="video-viewer__control__btn" onClick={() => handlePausePlay()}>
+                {isPlay ? <IconPause size="s"/> : <IconPlay size="s"/>}
+
+              </button>
+              <button className="video-viewer__control__btn" onClick={() => handleRewind(10)}>
+                <IconArrowPrevious size="s"/>
+              </button>
+            </div>
+            <div className="video-viewer__control__fullscreen">
+              <button className="video-viewer__control__btn" onClick={() => handleFullscreen()}>
+                <IconExpand size="s"/>
+              </button>
+            </div>
+          </div>
         </div>
-        {isLoading && <Loader />}
+      </div>
+      {isLoading && <Loader />}
     </div>
   );
 };
