@@ -35,7 +35,7 @@ export const FileVersionsModal: React.FC<FileVersionsModalProps> = ({
       hasOverlay
       onClickOutside={onClose}
       onEsc={onClose}
-      className="modal-ui"
+      className="modal-ui modal-ui--viewer"
     >
       <div className="modal-ui__header">
         <span className="modal-ui__header__title">{t("fileVersion.modal_title")} {selectedSingleFile.name}</span>

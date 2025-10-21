@@ -6,6 +6,7 @@ import { BucketFileInfo } from "@storage/models";
 import { PreviewProviderFactory } from "@storage/providers/PreviewProviderFactory";
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { UplaodFileOptionsEnum } from "@storage/services";
+import "./FileViewModal.scss";
 
 interface ChangeFileVersionProps {
   onClose: (result: boolean) => void;
@@ -61,7 +62,7 @@ export const FileViewModal: React.FC<ChangeFileVersionProps> = ({
       hasOverlay
       onClickOutside={() => onClose(false)}
       onEsc={() => onClose(false)}
-      className="modal-ui"
+      className="modal-ui modal-ui--viewer"
     >
       {loading ?
         <>
@@ -76,13 +77,13 @@ export const FileViewModal: React.FC<ChangeFileVersionProps> = ({
             </button>
           </div>
           <div className="modal-ui__body">
-            <FileViewer
-              previewUrl={previewUrl}
-              fileInfo={file}
-              showDocFullscreenDialog={showDocFullscreenDialog}
-              showSaveConflictDialog={showSaveConflictDialog}
-              showUnsavedChangesDialog={showUnsavedChangesDialog}
-            />
+              <FileViewer
+                previewUrl={previewUrl}
+                fileInfo={file}
+                showDocFullscreenDialog={showDocFullscreenDialog}
+                showSaveConflictDialog={showSaveConflictDialog}
+                showUnsavedChangesDialog={showUnsavedChangesDialog}
+              />
           </div>
           <div className="modal-ui__footer">
           </div>
