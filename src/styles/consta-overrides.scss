@@ -1,0 +1,21 @@
+.Theme_color_UIDark, .Theme_color_UIDefault  {
+  .ui-button.Button_view_primary {
+    --color-control-bg-primary: var(--ui-color-control-bg-1);
+    &:disabled {
+      --button-bg-color-disable: var(--ui-color-control-bg-1-disabled);
+    }
+    &:not(:disabled):hover {
+      --button-bg-color-hover: var(--ui-color-control-bg-1-hover);
+    }
+  }
+
+  .ui-button.Button_view_ghost {
+      --color-control-bg-ghost: var(--ui-color-control-bg-2);
+    &:disabled {
+      --button-bg-color-disable: var(--ui-color-control-bg-2-disabled);
+    }
+    &:not(:disabled):hover {
+      --button-bg-color-hover: var(--ui-color-control-bg-2-hover);
+    }
+  }
+}

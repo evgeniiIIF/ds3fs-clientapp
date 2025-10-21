@@ -47,11 +47,14 @@ export class UploadFileProxyService extends ProxyBase {
           }
         });
         xhr.addEventListener("loadend", () => {
-          const response: PutObjectResponseModel = JSON.parse(xhr.responseText);
-          if (xhr.responseText && xhr.status === 200) {
-            resolve(response);
-          } else {
-            resolve(response ? response : ({ isSuccess: false, error: "error" } as PutObjectResponseModel));
+          const responseText = xhr.responseText;
+          if (responseText) {
+            const response: PutObjectResponseModel = JSON.parse(responseText);
+            if (xhr.responseText && xhr.status === 200) {
+              resolve(response);
+            } else {
+              resolve(response ? response : ({ isSuccess: false, error: "error" } as PutObjectResponseModel));
+            }
           }
         });
 
@@ -60,7 +63,9 @@ export class UploadFileProxyService extends ProxyBase {
           errorFunc(uploadFile);
         });
 
-        xhr.open("PUT", this.createUrl(`objects/putObject/${uploadFile.bucketName}?name=${uploadFile.objectKey}`), true);
+        const queryObjectName = encodeURIComponent(uploadFile.objectKey);
+
+        xhr.open("PUT", this.createUrl(`objects/putObject/${uploadFile.bucketName}?name=${queryObjectName }`), true);
 
         const authHeader = this.getHeader();
         xhr.setRequestHeader(authHeader.header, authHeader.value);

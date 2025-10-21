@@ -1,6 +1,6 @@
 import Cookies from "universal-cookie";
 import { Observable } from "@share/hooks/observable";
-import { convertingStringToSeconds, getPathNameByFilePrefix } from "@share/helpers";
+import { convertingStringToSeconds } from "@share/helpers";
 import { parseJwt } from "@share/helpers/decode.helper";
 import { JWTNotificationType } from "@djem-solutions/dzyn";
 import { ObjectsPolicy, ObjectType, PolicyModel } from "../modules/policy/models/model";
@@ -65,7 +65,7 @@ export class AuthService {
     switch (objectType) {
       case ObjectType.File:
         return {
-          prefix: getPathNameByFilePrefix(objectPolicy.prefix),
+          prefix: objectPolicy.prefix,
           actions: objectPolicy.actions
         };
       default:

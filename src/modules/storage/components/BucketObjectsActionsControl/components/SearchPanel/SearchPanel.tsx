@@ -11,6 +11,8 @@ import { storageService } from "@storage/services";
 import { getHasFilter } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { Popover } from "@consta/uikit/Popover";
+import { runControlAction } from "@storage/states/exploreState.service";
+import { ControlAction } from "@storage/states/model";
 import { FilterPanel } from "../FilterPanel/FilterPanel";
 
 export const SearchPanel: React.FC = () => {
@@ -41,6 +43,7 @@ export const SearchPanel: React.FC = () => {
   };
 
   const handleOnSearch = (params: ISearchParams) => {
+    runControlAction(ControlAction.RunSearch);
     if (bucketId === null) return;
     dispatch(searchBucketObjects({
       bucketName: bucketId,
@@ -120,6 +123,7 @@ export const SearchPanel: React.FC = () => {
         onClick={() => {
           dispatch(toggleSearchPanel(!search.isOpen));
           if (search.isOpen) {
+            runControlAction(ControlAction.CloseSearch);
             dispatch(cancelSearch());
           }
         }}

@@ -110,7 +110,7 @@ export const changeSort = createAction<{ orderBy?: OrderBy, order?: SortDirectio
 
 /* Fodler */
 export const closeFolder = createAction<BucketFolder>("bucketObjects/closeFolder");
-export const openFolder = createAction<string>("bucketObjects/openFolder");
+export const openFolder = createAction<{prefix: string, isNavigateToPrefix?: boolean}>("bucketObjects/openFolder");
 
 /* Selection */
 export const addSelected = createAction<TreeItem>("bucketObjects/addSelected");

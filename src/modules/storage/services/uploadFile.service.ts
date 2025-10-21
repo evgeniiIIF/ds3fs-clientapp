@@ -30,7 +30,7 @@ export class UploadFileService {
   public uploadDataEvent = new Observable<UploadEvent>({ file: undefined });
 
   private checkUploadFilesQueueInterval?: NodeJS.Timeout | undefined;
-  private readonly maxUploads: number = 3;
+  private readonly maxUploads: number = 30;
 
   setUploadingPanelState(value: boolean) {
     this.showUploadingPanel.set(value);

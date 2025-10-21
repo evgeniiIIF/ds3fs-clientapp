@@ -37,11 +37,13 @@
   /* controls primary */
   --ui-color-control-bg-1: #08dd7a;
   --ui-color-control-bg-1-hover: #0f8;
+  --ui-color-control-bg-1-disabled: #08DD7A29;
   --ui-color-control-typo-1: #fff;
 
   /* controls ghost */
   --ui-color-control-bg-2: #FFFFFF29;
-  --ui-color-control-bg-2-hover: #fafafa3b;
+  --ui-color-control-bg-2-hover: #FFFFFF33;
+  --ui-color-control-bg-2-disabled: #FFFFFF29;
   --ui-color-control-typo-2: #ffffffbf;
   --ui-color-control-typo-2-hover: #ffffffe6;
 
