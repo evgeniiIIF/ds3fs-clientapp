@@ -63,7 +63,9 @@ export class UploadFileProxyService extends ProxyBase {
           errorFunc(uploadFile);
         });
 
-        xhr.open("PUT", this.createUrl(`objects/putObject/${uploadFile.bucketName}?name=${uploadFile.objectKey}`), true);
+        const queryObjectName = encodeURIComponent(uploadFile.objectKey);
+
+        xhr.open("PUT", this.createUrl(`objects/putObject/${uploadFile.bucketName}?name=${queryObjectName }`), true);
 
         const authHeader = this.getHeader();
         xhr.setRequestHeader(authHeader.header, authHeader.value);
