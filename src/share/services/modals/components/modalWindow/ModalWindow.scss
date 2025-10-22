@@ -19,6 +19,7 @@
     -ms-border-radius: var(--control-radius);
     -o-border-radius: var(--control-radius);
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
   }
 
   &__close {
