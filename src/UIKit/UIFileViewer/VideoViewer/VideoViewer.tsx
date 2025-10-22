@@ -1,7 +1,6 @@
-/* eslint-disable no-console */
 import { BucketFileInfo } from "@storage/models/bucketObject.model";
 import { mediaProxyService } from "@storage/services/mediaProxy.service";
-import { ChangeEvent, FC, SyntheticEvent, useEffect, useRef, useState, JSX } from "react";
+import { ChangeEvent, FC, SyntheticEvent, useEffect, useRef, useState, JSX, useCallback } from "react";
 import { IconVolumeUp } from "@consta/icons/IconVolumeUp";
 import { IconVolumeDown } from "@consta/icons/IconVolumeDown";
 import { IconPlay } from "@consta/icons/IconPlay";
@@ -36,6 +35,7 @@ export const VideoViewer: FC<VideoViewerProps> = ({
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const [isInit, setIsInit] = useState<boolean>(false);
   const [isPlay, setIsPlay] = useState<boolean>(true);
   const [isUserActive, setIsUserActive] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -51,32 +51,6 @@ export const VideoViewer: FC<VideoViewerProps> = ({
   const vi = videoRef?.current;
   const [minioVideoUrl, setMinioVideoUrl] = useState<string>("");
   const sourceRef = useRef<BucketFileInfo>(fileInfo);
-
-  useEffect(() => {
-    keyCloakService.actualizeCookie();
-
-    (async () => {
-      const link = await mediaProxyService.getVideoLinkUrl(
-        sourceRef.current.bucket,
-        sourceRef.current.prefix,
-        sourceRef.current.fileVersionId);
-      setMinioVideoUrl(link);
-    })();
-
-    return () => {
-      keyCloakService.clearTokenFromCookie();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (videoRef.current && minioVideoUrl) {
-      videoRef.current.load();
-      videoRef.current.play().catch(() => {
-        // можно обработать, если браузер будет запрещать автозапуск
-      });
-      handleUserActive();
-    }
-  }, [minioVideoUrl]);
 
   const secondsToTime = (time: number) => {
     let h: number = Math.floor(time / 3600);
@@ -107,12 +81,12 @@ export const VideoViewer: FC<VideoViewerProps> = ({
     return fullTime;
   };
 
-  const timeToPercent = (curr: number , all: number) => {
+  const timeToPercent = (curr: number, all: number) => {
     return Math.round(curr / all * 100000);
   };
 
   const handlePausePlay = () => {
-    if (vi){
+    if (vi) {
       if (isPlay) {
         vi.pause();
       } else {
@@ -122,7 +96,7 @@ export const VideoViewer: FC<VideoViewerProps> = ({
   };
 
   const handleRewind = (num: number) => {
-    if(vi) {
+    if (vi) {
       vi.currentTime = vi.currentTime + num;
     }
   };
@@ -164,6 +138,7 @@ export const VideoViewer: FC<VideoViewerProps> = ({
   };
 
   const handleOnError = (e: SyntheticEvent<HTMLVideoElement, Event>) => {
+    // eslint-disable-next-line no-console
     console.log("error", e);
     setIsLoading(false);
   };
@@ -207,17 +182,18 @@ export const VideoViewer: FC<VideoViewerProps> = ({
     }
   };
 
-  const handleUserActive = () => {
-    const setDown = isUserActive ? true : false;
+  const handleUserActive = useCallback(() => {
+    const setDown = isUserActive;
     setIsUserActive(true);
+
     const timer = setTimeout(() => {
       setIsUserActive(false);
     }, 5000);
+
     if (setDown) {
       clearTimeout(timer);
     }
-
-  };
+  }, [isUserActive]);
 
   const toggleMute = (value: boolean) => {
     setIsMuted(value);
@@ -231,8 +207,37 @@ export const VideoViewer: FC<VideoViewerProps> = ({
       return <IconMute />;
     }
 
-    return  volume <= 0.5 ? <IconVolumeDown size="s"/> :  <IconVolumeUp size="s"/>;
+    return volume <= 0.5 ? <IconVolumeDown size="s" /> : <IconVolumeUp size="s" />;
   };
+
+  useEffect(() => {
+    keyCloakService.actualizeCookie();
+
+    (async () => {
+      const link = await mediaProxyService.getVideoLinkUrl(
+        sourceRef.current.bucket,
+        sourceRef.current.prefix,
+        sourceRef.current.fileVersionId
+      );
+      setMinioVideoUrl(link);
+    })();
+
+    return () => {
+      keyCloakService.clearTokenFromCookie();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (videoRef.current && minioVideoUrl && !isInit) {
+      videoRef.current.load();
+      videoRef.current.play().catch(() => {
+        // можно обработать, если браузер будет запрещать автозапуск
+      });
+
+      setIsInit(true);
+      handleUserActive();
+    }
+  }, [minioVideoUrl, handleUserActive, isInit]);
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -261,7 +266,7 @@ export const VideoViewer: FC<VideoViewerProps> = ({
 
   return (
     <div className="video-viewer" ref={wrapRef} onMouseMove={() => handleUserActive()}>
-      <div 
+      <div
         className={`video-viewer__canvas ${isFullscreen ? "fullscreen" : ""} ${isLoading ? "loading" : ""}`}
         style={{
           width: box.w ? `${box.w}px` : 0,
@@ -285,7 +290,7 @@ export const VideoViewer: FC<VideoViewerProps> = ({
           <div className="video-viewer__control__progress-bar">
             <span className="video-viewer__control__progress-bar__time">{currTime}</span>
             <div className="video-viewer__control__slider">
-              <input value={currTimePosition} type="range" min="1" step="2" max="100000" onChange={(e) => handleOnChangeProgress(e)}/>
+              <input value={currTimePosition} type="range" min="1" step="2" max="100000" onChange={(e) => handleOnChangeProgress(e)} />
             </div>
             <span className="video-viewer__control__progress-bar__time">{duration}</span>
           </div>
@@ -295,24 +300,24 @@ export const VideoViewer: FC<VideoViewerProps> = ({
                 {getVolumeIcon()}
               </button>
               <div className="video-viewer__control__slider">
-                <input value={isMuted ? 0 : volume * 100} type="range" min="1" step="1" max="100" onChange={(e) => handleOnChangeVolume(e)}/>
+                <input value={isMuted ? 0 : volume * 100} type="range" min="1" step="1" max="100" onChange={(e) => handleOnChangeVolume(e)} />
               </div>
             </div>
             <div className="video-viewer__control__general">
               <button className="video-viewer__control__btn" onClick={() => handleRewind(-10)}>
-                <IconArrowNext size="s"/>
+                <IconArrowNext size="s" />
               </button>
               <button className="video-viewer__control__btn" onClick={() => handlePausePlay()}>
-                {isPlay ? <IconPause size="s"/> : <IconPlay size="s"/>}
+                {isPlay ? <IconPause size="s" /> : <IconPlay size="s" />}
 
               </button>
               <button className="video-viewer__control__btn" onClick={() => handleRewind(10)}>
-                <IconArrowPrevious size="s"/>
+                <IconArrowPrevious size="s" />
               </button>
             </div>
             <div className="video-viewer__control__fullscreen">
               <button className="video-viewer__control__btn" onClick={() => handleFullscreen()}>
-                <IconExpand size="s"/>
+                <IconExpand size="s" />
               </button>
             </div>
           </div>
