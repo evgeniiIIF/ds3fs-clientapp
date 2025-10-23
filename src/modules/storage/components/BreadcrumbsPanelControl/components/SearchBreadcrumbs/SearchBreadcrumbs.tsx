@@ -11,12 +11,13 @@ import { cancelSearch, toggleSearchPanel } from "@storage/slices/bucketObjects/b
 import { t } from "i18next";
 import { runControlAction } from "@storage/states/exploreState.service";
 import { ControlAction } from "@storage/states/model";
+import { Loader } from "@consta/uikit/Loader";
 
 export const SearchBreadcrumbs: FC = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const searchObject = useAppSelector(state => state.bucketObjects.search.params);
-  const resultsCount = useAppSelector(state => state.bucketObjects.search.results.allObjectCount);
+  const { allObjectCount, isLoading } = useAppSelector(state => state.bucketObjects.search.results);
   const hasFilter = useAppSelector(getHasFilter);
   const { searchString } = searchObject;
 
@@ -46,9 +47,14 @@ export const SearchBreadcrumbs: FC = () => {
         <div className="search-breadcrumbs__separator">
           <IconArrowRight view="primary" size="xs" />
         </div>
-        <Text size="s" view="primary"><Trans i18nKey={getTextBreadcrumbs()} values={{ searchString }} /></Text>
-        <Text size="m" weight={"bold"} view="success">{resultsCount}</Text>
-        <Text size="s" view="primary">{t("search.found")}</Text>
+        {isLoading
+          ? <Loader size="xs" type="circle" />
+          : <>
+            <Text size="s" view="primary"><Trans i18nKey={getTextBreadcrumbs()} values={{ searchString }} /></Text>
+            <Text size="m" weight={"bold"} view="success">{allObjectCount}</Text>
+            <Text size="s" view="primary">{t("search.found")}</Text>
+          </>
+        }
       </div>
     </>
   );
