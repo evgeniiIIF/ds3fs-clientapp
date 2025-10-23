@@ -4,7 +4,7 @@ import { keyCloakService } from "@core/auth";
 import { PageError, PageLoader } from "@core/layout";
 import { settingsService } from "@share/services/settings.service";
 import { useObservable } from "@share/hooks/observable.hook";
-import { isNotification } from "@storage/helper/ui.helper";
+import { useSettings } from "@storage/context/SettingsContext";
 import { authService } from "../../auth/auth.service";
 import { UserSettings } from "../../auth/model/userSettings";
 
@@ -16,6 +16,7 @@ export const SettingsProvider: FC<ISettingsProviderProps> = ({ children }) => {
   const [loaded, setLoaded] = useState<boolean>(false);
   const [error, setError] = useState<boolean>(false);
 
+  const { withNotifications } = useSettings();
   const userSettings = useObservable<UserSettings | null>(authService.userSettings);
   const loadSettingsFailed = useObservable<boolean>(authService.loadSettingsFailed);
 
@@ -43,7 +44,7 @@ export const SettingsProvider: FC<ISettingsProviderProps> = ({ children }) => {
           const res = await keyCloakService.login();
           if (res) {
             await authService.loadUserSettings();
-            if (isNotification()) {
+            if (withNotifications) {
               await authService.loadNotificationToken();
             }
           }
@@ -55,7 +56,7 @@ export const SettingsProvider: FC<ISettingsProviderProps> = ({ children }) => {
         console.error(e);
       }
     })();
-  }, []);
+  }, [withNotifications]);
 
   const body = error ? <PageError></PageError> : <PageLoader />;
 

@@ -14,7 +14,6 @@ import { IconDocFilled } from "@consta/icons/IconDocFilled";
 import { IconFolderClosed } from "@consta/icons/IconFolderClosed";
 import { IconUpload } from "@consta/icons/IconUpload";
 import { Modal } from "@consta/uikit/Modal";
-import { isNotification } from "@storage/helper/ui.helper";
 import { useObservable } from "@share/hooks";
 import { exploreStateService, NavigationState } from "@storage/states/exploreState.service";
 import { DeviceSize, StateType } from "@storage/states/model";
@@ -22,6 +21,7 @@ import { useUserActions } from "@storage/hooks/useUserActions";
 import { useTranslation } from "react-i18next";
 import { loadBucketObjects } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
+import { useSettings } from "@storage/context/SettingsContext";
 import { storageService, uploadFileService } from "@storage/services";
 import { getCurrentFolder, getSelectedToDelete } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { UploadFile, UploadFileState } from "@storage/models";
@@ -66,6 +66,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
 
   const currentSize = useObservable<DeviceSize>(globalService.deviceSize);
 
+  const { withNotifications } = useSettings();
   const userActions = useUserActions(prefix);
 
   const [createDisabled, setCreateDisabled] = useState<boolean>(false);
@@ -191,7 +192,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
       />}
 
       {moveFolderButtonVisibility && <UIButton
-        label={t("buttons.moving")}        
+        label={t("buttons.moving")}
         iconLeft={IconFolders}
         onClick={() => onMoveFolder()}
         view="ghost"
@@ -252,7 +253,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
         onChange={(e) => uploadDirHandler(e)}
       />
 
-      {isNotification() ? <NotificationButton /> : undefined}
+      {withNotifications ? <NotificationButton /> : undefined}
       {policyButtonVisibility && <UIIconButton iconLeft={IconLock} onClick={() => onAccessRights()} />}
       <UIIconButton iconLeft={IconBook} onClick={() => onFolderChangesLog()} />
     </>;

@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import "./FolderActionsControl.scss";
 import { SubscribesDialog } from "@storage/services/modals/components/subcribesDialog/subcribesDialog";
 import { BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
-import { isNotification } from "@storage/helper/ui.helper";
 import { IconEdit } from "@consta/icons/IconEdit";
 import { GlobalModalService } from "@share/services";
 import { storageService } from "@storage/services";
@@ -14,6 +13,7 @@ import { useAppDispatch } from "@storage/slices/store";
 import { renameFolder } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { runControlAction } from "@storage/states/exploreState.service";
 import { ControlAction } from "@storage/states/model";
+import { useSettings } from "@storage/context/SettingsContext";
 import { ModalContainer } from "../../../../../share/services/modals/components/modalContainer";
 
 interface IFolderActionsControl {
@@ -24,6 +24,8 @@ export const FolderActionsControl: FC<IFolderActionsControl> = ({ folder }) => {
   const dispatch = useAppDispatch();
   const bucketName = useBucketName();
   const { t } = useTranslation();
+
+  const { withNotifications } = useSettings();
   const [isModalActive, setIsModalActive] = useState<boolean>(false);
 
   const showSubscribes = () => {
@@ -65,7 +67,7 @@ export const FolderActionsControl: FC<IFolderActionsControl> = ({ folder }) => {
             width="full"
           />
         </li>
-        {isNotification() && <li className="folder-actions-control__item">
+        {withNotifications && <li className="folder-actions-control__item">
           <UIButton
             label={t("buttons.subscribe")}
             onClick={() => showSubscribes()}
@@ -77,7 +79,7 @@ export const FolderActionsControl: FC<IFolderActionsControl> = ({ folder }) => {
         </li>}
       </ul>
 
-      {isModalActive && isNotification() && (
+      {isModalActive && withNotifications && (
         <ModalContainer>
           <SubscribesDialog object={folder} onClose={() => { setIsModalActive(false); }}></SubscribesDialog>
         </ModalContainer>

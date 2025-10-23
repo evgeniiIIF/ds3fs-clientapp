@@ -6,7 +6,6 @@ import { NotificationProvider } from "@djem-solutions/dzyn";
 import { DndProvider } from "react-dnd";
 import GlobalProvider from "@storage/providers/GlobalProvider";
 import { HTML5Backend } from "react-dnd-html5-backend";
-import { isNotification } from "@storage/helper/ui.helper";
 import { AuthProxyService } from "./auth/authProxy.service";
 import App from "./App";
 import ThemeProvider from "./layout/components/ThemeProvider/ThemeProvider";
@@ -30,7 +29,7 @@ const providers = [
   { provider: SettingsProvider },
   { provider: StorageProvider },
   {
-    provider: isNotification() ? NotificationProvider : undefined, props: {
+    provider: process.env.REACT_APP_TING_IS_ON === "1" ? NotificationProvider : undefined, props: {
       apiBaseUrl: REACT_APP_TING_BASE_URL,
       wssBaseUrl: REACT_APP_TING_WSS_URL,
       getNotificationToken: async () => await AuthProxyService.instance.getNotificationToken(),

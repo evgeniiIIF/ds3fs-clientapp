@@ -15,11 +15,12 @@ import { ControlAction } from "@storage/states/model";
 import { useUserActions } from "@storage/hooks/useUserActions";
 import "./FileActionsControl.scss";
 import { getPathNameByFilePrefix, joinPaths } from "@share/helpers";
-import { copyText, isNotification } from "@storage/helper/ui.helper";
+import { copyText } from "@storage/helper/ui.helper";
 import { ModalContainer } from "@share/services/modals/components/modalContainer";
 import { SubscribesDialog } from "@storage/services/modals/components/subcribesDialog/subcribesDialog";
 import { IconRing } from "@consta/icons/IconRing";
 import { TreeTypes } from "@storage/slices/bucketObjects/bucketObjects-types";
+import { useSettings } from "@storage/context/SettingsContext";
 
 export interface IFileActionsControlProps {
   fileInfo: BucketFileInfo;
@@ -45,6 +46,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
   const [viewVersionsButtonVisibility, setViewVersionsButtonVisibility] = useState<boolean>(false);
   const [isCopyLink, setIsCopyLink] = useState<boolean>(false);
 
+  const { withNotifications } = useSettings();
   const userActions = useUserActions(getPathNameByFilePrefix(fileInfo.prefix));
 
   useEffect(() => {
@@ -150,7 +152,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
             onlyIcon={viewMode}
           />
         </li>
-        {isNotification() && <li className="file-actions-control__item">
+        {withNotifications && <li className="file-actions-control__item">
           <UIButton
             label="Подписки"
             onClick={subscribesClickHandler}
@@ -162,7 +164,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
         </li>}
       </ul>
 
-      {isNotification() && isModalActive && (
+      {withNotifications && isModalActive && (
         <ModalContainer>
           <SubscribesDialog object={{ ...fileInfo, type: TreeTypes.file }} onClose={() => { setIsModalActive(false); }}></SubscribesDialog>
         </ModalContainer>
