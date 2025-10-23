@@ -368,26 +368,12 @@ export class UploadFileService {
       }
     }
 
-    const fileReader = new FileReader();
-    fileReader.onload = async function (event: ProgressEvent<FileReader>) {
-      if (event.target && event.target.readyState === FileReader.DONE) {
-        await uploadFileProxyService.uploadFile(
-          uploadFile,
-          successFunction,
-          errorFunction,
-          uploadingFunction
-        );
-      }
-    };
-
-    fileReader.onerror = function () {
-      console.error(fileReader.error);
-      fileReader.abort();
-      uploadFile.state = UploadFileState.Error;
-      changeUploadFile(uploadFile);
-    };
-
-    fileReader.readAsArrayBuffer(uploadFile.file);
+    await uploadFileProxyService.uploadFile(
+      uploadFile,
+      successFunction,
+      errorFunction,
+      uploadingFunction
+    );
   }
 
   removeUpload(uploadFile: UploadFile) {
