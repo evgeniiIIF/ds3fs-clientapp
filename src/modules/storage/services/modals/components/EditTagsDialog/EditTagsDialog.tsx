@@ -13,7 +13,6 @@ import { useTranslation } from "react-i18next";
 import { tagsService } from "@storage/services/tags.service";
 import { textValidator, ValidationIDs } from "@share/helpers/textValidator.helper";
 import { useUserActions } from "@storage/hooks/useUserActions";
-import { getPathNameByFilePrefix } from "@share/helpers";
 import { ModalWindow } from "@share/services/modals/components/modalWindow/ModalWindow";
 import { IEditTagsDialogProps } from "../../storageModalTypes";
 
@@ -42,7 +41,7 @@ export const EditTagsDialog: FC<IEditTagsDialogProps> = ({
   const anchorRef = useRef<HTMLDivElement>(null);
   const [deleteButtonVisibility, setDeleteTagsButtonVisibility] = useState<boolean>(false);
 
-  const userActions = useUserActions(getPathNameByFilePrefix(fileInfo.prefix));
+  const userActions = useUserActions(fileInfo.prefix);
   
   const resetForm = () => {
     setTagValue("");

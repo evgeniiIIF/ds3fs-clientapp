@@ -14,7 +14,7 @@ import "./FileVersion.scss";
 import { StorageModalService } from "@storage/services/modals/storageModal.service";
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { useUserActions } from "@storage/hooks/useUserActions";
-import { getFullDateTimeDisplayFormat, getPathNameByFilePrefix } from "@share/helpers";
+import { getFullDateTimeDisplayFormat } from "@share/helpers";
 import { FileViewModal } from "../../../../UIKit/UIModal/FileViewModal/FileViewModal";
 
 interface FileVersionProps {
@@ -27,7 +27,7 @@ export const FileVersion: React.FC<FileVersionProps> = ({ selectedSingleFile }) 
   const fileVersions = useObservable<BucketFileVersionInfo[] | undefined>(objectsExplorerService.fileVersions);
   const isLoadingVersion = useObservable<boolean>(objectsExplorerService.isLoadingVersion);
   const [showFileVersion, setShowFileVersion] = useState<string | undefined>(undefined);
-  const userActions = useUserActions(getPathNameByFilePrefix(selectedSingleFile.prefix));
+  const userActions = useUserActions(selectedSingleFile.prefix);
   const handleShowFile = (version: string) => {
     setShowFileVersion(version);
   };

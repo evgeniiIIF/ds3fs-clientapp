@@ -7,7 +7,7 @@ export function getFileNameByPrefix(prefix: string) {
 export function getPathNameByFilePrefix(filePrefix: string) {
   const parts = filePrefix.split("/");
   if (parts.length > 1) {
-    const folderParts = parts.length > 1 ? parts.splice(0, parts.length - 1) : [];
+    const folderParts = parts.length > 1 ? [...parts].splice(0, parts.length - 1) : [];
     return `${folderParts.join("/")}/`;
   } else {
     return "";

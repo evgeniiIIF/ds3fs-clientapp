@@ -22,7 +22,6 @@ interface SelectedFilePanelProps {
 export const SelectedFilePanel: FC<SelectedFilePanelProps> = ({ onFileDelete }) => {
   const bucketName = useBucketName();
 
-
   const openEditTagsDialog = () => {
     if (fileInfo) {
       StorageModalService.showEditTagsDialog(bucketName, fileInfo, onTagsChange);

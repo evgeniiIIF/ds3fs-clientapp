@@ -14,7 +14,7 @@ import { runControlAction } from "@storage/states/exploreState.service";
 import { ControlAction } from "@storage/states/model";
 import { useUserActions } from "@storage/hooks/useUserActions";
 import "./FileActionsControl.scss";
-import { getPathNameByFilePrefix, joinPaths } from "@share/helpers";
+import { joinPaths } from "@share/helpers";
 import { copyText } from "@storage/helper/ui.helper";
 import { ModalContainer } from "@share/services/modals/components/modalContainer";
 import { SubscribesDialog } from "@storage/services/modals/components/subcribesDialog/subcribesDialog";
@@ -47,7 +47,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
   const [isCopyLink, setIsCopyLink] = useState<boolean>(false);
 
   const { withNotifications } = useSettings();
-  const userActions = useUserActions(getPathNameByFilePrefix(fileInfo.prefix));
+  const userActions = useUserActions(fileInfo.prefix);
 
   useEffect(() => {
     setDeleteButtonVisibility(userActions.delete);
