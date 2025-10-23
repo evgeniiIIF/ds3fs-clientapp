@@ -1,7 +1,7 @@
 .modal-ui {
   --inner-padding: 32px;
 
-  width: 80%;
+  width: 100%;
   min-width: 1000px;
   max-height: calc(100% - 60px);
   min-height: 650px;
@@ -31,8 +31,9 @@
 
     &__item {
       display: grid;
-      grid-template-columns: repeat(3, max-content);
-      grid-template-rows: 1fr 1fr;
+      grid-template-columns: repeat(3, auto);
+      grid-template-rows: repeat(2, auto);
+      justify-content: flex-start;
       align-items: center;
       row-gap: 6px;
       min-height: 40px;
