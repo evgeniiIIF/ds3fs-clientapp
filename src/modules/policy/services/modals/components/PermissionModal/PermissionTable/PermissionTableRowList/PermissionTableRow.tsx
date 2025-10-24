@@ -51,11 +51,13 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
 
   const allSelected = requiredActions.every(action => actions.includes(action));
 
-  const handleShowUserFoldersAccess = useCallback(async (userId: string, viewName: string) => {  
+  const handleShowUserFoldersAccess = useCallback(async (userId: string, viewName: string) => {
     await PolicyModalService.showPermissionsDialog(userId, viewName, "", principalType);
   }, [principalType]);
 
   const dateExpired = expirationDate ? isDateExpired(new Date(expirationDate)) : false;
+
+  const isAllRights = (col: ColumnDef) => col.fieldName !== PolicyActions.AllRights && actions.some(action => action === PolicyActions.AllRights);
 
   return (
     <tr className={`${cn()} ${dateExpired ? "expired" : ""}`}>
@@ -98,7 +100,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
                       checked={actions.includes(action)}
                       onChange={() => onAccessRightsClick(action)}
                       size="xs"
-                      disabled={isReadonly}
+                      disabled={isReadonly || isAllRights(col)}
                     />
                   );
                 }

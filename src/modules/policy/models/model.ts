@@ -17,6 +17,7 @@ export enum PolicyActions {
   MovingObjects = 1024,
   AddFolders = 2048,
   EditFiles = 4096,
+  AllRights = 8192,
 }
 
 export class ObjectsPolicy {
