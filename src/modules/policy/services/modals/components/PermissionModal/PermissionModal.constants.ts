@@ -32,6 +32,8 @@ export const permissionsSource = [
 ];
 
 const defaultColumns: ColumnDef[] = [
+  { header: "Все права", fieldName: PolicyActions.AllRights, type: PermissionTableColumnType.permission },
+  { header: "Перемещение", fieldName: PolicyActions.MovingObjects, type: PermissionTableColumnType.permission },
   { header: "Загрузка", fieldName: PolicyActions.AddFiles, type: PermissionTableColumnType.permission },
   { header: "Создание папки", fieldName: PolicyActions.AddFolders, type: PermissionTableColumnType.permission },
   { header: "Скачивание", fieldName: PolicyActions.Download, type: PermissionTableColumnType.permission },
@@ -74,7 +76,6 @@ export function getPrincipalPermissions(permissionObject: PermissionObject) {
 function getUserBucketColumns() {
   const columns: ColumnDef[] = [
     { header: "ФИО", fieldName: "name", type: PermissionTableColumnType.action, width: 270 },
-    { header: "Перемещение", fieldName: PolicyActions.MovingObjects, type: PermissionTableColumnType.permission },
     ...defaultColumns
   ];
   return columns;
@@ -91,7 +92,6 @@ function getUserFolderColumns() {
 export function getGroupBucketColumns() {
   const columns: ColumnDef[] = [
     { header: "Наименование", fieldName: "name", type: PermissionTableColumnType.action, width: 270 },
-    { header: "Перемещение", fieldName: PolicyActions.MovingObjects, type: PermissionTableColumnType.permission },
     ...defaultColumns
   ];
   return columns;
