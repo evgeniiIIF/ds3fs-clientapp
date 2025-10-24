@@ -11,13 +11,17 @@ bucketObjectsListenerMiddleware.startListening({
   effect: async (action, listenerApi) => {
     const { dispatch, getState } = listenerApi;
     const state = getState() as RootState;
-    const { bucketId } = state.bucketObjects;
+    const { bucketId, search } = state.bucketObjects;
     const hasFilter = getHasFilter(state);
+    const searchParams = {
+      ...search.params,
+      ...action.payload,
+    };
 
-    if (bucketId && (hasFilter || action.payload.searchString)) {
+    if (bucketId && (hasFilter || searchParams.searchString)) {
       dispatch(searchBucketObjects({
         bucketName: bucketId,
-        search: action.payload,
+        search: searchParams,
         storageService,
       }));
     } else {

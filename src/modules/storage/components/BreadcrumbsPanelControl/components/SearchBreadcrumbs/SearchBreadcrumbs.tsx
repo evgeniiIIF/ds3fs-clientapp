@@ -16,16 +16,18 @@ import { Loader } from "@consta/uikit/Loader";
 export const SearchBreadcrumbs: FC = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const searchObject = useAppSelector(state => state.bucketObjects.search.params);
+  const { params } = useAppSelector(state => state.bucketObjects.search);
   const { allObjectCount, isLoading } = useAppSelector(state => state.bucketObjects.search.results);
   const hasFilter = useAppSelector(getHasFilter);
-  const { searchString } = searchObject;
+  const { searchString } = params;
 
   const getTextBreadcrumbs = useCallback(() => {
     if (searchString && hasFilter) {
       return "search.searchResultWithFilters";
     } else if (hasFilter) {
       return "search.filterSearchResult";
+    } else {
+      return "search.breadcrumbs";
     }
   }, [hasFilter, searchString]);
 
@@ -43,7 +45,7 @@ export const SearchBreadcrumbs: FC = () => {
       return (
         <>
           <Text size="s" view="primary"><Trans i18nKey={getTextBreadcrumbs()} values={{ searchString }} /></Text>
-          <Text size="m" weight={"bold"} view="success">{allObjectCount}</Text>
+          <Text size="m" weight={"bold"} view="success">{allObjectCount ?? "0"}</Text>
           <Text size="s" view="primary">{t("search.found")}</Text>
         </>
       );
