@@ -1,6 +1,6 @@
 /* eslint-disable no-unreachable */
 /* eslint-disable no-console */
-import { FC, useState, useCallback, useEffect, useRef } from "react";
+import { FC, useState, useCallback, useEffect, useRef, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { SnackBar } from "@consta/uikit/SnackBar";
 import { useObservable } from "@share/hooks";
@@ -43,7 +43,7 @@ import {
   searchBucketObjects,
   setErrorMessage
 } from "@storage/slices/bucketObjects/bucketObjects-action";
-import { getCurrentFolder, getSelectedFiles, getSelectedToDelete } from "@storage/slices/bucketObjects/bucketObjects-slice";
+import { getCurrentFolder, getHasFilter, getSelectedFiles, getSelectedToDelete } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { BucketFile, BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { ActivityLogDialog } from "@activityLog/services/modals/ActivityLogDialog/ActivityLogDialog";
 import { PolicyModalService } from "../../../policy/services/modals/policyModal.service";
@@ -62,10 +62,11 @@ export const BucketObjects: FC = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const { isRootInit, selected, search, bucketTree, error: errorMessage, isVersioning } = useAppSelector(state => state.bucketObjects);
+  const { isRootInit, selected, search, bucketTree, error: errorMessage, isVersioning, } = useAppSelector(state => state.bucketObjects);
   const selectedFiles: BucketFile[] = useAppSelector(getSelectedFiles);
   const selectedFoldersToDelete: BucketFolder[] = useAppSelector(getSelectedToDelete);
   const selectedFolder: BucketFolder = useAppSelector(getCurrentFolder);
+  const hasSearchFilters: boolean = useAppSelector(getHasFilter);
 
   const prefix = searchParams.get("prefix") ?? "";
   const searchString = searchParams.get("search") ?? undefined;
@@ -262,6 +263,18 @@ export const BucketObjects: FC = () => {
     setShowActivityLogDialog(true);
   };
 
+  const emptyFolderCaption = useMemo(() => {
+    if (currentState.hasStateType(StateType.Search)) {
+      if (hasSearchFilters || search.params.searchString) {
+        return t("search.emptySearchResult");
+      } else {
+        return t("search.enterSearchParams");
+      }
+    }
+
+    return t("headers.empty");
+  }, [currentState, hasSearchFilters, search.params.searchString, t]);
+
   /* Конструктор */
   useEffect(() => {
     return () => {
@@ -355,11 +368,7 @@ export const BucketObjects: FC = () => {
           <BucketObjectsExplorerControl
             singleSelectedFile={selectedSingleFile ? selectedSingleFile.fullName : ""}
             onSelectSingleFile={handleSingleFileClick}
-            emptyFolderCaption={
-              currentState.hasStateType(StateType.Search)
-                ? t("search.emptySearchResult")
-                : t("headers.empty")
-            }
+            emptyFolderCaption={emptyFolderCaption}
             uploadFiles={uploadFiles}
           />
           <div className="bucket-control__selected-file">
