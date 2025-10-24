@@ -57,8 +57,6 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
 
   const dateExpired = expirationDate ? isDateExpired(new Date(expirationDate)) : false;
 
-  const isAllRights = (col: ColumnDef) => col.fieldName !== PolicyActions.AllRights && actions.some(action => action === PolicyActions.AllRights);
-
   return (
     <tr className={`${cn()} ${dateExpired ? "expired" : ""}`}>
       {columns.map((col) => {
@@ -100,7 +98,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
                       checked={actions.includes(action)}
                       onChange={() => onAccessRightsClick(action)}
                       size="xs"
-                      disabled={isReadonly || isAllRights(col)}
+                      disabled={isReadonly}
                     />
                   );
                 }

@@ -36,7 +36,22 @@ export class ObjectsPolicy {
       prefix = "*";
     }
 
-    const actions = this.policies.find(t => t.prefix === prefix)?.actions ?? [];
+    const actions = [...this.policies].find(t => t.prefix === prefix)?.actions ?? [];
+
+    if (actions.some(t => t === PolicyActions.AllRights)) {
+      actions.push(PolicyActions.AddFolders);
+      actions.push(PolicyActions.DeleteFolder);
+      actions.push(PolicyActions.Download);
+      actions.push(PolicyActions.MovingObjects);
+      actions.push(PolicyActions.AddFiles);
+      actions.push(PolicyActions.AddFiles);
+      actions.push(PolicyActions.DeleteFolder);
+      actions.push(PolicyActions.SetPermissions);
+      actions.push(PolicyActions.GetListObject);
+      actions.push(PolicyActions.GetFileVersions);
+      actions.push(PolicyActions.EditFiles);
+    }
+
     const res: ObjectPolicyRules = {
       create: actions.some(t => t === PolicyActions.AddFolders),
       delete: actions.some(t => t === PolicyActions.DeleteFolder),
