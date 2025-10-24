@@ -156,6 +156,7 @@
     "SetPolicyFolder": "<user>{{user}}</user> changed access to <object>{{object}}</object>",
     "SystemSync": "Synchronized <object>{{object}}</object>",
     "MoveObject": "<user>{{user}}</user> moved <object>{{object}}</object> to <parentObject>{{parentObject}}</parentObject>",
+    "UnknownOperation": "Unknown operation",
     "events": {
       "all": "All events",
       "create": "Create",

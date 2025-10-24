@@ -16,6 +16,7 @@ const i18nMap = {
   [LogEventType.Update]: "logs.Update",
   [LogEventType.FileSystemSync]: "logs.SystemSync",
   [LogEventType.MoveObject]: "logs.MoveObject",
+  ["Unknown"]: "logs.UnknownOperation",
 } as const;
 
 type LeafValues<T> =
@@ -25,8 +26,13 @@ type LeafValues<T> =
 
 type I18nKeyFromMap = LeafValues<typeof i18nMap>;
 
-export const resolveI18nKey = (event: LogEvent, isFolder: boolean): I18nKeyFromMap => {
+export const resolveI18nKey = (event: LogEvent, isFolder: boolean): I18nKeyFromMap | undefined => {
   const entry = i18nMap[event.type];
+
+  if (!entry) {
+    return "logs.UnknownOperation";
+  }
+
   if (typeof entry === "string") return entry;
 
   if (isFolder && "folder" in entry) {

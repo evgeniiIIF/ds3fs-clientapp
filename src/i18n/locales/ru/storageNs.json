@@ -184,6 +184,7 @@
     "SetPolicyFolder": "<user>{{user}}</user> изменил доступ к <object>{{object}}</object>",
     "SystemSync": "Синхронизация <object>{{object}}</object>",
     "MoveObject": "<user>{{user}}</user> переместил <object>{{object}}</object> в <parentObject>{{parentObject}}</parentObject>",
+    "UnknownOperation": "Неизвестная операция с объектом",
     "events": {
       "all": "Все события",
       "create": "Создание",
