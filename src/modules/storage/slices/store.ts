@@ -2,6 +2,7 @@ import { combineSlices, configureStore } from "@reduxjs/toolkit";
 import { TypedUseSelectorHook, useDispatch, useSelector, useStore } from "react-redux";
 import { bucketSlice } from "./buckets/bucket-slice";
 import { bucketObjectsSlice } from "./bucketObjects/bucketObjects-slice";
+import { bucketObjectsListenerMiddleware } from "./bucketObjects/bucketObjects-middleware";
 
 const reducer = combineSlices(
   bucketSlice,
@@ -10,6 +11,7 @@ const reducer = combineSlices(
 
 export const store = configureStore({
   reducer,
+  middleware: getDefaultMiddleware => getDefaultMiddleware().prepend(bucketObjectsListenerMiddleware.middleware)
 });
 
 export type AppStore = typeof store;

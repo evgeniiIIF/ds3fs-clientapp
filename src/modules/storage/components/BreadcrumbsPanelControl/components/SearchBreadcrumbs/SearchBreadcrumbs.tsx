@@ -1,5 +1,5 @@
 import { Text } from "@consta/uikit/Text";
-import { FC } from "react";
+import { FC, useCallback } from "react";
 import { IconArrowRight } from "@consta/icons/IconArrowRight";
 import { IconHome } from "@consta/icons/IconHome";
 import { Trans } from "react-i18next";
@@ -11,16 +11,17 @@ import { cancelSearch, toggleSearchPanel } from "@storage/slices/bucketObjects/b
 import { t } from "i18next";
 import { runControlAction } from "@storage/states/exploreState.service";
 import { ControlAction } from "@storage/states/model";
+import { Loader } from "@consta/uikit/Loader";
 
 export const SearchBreadcrumbs: FC = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const searchObject = useAppSelector(state => state.bucketObjects.search.params);
-  const resultsCount = useAppSelector(state => state.bucketObjects.search.results.allObjectCount);
+  const { params } = useAppSelector(state => state.bucketObjects.search);
+  const { allObjectCount, isLoading } = useAppSelector(state => state.bucketObjects.search.results);
   const hasFilter = useAppSelector(getHasFilter);
-  const { searchString } = searchObject;
+  const { searchString } = params;
 
-  const getTextBreadcrumbs = () => {
+  const getTextBreadcrumbs = useCallback(() => {
     if (searchString && hasFilter) {
       return "search.searchResultWithFilters";
     } else if (hasFilter) {
@@ -28,7 +29,7 @@ export const SearchBreadcrumbs: FC = () => {
     } else {
       return "search.breadcrumbs";
     }
-  };
+  }, [hasFilter, searchString]);
 
   const returnClickHandler = () => {
     runControlAction(ControlAction.CloseSearch);
@@ -36,6 +37,22 @@ export const SearchBreadcrumbs: FC = () => {
     dispatch(cancelSearch());
     navigate("?");
   };
+
+  const getBreadcrumbs = useCallback(() => {
+    if (isLoading) return <Loader size="xs" type="circle" />;
+
+    if (hasFilter || searchString) {
+      return (
+        <>
+          <Text size="s" view="primary"><Trans i18nKey={getTextBreadcrumbs()} values={{ searchString }} /></Text>
+          <Text size="m" weight={"bold"} view="success">{allObjectCount ?? "0"}</Text>
+          <Text size="s" view="primary">{t("search.found")}</Text>
+        </>
+      );
+    } else {
+      return <Text size="s" view="primary">{t("search.defaultBreadcrumbs")}</Text>;
+    }
+  }, [allObjectCount, getTextBreadcrumbs, hasFilter, isLoading, searchString]);
 
   return (
     <>
@@ -46,9 +63,7 @@ export const SearchBreadcrumbs: FC = () => {
         <div className="search-breadcrumbs__separator">
           <IconArrowRight view="primary" size="xs" />
         </div>
-        <Text size="s" view="primary"><Trans i18nKey={getTextBreadcrumbs()} values={{ searchString }} /></Text>
-        <Text size="m" weight={"bold"} view="success">{resultsCount}</Text>
-        <Text size="s" view="primary">{t("search.found")}</Text>
+        {getBreadcrumbs()}
       </div>
     </>
   );

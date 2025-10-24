@@ -59,7 +59,9 @@
   },  
   "search": {
     "breadcrumbs": "Результаты поиска \"<strong>{{searchString}}</strong>\":",
+    "defaultBreadcrumbs": "Поиск",
     "emptySearchResult": "Поиск не дал результатов",
+    "enterSearchParams": "Введите параметры поиска",
     "date": "Дата",
     "from": "От",
     "fromValue": "от",

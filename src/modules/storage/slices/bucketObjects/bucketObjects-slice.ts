@@ -29,6 +29,7 @@ import {
   setErrorMessage,
   clearErrorMessage,
   renameFolder,
+  clearSearchResults,
 } from "./bucketObjects-action";
 import { RootState } from "../store";
 import { BucketFile, BucketFolder, ErrorMessage, fileSizeTypeDefault, ISearchParams, OrderBy, TreeItem, TreeTypes } from "./bucketObjects-types";
@@ -537,6 +538,9 @@ export const bucketObjectsSlice = createSlice({
       })
       .addCase(clearSearch, (state) => {
         state.search.params = initialBucketObjectsState.search.params;
+      })
+      .addCase(clearSearchResults, (state) => {
+        state.search.results = initialBucketObjectsState.search.results;
       })
       .addCase(searchBucketObjects.pending, (state) => {
         state.search.isSearch = true;

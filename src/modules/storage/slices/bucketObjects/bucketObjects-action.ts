@@ -94,6 +94,7 @@ export const toggleSearchPanel = createAction<boolean>("bucketObjects/toggleSear
 export const toggleFilterPanel = createAction<boolean>("bucketObjects/toggleFilterPanel");
 export const cancelSearch = createAction("bucketObjects/cancelSearch");
 export const clearSearch = createAction("bucketObjects/clearSearch");
+export const clearSearchResults = createAction("bucketObjects/clearSearchResults");
 
 /* Reset */
 export const resetObjects = createAction("bucketObjects/resetObjects");
