@@ -6,8 +6,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "./SearchPanel.scss";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
-import { cancelSearch, searchBucketObjects, toggleFilterPanel, toggleSearchPanel, updateSearchParams } from "@storage/slices/bucketObjects/bucketObjects-action";
-import { storageService } from "@storage/services";
+import { cancelSearch, toggleFilterPanel, toggleSearchPanel, updateSearchParams } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { getHasFilter } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { Popover } from "@consta/uikit/Popover";
@@ -29,14 +28,6 @@ export const SearchPanel: React.FC = () => {
 
     if (hasFilter) {
       dispatch(updateSearchParams({ ...search.params, searchString: "" }));
-
-      if (bucketId !== null) {
-        dispatch(searchBucketObjects({
-          bucketName: bucketId,
-          search: { ...search.params, searchString: "" },
-          storageService,
-        }));
-      }
     }
 
     inputRef.current?.focus();
@@ -45,11 +36,7 @@ export const SearchPanel: React.FC = () => {
   const handleOnSearch = (params: ISearchParams) => {
     runControlAction(ControlAction.RunSearch);
     if (bucketId === null) return;
-    dispatch(searchBucketObjects({
-      bucketName: bucketId,
-      search: { ...params, searchString },
-      storageService,
-    }));
+    dispatch(updateSearchParams({ ...params, searchString }));
   };
 
   useEffect(() => {

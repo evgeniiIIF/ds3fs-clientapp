@@ -4,9 +4,8 @@ import { fileSizeTypeNames } from "@storage/services/search.service";
 import { FC } from "react";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { getHasFilter } from "@storage/slices/bucketObjects/bucketObjects-slice";
-import { fileSizeTypeDefault, ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-types";
-import { searchBucketObjects, updateSearchParams } from "@storage/slices/bucketObjects/bucketObjects-action";
-import { storageService } from "@storage/services";
+import { fileSizeTypeDefault } from "@storage/slices/bucketObjects/bucketObjects-types";
+import { updateSearchParams } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { ReactComponent as IconFile } from "../../../../../../assets/images/file.svg";
 import { ReactComponent as IconBoxsize } from "../../../../../../assets/images/boxsize.svg";
 import { ReactComponent as IconTag } from "../../../../../../assets/images/tag.svg";
@@ -17,7 +16,7 @@ import "./CurrentFilters.scss";
 export const CurrentFilters: FC = () => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const { search, bucketId } = useAppSelector(state => state.bucketObjects);
+  const { search } = useAppSelector(state => state.bucketObjects);
   const hasFilter = useAppSelector(getHasFilter);
 
   const {
@@ -30,48 +29,32 @@ export const CurrentFilters: FC = () => {
     createdDateEnd
   } = search.params;
 
-  const getSearch = <K extends keyof ISearchParams>(param: { [key: string]: ISearchParams[K] }) => {
-    if (!bucketId) return;
-
-    dispatch(searchBucketObjects({
-      bucketName: bucketId,
-      search: { ...search.params, ...param },
-      storageService
-    }));
-  };
-
   const handleDeleteDateStart = () => {
     dispatch(updateSearchParams({ createdDateStart: undefined }));
-    getSearch({ createdDateStart: undefined });
   };
 
   const handleDeleteDateEnd = () => {
     dispatch(updateSearchParams({ createdDateEnd: undefined }));
-    getSearch({ createdDateEnd: undefined });
   };
 
   const handleDeleteFileSizeStart = () => {
     dispatch(updateSearchParams({ fileSizeStart: undefined }));
-    getSearch({ fileSizeStart: undefined });
   };
 
   const handleDeleteFileSizeEnd = () => {
     dispatch(updateSearchParams({ fileSizeEnd: undefined }));
-    getSearch({ fileSizeEnd: undefined });
   };
 
   const handleDeleteExtensionChip = (value: string) => {
     const result = (extensionFiles ?? []).filter(item => item !== value);
     const param = { extensionFiles: result.length ? result : undefined };
     dispatch(updateSearchParams(param));
-    getSearch(param);
   };
 
   const handleDeleteTagsChip = (value: string) => {
     const result = (tagNames ?? []).filter(item => item !== value);
     const param = { tagNames: result.length ? result : undefined };
     dispatch(updateSearchParams(param));
-    getSearch(param);
   };
 
   return (
