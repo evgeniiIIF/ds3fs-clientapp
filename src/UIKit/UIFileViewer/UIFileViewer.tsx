@@ -3,7 +3,7 @@ import { BucketFileInfo } from "@storage/models";
 import { UnknownFileTypeViewer, ImageViewer, PDFViewer } from "@UIKit";
 import { DocViewerModel } from "@storage/models/docViewer.model";
 import { UplaodFileOptionsEnum } from "@storage/services";
-import { getFileTypeByExtension } from "@share/helpers/fileType.helper";
+import { FilePreviewType, PreviewProviderFactory } from "@storage/providers/PreviewProviderFactory";
 import { VideoViewer } from "./VideoViewer/VideoViewer";
 import "./UIFileViewer.scss";
 import { TextViewer } from "./TextViewer/TextViewer";
@@ -23,8 +23,6 @@ interface FileViewerProps {
   showUnsavedChangesDialog: (handleSave: (option: UplaodFileOptionsEnum) => Promise<void>) => Promise<boolean>;
 }
 
-const GENERIC_BINARY_MIME_TYPE = "application/octet-stream";
-
 export const FileViewer: FC<FileViewerProps> = ({
   fileInfo,
   previewUrl,
@@ -32,14 +30,13 @@ export const FileViewer: FC<FileViewerProps> = ({
   showSaveConflictDialog,
   showUnsavedChangesDialog
 }) => {
-  const mimeType = fileInfo.contentType === GENERIC_BINARY_MIME_TYPE 
-    ? getFileTypeByExtension(fileInfo.extension)
-    : fileInfo.contentType;
+  const previewType = PreviewProviderFactory.getPreviewType(fileInfo.contentType, fileInfo.extension);
+  const mimeType = PreviewProviderFactory.getEffectiveMimeType(fileInfo.contentType, fileInfo.extension);
 
   const [docViewerModel] = useState<DocViewerModel>(new DocViewerModel());
   const [content, setContent] = useState<string | undefined>(undefined);
 
-  if (!previewUrl) {
+  if (!previewUrl || !previewType) {
     return <UnknownFileTypeViewer fileInfo={fileInfo} />;
   }
 
@@ -54,8 +51,8 @@ export const FileViewer: FC<FileViewerProps> = ({
     );
   };
 
-  switch (mimeType) {
-    case "application/pdf":
+  switch (previewType) {
+    case FilePreviewType.Pdf:
       return (
         <PDFViewer
           previewUrl={previewUrl}
@@ -63,7 +60,7 @@ export const FileViewer: FC<FileViewerProps> = ({
           docViewerModel={docViewerModel}
         />
       );
-    case "text/plain":
+    case FilePreviewType.Text:
       return (
         <TextViewer
           previewUrl={previewUrl}
@@ -76,19 +73,9 @@ export const FileViewer: FC<FileViewerProps> = ({
           setContent={setContent}
         />
       );
-    case "image/jpeg":
-    case "image/png":
-    case "image/gif":
-    case "image/webp":
+    case FilePreviewType.Image:
       return <ImageViewer previewUrl={previewUrl} />;
-    // TODO сделать для Word && Excel
-    // case 'application/msword':
-    // case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
-    //   return <WordViewer file={file} />;
-    // case 'application/vnd.ms-excel':
-    // case 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
-    //   return <ExcelViewer file={file} />;
-    case "video/mp4":
+    case FilePreviewType.Video:
       return <VideoViewer fileInfo={fileInfo} />;
     default:
       return <UnknownFileTypeViewer fileInfo={fileInfo} />;

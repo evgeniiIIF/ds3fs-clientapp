@@ -1,7 +1,7 @@
 import { getFileTypeByExtension } from "@share/helpers/fileType.helper";
 import { BucketFileInfo } from "@storage/models";
 
-const GENERIC_BINARY_MIME_TYPE = "application/octet-stream";
+export const GENERIC_BINARY_MIME_TYPE = "application/octet-stream";
 
 export interface PreviewUrlResponse {
   url: string;

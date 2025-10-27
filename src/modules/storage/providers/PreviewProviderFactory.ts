@@ -1,18 +1,26 @@
 import { PreviewProvider } from "./PreviewProvider";
-import { ImagePreviewProvider } from "./ImagePreviewProvider";
-import { VideoPreviewProvider } from "./VideoPreviewProvider";
-import { DocPreviewProvider } from "./DocPreviewProvider";
+import {
+  FilePreviewType,
+  matchFilePreview,
+  resolveMimeType
+} from "./FilePreviewRegistry";
+
+export { FilePreviewType } from "./FilePreviewRegistry";
 
 export class PreviewProviderFactory {
   static getProvider(mimeType: string, extension: string): PreviewProvider | null {
-    const providers: PreviewProvider[] = [
-      new ImagePreviewProvider(),
-      new VideoPreviewProvider(),
-      new DocPreviewProvider()
-      // тут можем добавить другие провайдеры
-      // TODO сделать для Word && Excel
-    ];
+    return matchFilePreview(mimeType, extension)?.provider ?? null;
+  }
 
-    return providers.find((provider) => provider.isValid(mimeType, extension)) || null;
+  static canPreview(mimeType: string, extension: string): boolean {
+    return Boolean(matchFilePreview(mimeType, extension));
+  }
+
+  static getPreviewType(mimeType: string, extension: string): FilePreviewType | undefined {
+    return matchFilePreview(mimeType, extension)?.type;
+  }
+
+  static getEffectiveMimeType(mimeType: string, extension: string): string {
+    return matchFilePreview(mimeType, extension)?.effectiveMimeType ?? resolveMimeType(mimeType, extension);
   }
 }
