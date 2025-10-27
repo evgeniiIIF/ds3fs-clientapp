@@ -1,7 +1,7 @@
 import React, { Dispatch, SetStateAction, useCallback, useEffect, useState } from "react";
 import { IconClose } from "@consta/icons/IconClose";
 import { Modal } from "@consta/uikit/Modal";
-import { FileErrorViewer, FileViewer, UILoader } from "@UIKit";
+import { FileViewer, UILoader } from "@UIKit";
 import { BucketFileInfo } from "@storage/models";
 import { PreviewProviderFactory } from "@storage/providers/PreviewProviderFactory";
 import { DocViewerModel } from "@storage/models/docViewer.model";
@@ -35,21 +35,14 @@ export const FileViewModal: React.FC<ChangeFileVersionProps> = ({
 
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<number | null>(null);
   const [isShow, setIsShow] = useState<boolean>(false);
 
   const handleGetPreviewUrl = useCallback(async () => {
     const provider = PreviewProviderFactory.getProvider(file.contentType, file.extension);
     if (provider) {
       setLoading(true);
-      const previewRes = await provider.getPreviewUrl(file, version);
-
-      if (previewRes.status === 200) {
-        setPreviewUrl(previewRes.url);
-      } else {
-        setError(previewRes.status);
-      }
-
+      const url = await provider.getPreviewUrl(file, version);
+      setPreviewUrl(url);
       setLoading(false);
     }
   }, [file, version]);
@@ -84,15 +77,13 @@ export const FileViewModal: React.FC<ChangeFileVersionProps> = ({
             </button>
           </div>
           <div className="modal-ui__body">
-            {error
-              ? <FileErrorViewer errorCode={error} />
-              : <FileViewer
-                previewUrl={previewUrl}
-                fileInfo={file}
-                showDocFullscreenDialog={showDocFullscreenDialog}
-                showSaveConflictDialog={showSaveConflictDialog}
-                showUnsavedChangesDialog={showUnsavedChangesDialog}
-              />}
+            <FileViewer
+              previewUrl={previewUrl}
+              fileInfo={file}
+              showDocFullscreenDialog={showDocFullscreenDialog}
+              showSaveConflictDialog={showSaveConflictDialog}
+              showUnsavedChangesDialog={showUnsavedChangesDialog}
+            />
           </div>
           <div className="modal-ui__footer">
           </div>
