@@ -1,28 +1,26 @@
 import { PreviewProvider } from "./PreviewProvider";
 import {
-  canPreviewFile,
   FilePreviewType,
-  getEffectiveMimeType,
-  getPreviewProvider,
-  getPreviewType
+  matchFilePreview,
+  resolveMimeType
 } from "./FilePreviewRegistry";
 
 export { FilePreviewType } from "./FilePreviewRegistry";
 
 export class PreviewProviderFactory {
   static getProvider(mimeType: string, extension: string): PreviewProvider | null {
-    return getPreviewProvider(mimeType, extension);
+    return matchFilePreview(mimeType, extension)?.provider ?? null;
   }
 
   static canPreview(mimeType: string, extension: string): boolean {
-    return canPreviewFile(mimeType, extension);
+    return Boolean(matchFilePreview(mimeType, extension));
   }
 
   static getPreviewType(mimeType: string, extension: string): FilePreviewType | undefined {
-    return getPreviewType(mimeType, extension);
+    return matchFilePreview(mimeType, extension)?.type;
   }
 
   static getEffectiveMimeType(mimeType: string, extension: string): string {
-    return getEffectiveMimeType(mimeType, extension);
+    return matchFilePreview(mimeType, extension)?.effectiveMimeType ?? resolveMimeType(mimeType, extension);
   }
 }

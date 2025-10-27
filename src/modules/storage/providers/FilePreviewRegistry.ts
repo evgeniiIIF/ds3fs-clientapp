@@ -48,7 +48,7 @@ export interface FilePreviewMatch extends FilePreviewDefinition {
   effectiveMimeType: string;
 }
 
-const resolveMimeType = (mimeType: string, extension: string): string => {
+export const resolveMimeType = (mimeType: string, extension: string): string => {
   if (!mimeType || mimeType === GENERIC_BINARY_MIME_TYPE) {
     return getFileTypeByExtension(extension);
   }
@@ -71,18 +71,3 @@ export const matchFilePreview = (mimeType: string, extension: string): FilePrevi
   };
 };
 
-export const canPreviewFile = (mimeType: string, extension: string): boolean => {
-  return Boolean(matchFilePreview(mimeType, extension));
-};
-
-export const getPreviewType = (mimeType: string, extension: string): FilePreviewType | undefined => {
-  return matchFilePreview(mimeType, extension)?.type;
-};
-
-export const getPreviewProvider = (mimeType: string, extension: string): PreviewProvider | null => {
-  return matchFilePreview(mimeType, extension)?.provider ?? null;
-};
-
-export const getEffectiveMimeType = (mimeType: string, extension: string): string => {
-  return matchFilePreview(mimeType, extension)?.effectiveMimeType ?? resolveMimeType(mimeType, extension);
-};
