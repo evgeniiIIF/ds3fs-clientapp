@@ -2,7 +2,7 @@ import { IconClose } from "@consta/icons/IconClose";
 import { FileActionsControl } from "@storage/components";
 import { BucketFileInfo } from "@storage/models";
 import { PreviewProviderFactory } from "@storage/providers/PreviewProviderFactory";
-import { FileViewer, UILoader, UIText } from "@UIKit";
+import { FileViewer, UILoader, UIText, FileErrorViewer } from "@UIKit";
 import { Dispatch, FC, SetStateAction, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getFileSizeDisplayFormat } from "@storage/helper/ui.helper";
@@ -29,6 +29,7 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
   openEditTagsDialog,
 }) => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [error, setError] = useState<number | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
 
   const mimeType = fileInfo.contentType;
@@ -39,11 +40,14 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
 
   const handleGetPreviewUrl = useCallback(async () => {
     const provider = PreviewProviderFactory.getProvider(fileInfo.contentType, fileInfo.extension);
-
     if (provider) {
       setLoading(true);
-      const url = await provider.getPreviewUrl(fileInfo);
-      setPreviewUrl(url);
+      const previewUrl = await provider.getPreviewUrl(fileInfo);
+      if (previewUrl.status === 200) {
+        setPreviewUrl(previewUrl.url);
+      } else {
+        setError(previewUrl.status);
+      }
       setLoading(false);
     }
   }, [fileInfo]);
@@ -102,19 +106,21 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
         row={true}
       />
       <div className="file-info-preview__view">
-        {loading ? (
-          <div className="file-info-preview__view-loader">
-            <UILoader />
-          </div>
-        ) : (
-          <FileViewer
-            previewUrl={previewUrl}
-            fileInfo={fileInfo}
-            showDocFullscreenDialog={showDocFullscreenDialog}
-            showSaveConflictDialog={showSaveConflictDialog}
-            showUnsavedChangesDialog={showUnsavedChangesDialog}
-          />
-        )}
+        {error
+          ? <FileErrorViewer errorCode={error} />
+          : loading ? (
+            <div className="file-info-preview__view-loader">
+              <UILoader />
+            </div>
+          ) : (
+            <FileViewer
+              previewUrl={previewUrl}
+              fileInfo={fileInfo}
+              showDocFullscreenDialog={showDocFullscreenDialog}
+              showSaveConflictDialog={showSaveConflictDialog}
+              showUnsavedChangesDialog={showUnsavedChangesDialog}
+            />
+          )}
       </div>
       <button className="file-info-preview__close" onClick={handleClose}>
         <IconClose view="primary" size="s" />
