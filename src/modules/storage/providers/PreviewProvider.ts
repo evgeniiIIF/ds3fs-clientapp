@@ -3,6 +3,11 @@ import { BucketFileInfo } from "@storage/models";
 
 const GENERIC_BINARY_MIME_TYPE = "application/octet-stream";
 
+export interface PreviewUrlResponse {
+  url: string;
+  status: number;
+}
+
 export abstract class PreviewProvider {
   protected abstract allowedMimeTypes: string[];
 
@@ -14,5 +19,5 @@ export abstract class PreviewProvider {
     return this.allowedMimeTypes.includes(actualMimeType);
   }
 
-  abstract getPreviewUrl(fileInfo: BucketFileInfo, version?: string): Promise<string>;
+  abstract getPreviewUrl(fileInfo: BucketFileInfo, version?: string): Promise<PreviewUrlResponse>;
 }

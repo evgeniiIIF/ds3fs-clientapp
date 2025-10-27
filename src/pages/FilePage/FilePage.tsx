@@ -2,7 +2,7 @@ import { useParams } from "react-router";
 import { Dispatch, SetStateAction, useCallback, useEffect, useState } from "react";
 import { downloadService, storageService, UplaodFileOptionsEnum } from "@storage/services";
 import { BucketFileInfo } from "@storage/models";
-import { FileViewer, UIButton, UILoader, UIText } from "@UIKit";
+import { FileErrorViewer, FileViewer, UIButton, UILoader, UIText } from "@UIKit";
 import { PreviewProviderFactory } from "@storage/providers/PreviewProviderFactory";
 import "./FilePage.scss";
 import { SettingsMenu, LanguageSelect } from "@storage/components";
@@ -23,7 +23,8 @@ export const FilePage = () => {
   const location = useParams();
 
   const [loading, setLoading] = useState<boolean>(true);
-  const [ file, setFile] = useState<BucketFileInfo | undefined>(undefined);
+  const [error, setError] = useState<number | null>(null);
+  const [file, setFile] = useState<BucketFileInfo | undefined>(undefined);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const deviceSize = useObservable(globalService.deviceSize);
   const userActions = useUserActions(file?.prefix ?? "");
@@ -39,8 +40,14 @@ export const FilePage = () => {
 
     if (provider) {
       setLoading(true);
-      const url = await provider.getPreviewUrl(file);
-      setPreviewUrl(url);
+      const previewRes = await provider.getPreviewUrl(file);
+
+      if (previewRes.status === 200) {
+        setPreviewUrl(previewRes.url);
+      } else {
+        setError(previewRes.status);
+      }
+
       setLoading(false);
     }
   }, [file]);
@@ -122,17 +129,17 @@ export const FilePage = () => {
         <SettingsMenu />
       </header>
       <div className={`filepage__container ${(loading || !file) && "loading"}`}>
-        {(loading)
-          ? <UILoader />
-          :
-          <>
-            {file ?
+        {error
+          ? <FileErrorViewer errorCode={error} />
+          : loading
+            ? <UILoader />
+            : file ?
               <>
                 <div className="filepage__viewer">
                   <FileViewer
-                    fileInfo={file} 
-                    previewUrl={previewUrl} 
-                    showDocFullscreenDialog={showDocFullscreenDialog} 
+                    fileInfo={file}
+                    previewUrl={previewUrl}
+                    showDocFullscreenDialog={showDocFullscreenDialog}
                     showSaveConflictDialog={showSaveConflictDialog}
                     showUnsavedChangesDialog={showUnsavedChangesDialog}
                   />
@@ -141,8 +148,6 @@ export const FilePage = () => {
               </>
               :
               <UIText view="secondary" size="l" lineHeight="m" align="center">{hasViewPermission ? t("texts.fileNotFound") : t("texts.viewFileNotAllowed")}</UIText>
-            }
-          </>
         }
       </div>
     </div>

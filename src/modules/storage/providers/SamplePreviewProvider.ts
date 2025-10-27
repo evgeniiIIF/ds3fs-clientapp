@@ -1,11 +1,11 @@
 import { storageService } from "@storage/services";
 import { BucketFileInfo } from "@storage/models";
-import { PreviewProvider } from "./PreviewProvider";
+import { PreviewProvider, PreviewUrlResponse } from "./PreviewProvider";
 
 export class SamplePreviewProvider extends PreviewProvider {
   protected allowedMimeTypes = ["application/pdf"];
 
-  async getPreviewUrl(fileInfo: BucketFileInfo, fileVersionId?: string): Promise<string> {
+  async getPreviewUrl(fileInfo: BucketFileInfo, fileVersionId?: string): Promise<PreviewUrlResponse> {
     const response = await storageService.getFileContent(
       fileInfo.bucket,
       fileInfo.prefix,
@@ -15,6 +15,9 @@ export class SamplePreviewProvider extends PreviewProvider {
     if (!blob) {
       throw new Error("Failed to create blob from response.");
     }
-    return URL.createObjectURL(blob);
+    return {
+      url: URL.createObjectURL(blob),
+      status: response.status
+    };
   }
 }
