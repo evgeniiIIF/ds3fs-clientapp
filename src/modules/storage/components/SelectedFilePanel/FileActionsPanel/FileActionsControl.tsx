@@ -21,6 +21,7 @@ import { SubscribesDialog } from "@storage/services/modals/components/subcribesD
 import { IconRing } from "@consta/icons/IconRing";
 import { TreeTypes } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { useSettings } from "@storage/context/SettingsContext";
+import { PreviewProviderFactory } from "@storage/providers/PreviewProviderFactory";
 
 export interface IFileActionsControlProps {
   fileInfo: BucketFileInfo;
@@ -53,9 +54,11 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
     setDeleteButtonVisibility(userActions.delete);
     setTagsButtonVisibility(userActions.addTags);
     setDownloadButtonEnabled(userActions.download);
-    setViewButtonVisibility(userActions.viewContent);
+    setViewButtonVisibility(
+      userActions.viewContent && PreviewProviderFactory.canPreview(fileInfo.contentType, fileInfo.extension)
+    );
     setViewVersionsButtonVisibility(userActions.fileVersions);
-  }, [userActions]);
+  }, [userActions, fileInfo.contentType, fileInfo.extension]);
 
   const isLoadingDownloadFile = useObservable<boolean>(downloadService.isLoadingDownloadFile);
   const handleDownloadClick = async () => {

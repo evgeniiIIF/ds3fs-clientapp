@@ -8,6 +8,7 @@ import { Dispatch, FC, SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import "./FileInfoControl.scss";
 import { ObjectsInfoList } from "@storage/components/ObjectsInfoList/ObjectsInfoList";
+import { PreviewProviderFactory } from "@storage/providers/PreviewProviderFactory";
 
 export interface IFileInfoControlProps {
   fileInfo: BucketFileInfo;
@@ -44,7 +45,7 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
     return `${cssRootName}__${el}`;
   };
 
-  const contentType = fileInfo.contentType;
+  const contentType = PreviewProviderFactory.getEffectiveMimeType(fileInfo.contentType, fileInfo.extension);
   const tags = fileInfo.tags;
 
   const { t } = useTranslation();

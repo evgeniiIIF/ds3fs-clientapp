@@ -31,7 +31,7 @@ export const FileInfoPreview: FC<FileInfoPreviewProps> = ({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
 
-  const mimeType = fileInfo.contentType;
+  const mimeType = PreviewProviderFactory.getEffectiveMimeType(fileInfo.contentType, fileInfo.extension);
 
   const handleClose = () => {
     setViewMode(false);
