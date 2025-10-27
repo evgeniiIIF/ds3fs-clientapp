@@ -7,6 +7,8 @@ import { DocViewerModel, DocViewerType } from "@storage/models/docViewer.model";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ListItem, Virtuoso, VirtuosoHandle } from "react-virtuoso";
 import { PageCallback } from "react-pdf/dist/cjs/shared/types";
+import { UIText } from "@UIKit";
+import { secondaryTextProps } from "@share/textProps";
 import { UILoader } from "../../UILoader/UILoader";
 import { PDFPreview } from "../PDFPreview/PDFPreview";
 import { ViewerActionPanel } from "../ViewerActionPanel/ViewerActionPanel";
@@ -161,33 +163,34 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
           previewOpen={previewOpen}
         />
         <div className="pdf-viewer" >
-          <Document
-            file={previewUrl}
-            onLoadSuccess={onDocumentLoadSuccess}
-            onLoadError={onDocumentLoadError}
-            onLoadStart={() => setLoading(true)}
-            loading={null}
-            className={"pdf-viewer__document"}
-          >
-            {loading && (
-              <div className="pdf-viewer__loader">
-                <UILoader />
-              </div>
-            )}
-            {!loading && (loadError ? (
-              <div className="pdf-viewer__error">При загрузке файла произошла ошибка</div>
-            ) : (
-              <Virtuoso
-                ref={virtuosoRef}
-                style={{ height: "100%" }}
-                totalCount={numPages || 0}
-                itemContent={renderPage}
-                onScroll={(scroll) => onScrollHandler(scroll.currentTarget.scrollTop)}
-                isScrolling={(t) => { isScrolling.current = t; }}
-                itemsRendered={itemsRenderedHandler}
-              />
-            ))}
-          </Document>
+          {loadError ? (
+            <UIText className="pdf-viewer__error" {...secondaryTextProps} >При загрузке файла произошла ошибка</UIText>
+          ) : (
+            <Document
+              file={previewUrl}
+              onLoadSuccess={onDocumentLoadSuccess}
+              onLoadError={onDocumentLoadError}
+              onLoadStart={() => setLoading(true)}
+              loading={null}
+              className={"pdf-viewer__document"}
+            >
+              {loading ? (
+                <div className="pdf-viewer__loader">
+                  <UILoader />
+                </div>
+              ) : (
+                <Virtuoso
+                  ref={virtuosoRef}
+                  style={{ height: "100%" }}
+                  totalCount={numPages || 0}
+                  itemContent={renderPage}
+                  onScroll={(scroll) => onScrollHandler(scroll.currentTarget.scrollTop)}
+                  isScrolling={(t) => { isScrolling.current = t; }}
+                  itemsRendered={itemsRenderedHandler}
+                />
+              )}
+            </Document>
+          )}
         </div>
       </div>
     </div>
