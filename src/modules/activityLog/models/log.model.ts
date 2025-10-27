@@ -6,6 +6,7 @@ export enum LogEventType {
   FileSystemSync = "FileSystemSync",
   MoveObject = "MoveObject",
   UpdateFileContent = "UpdateFileContent",
+  Unknown = "Unknown",
 }
 
 export interface LogEvent {
