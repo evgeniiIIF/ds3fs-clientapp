@@ -85,7 +85,8 @@
     "empty": "Empty",
     "searchTags": "Search tags",
     "fileType": "File Type",
-    "history": "History"
+    "history": "History",
+    "deletionFailed": "Deletion failed"
   },
   "texts": {
     "parentFolder": "Parent Folder",
@@ -116,7 +117,8 @@
     "expires": "Expires:",
     "moscowTime": "Moscow time:",
     "ShowForChildFolders": "Show for child folders",
-    "UserSelection": "User selection"
+    "UserSelection": "User selection",
+    "reason": "Reason: {{errorMessage}}"
   },
   "plurals": {
     "singleFolder": "folder",
@@ -182,6 +184,7 @@
   },
   "errors" : {
     "noFileViewPermission": "У вас нет прав на просмотр файла",
-    "fileGetContentError": "Ошибка получения содержимого файла"
+    "fileGetContentError": "Ошибка получения содержимого файла",
+    "unknownError": "Unknown error"
   }
 }

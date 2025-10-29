@@ -490,13 +490,15 @@ export const bucketObjectsSlice = createSlice({
         state.isLoadingDelete = true;
       })
       .addCase(deleteBucketObjects.fulfilled, (state, action) => {
-        const selectedPrefixes = action.payload;
+        if (action.payload.response.isSuccess) {
+          const selectedPrefixes = action.payload.selectedPrefixes;
 
-        state.selected = [...state.selected].filter(item => !selectedPrefixes.find(prefix => prefix === item.prefix));
+          state.selected = [...state.selected].filter(item => !selectedPrefixes.find(prefix => prefix === item.prefix));
 
-        selectedPrefixes.forEach(prefix => {
-          deleteFromTree(state.bucketTree, prefix);
-        });
+          selectedPrefixes.forEach(prefix => {
+            deleteFromTree(state.bucketTree, prefix);
+          });
+        }
 
         state.isOpenDeleteDialog = false;
         state.isLoadingDelete = false;
@@ -569,7 +571,7 @@ export const bucketObjectsSlice = createSlice({
       })
       .addCase(clearErrorMessage, (state) => {
         state.error = initialBucketObjectsState.error;
-      });
+      })
   }
 });
 

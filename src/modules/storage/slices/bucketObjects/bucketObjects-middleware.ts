@@ -1,8 +1,10 @@
 import { createListenerMiddleware } from "@reduxjs/toolkit";
 import { storageService } from "@storage/services";
 import { RootState } from "../store";
-import { clearSearchResults, searchBucketObjects, updateSearchParams } from "./bucketObjects-action";
+import { clearSearchResults, deleteBucketObjects, searchBucketObjects, updateSearchParams } from "./bucketObjects-action";
 import { getHasFilter } from "./bucketObjects-slice";
+import { GlobalModalService } from "@share/services";
+import { t } from "i18next";
 
 export const bucketObjectsListenerMiddleware = createListenerMiddleware();
 
@@ -26,6 +28,20 @@ bucketObjectsListenerMiddleware.startListening({
       }));
     } else {
       dispatch(clearSearchResults());
+    }
+  },
+});
+
+bucketObjectsListenerMiddleware.startListening({
+  actionCreator: deleteBucketObjects.fulfilled,
+  effect: (action) => {
+    if (!action.payload.response.isSuccess) {
+      GlobalModalService.showAlertDialog({
+        title: t("headers.deletionFailed"),
+        subTitle: t("texts.reason", {
+          errorMessage: action.payload.response.message ?? t("errors.unknownError"),
+        })
+      });
     }
   },
 });

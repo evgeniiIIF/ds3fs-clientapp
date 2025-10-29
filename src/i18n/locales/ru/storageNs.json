@@ -98,7 +98,8 @@
     "empty": "Эта папка пуста",
     "searchTags": "Теги для поиска",
     "fileType": "Тип файла",
-    "history": "История"
+    "history": "История",
+    "deletionFailed": "Удаление не выполнено"
   },
   "texts": {
     "buckets": "Бакеты",
@@ -136,7 +137,8 @@
     "expires": "Истекает:",
     "moscowTime": "По Москве:",
     "UserSelection": "Выбор пользователя",
-    "ShowForChildFolders": "Отобразить для дочерних папок"
+    "ShowForChildFolders": "Отобразить для дочерних папок",
+    "reason": "Причина: {{errorMessage}}"
   },
   "plurals": {
     "folders_one": "{{count}} папку",
@@ -211,6 +213,7 @@
   },
     "errors" : {
     "noFileViewPermission": "У вас нет прав на просмотр файла",
-    "fileGetContentError": "Ошибка получения содержимого файла"
+    "fileGetContentError": "Ошибка получения содержимого файла",
+    "unknownError": "Неизвестная ошибка"
   }
 }

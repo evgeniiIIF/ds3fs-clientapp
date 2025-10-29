@@ -27,11 +27,12 @@ export class StorageService extends ProxyBase {
     return await (response !== null ? response.json() : { isSuccess: false });
   }
 
-  async removeObjects(bucketId: string, objects: string[]) {
+  async removeObjects(bucketId: string, objects: string[]): Promise<BaseResponseModel> {
     const options: RequestInit = this.createRequestOptions("POST");
     options.body = JSON.stringify({ objects });
-    return await fetch(this.createUrl(`objects/removeObjects/${bucketId}`), options)
+    const response = await fetch(this.createUrl(`objects/removeObjects/${bucketId}`), options)
       .then(async res => this.processResponse(res));
+    return response !== null ? response.json() : { isSuccess: false };
   }
 
   private async renameFolder(bucketId: string, newFolderName: string, prefix?: string, folderId?: string) {
