@@ -139,7 +139,7 @@ export const BucketObjects: FC = () => {
 
   const runDeleteObjects = async () => {
     const prefixes = selected.map((item) => item.prefix);
-    await dispatch(deleteBucketObjects({
+    dispatch(deleteBucketObjects({
       bucketName,
       storageService,
       selectedPrefixes: prefixes
