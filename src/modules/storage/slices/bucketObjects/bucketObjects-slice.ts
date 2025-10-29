@@ -28,11 +28,13 @@ import {
   moveBucketFolder,
   setErrorMessage,
   clearErrorMessage,
+  setDeleteError,
+  clearDeleteError,
   renameFolder,
   clearSearchResults,
 } from "./bucketObjects-action";
 import { RootState } from "../store";
-import { BucketFile, BucketFolder, ErrorMessage, fileSizeTypeDefault, ISearchParams, OrderBy, TreeItem, TreeTypes } from "./bucketObjects-types";
+import { BucketFile, BucketFolder, DeleteErrorPayload, ErrorMessage, fileSizeTypeDefault, ISearchParams, OrderBy, TreeItem, TreeTypes } from "./bucketObjects-types";
 import { deleteFromTree, findFolderById, findFolderByParam, findFolderByPrefix, findParentFolderByPrefix, getNormalizedFiles, getNormalizedFolders, getParentPrefix, mergeTreeItems, recursiveCreateFolder, sortFiles, sortFolders } from "./bucketObjects-helpers";
 
 export interface BucketObjectsSlice {
@@ -55,6 +57,7 @@ export interface BucketObjectsSlice {
   isLoadingDelete: boolean;
   isSuccessCreateFolder?: boolean;
   error: ErrorMessage | null;
+  deleteError: DeleteErrorPayload | null;
 }
 
 export const initialBucketObjectsState: BucketObjectsSlice = {
@@ -94,6 +97,7 @@ export const initialBucketObjectsState: BucketObjectsSlice = {
   isOpenDeleteDialog: false,
   isLoadingDelete: false,
   error: null,
+  deleteError: null,
 };
 
 export const bucketObjectsSlice = createSlice({
@@ -488,6 +492,7 @@ export const bucketObjectsSlice = createSlice({
       })
       .addCase(deleteBucketObjects.pending, (state) => {
         state.isLoadingDelete = true;
+        state.deleteError = initialBucketObjectsState.deleteError;
       })
       .addCase(deleteBucketObjects.fulfilled, (state, action) => {
         if (action.payload.response.isSuccess) {
@@ -502,6 +507,7 @@ export const bucketObjectsSlice = createSlice({
 
         state.isOpenDeleteDialog = false;
         state.isLoadingDelete = false;
+        state.deleteError = initialBucketObjectsState.deleteError;
       })
       .addCase(deleteBucketObjects.rejected, (state) => {
         state.isOpenDeleteDialog = false;
@@ -571,6 +577,12 @@ export const bucketObjectsSlice = createSlice({
       })
       .addCase(clearErrorMessage, (state) => {
         state.error = initialBucketObjectsState.error;
+      })
+      .addCase(setDeleteError, (state, action) => {
+        state.deleteError = action.payload;
+      })
+      .addCase(clearDeleteError, (state) => {
+        state.deleteError = initialBucketObjectsState.deleteError;
       });
   }
 });

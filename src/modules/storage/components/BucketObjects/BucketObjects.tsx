@@ -42,7 +42,8 @@ import {
   openFolder,
   removeBucketObjects,
   searchBucketObjects,
-  setErrorMessage
+  setErrorMessage,
+  clearDeleteError
 } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { getCurrentFolder, getHasFilter, getSelectedFiles, getSelectedToDelete } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { BucketFile, BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
@@ -63,7 +64,7 @@ export const BucketObjects: FC = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const { isRootInit, selected, search, bucketTree, error: errorMessage, isVersioning, } = useAppSelector(state => state.bucketObjects);
+  const { isRootInit, selected, search, bucketTree, error: errorMessage, isVersioning, deleteError } = useAppSelector(state => state.bucketObjects);
   const selectedFiles: BucketFile[] = useAppSelector(getSelectedFiles);
   const selectedFoldersToDelete: BucketFolder[] = useAppSelector(getSelectedToDelete);
   const selectedFolder: BucketFolder = useAppSelector(getCurrentFolder);
@@ -140,20 +141,11 @@ export const BucketObjects: FC = () => {
 
   const runDeleteObjects = async () => {
     const prefixes = selected.map((item) => item.prefix);
-    const { response } = await dispatch(deleteBucketObjects({
+    await dispatch(deleteBucketObjects({
       bucketName,
       storageService,
       selectedPrefixes: prefixes
-    })).unwrap();
-
-    if (!response.isSuccess) {
-      GlobalModalService.showAlertDialog({
-        title: t("headers.deletionFailed"),
-        subTitle: t("texts.reason", {
-          errorMessage: response.message ?? t("errors.unknownError"),
-        })
-      });
-    }
+    }));
   };
 
   const runDeleteSelectedFile = async () => {
@@ -293,6 +285,21 @@ export const BucketObjects: FC = () => {
       globalService.clear();
     };
   }, [dispatch]);
+
+  useEffect(() => {
+    if (!deleteError) {
+      return;
+    }
+
+    GlobalModalService.showAlertDialog({
+      title: t("headers.deletionFailed"),
+      subTitle: t("texts.reason", {
+        errorMessage: deleteError.message ?? t("errors.unknownError"),
+      })
+    });
+
+    dispatch(clearDeleteError());
+  }, [deleteError, dispatch, t]);
 
   /* Загрузка корневой директории */
   useEffect(() => {

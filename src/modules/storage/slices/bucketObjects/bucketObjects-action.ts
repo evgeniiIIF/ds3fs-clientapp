@@ -2,7 +2,7 @@ import { createAction, createAsyncThunk } from "@reduxjs/toolkit";
 import { StorageService } from "@storage/services";
 import { SortDirection } from "@storage/helper/comparison.helper";
 import { BucketFileModel } from "@storage/models";
-import { TreeItem, BucketFolder, ISearchParams, OrderBy, ErrorMessage } from "./bucketObjects-types";
+import { TreeItem, BucketFolder, ISearchParams, OrderBy, ErrorMessage, DeleteErrorPayload } from "./bucketObjects-types";
 
 /* Async actions */
 export const loadBucketObjects = createAsyncThunk("bucketObjects/loadBucketObjects", async (params: {
@@ -122,3 +122,5 @@ export const clearSelected = createAction("bucketObjects/clearSelected");
 /* Errors */
 export const setErrorMessage = createAction<ErrorMessage>("bucketObjects/setErrorMessage");
 export const clearErrorMessage = createAction("bucketObjects/clearErrorMessage");
+export const setDeleteError = createAction<DeleteErrorPayload>("bucketObjects/setDeleteError");
+export const clearDeleteError = createAction("bucketObjects/clearDeleteError");

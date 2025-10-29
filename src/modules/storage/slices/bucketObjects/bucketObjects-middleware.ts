@@ -1,7 +1,7 @@
 import { createListenerMiddleware } from "@reduxjs/toolkit";
 import { storageService } from "@storage/services";
 import { RootState } from "../store";
-import { clearSearchResults, searchBucketObjects, updateSearchParams } from "./bucketObjects-action";
+import { clearDeleteError, clearSearchResults, deleteBucketObjects, searchBucketObjects, setDeleteError, updateSearchParams } from "./bucketObjects-action";
 import { getHasFilter } from "./bucketObjects-slice";
 
 export const bucketObjectsListenerMiddleware = createListenerMiddleware();
@@ -26,6 +26,26 @@ bucketObjectsListenerMiddleware.startListening({
       }));
     } else {
       dispatch(clearSearchResults());
+    }
+  },
+});
+
+bucketObjectsListenerMiddleware.startListening({
+  actionCreator: deleteBucketObjects.pending,
+  effect: (_, listenerApi) => {
+    const { dispatch } = listenerApi;
+    dispatch(clearDeleteError());
+  },
+});
+
+bucketObjectsListenerMiddleware.startListening({
+  actionCreator: deleteBucketObjects.fulfilled,
+  effect: (action, listenerApi) => {
+    const { dispatch } = listenerApi;
+    if (!action.payload.response.isSuccess) {
+      dispatch(setDeleteError({ message: action.payload.response.message }));
+    } else {
+      dispatch(clearDeleteError());
     }
   },
 });
