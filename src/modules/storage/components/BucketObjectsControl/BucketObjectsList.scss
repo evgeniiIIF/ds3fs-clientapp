@@ -111,7 +111,6 @@
     }
 
     &.dragged {
-
       &:before,
       &:after {
         display: block;
@@ -128,7 +127,8 @@
       background-color: var(--control-column-separate);
     }
 
-    &:hover {
+    &:hover,
+    &.dragged {
       .bucket-objects-control-row__edge__line {
         background-color: var(--ui-color-icon-2);
         width: 3px;
