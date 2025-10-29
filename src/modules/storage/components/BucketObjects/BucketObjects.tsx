@@ -25,7 +25,6 @@ import {
   runControlAction
 } from "@storage/states/exploreState.service";
 import { globalService } from "@share/services/globalService";
-import { GlobalModalService } from "@share/services";
 import { FileVersionsModal } from "@storage/components/FileVersion/FileVersionModal/FileVersionModal";
 import { ControlAction, StateType } from "@storage/states/model";
 import { useBucketName } from "@storage/hooks/useBucket";
@@ -43,7 +42,6 @@ import {
   removeBucketObjects,
   searchBucketObjects,
   setErrorMessage,
-  clearDeleteError
 } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { getCurrentFolder, getHasFilter, getSelectedFiles, getSelectedToDelete } from "@storage/slices/bucketObjects/bucketObjects-slice";
 import { BucketFile, BucketFolder } from "@storage/slices/bucketObjects/bucketObjects-types";
@@ -64,7 +62,7 @@ export const BucketObjects: FC = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const { isRootInit, selected, search, bucketTree, error: errorMessage, isVersioning, deleteError } = useAppSelector(state => state.bucketObjects);
+  const { isRootInit, selected, search, bucketTree, error: errorMessage, isVersioning } = useAppSelector(state => state.bucketObjects);
   const selectedFiles: BucketFile[] = useAppSelector(getSelectedFiles);
   const selectedFoldersToDelete: BucketFolder[] = useAppSelector(getSelectedToDelete);
   const selectedFolder: BucketFolder = useAppSelector(getCurrentFolder);
@@ -285,21 +283,6 @@ export const BucketObjects: FC = () => {
       globalService.clear();
     };
   }, [dispatch]);
-
-  useEffect(() => {
-    if (!deleteError) {
-      return;
-    }
-
-    GlobalModalService.showAlertDialog({
-      title: t("headers.deletionFailed"),
-      subTitle: t("texts.reason", {
-        errorMessage: deleteError.message ?? t("errors.unknownError"),
-      })
-    });
-
-    dispatch(clearDeleteError());
-  }, [deleteError, dispatch, t]);
 
   /* Загрузка корневой директории */
   useEffect(() => {

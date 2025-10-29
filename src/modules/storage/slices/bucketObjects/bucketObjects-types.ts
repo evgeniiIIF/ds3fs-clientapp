@@ -67,7 +67,3 @@ export interface ErrorMessage {
   message: string;
   status: string;
 }
-
-export interface DeleteErrorPayload {
-  message?: string;
-}

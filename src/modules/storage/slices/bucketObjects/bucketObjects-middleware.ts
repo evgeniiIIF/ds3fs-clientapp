@@ -1,8 +1,10 @@
 import { createListenerMiddleware } from "@reduxjs/toolkit";
 import { storageService } from "@storage/services";
 import { RootState } from "../store";
-import { clearDeleteError, clearSearchResults, deleteBucketObjects, searchBucketObjects, setDeleteError, updateSearchParams } from "./bucketObjects-action";
+import { clearSearchResults, deleteBucketObjects, searchBucketObjects, updateSearchParams } from "./bucketObjects-action";
 import { getHasFilter } from "./bucketObjects-slice";
+import { GlobalModalService } from "@share/services";
+import { t } from "i18next";
 
 export const bucketObjectsListenerMiddleware = createListenerMiddleware();
 
@@ -31,21 +33,15 @@ bucketObjectsListenerMiddleware.startListening({
 });
 
 bucketObjectsListenerMiddleware.startListening({
-  actionCreator: deleteBucketObjects.pending,
-  effect: (_, listenerApi) => {
-    const { dispatch } = listenerApi;
-    dispatch(clearDeleteError());
-  },
-});
-
-bucketObjectsListenerMiddleware.startListening({
   actionCreator: deleteBucketObjects.fulfilled,
-  effect: (action, listenerApi) => {
-    const { dispatch } = listenerApi;
+  effect: (action) => {
     if (!action.payload.response.isSuccess) {
-      dispatch(setDeleteError({ message: action.payload.response.message }));
-    } else {
-      dispatch(clearDeleteError());
+      GlobalModalService.showAlertDialog({
+        title: t("headers.deletionFailed"),
+        subTitle: t("texts.reason", {
+          errorMessage: action.payload.response.message ?? t("errors.unknownError"),
+        })
+      });
     }
   },
 });
