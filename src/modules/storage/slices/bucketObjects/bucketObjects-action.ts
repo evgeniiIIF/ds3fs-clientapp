@@ -38,9 +38,9 @@ export const deleteBucketObjects = createAsyncThunk("bucketObjects/deleteBucketO
     bucketName,
   } = params;
 
-  await storageService.removeObjects(bucketName, selectedPrefixes);
+  const result = await storageService.removeObjects(bucketName, selectedPrefixes);
 
-  return selectedPrefixes;
+  return {selectedPrefixes, response: result} ;
 });
 
 export const renameFolder = createAsyncThunk("bucketObjects/renameFolderById", async (params: {

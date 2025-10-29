@@ -25,6 +25,7 @@ import {
   runControlAction
 } from "@storage/states/exploreState.service";
 import { globalService } from "@share/services/globalService";
+import { GlobalModalService } from "@share/services";
 import { FileVersionsModal } from "@storage/components/FileVersion/FileVersionModal/FileVersionModal";
 import { ControlAction, StateType } from "@storage/states/model";
 import { useBucketName } from "@storage/hooks/useBucket";
@@ -139,11 +140,20 @@ export const BucketObjects: FC = () => {
 
   const runDeleteObjects = async () => {
     const prefixes = selected.map((item) => item.prefix);
-    dispatch(deleteBucketObjects({
+    const { response } = await dispatch(deleteBucketObjects({
       bucketName,
       storageService,
       selectedPrefixes: prefixes
-    }));
+    })).unwrap();
+
+    if (!response.isSuccess) {
+      GlobalModalService.showAlertDialog({
+        title: t("headers.deletionFailed"),
+        subTitle: t("texts.reason", {
+          errorMessage: response.message ?? t("errors.unknownError"),
+        })
+      });
+    }
   };
 
   const runDeleteSelectedFile = async () => {
