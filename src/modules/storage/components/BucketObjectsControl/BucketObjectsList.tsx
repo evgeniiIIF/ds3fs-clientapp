@@ -1,4 +1,4 @@
-import { FC, SyntheticEvent, useState } from "react";
+import { FC, SyntheticEvent, useEffect, useRef, useState } from "react";
 import { Text } from "@consta/uikit/Text";
 import { SortDirection } from "@storage/helper/comparison.helper";
 import { addAllSelected, changeSort, clearSelected } from "@storage/slices/bucketObjects/bucketObjects-action";
@@ -35,6 +35,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
 
   const { t } = useTranslation();
   const [dragColumn, setDragColumn] = useState<{ startPos: number, startWidth: number, index: number } | undefined>(undefined);
+  const dragEdgeRef = useRef<HTMLDivElement | null>(null);
 
   const handleFileClick = async (file: BucketFile) => {
     onSelectSingleFile(file?.prefix);
@@ -95,6 +96,7 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
 
   const handleMouseDown = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>, index: number) => {
     if (ev.target) {
+      dragEdgeRef.current = ev.currentTarget;
       ev.currentTarget.classList.add("dragged");
       const parentWidth = ev.currentTarget.closest(".col-to-resize")?.clientWidth; // запоминаем ширину колонки
       const allColl = ev.currentTarget.closest(".col-to-resize")?.parentNode?.children;
@@ -117,18 +119,41 @@ export const BucketObjectsList: FC<IBucketObjectsListProps> = ({
     }
   };
 
-  const handleMouseUp = (ev: SyntheticEvent<HTMLDivElement, MouseEvent>) => {
-    ev.currentTarget.classList.remove("dragged");
+  const handleMouseUp = () => {
+    dragEdgeRef.current?.classList.remove("dragged");
+    dragEdgeRef.current = null;
     setDragColumn(undefined);
   };
+
+  useEffect(() => {
+    if (!dragColumn) {
+      return;
+    }
+
+    const handleWindowMouseMove = (event: MouseEvent) => {
+      const newWidth = dragColumn.startWidth + (event.screenX - dragColumn.startPos);
+      changeCssRules((dragColumn.index), newWidth);
+    };
+
+    const handleWindowMouseUp = () => {
+      handleMouseUp();
+    };
+
+    window.addEventListener("mousemove", handleWindowMouseMove);
+    window.addEventListener("mouseup", handleWindowMouseUp);
+
+    return () => {
+      window.removeEventListener("mousemove", handleWindowMouseMove);
+      window.removeEventListener("mouseup", handleWindowMouseUp);
+    };
+  }, [dragColumn]);
 
   const draggableEdge = (index: number) => {
     return (
       <div className="bucket-objects-control-row__edge"
         onMouseDown={(e) => handleMouseDown(e, index)}
         onMouseMove={(e) => handleMouseMove(e)}
-        onMouseUp={(e) => handleMouseUp(e)}
-        onMouseLeave={(e) => handleMouseUp(e)}
+        onMouseUp={handleMouseUp}
       >
         <div className="bucket-objects-control-row__edge__line"></div>
       </div>
