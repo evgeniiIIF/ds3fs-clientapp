@@ -118,7 +118,7 @@
     "moscowTime": "Moscow time:",
     "ShowForChildFolders": "Show for child folders",
     "UserSelection": "User selection",
-    "reason": "Reason: {{errorMessage}"
+    "reason": "Reason: {{errorMessage}}"
   },
   "plurals": {
     "singleFolder": "folder",

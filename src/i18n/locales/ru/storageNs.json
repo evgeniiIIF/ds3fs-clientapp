@@ -138,7 +138,7 @@
     "moscowTime": "По Москве:",
     "UserSelection": "Выбор пользователя",
     "ShowForChildFolders": "Отобразить для дочерних папок",
-    "reason": "Причина: {{errorMessage}"
+    "reason": "Причина: {{errorMessage}}"
   },
   "plurals": {
     "folders_one": "{{count}} папку",
