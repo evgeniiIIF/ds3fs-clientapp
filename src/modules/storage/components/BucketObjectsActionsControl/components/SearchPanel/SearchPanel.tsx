@@ -8,7 +8,7 @@ import "./SearchPanel.scss";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { cancelSearch, toggleFilterPanel, toggleSearchPanel, updateSearchParams } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { getHasFilter } from "@storage/slices/bucketObjects/bucketObjects-slice";
-import { ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-types";
+import { ISearchParams, pageNumberDefault } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { Popover } from "@consta/uikit/Popover";
 import { runControlAction } from "@storage/states/exploreState.service";
 import { ControlAction } from "@storage/states/model";
@@ -36,7 +36,12 @@ export const SearchPanel: React.FC = () => {
   const handleOnSearch = (params: ISearchParams) => {
     runControlAction(ControlAction.RunSearch);
     if (bucketId === null) return;
-    dispatch(updateSearchParams({ ...params, searchString }));
+
+    dispatch(updateSearchParams({
+      ...params,
+      searchString,
+      pageNumber: pageNumberDefault,
+    }));
   };
 
   useEffect(() => {

@@ -52,6 +52,7 @@ import { BucketObjectsExplorerControl } from "../BucketObjectsExplorerControl/Bu
 import { NavigationControl } from "../NavigationControl/NavigationControl";
 import { SmallHeaderLogo } from "../Layout/SmallHeaderLogo";
 import "./BucketObjects.scss";
+import { BucketObjectsPagination } from "../BucketObjectsPagination/BucketObjectsPagination";
 
 export const BucketObjects: FC = () => {
   const bucketName = useBucketName();
@@ -371,6 +372,7 @@ export const BucketObjects: FC = () => {
             emptyFolderCaption={emptyFolderCaption}
             uploadFiles={uploadFiles}
           />
+          <BucketObjectsPagination />
           <div className="bucket-control__selected-file">
             <SelectedFilePanel onFileDelete={showDeleteSingleFileDialog} />
             <SelectedFolderPanel />

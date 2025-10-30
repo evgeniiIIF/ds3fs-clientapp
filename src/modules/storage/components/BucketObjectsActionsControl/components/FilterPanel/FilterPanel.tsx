@@ -15,7 +15,7 @@ import { Button } from "@consta/uikit/Button";
 import { useAppDispatch, useAppSelector } from "@storage/slices/store";
 import { clearSearch, toggleFilterPanel } from "@storage/slices/bucketObjects/bucketObjects-action";
 import { initialBucketObjectsState } from "@storage/slices/bucketObjects/bucketObjects-slice";
-import { FileSizeType, ISearchParams } from "@storage/slices/bucketObjects/bucketObjects-types";
+import { FileSizeType, ISearchParams, pageNumberDefault } from "@storage/slices/bucketObjects/bucketObjects-types";
 import { ReactComponent as IconFile } from "../../../../../../assets/images/file.svg";
 import { ReactComponent as IconTag } from "../../../../../../assets/images/tag.svg";
 import { ReactComponent as IconClose } from "../../../../../../assets/images/close.svg";
@@ -76,12 +76,15 @@ export const FilterPanel: FC<FilterPanelProps> = ({
   const [tagDuplicateError, setTagDuplicateError] = useState<boolean>(false);
   const [extensionDuplicateError, setExtensionDuplicateError] = useState<boolean>(false);
 
-  const changeField = <K extends keyof ISearchParams>(param: { [key: string]: ISearchParams[K] }) => {
-    for (let key of Object.keys(param)) {
-      if (param[key] === null) param[key] = undefined;
-    }
+  const changeField = (param: Partial<ISearchParams>) => {
+    const sanitizedParam = Object.fromEntries(
+      Object.entries(param).map(([key, value]) => [key, value === null ? undefined : value])
+    ) as Partial<ISearchParams>;
 
-    setSearchObject({ ...searchObject, ...param });
+    setSearchObject(prev => ({
+      ...prev,
+      ...sanitizedParam,
+    }));
   };
 
   const handleSelectSizeType = (value: SizeTypes | null) => {
@@ -160,14 +163,18 @@ export const FilterPanel: FC<FilterPanelProps> = ({
   const handleOnSearch = (e: FormEvent) => {
     e.preventDefault();
 
-    const newSearchObject: ISearchParams = { ...searchObject }; 
+    const newSearchObject: ISearchParams = { ...searchObject };
     if (tagValue && !tagDuplicateError) {
       newSearchObject.tagNames = [...newSearchObject.tagNames ?? [], tagValue];
     }
     if (extensionValue && !extensionDuplicateError) {
       newSearchObject.extensionFiles = [...newSearchObject.extensionFiles ?? [], extensionValue];
     }
-    onSearch(newSearchObject);
+
+    onSearch({
+      ...newSearchObject,
+      pageNumber: pageNumberDefault,
+    });
   };
 
   const tagsItemsView = useMemo<TagsItemView[]>(() => {

@@ -2,6 +2,7 @@ import { Observable } from "@share/hooks";
 import { BucketContainer } from "@storage/models/bucketObject.model";
 import { StateType } from "@storage/states/model";
 import { storageService } from "./storage.service";
+import { pageNumberDefault, pageSizeDefault } from "@storage/slices/bucketObjects/bucketObjects-types";
 
 export enum FileSizeType {
   Bytes = 1,
@@ -30,6 +31,8 @@ export class SearchObjectModel {
   public fileSizeType: FileSizeType = FileSizeType.KB;
   public createdDateStart: Date | undefined = undefined;
   public createdDateEnd: Date | undefined = undefined;
+  public pageNumber: number = pageNumberDefault;
+  public pageSize: number = pageSizeDefault;
 
   public hasFilter() {
     return !!Object.keys(this).filter(key => key !== "searchString" && key !== "fileSizeType").find(key => {

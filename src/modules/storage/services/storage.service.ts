@@ -171,6 +171,12 @@ export class StorageService extends ProxyBase {
     if (searchObject.fileSizeEnd !== undefined) {
       params.append("FileSizeEnd", (searchObject.fileSizeEnd * searchObject.fileSizeType).toString());
     }
+    if (searchObject.pageNumber !== undefined) {
+      params.append("PageIndex", searchObject.pageNumber.toString());
+    }
+    if (searchObject.pageSize !== undefined) {
+      params.append("PageSize", searchObject.pageSize.toString());
+    }
     searchObject.tagNames?.forEach(tag => params.append("tagNames", tag));
     searchObject.extensionFiles?.forEach(extension => params.append("extensionFiles", extension));
 
