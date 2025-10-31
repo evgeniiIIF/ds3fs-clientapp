@@ -89,7 +89,7 @@ export const searchBucketObjects = createAsyncThunk("bucketObjects/searchBucketO
 });
 
 /* Search */
-export const updateSearchParams = createAction<ISearchParams>("bucketObjects/updateSearchParams");
+export const updateSearchParams = createAction<Partial<ISearchParams>>("bucketObjects/updateSearchParams");
 export const toggleSearchPanel = createAction<boolean>("bucketObjects/toggleSearchPanel");
 export const toggleFilterPanel = createAction<boolean>("bucketObjects/toggleFilterPanel");
 export const cancelSearch = createAction("bucketObjects/cancelSearch");

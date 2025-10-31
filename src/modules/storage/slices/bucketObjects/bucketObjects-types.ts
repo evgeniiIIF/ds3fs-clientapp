@@ -58,9 +58,13 @@ export interface ISearchParams {
   fileSizeType?: FileSizeType;
   createdDateStart?: Date;
   createdDateEnd?: Date;
+  pageNumber: number;
+  pageSize: number;
 }
 
 export const fileSizeTypeDefault = FileSizeType.KB;
+export const pageNumberDefault = 1;
+export const pageSizeDefault = 50;
 
 export interface ErrorMessage {
   key: string;

@@ -32,7 +32,7 @@ import {
   clearSearchResults,
 } from "./bucketObjects-action";
 import { RootState } from "../store";
-import { BucketFile, BucketFolder, ErrorMessage, fileSizeTypeDefault, ISearchParams, OrderBy, TreeItem, TreeTypes } from "./bucketObjects-types";
+import { BucketFile, BucketFolder, ErrorMessage, fileSizeTypeDefault, ISearchParams, OrderBy, pageNumberDefault, pageSizeDefault, TreeItem, TreeTypes } from "./bucketObjects-types";
 import { deleteFromTree, findFolderById, findFolderByParam, findFolderByPrefix, findParentFolderByPrefix, getNormalizedFiles, getNormalizedFolders, getParentPrefix, mergeTreeItems, recursiveCreateFolder, sortFiles, sortFolders } from "./bucketObjects-helpers";
 
 export interface BucketObjectsSlice {
@@ -72,6 +72,8 @@ export const initialBucketObjectsState: BucketObjectsSlice = {
     isOpen: false,
     isOpenFilter: false,
     params: {
+      pageNumber: pageNumberDefault,
+      pageSize: pageSizeDefault,
       fileSizeType: fileSizeTypeDefault,
     },
     results: {
