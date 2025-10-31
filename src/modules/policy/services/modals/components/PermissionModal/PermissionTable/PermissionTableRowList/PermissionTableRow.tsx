@@ -63,7 +63,7 @@ export const PermissionTableRow: FC<PermissionTableRowProps> = ({
         return (
           <td
             className={`${isReadonly ? "permission-table-row-groupe__bg" : ""}`}
-            style={{ maxWidth: col.width ?? "auto", width: col.width ?? "auto" }}
+            style={{ maxWidth: col.width ?? "auto", width: col.width ?? "auto", minWidth: col.width ?? undefined, }}
             key={col.fieldName}
             data-label={col.fieldName}
           >

@@ -245,7 +245,10 @@ export const PermissionTable: FC<PermissionTableProps> = ({
             <tr>
               {columns.map(column => {
                 return (
-                  <th key={column.fieldName} style={{ maxWidth: column.width ?? "auto", width: column.width ?? "auto" }}>
+                  <th 
+                    key={column.fieldName}
+                    style={{ maxWidth: column.width ?? "auto", width: column.width ?? "auto", minWidth: column.width ?? undefined }}
+                  >
                     <Text view="primary" size="xs" weight="regular">
                       {column.header}
                     </Text>
