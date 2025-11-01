@@ -207,6 +207,8 @@ export const bucketObjectsSlice = createSlice({
         for (const [key, value] of Object.entries(params)) {
           if (key === "searchString") continue;
           if (key === "fileSizeType") continue;
+          if (key === "pageNumber") continue;
+          if (key === "pageSize") continue;
 
           if (value !== undefined) return true;
         };
