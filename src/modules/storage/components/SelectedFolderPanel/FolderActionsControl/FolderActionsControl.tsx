@@ -14,6 +14,7 @@ import { renameFolder } from "@storage/slices/bucketObjects/bucketObjects-action
 import { runControlAction } from "@storage/states/exploreState.service";
 import { ControlAction } from "@storage/states/model";
 import { useSettings } from "@storage/context/SettingsContext";
+import { useUserActions } from "@storage/hooks/useUserActions";
 import { ModalContainer } from "../../../../../share/services/modals/components/modalContainer";
 
 interface IFolderActionsControl {
@@ -24,6 +25,7 @@ export const FolderActionsControl: FC<IFolderActionsControl> = ({ folder }) => {
   const dispatch = useAppDispatch();
   const bucketName = useBucketName();
   const { t } = useTranslation();
+  const userActions = useUserActions(folder.prefix);
 
   const { withNotifications } = useSettings();
   const [isModalActive, setIsModalActive] = useState<boolean>(false);
@@ -57,7 +59,7 @@ export const FolderActionsControl: FC<IFolderActionsControl> = ({ folder }) => {
   return (
     <>
       <ul className={"folder-actions-control"}>
-        <li className="folder-actions-control__item">
+        {userActions.editFolder && <li className="folder-actions-control__item">
           <UIButton
             label={t("buttons.rename")}
             onClick={renameHandler}
@@ -66,7 +68,7 @@ export const FolderActionsControl: FC<IFolderActionsControl> = ({ folder }) => {
             customVariant="gray"
             width="full"
           />
-        </li>
+        </li>}
         {withNotifications && <li className="folder-actions-control__item">
           <UIButton
             label={t("buttons.subscribe")}
