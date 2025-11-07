@@ -40,12 +40,11 @@ export class ObjectsPolicy {
 
     if (actions.some(t => t === PolicyActions.AllRights)) {
       actions.push(PolicyActions.AddFolders);
+      actions.push(PolicyActions.EditFolder);
       actions.push(PolicyActions.DeleteFolder);
       actions.push(PolicyActions.Download);
       actions.push(PolicyActions.MovingObjects);
       actions.push(PolicyActions.AddFiles);
-      actions.push(PolicyActions.AddFiles);
-      actions.push(PolicyActions.DeleteFolder);
       actions.push(PolicyActions.SetPermissions);
       actions.push(PolicyActions.GetListObject);
       actions.push(PolicyActions.GetFileVersions);
@@ -64,6 +63,7 @@ export class ObjectsPolicy {
       viewContent: actions.some(t => t === PolicyActions.GetListObject),
       fileVersions: actions.some(t => t === PolicyActions.GetFileVersions),
       editFiles: actions.some(t => t === PolicyActions.EditFiles),
+      editFolder: actions.some(t => t === PolicyActions.EditFolder),
     };
 
     return res;
@@ -88,6 +88,7 @@ export interface ObjectPolicyRules {
   viewContent: boolean;
   fileVersions: boolean;
   editFiles: boolean;
+  editFolder: boolean;
 }
 
 export enum ObjectType {
