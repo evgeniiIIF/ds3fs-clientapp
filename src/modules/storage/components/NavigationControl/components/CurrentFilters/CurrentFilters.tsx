@@ -86,8 +86,8 @@ export const CurrentFilters: FC = () => {
                   />
                 )}
               </div>
-            )}
-            {(fileSizeStart || fileSizeEnd) && (
+            )}            
+            {(!!fileSizeStart || !!fileSizeEnd) && (
               <div className="current-filters__group">
                 <IconBoxsize />
                 {!!fileSizeStart && (

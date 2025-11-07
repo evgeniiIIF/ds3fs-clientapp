@@ -203,17 +203,13 @@ export const bucketObjectsSlice = createSlice({
     ),
     getHasFilter: createSelector(
       [(state: BucketObjectsSlice) => state.search.params],
-      (params) => {
-        for (const [key, value] of Object.entries(params)) {
-          if (key === "searchString") continue;
-          if (key === "fileSizeType") continue;
-          if (key === "pageNumber") continue;
-          if (key === "pageSize") continue;
+      (params: ISearchParams) => {
+        const hasTags = params.tagNames?.length;
+        const hasExt = params.extensionFiles?.length;
+        const hasDates = !!params.createdDateStart || !!params.createdDateStart;
+        const hasSizes = params.fileSizeStart !== undefined || params.fileSizeEnd !== undefined;
 
-          if (value !== undefined) return true;
-        };
-
-        return false;
+        return hasTags || hasExt || hasDates || hasSizes;
       }
     ),
   },
@@ -241,8 +237,8 @@ export const bucketObjectsSlice = createSlice({
         authService.addObjectPolicy(policy, ObjectType.Folder);
         state.selected = initialBucketObjectsState.selected;
 
-        const normalizedFolders = getNormalizedFolders(folders ?? []);
-        const normalizedFiles = getNormalizedFiles(files ?? []);
+        const normalizedFolders = getNormalizedFolders(folders);
+        const normalizedFiles = getNormalizedFiles(files);
 
         /* Помечаем корень как инициализированный */
         if (!prefix) {
@@ -575,7 +571,7 @@ export const bucketObjectsSlice = createSlice({
       })
       .addCase(clearErrorMessage, (state) => {
         state.error = initialBucketObjectsState.error;
-      })
+      });
   }
 });
 

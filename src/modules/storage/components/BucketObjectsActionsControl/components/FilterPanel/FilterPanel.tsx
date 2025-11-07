@@ -7,7 +7,7 @@ import { UIInput, UIText } from "@UIKit";
 import { FC, FormEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChipsItem } from "@consta/uikit/Chips";
-import { TextField } from "@consta/uikit/TextField";
+import { TextField, TextFieldPropValue } from "@consta/uikit/TextField";
 import { primaryTextProps } from "@share/textProps";
 import { useDatePickerLocale } from "@share/index";
 import { getEndDayDate } from "@share/helpers";
@@ -191,6 +191,12 @@ export const FilterPanel: FC<FilterPanelProps> = ({
     return extension ?? [];
   }, [searchObject.extensionFiles]);
 
+
+  const getNumberValue = (value: string | null): number | undefined => {
+    const numberValue = Number(value ?? undefined);
+    return isNaN(numberValue) ? undefined : numberValue;
+  };
+
   return (
     <form className="filter-panel"
       onSubmit={handleOnSearch}
@@ -239,8 +245,8 @@ export const FilterPanel: FC<FilterPanelProps> = ({
                 placeholder="0"
                 min={0}
                 value={searchObject.fileSizeStart?.toString() ?? ""}
-                onChange={(value) => {
-                  changeField({ fileSizeStart: Number(value ?? undefined) });
+                onChange={(value: TextFieldPropValue) => {
+                  changeField({ fileSizeStart: getNumberValue(value) });
                 }}
                 type="number"
                 incrementButtons={false}
@@ -251,8 +257,8 @@ export const FilterPanel: FC<FilterPanelProps> = ({
                 placeholder="1000"
                 min={0}
                 value={searchObject.fileSizeEnd?.toString() ?? ""}
-                onChange={(value) => {
-                  changeField({ fileSizeEnd: Number(value ?? undefined) });
+                onChange={(value: TextFieldPropValue ) => {
+                  changeField({ fileSizeEnd: getNumberValue(value) });
                 }}
                 type="number"
                 incrementButtons={false}

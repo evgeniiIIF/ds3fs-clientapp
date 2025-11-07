@@ -112,7 +112,7 @@ export const deleteFromTree = (root: BucketFolder, targetPrefix: string): void =
 };
 
 export const getNormalizedFiles = (files: BucketFileModel[]): BucketFile[] => (
-  files
+  (files ?? [])
     .map(file => ({
       ...file,
       type: TreeTypes.file
@@ -121,7 +121,7 @@ export const getNormalizedFiles = (files: BucketFileModel[]): BucketFile[] => (
 );
 
 export const getNormalizedFolders = (folders: BucketFolderModel[]): BucketFolder[] => (
-  folders
+  (folders ?? [])
     .map(folder => {
       return {
         ...folder,
