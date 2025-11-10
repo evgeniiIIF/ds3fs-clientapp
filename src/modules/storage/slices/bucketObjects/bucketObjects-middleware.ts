@@ -1,10 +1,11 @@
 import { createListenerMiddleware } from "@reduxjs/toolkit";
-import { storageService } from "@storage/services";
-import { RootState } from "../store";
-import { clearSearchResults, deleteBucketObjects, searchBucketObjects, updateSearchParams } from "./bucketObjects-action";
-import { getHasFilter } from "./bucketObjects-slice";
-import { GlobalModalService } from "@share/services";
+import { objectsExplorerService, storageService } from "@storage/services";
 import { t } from "i18next";
+import { GlobalModalService } from "@share/services";
+import { RootState } from "../store";
+import { clearSearchResults, deleteBucketObjects, loadBucketObjects, searchBucketObjects, updateSearchParams } from "./bucketObjects-action";
+import { getHasFilter } from "./bucketObjects-slice";
+import { findFolderByPrefix } from "./bucketObjects-helpers";
 
 export const bucketObjectsListenerMiddleware = createListenerMiddleware();
 
@@ -42,6 +43,41 @@ bucketObjectsListenerMiddleware.startListening({
           errorMessage: action.payload.response.message ?? t("errors.unknownError"),
         })
       });
+    }
+  },
+});
+
+bucketObjectsListenerMiddleware.startListening({
+  actionCreator: loadBucketObjects.pending,
+  effect: async () => {
+    const currentFolder = objectsExplorerService.selectedSingleFolder.get();
+
+    if (currentFolder !== undefined) {
+      objectsExplorerService.selectedSingleFolder.set({ ...currentFolder, isLoading: true });
+    }
+  },
+});
+
+bucketObjectsListenerMiddleware.startListening({
+  actionCreator: loadBucketObjects.fulfilled,
+  effect: async (action, listenerApi) => {
+    const { prefix = "" } = action.meta.arg;
+    const state = listenerApi.getState() as RootState;
+    const targetFolder = findFolderByPrefix(state.bucketObjects.bucketTree, prefix);
+
+    if (targetFolder !== null) {
+      objectsExplorerService.selectedSingleFolder.set(targetFolder);
+    }
+  },
+});
+
+bucketObjectsListenerMiddleware.startListening({
+  actionCreator: loadBucketObjects.rejected,
+  effect: async () => {
+    const currentFolder = objectsExplorerService.selectedSingleFolder.get();
+
+    if (currentFolder !== undefined) {
+      objectsExplorerService.selectedSingleFolder.set({ ...currentFolder, isLoading: false });
     }
   },
 });
