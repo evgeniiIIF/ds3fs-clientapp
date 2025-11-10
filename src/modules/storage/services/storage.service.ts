@@ -165,7 +165,7 @@ export class StorageService extends ProxyBase {
     if (searchObject.createdDateEnd) {
       params.append("createdDateEnd", searchObject.createdDateEnd.toISOString());
     }
-    if (searchObject.fileSizeStart) {
+    if (searchObject.fileSizeStart !== undefined) {
       params.append("FileSizeStart", (searchObject.fileSizeStart * searchObject.fileSizeType).toString());
     }
     if (searchObject.fileSizeEnd !== undefined) {
