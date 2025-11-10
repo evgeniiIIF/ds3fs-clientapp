@@ -40,7 +40,7 @@ export const deleteBucketObjects = createAsyncThunk("bucketObjects/deleteBucketO
 
   const result = await storageService.removeObjects(bucketName, selectedPrefixes);
 
-  return {selectedPrefixes, response: result} ;
+  return { selectedPrefixes, response: result };
 });
 
 export const renameFolder = createAsyncThunk("bucketObjects/renameFolderById", async (params: {
@@ -111,7 +111,7 @@ export const changeSort = createAction<{ orderBy?: OrderBy, order?: SortDirectio
 
 /* Fodler */
 export const closeFolder = createAction<BucketFolder>("bucketObjects/closeFolder");
-export const openFolder = createAction<{prefix: string, isNavigateToPrefix?: boolean}>("bucketObjects/openFolder");
+export const openFolder = createAction<{ prefix: string, isNavigateToPrefix?: boolean }>("bucketObjects/openFolder");
 
 /* Selection */
 export const addSelected = createAction<TreeItem>("bucketObjects/addSelected");
