@@ -107,7 +107,8 @@ export const SearchPanel: React.FC = () => {
       <Button
         onlyIcon
         className={`search-panel__search-btn ${(hasFilter && !search.isOpen) ? "indicator" : ""}`}
-        label={t("iconButtons.settings")}
+        label={t("iconButtons.search")}
+        data-testid={"header-search-btn"}
         view="ghost"
         iconRight={search.isOpen ? IconClose : IconSearchStroked}
         size="s"

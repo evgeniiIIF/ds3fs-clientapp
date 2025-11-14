@@ -46,7 +46,8 @@ export const LanguageSelect = () => {
       <Button
         onlyIcon
         ref={ref}
-        label={t("iconButtons.settings")}
+        label={t("iconButtons.lang")}
+        data-testid={"lang-settings-btn"}
         view="ghost"
         iconRight={IconWorldStroked}
         size="s"

@@ -167,6 +167,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
       {deleteButtonVisibility && <UIButton
         label={`${t("buttons.delete")} ${selectedToDelete.length > 0 ? ` (${selectedToDelete.length})` : ""}`}
         iconLeft={IconTrash}
+        data-testid={"header-delete-btn"}
         onClick={() => onDelete()}
         disabled={!selectedToDelete.length}
         customVariant="gray"
@@ -174,6 +175,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
 
       <UIButton
         label={t("buttons.update")}
+        data-testid={"header-refresh-btn"}
         iconLeft={IconRevert}
         onClick={() => dispatch(loadBucketObjects({
           storageService,
@@ -186,6 +188,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
       {createFolderButtonVisibility && <UIButton
         label={t("buttons.createFolder")}
         iconLeft={IconAdd}
+        data-testid={"header-create-btn"}
         onClick={() => onCreateFolder()}
         view="ghost"
         disabled={createDisabled}
@@ -193,6 +196,7 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
 
       {moveFolderButtonVisibility && <UIButton
         label={t("buttons.moving")}
+        data-testid={"header-move-btn"}
         iconLeft={IconFolders}
         onClick={() => onMoveFolder()}
         view="ghost"
@@ -254,8 +258,16 @@ export const BucketObjectsActionsControl: FC<IBucketObjectsActionsControlProps> 
       />
 
       {withNotifications ? <NotificationButton /> : undefined}
-      {policyButtonVisibility && <UIIconButton iconLeft={IconLock} onClick={() => onAccessRights()} />}
-      <UIIconButton iconLeft={IconBook} onClick={() => onFolderChangesLog()} />
+      {policyButtonVisibility && <UIIconButton
+        iconLeft={IconLock}
+        data-testid={"header-rights-btn"}
+        onClick={() => onAccessRights()}
+      />}
+      <UIIconButton
+        iconLeft={IconBook}
+        onClick={() => onFolderChangesLog()}
+        data-testid={"header-logs-btn"}
+      />
     </>;
   };
 

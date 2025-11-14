@@ -170,6 +170,7 @@ export const SettingsMenu: FC = () => {
       />
       <ContextMenu
         className={"settings-menu__panel"}
+        data-testid={"header-settings-btn"}
         isOpen={isMenuOpen}
         items={menuItems}
         getItemLabel={(item) => item.label}

@@ -100,6 +100,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
             label={t("buttons.download")}
             onClick={() => handleDownloadClick()}
             loading={isLoadingDownloadFile}
+            data-testid={"file-panel-download-btn"}
             iconLeft={IconDownload}
             customVariant="green"
             width="full"
@@ -111,6 +112,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
             label={t("buttons.delete")}
             onClick={() => onFileDelete()}
             iconLeft={IconTrash}
+            data-testid={"file-panel-delete-btn"}
             customVariant="gray"
             width="full"
             onlyIcon={viewMode}
@@ -121,6 +123,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
             label={t("buttons.view")}
             onClick={() => enableViewMode()}
             iconLeft={IconEye}
+            data-testid={"file-panel-view-btn"}
             customVariant="gray"
             width="full"
           />
@@ -129,6 +132,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
           <li className="file-actions-control__item">
             <UIButton
               label={t("buttons.showVersions")}
+              data-testid={"file-panel-show-versions-btn"}
               onClick={() => handleFileVersionClick()}
               iconLeft={IconTree}
               customVariant="gray"
@@ -139,6 +143,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
         {tagsButtonVisibility && <li className="file-actions-control__item">
           <UIButton
             label={t("buttons.tags")}
+            data-testid={"file-panel-tags-btn"}
             onClick={openEditTagsDialog}
             iconLeft={IconPriceLabel}
             customVariant="gray"
@@ -150,6 +155,7 @@ export const FileActionsControl: FC<IFileActionsControlProps> = ({
             label={t(isCopyLink ? "buttons.copyLinkSuccess" : "buttons.copyLink")}
             onClick={copyLinkHandler}
             iconLeft={IconCopy}
+            data-testid={"file-panel-copy-link-btn"}
             view={isCopyLink ? "primary" : "ghost"}
             width="full"
             onlyIcon={viewMode}
