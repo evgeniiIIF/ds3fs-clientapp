@@ -61,7 +61,7 @@ export const SelectedFolderPanel: FC = () => {
 
               {folder && <FolderActionsControl folder={folder} />}
 
-              <ObjectsInfoList items={[
+              <ObjectsInfoList id={folder?.id} items={[
                 { title: "Кол-во папок", value: folder?.folders.length ?? 0 },
                 { title: "Кол-во файлов", value: folder?.files.length ?? 0 },
               ]} />

@@ -70,7 +70,7 @@ export const FileInfoControl: FC<IFileInfoControlProps> = ({
         ></FileActionsControl>
       </div>
 
-      <ObjectsInfoList items={[
+      <ObjectsInfoList id={fileInfo.id} items={[
         { title: t("headers.format"), value: contentType },
         { title: t("headers.size"), value: sizeValue },
         { title: t("headers.uploadedBy"), value: getValueOrDashDisplayFormat(fileInfo.userName) },

@@ -15,4 +15,14 @@
       word-break: break-word;
     }
   }
+
+  &__sys-data-input {
+    outline: none;
+    border: 1px solid #ccc;
+    flex: 1;
+    margin-right: 2px;
+    padding: 2px;
+    color: gray;
+    font-size: 13px;
+  }
 }
