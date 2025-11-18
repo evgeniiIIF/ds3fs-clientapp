@@ -3,6 +3,7 @@ import { FC, ReactNode, useState } from "react";
 import { IconCopy } from "@consta/icons/IconCopy";
 import { IconShare } from "@consta/icons/IconShare";
 import { Button } from "@consta/uikit/Button";
+import { Text } from "@consta/uikit/Text";
 import { copyText } from "@storage/helper/ui.helper";
 import "./ObjectsInfoList.scss";
 
@@ -45,7 +46,10 @@ export const ObjectsInfoList: FC<ObjectsInfoListProps> = ({ items, row, id }) =>
         <div>
           <Button iconLeft={IconShare} size="xs" view="clear" onClick={handleShowButtonClick}></Button>
         </div>
-        {showId && <div style={{ display: "flex", flexDirection: "row", marginLeft: "2px", width: "100%" }}>
+        {showId && <div style={{ display: "flex", flexDirection: "row", marginLeft: "2px", width: "100%", alignItems: "center" }}>
+          <div style={{ paddingRight: "4px" }}>
+            <Text view="primary" size="xs">ID:</Text>            
+          </div>
           <input readOnly type="text" className="object-info__sys-data-input" value={id} />
           <Button onClick={() => copyIdHandler(id)} iconLeft={IconCopy} size="xs"></Button>
         </div>}
